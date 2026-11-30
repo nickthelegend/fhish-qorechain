@@ -1,6 +1,7 @@
 {
   "description": "An outside consumer installed the three release archives. The generated Double contract multiplies a privately encrypted uint64 by two, and grants the sender access to the result.",
   "sourceCommit": "7938d11c3f7d419f27ca19936eeb7e47ee15ff38",
+  "exampleSourceCommit": "352ed91f5a2d99593dc5271efd670a2a52cdd191",
   "packages": {
     "create-fhish-app-0.1.0.tgz": {
       "name": "create-fhish-app",
@@ -96,6 +97,10 @@
       "Strict TypeScript consumer compilation passed, including dependency declarations (no skipLibCheck).",
       "3 scaffold checks passed for new, existing empty and occupied destinations."
     ]
+  },
+  "operator": {
+    "diana": "Public Diana EVM RPC, with the matching coprocessor and three committee services running on loopback. The run used the existing Diana ceremony.",
+    "devchain": "Disposable loopback chain with a TFHE coprocessor and three independently running decryption nodes."
   },
   "networks": {
     "diana": {
@@ -288,13 +293,27 @@
   "dianaExamples": {
     "credit-score": {
       "value": {
-        "request": "9",
+        "request": "13",
         "approved": true,
         "score": "23"
       },
       "transactions": [
-        "0x3c351942792b4cc89134d4a1714942fb405af602103355d0e382aeeb27940213",
-        "0x7ca994dd73992fb2647eaa0400823b17a3de6a3d7c589a8ccd9f2e223cfff128"
+        "0xeaa73c9d7fc60df38f0d99924d14d03149c4ebbd5928c9cb2f5659b325e3943a",
+        "0xd5a9fd15cd18629bd6394d22d642327879f586daa013440ce0ad4dd5308cf980"
+      ],
+      "oracleReceipts": [
+        {
+          "requestId": "13",
+          "application": "0x329f9F0bBB410D6Fa809bf89b38207dA638a9CFc",
+          "handle": "0x18201f7bb392301a516fa81390a7d873e930028addf43d4aa9c1fcf950f30001",
+          "value": "1",
+          "digest": "0x43f5b874ae713823b7b64e58f52cfd20ced5a1202d7a11f92f47cf93863d5138",
+          "batchId": "44",
+          "sequence": "669",
+          "signerBitmap": "3",
+          "settledBlock": 11055985,
+          "receiptHash": "0x21ec82306f78eaf518d04bb679f31d119deef7e7bf5ba8f6426e1a8487f4ad61"
+        }
       ]
     },
     "salary-band": {
@@ -303,9 +322,35 @@
         "belowLowerBound": false
       },
       "transactions": [
-        "0x92edb3b4c6097cf65bb9e13f327ebb2965e9782fc105da4e3010107ccece4552",
-        "0x69650559ad5ab644a8884ed9a853e482741e0dc23ad2870456c7958bacb2144f",
-        "0xe4122424d717b79050c2507c2000d3dafc8ec4b0360a7621c246f3774c9fe034"
+        "0x01ac89436c15ff834579b0f5549a4c23bb8f794a204fb754d45e9b65682b5d64",
+        "0xab8f546355089c2da309505d8ecc2414bcdea4ba397bdde1ac72de686df633bc",
+        "0xd63edc4114e9f64504134d1f9dae8b046b837ab14fe2bd2cf71a7180eb053d39"
+      ],
+      "oracleReceipts": [
+        {
+          "requestId": "14",
+          "application": "0x19eBE7EC1B35403142F559f0834eAdCa4777ad0C",
+          "handle": "0x401d06acc846b02f337557329fc8ebdd4a6c6cc1558e80b09f1f3d02d13e0501",
+          "value": "1",
+          "digest": "0x3443ef9f925c9b0c7a5833c9b8d614dbb670f56851a7bbc609f3e7a16e1a2e35",
+          "batchId": "45",
+          "sequence": "679",
+          "signerBitmap": "5",
+          "settledBlock": 11056070,
+          "receiptHash": "0xcc39e208023212cdf69df48367992de4b9aad5ef8702bc30ee7f5a9d199114ae"
+        },
+        {
+          "requestId": "15",
+          "application": "0x19eBE7EC1B35403142F559f0834eAdCa4777ad0C",
+          "handle": "0x56e57f66823c4c60435376550160919ced614272ce95111897460857deb20501",
+          "value": "0",
+          "digest": "0x2ff795e36758a809982727d95506dd31f6de6b64697ae73ea9fef6b1c74a509c",
+          "batchId": "46",
+          "sequence": "689",
+          "signerBitmap": "3",
+          "settledBlock": 11056150,
+          "receiptHash": "0x333b943c821cfec12c84aed498cb6a7428b47f94f34016c1ec8cde9f150dc86e"
+        }
       ]
     },
     "encrypted-voting": {
@@ -313,9 +358,23 @@
         "yesVotes": "1"
       },
       "transactions": [
-        "0x30df9d17745f353a6e865cbd0a098e8227c7720741b349744a363b8ce7e50715",
-        "0x4d977a86e57eab9fffbedf3f76fba0502aa790e6adb32a713e5db5590184e45e",
-        "0xea814d6bf23f4f2146fa1632f6b17cabf21234fefbc3830fe9317178462d330e"
+        "0xc2070abc8b19a1177881e9e6b65832e4b68507ddc08ec45244ce90517b0f4f2e",
+        "0x633fbb3f366c2f90f72bfc105ec19e87e2677531265f51f8c980396772b5a4ba",
+        "0x089bd9fb144116bf2bad94a41461fbec19dfbb605ff834714a2c26c2238de406"
+      ],
+      "oracleReceipts": [
+        {
+          "requestId": "16",
+          "application": "0xBFB36CDD000ED756a367CAaF0a6657bE630Ffb95",
+          "handle": "0x17881aca7d61371e0b510225255e2395408713273245f533f03505f4af890501",
+          "value": "1",
+          "digest": "0x48386ca438b4212d2026f90a7504fcd26443ad7642b9148f65d8ca39d8a9de46",
+          "batchId": "48",
+          "sequence": "695",
+          "signerBitmap": "3",
+          "settledBlock": 11056237,
+          "receiptHash": "0x380f81cd551f39011c1e98c7c156624f5c2e78979447950af2b8c246effb6646"
+        }
       ]
     }
   },
