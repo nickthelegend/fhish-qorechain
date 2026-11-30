@@ -21,3 +21,5 @@ contract Double {
 Use Solidity 0.8.28, Cancun, optimization and viaIR. Foundry needs `remappings = ["@fhish/solidity/=node_modules/@fhish/solidity/"]` under `[profile.default]`. Hardhat resolves the same import from node_modules. The constructor selects Diana (9800) or the standard devchain deployment (98000). Pass your actual addresses to configure for a separately deployed stack. Mainnet configuration reverts until a verified deployment exists.
 
 Use the SDK to encrypt and get the input proof for the sender and contract. Only addresses the contract authorizes can request sealed results. Public decryption requires an explicit grant and a final settlement proof.
+
+JavaScript and TypeScript clients can import `networks` for the two active deployments. The separate `mainnet` export identifies qorechain-vladi (9801) and reports `deployment: null` until its contract addresses are verified.

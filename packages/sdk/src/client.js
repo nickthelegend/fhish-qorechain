@@ -67,13 +67,13 @@ export async function registerSealKey({pub, wallet, deployment, sealKeys, public
   return mined(pub, await wallet.writeContract({address,abi:registryAbi,functionName:"register",args:[kem,x,toHex(publicKey),toHex(signature)]}));
 }
 
-export async function openDelivery({pub, wallet, deployment, relayer, nodeUrls, sealKeys, handle, receipt}) {
+export async function openDelivery({pub, wallet, deployment, relayer, nodeUrls, sealKeys, handle, receipt, timeoutMs}) {
   const user = wallet.account.address.toLowerCase();
   const [request] = parseEventLogs({abi:oracleAbi,logs:receipt.logs}).filter(e =>
     e.address.toLowerCase() === deployment.oracle.toLowerCase() && e.args.user.toLowerCase() === user && e.args.handle === handle);
   if (!request || request.args.kemKeyHash !== keccak256(toHex(sealKeys.mlkemPublicKey))) throw new Error("Missing matching sealed delivery request");
   const id = request.args.id;
-  const claim = await waitForResult({pub,deployment,relayer,handle});
+  const claim = await waitForResult({pub,deployment,relayer,handle,timeoutMs});
   const chainId = await pub.getChainId();
   if (!names[chainId]) throw new Error("Unknown QoreSeal chain domain");
   const replies = await Promise.allSettled(nodeUrls.map(async url => {

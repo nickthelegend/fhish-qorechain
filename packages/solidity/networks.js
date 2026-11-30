@@ -16,3 +16,6 @@ export const networks = {
     "sealKeys": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9"
   }
 };
+
+/** Fill in a verified deployment before enabling FHE on qorechain-vladi. */
+export const mainnet = Object.freeze({chainId: 9801, deployment: null});

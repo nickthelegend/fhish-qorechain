@@ -6,4 +6,8 @@ export interface Deployment {
   committee: `0x${string}`
   sealKeys: `0x${string}`
 }
-export declare const networks: Record<"diana" | "devchain", Deployment>;
+export declare const networks: {
+  diana: Deployment & {chainId: 9800}
+  devchain: Deployment & {chainId: 98000}
+};
+export declare const mainnet: {readonly chainId: 9801; readonly deployment: null};
