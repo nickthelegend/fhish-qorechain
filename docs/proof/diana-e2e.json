@@ -32,8 +32,240 @@
         "agent": 1,
         "lender": 1
       }
+    },
+    {
+      "role": "coprocessor",
+      "action": "registerPQCKeyV2",
+      "hash": "B65619EE0B16A52C5BF2723983BFE328C3C5DEF951D4755581432C2CDBFE593B",
+      "block": 11050325,
+      "gasUsed": "299320",
+      "feeUqor": "33421",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "node0",
+      "action": "registerPQCKeyV2",
+      "hash": "219A3711D3504A4454DC11015B089BDE35BD82891AA05452A46C25DF98297199",
+      "block": 11050327,
+      "gasUsed": "299251",
+      "feeUqor": "33418",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "node1",
+      "action": "registerPQCKeyV2",
+      "hash": "7156EA5DC1A23CEA33C84B48ABFE7A191CF170CA79CC88A3D7B322896EF85BB3",
+      "block": 11050329,
+      "gasUsed": "299251",
+      "feeUqor": "33418",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "node2",
+      "action": "registerPQCKeyV2",
+      "hash": "838825E014ADC99918D0010B094F551FBAB5BD5090CA176284BC55F3A48489E0",
+      "block": 11050332,
+      "gasUsed": "299323",
+      "feeUqor": "33423",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "user_alice",
+      "action": "registerPQCKeyV2",
+      "hash": "E49338710BAA1023CE8DC1FE8C468882FFA438DC8F3E75AF406C3881C48564B8",
+      "block": 11050334,
+      "gasUsed": "299281",
+      "feeUqor": "33429",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "user_bob",
+      "action": "registerPQCKeyV2",
+      "hash": "82ECE41CF8A8509609B227C65276E1E0032027744CE3CA43C228BBAACFECE69D",
+      "block": 11050336,
+      "gasUsed": "299281",
+      "feeUqor": "33429",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "watcher",
+      "action": "registerPQCKeyV2",
+      "hash": "FDC92254B80DA41B949D6E95F852AC2C55A51BA89DCBBDB6E58AB97EE7DF48B0",
+      "block": 11050338,
+      "gasUsed": "299251",
+      "feeUqor": "33418",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "agent",
+      "action": "registerPQCKeyV2",
+      "hash": "C839E81423434C46974433D262B0C3EE66A6F3744EC7305DC08462C2B405860D",
+      "block": 11050341,
+      "gasUsed": "299251",
+      "feeUqor": "33418",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "lender",
+      "action": "registerPQCKeyV2",
+      "hash": "7C6B2DE0B797E97F6F6BF00A43AB4EA9D9AFD84405AFF837B24D9D8D7076377C",
+      "block": 11050343,
+      "gasUsed": "299251",
+      "feeUqor": "33423",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "deployer",
+      "action": "deploymentWindow",
+      "hash": "74BC011FD7B6694B5617532BE3C09AC7771B1D7B29BB67181B7A3A0B9F594BDA",
+      "block": 11050345,
+      "gasUsed": "187330",
+      "feeUqor": "21107",
+      "signature": "hybrid-v2",
+      "targets": [],
+      "maxTxs": 40,
+      "maxQor": 1,
+      "blocks": 3200
+    },
+    {
+      "role": "deployer",
+      "action": "registerKEMKey",
+      "hash": "A7FBD30500447B5DDBBA7B7B77B01D4465D2112EEB6BB2A4C9DD46622AABAC8F",
+      "block": 11050348,
+      "gasUsed": "268298",
+      "feeUqor": "30013",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "coprocessor",
+      "action": "registerKEMKey",
+      "hash": "6721DC52EEDAFA447DB0CAAAAE1B88E232365F961AE63E382C4A0E9F203D34D3",
+      "block": 11050350,
+      "gasUsed": "268193",
+      "feeUqor": "30007",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "node0",
+      "action": "registerKEMKey",
+      "hash": "F3121F287B3C4F0DEB0F823FA6AAC3CA8A4200BC42FFC5857EF2C9278A98C0A4",
+      "block": 11050352,
+      "gasUsed": "268160",
+      "feeUqor": "30003",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "node1",
+      "action": "registerKEMKey",
+      "hash": "E53C2BADC4FCEAEA5004317E28C7624889CC7A1A04ED656FDD1EAF2E6AA8C7AD",
+      "block": 11050355,
+      "gasUsed": "268160",
+      "feeUqor": "30003",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "node2",
+      "action": "registerKEMKey",
+      "hash": "2AA56706D6E7A7E41883E2078B18399D406016598563D295606619530ECC6816",
+      "block": 11050357,
+      "gasUsed": "268229",
+      "feeUqor": "30006",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "user_alice",
+      "action": "registerKEMKey",
+      "hash": "5997AF17F5165A3801DFB8336CC00A3443875491280FD7ACDA1322AF6BC5F3CA",
+      "block": 11050359,
+      "gasUsed": "268193",
+      "feeUqor": "30002",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "user_bob",
+      "action": "registerKEMKey",
+      "hash": "5CDAF4F897C14BAA3883CDB1ACDAD80B1B6F2A5F33DA987DBF1C00F0A4D7C649",
+      "block": 11050361,
+      "gasUsed": "268193",
+      "feeUqor": "30002",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "watcher",
+      "action": "registerKEMKey",
+      "hash": "5B03445C847958CA21ED449D73370C39231FFF7DEE8761481AEF2007324FC54C",
+      "block": 11050364,
+      "gasUsed": "268160",
+      "feeUqor": "29998",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "agent",
+      "action": "registerKEMKey",
+      "hash": "5A7C544F734D2A9A926D4854F66567D5BE04BD18A226C28809EE23E66DDDEC1D",
+      "block": 11050366,
+      "gasUsed": "268160",
+      "feeUqor": "29998",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "lender",
+      "action": "registerKEMKey",
+      "hash": "1FD6DE9B1466142951F17AF5A2B27F17F14C72563B5F3C20AE340B76317A19AD",
+      "block": 11050368,
+      "gasUsed": "268160",
+      "feeUqor": "30003",
+      "signature": "hybrid-v2"
+    },
+    {
+      "role": "deployer",
+      "action": "scenarioFunding",
+      "hash": "A8E7765AFD83A675C7ABEF74600830CC2D654C60F56B40D891BBB2C76AF67985",
+      "block": 11050377,
+      "gasUsed": "209341",
+      "feeUqor": "23531",
+      "signature": "hybrid-v2",
+      "amountsQor": {
+        "user_alice": 12,
+        "coprocessor": 3
+      },
+      "why": "Alice creates the application contracts and wraps 8 QOR in Pay, Mandate and the dispute. The coprocessor pays batch fees and replaces its slashed bond."
+    },
+    {
+      "role": "deployer",
+      "action": "deploymentWindow",
+      "hash": "E297CC03D6920256781CBF98CB840EE03F4681A6C9CE44C4CE7B5A8867FBE7B9",
+      "block": 11050379,
+      "gasUsed": "187330",
+      "feeUqor": "21112",
+      "signature": "hybrid-v2",
+      "targets": [],
+      "maxTxs": 12,
+      "maxQor": 4,
+      "blocks": 3200
+    },
+    {
+      "role": "user_alice",
+      "action": "deploymentWindow",
+      "hash": "0180D6E7D97478B1703C48861A7A6AF039719057F4A9450912E8A3303E45E101",
+      "block": 11050381,
+      "gasUsed": "187330",
+      "feeUqor": "21108",
+      "signature": "hybrid-v2",
+      "targets": [],
+      "maxTxs": 22,
+      "maxQor": 9,
+      "blocks": 3200
     }
   ],
   "fundingVerified": true,
-  "steps": []
+  "steps": [],
+  "keyRegistration": {
+    "verifiedPQCAccounts": 10,
+    "algorithm": "ML-DSA-87",
+    "possessionProven": true,
+    "verifiedKEMAccounts": 10,
+    "kem": "ML-KEM-1024",
+    "verification": "Compared each public key in the native registry with its local role before continuing."
+  }
 }
