@@ -343,5 +343,6 @@
     "witnessKeyHash": "0xcc2a73ea738efe593a2053ba3e786d2cedff3a961160a45f868936dbe3cf540b",
     "status": "Awaiting a separate live peer. The example uses source chain 98001."
   },
-  "closesAt": 11051207
+  "closesAt": 11051207,
+  "sourceCommit": "7776f2400ab530d029a706fd7a9a927c173329ba"
 }
