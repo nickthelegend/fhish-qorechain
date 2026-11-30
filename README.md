@@ -1,8 +1,12 @@
 # Fhish on QoreChain
 
-Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets contracts compute on what’s inside, post-quantum end to end.
+Compute on sealed data. A lender can check an applicant’s eligibility while the financial inputs stay encrypted. Fhish gives Solidity contracts encrypted integers, comparisons and access-controlled results.
 
-Read the [developer docs](https://fhish-qorechain.vercel.app/docs/). Start with the [Quickstart](https://fhish-qorechain.vercel.app/docs/#quickstart), browse the [FHE.sol reference](https://fhish-qorechain.vercel.app/docs/#fhe), or build [Secret Tally](packages/contracts/src/examples/SecretTally.sol). [Run the preview](#run-it).
+[![Fhish showing a settled encrypted credit decision and live network counters from qorechain-diana](docs/shots/featured.jpg)](https://fhish-qorechain.vercel.app/)
+
+The landing reads the deployed score contract and network counters directly from Diana. Switch applications to inspect both public verdicts. [Approval transaction](https://explore.qore.network/tx/0EA8B9F06D3FA35903B8E8B522115141CF360E17C78557D65E5380DF82D4BADF) · [Decline transaction](https://explore.qore.network/tx/91D8372F702FB4EB8DD2FAE41F09AAE5B299D08DBEA8B0FD241B50A07DFAA40D)
+
+[Run the preview](#run-it) · [Developer docs](https://fhish-qorechain.vercel.app/docs/) · [Deploy your first contract](https://fhish-qorechain.vercel.app/docs/#quickstart) · [Solidity API](https://fhish-qorechain.vercel.app/docs/#fhe) · [Example projects](examples)
 
 ## The six Protocol Builders requirements
 
@@ -63,8 +67,6 @@ Select **Testnet** in the explorer. The 22 instances below run on EVM chain 9800
 | SecretTally | [`0xc317d94acfa7de15d1be467edc7e5e76950d43f1`](https://explore.qore.network/address/0xc317d94acfa7de15d1be467edc7e5e76950d43f1) | [11,050,463](https://explore.qore.network/tx/E853CBD89493C7FA0DF9B79B324006FB988C5CAC7D26186600FC49297B0E24D3) |
 
 ## Proof
-
-![Fhish displaying a signed batch from the local devchain](docs/shots/featured.jpg)
 
 [Desktop and mobile captures of every view](docs/shots) · [Three-minute film plan](docs/FILM.md)
 
@@ -162,7 +164,7 @@ Testnet: [docs/DEPLOY.md](docs/DEPLOY.md). MCP: `FHISH_NETWORK=local node packag
 
 - **Fhish core** (MIT, github.com/nickthelegend/kakushi/tree/main/fhe, Oct 2026), pinned at `bb30fb5` in
   `vendor/fhish-core` as a git submodule. This build extends its design and API: Zama-style `FHE.sol`, coprocessor +
-  gateway + KMS, browser WASM encryption, the deep-sea interface, and the Docker layout. Everything in `packages/` is
+  gateway + KMS, browser WASM encryption, the sealed-glass dashboard, and the Docker layout. Everything in `packages/` is
   new work from this fest. The QoreChain build replaces the core's two weak points:
   - **ECDSA signers** become ML-DSA-87, verified on chain.
   - **A single KMS that holds the whole client key** becomes a 2-of-3 split with sealed shares, plus settlement,

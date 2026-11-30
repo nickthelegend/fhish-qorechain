@@ -49,3 +49,5 @@ Use case: product-mockup. Square editorial 3D product render for threshold decry
 </details>
 
 The landing, docs, voting guide and 16:9 cover are fresh browser captures. The older console and proof screenshots retain the transactions from their original local runs. Their previous branded headers have been cropped above the product content.
+
+To refresh the presentation shots, start the built dashboard preview and run `pnpm --filter @fhish/dashboard capture --presentation` under the shared heavy lock. The capture reads Diana, switches between the two applications, checks the docs and source downloads, and captures the landing and guides at both viewport widths. Set `FHISH_PREVIEW_ORIGIN` for a preview on a different port and `FHISH_CHROMIUM` to reuse an installed browser executable.
