@@ -1,3 +1,4 @@
+import { networks as recorded } from "../../../../../docs/proof/consumer-install.json"
 import double from "../../presentation/Double.sol?raw"
 import browser from "../double-in-browser.js?raw"
 
@@ -81,6 +82,6 @@ Before the first read, generate and retain the recipient’s seal keys in the wa
 
 ## Verified on Diana
 
-A fresh package consumer deployed Double at block 11,053,428, encrypted 21 with the Node runtime and recovered 42 from request 34. The run records the computation transaction, the inclusion proof for batch 32 and replies from committee nodes 0, 1 and 2.
+A fresh package consumer deployed Double at block {recorded.diana.deploymentBlock.toLocaleString("en-US")}, encrypted {recorded.diana.input.value} with the Node runtime and recovered {recorded.diana.value} from request {recorded.diana.requestId}. The run records the computation transaction, the inclusion proof for batch {recorded.diana.inclusion.batchId} and replies from committee nodes {recorded.diana.nodes.join(", ")}.
 
 <Files paths={["docs/proof/consumer-install.json"]} />
