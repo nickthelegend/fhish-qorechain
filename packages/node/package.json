@@ -1,0 +1,23 @@
+{
+  "name": "@fhish/node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Fhish off-chain stack: coprocessor, threshold decryption nodes, watchtower, client SDK, deploy and e2e",
+  "bin": {
+    "fhish-watch": "bin/fhish-watch.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "@qorechain/pqc": "0.2.3",
+    "@qorechain/qoreseal": "0.1.0",
+    "viem": "2.37.9"
+  },
+  "devDependencies": {
+    "node-tfhe": "1.8.2"
+  }
+}

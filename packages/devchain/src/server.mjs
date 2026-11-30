@@ -244,6 +244,19 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
       pqcKeys.set(address.toLowerCase(), hexToBytes(pubkey));
       return true;
     },
+    // Mine n empty blocks (like anvil_mine) so a challenge window can pass in a local run.
+    qore_devMine: async ([n]) => {
+      const count = Number(BigInt(n ?? 1));
+      const run = async () => {
+        for (let i = 0; i < count; i++) {
+          const number = head().number + 1n;
+          blocks.push({ number, hash: keccak256(toHex(`fhish-empty-${number}`)), timestamp: head().timestamp + 1n, txs: [] });
+        }
+      };
+      mining = mining.then(run, run);
+      await mining;
+      return q(head().number);
+    },
     qore_devStats: () => ({ blocks: blocks.length, txs: receipts.size, logs: logs.length, pqcVerifyCalls: stats.pqcVerify, pqcVerifyTrue: stats.pqcVerifyTrue, pqcKeys: pqcKeys.size }),
     qore_devAccounts: () => devAccounts,
   };
@@ -273,7 +286,7 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
     res.setHeader("content-type", "application/json");
     res.end(JSON.stringify(out, (_, v) => (typeof v === "bigint" ? toHex(v) : v)));
   });
-  await new Promise((r) => server.listen(port, "127.0.0.1", r));
+  await new Promise((r) => server.listen(port, process.env.FHISH_HOST ?? "127.0.0.1", r));
   return { server, port, chainId, devAccounts, close: () => new Promise((r) => server.close(r)), stats };
 }
 
