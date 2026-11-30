@@ -4,6 +4,8 @@ services:
     image: node:24-alpine
     pull_policy: never
     command: ["node", "/app/gateway.mjs"]
+    environment:
+      FHISH_RELAYER_ENABLED: ${FHISH_RELAYER_ENABLED:-0}
     user: node
     read_only: true
     cap_drop: [ALL]

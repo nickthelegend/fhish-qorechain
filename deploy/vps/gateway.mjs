@@ -124,7 +124,10 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, await live(path, path === "/health" ? network : payment));
     }
     const target = serviceRoute(req.method, path);
-    if (target) return await forward(req, res, target);
+    if (target) {
+      if (process.env.FHISH_RELAYER_ENABLED !== "1") return json(res, 503, { error: unavailable });
+      return await forward(req, res, target);
+    }
     json(res, 404, { error: "Route not found" });
   } catch {
     json(res, 503, { error: "Unable to verify this read against Diana" });
