@@ -66,7 +66,7 @@ try {
   await once(server, "listening");
   const proc = spawn("forge", ["test", "--offline", "--match-path", "test/production/*.t.sol", "-vv"], {
     cwd: path.join(ROOT, "packages/contracts"), stdio: "inherit",
-    env: { FOUNDRY_FUZZ_RUNS: "8", FOUNDRY_INVARIANT_RUNS: "4", FOUNDRY_INVARIANT_DEPTH: "5", ...process.env,
+    env: { FOUNDRY_FUZZ_RUNS: "32", FOUNDRY_INVARIANT_RUNS: "16", FOUNDRY_INVARIANT_DEPTH: "8", ...process.env,
       FOUNDRY_INVARIANT_FAIL_ON_REVERT: "true", FHISH_FFI_SOCKET: socket },
   });
   const [code] = await once(proc, "exit");

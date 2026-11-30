@@ -104,7 +104,21 @@ contract AccountingHandler is Test {
             leaves[i] = st.leaf(from + uint64(i), results[i], ct[i]);
         }
         bytes32 message = st.batchDigest(batches, from, to, ex.accAt(to), Merkle.root(leaves));
-        uint256 id = st.postBatch(to, results, ct, keys[0], _sig(0, message));
+        bytes memory signature = _sig(0, message);
+        if (batches == 0) {
+            bytes memory otherSignature = _sig(1, message);
+            vm.expectRevert(FhishSettlement.BadBatchSignature.selector);
+            st.postBatch(to, results, ct, keys[0], otherSignature);
+            (results[0], results[1]) = (results[1], results[0]);
+            vm.expectRevert(abi.encodeWithSelector(FhishSettlement.NotProducedAt.selector, results[0], from));
+            st.postBatch(to, results, ct, keys[0], signature);
+            (results[0], results[1]) = (results[1], results[0]);
+        }
+        uint256 id = st.postBatch(to, results, ct, keys[0], signature);
+        if (id == 0) {
+            vm.expectRevert(abi.encodeWithSelector(FhishSettlement.EmptyOrUnknownRange.selector, to + 1, to));
+            st.postBatch(to, results, ct, keys[0], signature);
+        }
         assertEq(id, batches++);
         uint256 finalAt = block.number + WINDOW;
         vm.roll(finalAt - 1);
