@@ -1,6 +1,6 @@
 {
   "protocolRevision": "b6c01b69cd627d0f56de089bcdd722a395068bf5",
-  "checkedAt": "2026-11-30T22:55:48.365989+00:00",
+  "checkedAt": "2026-11-30T23:53:13.504418+00:00",
   "foundry": {
     "passed": 46,
     "failed": 0,
@@ -49,7 +49,18 @@
       1440
     ],
     "newGuidesOpened": 10,
-    "guideVerification": "Isolated build of the initial guide integration"
+    "guideVerification": {
+      "reader": "MDX",
+      "searchBySection": true,
+      "copyExample": true,
+      "sourceLinkResponses": 200,
+      "heroImagesDecoded": true,
+      "guideCount": 10,
+      "viewports": [
+        375,
+        1440
+      ]
+    }
   },
   "e2e": {
     "inProcess": "use-cases-local.json",
@@ -146,5 +157,6 @@
       "report": "../../TESTING.md",
       "logSha256": "e14a05cc19bf7cb9f64b8e089ccf520ee1fbca5ddbe118058f535764d72b14df"
     }
-  }
+  },
+  "docsRevision": "1a2ae3b6e1f86cadee53484b9fce9787fb2395c1"
 }
