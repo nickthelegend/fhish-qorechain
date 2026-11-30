@@ -56,7 +56,7 @@ export default function Landing({ index, health, rc, ch, error }) {
         <div className="readouts">{stats.map(([v,title])=><div key={title}><strong>{v ?? "—"}</strong><span>{title}</span></div>)}</div>
         <p>{networkName} · {health ? `${health.nodes.filter(Boolean).length}/3 decryption nodes reachable` : error ? "Setup required" : "Checking decryption nodes…"}</p>
         <details><summary>How can I check a result?</summary><p>Open Verify, select a settled result and run Verify. Compare the Merkle inclusion proof with the settlement contract’s answer. Inspect the committee ruling on the invalid batch in the recorded run.</p><a href={dockerRun}>Open recorded Docker run ↗</a></details>
-        <details><summary>What has run on Diana?</summary><p>The read-only pqcVerify check accepts a valid signature and rejects a changed message. Public deployment awaits 20 test QOR across the ten role accounts. The interactive demo runs on the local devchain.</p></details>
+        <details><summary>What has run on Diana?</summary><p>Diana verified the executor and Secret Tally deployments. The live signature check accepts a valid signature and rejects a changed message. The recorded Docker demonstration uses local chain 98000.</p><a href="/docs/#qorechain">Inspect Diana receipts ↗</a></details>
       </section>
       <footer className="cta"><div className="wrap"><h2>Try an encrypted <em>payment.</em></h2><a className="btn" href="#/pay">Open Pay ↗</a></div><div className="wrap credits">MIT · © 2026 Nivesh Gajengi</div></footer>
     </main>

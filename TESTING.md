@@ -94,6 +94,5 @@ The script checks for horizontal page overflow at 375 and 1440 px and fails on u
 
 ## What is not tested here
 
-- The live testnet deploy. It is BLOCKED until Nick signs in to the faucet and distributes 20 test QOR to the [ten role accounts](docs/DEPLOY.md). The only live-chain check is the read-only
-  `pqcVerify` call above.
+- The screenshots exercise local chain 98000. The separate Diana run records native funding and ML-DSA registrations. Live receipts also confirm the executor and Secret Tally deployments. [Diana evidence](docs/proof/diana-e2e.json)
 - The EVM window flow itself. The devchain has no native lane; the window commands are in docs/DEPLOY.md.
