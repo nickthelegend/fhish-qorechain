@@ -62,7 +62,11 @@
       "runtimeCodeHash": "0x363d612db9562d221409144a6bc043cd103e1dcd7ecf3728793a4d11fd697114",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "DC653F95763B15E3B1ACF3252C9B8FDDDFBCF918342AB83780F707E036C7143B",
-      "explorer": "https://explore.qore.network/tx/DC653F95763B15E3B1ACF3252C9B8FDDDFBCF918342AB83780F707E036C7143B"
+      "explorer": "https://explore.qore.network/tx/DC653F95763B15E3B1ACF3252C9B8FDDDFBCF918342AB83780F707E036C7143B",
+      "creationBytecodeHash": "0x176a308db00f21ad1a568db18e3b4a5ab28addf968f617bbfde11fdedb0f0568",
+      "constructorArguments": [
+        "0xa5554bd7907a596866a21190ac675f8aeae95c233dcd5b784eba2e9a43bca57e"
+      ]
     },
     "FhishCommittee": {
       "contract": "FhishCommittee",
@@ -74,7 +78,16 @@
       "runtimeCodeHash": "0xa61d2b16ffb18e6b979947ff8e274323f895e133e604048071653000822d1b78",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "70060547614A9D3006AC370DAAB053CE4AEFA99F393F5402EB6ECFD3BEDF3915",
-      "explorer": "https://explore.qore.network/tx/70060547614A9D3006AC370DAAB053CE4AEFA99F393F5402EB6ECFD3BEDF3915"
+      "explorer": "https://explore.qore.network/tx/70060547614A9D3006AC370DAAB053CE4AEFA99F393F5402EB6ECFD3BEDF3915",
+      "creationBytecodeHash": "0x50a478dcc69fc6620f7652d04c2aad069d79d7c1907ab181652219a97c25d363",
+      "constructorArguments": [
+        [
+          "0xa38f78d1e02cd5d2a3df6dc9bfb1389f1a1fd696e45d7098c7f17e8f3ae076fb",
+          "0x8a2d3e28bbb6bc9067540a1867b599530bc114720a237237776c31a6e485334e",
+          "0x23c86fbbecc1be396eba300340a7a7e68adf88d2700a2e295b414868a8f84083"
+        ],
+        2
+      ]
     },
     "FhishSettlement": {
       "contract": "FhishSettlement",
@@ -86,7 +99,15 @@
       "runtimeCodeHash": "0x4813fd843dcd5c38603fc9838d7aed46ab508d15fc2ebfb6f6c93edafad852c6",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "56487128FAC0FF3DE368346F7A37C7754FD0C00A92F34BF89CD174D152D61D35",
-      "explorer": "https://explore.qore.network/tx/56487128FAC0FF3DE368346F7A37C7754FD0C00A92F34BF89CD174D152D61D35"
+      "explorer": "https://explore.qore.network/tx/56487128FAC0FF3DE368346F7A37C7754FD0C00A92F34BF89CD174D152D61D35",
+      "creationBytecodeHash": "0xce027720fd16b84de5192fd3a73fbe5ed2e8c594e064a3615be1dc9a3ac5c37a",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x9E14CE235494F7c313265Bc889d5F3719F4455B8",
+        "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+        "60",
+        "500000000000000000"
+      ]
     },
     "SealKeyRegistry": {
       "contract": "SealKeyRegistry",
@@ -98,7 +119,11 @@
       "runtimeCodeHash": "0x86cf41b9e2eec582e42074f4ed02a70e7d29e92fc8a666de7281865d7236af75",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "758F884F9CB522E68F9872ED77AE3854045FA953B7CECEB6912412BB356A8EA3",
-      "explorer": "https://explore.qore.network/tx/758F884F9CB522E68F9872ED77AE3854045FA953B7CECEB6912412BB356A8EA3"
+      "explorer": "https://explore.qore.network/tx/758F884F9CB522E68F9872ED77AE3854045FA953B7CECEB6912412BB356A8EA3",
+      "creationBytecodeHash": "0x92094e96aeba8c7f248e3afc1aaaf39f0edc941a11fb9add8ce2b672166d3603",
+      "constructorArguments": [
+        true
+      ]
     },
     "FhishDecryptionOracle": {
       "contract": "FhishDecryptionOracle",
@@ -110,7 +135,14 @@
       "runtimeCodeHash": "0xcc6dffbd7dd2204fc8fdff75631bc679bf55d0f1197c4c3f2a094fa7df504bd3",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "7770F204A66617F0A212040E918B817679087CD46774FF893C5285BC0F22D73A",
-      "explorer": "https://explore.qore.network/tx/7770F204A66617F0A212040E918B817679087CD46774FF893C5285BC0F22D73A"
+      "explorer": "https://explore.qore.network/tx/7770F204A66617F0A212040E918B817679087CD46774FF893C5285BC0F22D73A",
+      "creationBytecodeHash": "0x4cd0c0f704c352939c40649562f3c16a5e88796a569db26d50f3a7989971e2a9",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0xC0f79c4479Cc3926334D4a836080E1DAADe2f1aA",
+        "0x9E14CE235494F7c313265Bc889d5F3719F4455B8",
+        "0xF158E1dAE24BC4102E168C3c460D86b3db00790B"
+      ]
     },
     "ConfidentialQOR": {
       "contract": "ConfidentialQOR",
@@ -122,7 +154,12 @@
       "runtimeCodeHash": "0x84a3ea08ced39ce856c89a15524a8003a82dd316e288ac20ac8d9d87c55df3b9",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "9C82F0D3798292A41E3CC6D2DA7EBFF9A7753593C8CF2242E6DABAA8D20A5AB0",
-      "explorer": "https://explore.qore.network/tx/9C82F0D3798292A41E3CC6D2DA7EBFF9A7753593C8CF2242E6DABAA8D20A5AB0"
+      "explorer": "https://explore.qore.network/tx/9C82F0D3798292A41E3CC6D2DA7EBFF9A7753593C8CF2242E6DABAA8D20A5AB0",
+      "creationBytecodeHash": "0x0bef2f28a8470c26b184445dc80bf208be8e74313a31e459451934baffbbe75e",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5"
+      ]
     },
     "SpendMandate": {
       "contract": "SpendMandate",
@@ -134,7 +171,15 @@
       "runtimeCodeHash": "0x66a4939f8af0d7e253e5e8443750063f12da7bb408854a0cc176413b34343153",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "A5FCC41BBD82C775BA5548136776D15087F60A31F88905474462934324FF6D31",
-      "explorer": "https://explore.qore.network/tx/A5FCC41BBD82C775BA5548136776D15087F60A31F88905474462934324FF6D31"
+      "explorer": "https://explore.qore.network/tx/A5FCC41BBD82C775BA5548136776D15087F60A31F88905474462934324FF6D31",
+      "creationBytecodeHash": "0xd7b9e94f78ecec2513beb2bc650e429e1bf105d0223786772356da1278e94a63",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        "0x1E5E59AB07BB5F03E453e68A25D6B9aAa36fb6c6",
+        "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+        "0xd659ea3ba310863A23c97B36F5A6a930658a687D"
+      ]
     },
     "EncryptedScore": {
       "contract": "EncryptedScore",
@@ -146,7 +191,20 @@
       "runtimeCodeHash": "0x2ee90813310ae91b27c91247605f698b2b5443da4a1dc0153990ba7c79fe98b8",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "nativeHash": "F1AF7E80BC0DCA9B45C1F6F125A6FD6CE4F3BC409B185D90873B34B27D8DBCAF",
-      "explorer": "https://explore.qore.network/tx/F1AF7E80BC0DCA9B45C1F6F125A6FD6CE4F3BC409B185D90873B34B27D8DBCAF"
+      "explorer": "https://explore.qore.network/tx/F1AF7E80BC0DCA9B45C1F6F125A6FD6CE4F3BC409B185D90873B34B27D8DBCAF",
+      "creationBytecodeHash": "0x8639d629ef013ce90b6138d6de45011451297f7d509f985a1a6815f4c6f5a5dc",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        "0x12A6B47B492998Ac3A1656F8c2E7da53528821E2",
+        [
+          "3",
+          "2",
+          "5"
+        ],
+        "100",
+        "700"
+      ]
     },
     "Cash": {
       "contract": "FhishToken",
@@ -158,7 +216,18 @@
       "runtimeCodeHash": "0xf9cf16bbaf2705f649929e7cb17d14ebd51de12f8865a56df7c9ba133541a749",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "A4CC7DD7ADC1C6EA49547AF2C76DE0E2263E593C7FD546B832B839DC7D7546B2",
-      "explorer": "https://explore.qore.network/tx/A4CC7DD7ADC1C6EA49547AF2C76DE0E2263E593C7FD546B832B839DC7D7546B2"
+      "explorer": "https://explore.qore.network/tx/A4CC7DD7ADC1C6EA49547AF2C76DE0E2263E593C7FD546B832B839DC7D7546B2",
+      "creationBytecodeHash": "0xc80c84c87f75c949b47ea823ded9ad0109b468429d6690fa0691c577ccd3fe84",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        0,
+        "0x0000000000000000000000000000000000000000",
+        "1",
+        6,
+        "Cash",
+        "Cash"
+      ]
     },
     "Goods": {
       "contract": "FhishToken",
@@ -170,7 +239,18 @@
       "runtimeCodeHash": "0xf9cf16bbaf2705f649929e7cb17d14ebd51de12f8865a56df7c9ba133541a749",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "C8096E587C72017535F45831FC9C4715775AC62F0340AE3B15C3B30D08BAECCE",
-      "explorer": "https://explore.qore.network/tx/C8096E587C72017535F45831FC9C4715775AC62F0340AE3B15C3B30D08BAECCE"
+      "explorer": "https://explore.qore.network/tx/C8096E587C72017535F45831FC9C4715775AC62F0340AE3B15C3B30D08BAECCE",
+      "creationBytecodeHash": "0xc80c84c87f75c949b47ea823ded9ad0109b468429d6690fa0691c577ccd3fe84",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        0,
+        "0x0000000000000000000000000000000000000000",
+        "1",
+        6,
+        "Goods",
+        "Goods"
+      ]
     },
     "Native": {
       "contract": "FhishToken",
@@ -182,7 +262,18 @@
       "runtimeCodeHash": "0x6dfa3980f9841e91ac47ee39d54b4d0a6768d2b2bd5f2bbb113fe3c8836a0421",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "C702862FE9FC38459273EBDC1ED0E46E9FD261C1E43265BEBF3104EC77DBF257",
-      "explorer": "https://explore.qore.network/tx/C702862FE9FC38459273EBDC1ED0E46E9FD261C1E43265BEBF3104EC77DBF257"
+      "explorer": "https://explore.qore.network/tx/C702862FE9FC38459273EBDC1ED0E46E9FD261C1E43265BEBF3104EC77DBF257",
+      "creationBytecodeHash": "0xc80c84c87f75c949b47ea823ded9ad0109b468429d6690fa0691c577ccd3fe84",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        2,
+        "0x0000000000000000000000000000000000000000",
+        "1000000000000",
+        6,
+        "Native",
+        "Native"
+      ]
     },
     "PrivatePayroll": {
       "contract": "PrivatePayroll",
@@ -194,7 +285,11 @@
       "runtimeCodeHash": "0x827b7cbc6815d9d083b21917b1a89e2a51d7a956775f15519047b90b47132207",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "264D793382BBC31DE5EB9A9D4BF81BB797E79ED7C75C4FCD857C5B1A0228B4D1",
-      "explorer": "https://explore.qore.network/tx/264D793382BBC31DE5EB9A9D4BF81BB797E79ED7C75C4FCD857C5B1A0228B4D1"
+      "explorer": "https://explore.qore.network/tx/264D793382BBC31DE5EB9A9D4BF81BB797E79ED7C75C4FCD857C5B1A0228B4D1",
+      "creationBytecodeHash": "0x81180464c556b8ffc60a420b2821103ac08c6076e39fbdf480dd43b5d1e08bea",
+      "constructorArguments": [
+        "0x4328d6ef2306F838849685035FAcb97461c76C28"
+      ]
     },
     "ConfidentialOTC": {
       "contract": "ConfidentialOTC",
@@ -206,7 +301,12 @@
       "runtimeCodeHash": "0x0cddf128c26baefbb35ea26ed4bd04278c8907e4247c2cc6714ffc7c41553073",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "BC52B46139A85C578477327E0A67F8A86BF680EF041ECECE152ACCA2FC29B918",
-      "explorer": "https://explore.qore.network/tx/BC52B46139A85C578477327E0A67F8A86BF680EF041ECECE152ACCA2FC29B918"
+      "explorer": "https://explore.qore.network/tx/BC52B46139A85C578477327E0A67F8A86BF680EF041ECECE152ACCA2FC29B918",
+      "creationBytecodeHash": "0x48cdfb905c1c6ea8339c8815953baf627fa56f607a1d139790cb0d13936d08e0",
+      "constructorArguments": [
+        "0x4328d6ef2306F838849685035FAcb97461c76C28",
+        "0x4b87F9fF67bcE2f47C30298006B8cfaf95838E96"
+      ]
     },
     "PrivateLending": {
       "contract": "PrivateLending",
@@ -218,7 +318,13 @@
       "runtimeCodeHash": "0x46f9a0eece4b84ad1258e1a7bd8d7711999dbe2aecb50cc40676af4ae835bf6b",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "2EBD08D7D7ECBD3A1B42BC58AC365039F6C019E9EC29766D61068B0D82D3DB37",
-      "explorer": "https://explore.qore.network/tx/2EBD08D7D7ECBD3A1B42BC58AC365039F6C019E9EC29766D61068B0D82D3DB37"
+      "explorer": "https://explore.qore.network/tx/2EBD08D7D7ECBD3A1B42BC58AC365039F6C019E9EC29766D61068B0D82D3DB37",
+      "creationBytecodeHash": "0x1ff33e17f0236a4c4e5013f17e0dc8bf6d4458f329690d1542ddaea77ddbe540",
+      "constructorArguments": [
+        "0x4b87F9fF67bcE2f47C30298006B8cfaf95838E96",
+        "0x4328d6ef2306F838849685035FAcb97461c76C28",
+        2
+      ]
     },
     "SalaryBandScore": {
       "contract": "SalaryBandScore",
@@ -230,7 +336,22 @@
       "runtimeCodeHash": "0xf78867ef59aec13c9f5901f95d07545a34e72e1d8b5ccacf46e22e1eaa822561",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "892E49EB2ED703022AF40D3F5A15593C57A84900560269EA334441BA4D2412B7",
-      "explorer": "https://explore.qore.network/tx/892E49EB2ED703022AF40D3F5A15593C57A84900560269EA334441BA4D2412B7"
+      "explorer": "https://explore.qore.network/tx/892E49EB2ED703022AF40D3F5A15593C57A84900560269EA334441BA4D2412B7",
+      "creationBytecodeHash": "0xe0b3a899f89cac9854737e5eabbcb73e6b61c50463c59b108eec8bae6eb9391c",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+        [
+          "3",
+          "2",
+          "5"
+        ],
+        "100",
+        "700",
+        "40",
+        "60"
+      ]
     },
     "PrivateAirdrop": {
       "contract": "PrivateAirdrop",
@@ -242,7 +363,11 @@
       "runtimeCodeHash": "0x3f4ba36d6713a741fce1cec262924dc79abf6afe07e704ad094f45007ba94af0",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "42C2A117590F35DF056494EC81D251CFE5CBADDDEF3428F1748CEACD7B3C3363",
-      "explorer": "https://explore.qore.network/tx/42C2A117590F35DF056494EC81D251CFE5CBADDDEF3428F1748CEACD7B3C3363"
+      "explorer": "https://explore.qore.network/tx/42C2A117590F35DF056494EC81D251CFE5CBADDDEF3428F1748CEACD7B3C3363",
+      "creationBytecodeHash": "0x2885fe5dc91cd8e40dcb0cee5e4a6b0e01c49ea6f671f40962b51296476bc6a3",
+      "constructorArguments": [
+        "0x4328d6ef2306F838849685035FAcb97461c76C28"
+      ]
     },
     "MultiLimitMandate": {
       "contract": "MultiLimitMandate",
@@ -254,7 +379,12 @@
       "runtimeCodeHash": "0x65aecbc1798ec3800803a705a9760116e500c5620cbff96488beb2459bdd704d",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "B05872431ADD4C78A81F0711B97A5BA4F2DB19FB02C73F1939D23D7C799F317E",
-      "explorer": "https://explore.qore.network/tx/B05872431ADD4C78A81F0711B97A5BA4F2DB19FB02C73F1939D23D7C799F317E"
+      "explorer": "https://explore.qore.network/tx/B05872431ADD4C78A81F0711B97A5BA4F2DB19FB02C73F1939D23D7C799F317E",
+      "creationBytecodeHash": "0x23de4eaa2bf16e641cdc93f61f855f84f44d32e06ffcf89c5f9ee83e97f343f9",
+      "constructorArguments": [
+        "0x4328d6ef2306F838849685035FAcb97461c76C28",
+        "0xd659ea3ba310863A23c97B36F5A6a930658a687D"
+      ]
     },
     "BridgeEscrow": {
       "contract": "BridgeEscrow",
@@ -266,7 +396,12 @@
       "runtimeCodeHash": "0x0052fa8fb5e6b02f9faa76da002f80173f40e8cfc8d756a3b18697ca82dc32e9",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111",
-      "explorer": "https://explore.qore.network/tx/AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111"
+      "explorer": "https://explore.qore.network/tx/AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111",
+      "creationBytecodeHash": "0x878cf963b950ebb06c43127cb3bcfa6328c25fd6ddd665512491a0975a6912ad",
+      "constructorArguments": [
+        "98001",
+        "0xcc2a73ea738efe593a2053ba3e786d2cedff3a961160a45f868936dbe3cf540b"
+      ]
     },
     "BridgedQOR": {
       "contract": "BridgedQOR",
@@ -278,7 +413,12 @@
       "runtimeCodeHash": "0xaf0ca4e927ebd7924551cfd4e532f26ac38da4afa50b8e377f52e413acda9a30",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F",
-      "explorer": "https://explore.qore.network/tx/0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F"
+      "explorer": "https://explore.qore.network/tx/0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F",
+      "creationBytecodeHash": "0x2e07a4d57640713d61823d351613b68624e77020ac9184e07c43bfbf8922d2df",
+      "constructorArguments": [
+        "98001",
+        "0xcc2a73ea738efe593a2053ba3e786d2cedff3a961160a45f868936dbe3cf540b"
+      ]
     },
     "BridgeWrapper": {
       "contract": "FhishToken",
@@ -290,7 +430,18 @@
       "runtimeCodeHash": "0xa12bdc98d3426f854cecb5ece795c8a04d4d327f67eb2c575adce095efdfaba8",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "DA88C340E915CE5AEF47C2FAA1CB5853E12F260F4759F496DDE118E53E667EC2",
-      "explorer": "https://explore.qore.network/tx/DA88C340E915CE5AEF47C2FAA1CB5853E12F260F4759F496DDE118E53E667EC2"
+      "explorer": "https://explore.qore.network/tx/DA88C340E915CE5AEF47C2FAA1CB5853E12F260F4759F496DDE118E53E667EC2",
+      "creationBytecodeHash": "0xc80c84c87f75c949b47ea823ded9ad0109b468429d6690fa0691c577ccd3fe84",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        1,
+        "0x10837dfd3151B25235C249f87E1cCEfDB9F66877",
+        "1",
+        6,
+        "BridgeWrapper",
+        "BridgeWrapper"
+      ]
     },
     "SealedAuction": {
       "contract": "SealedAuction",
@@ -302,7 +453,14 @@
       "runtimeCodeHash": "0x96e0be4b442c425c5eaba66defc93502509112848c839f547f6f58d72de71596",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "A15491E9BE46E5E98D0CB84B9E8F13D0AAEC195076F5C18F1B5007D2D4EFFF18",
-      "explorer": "https://explore.qore.network/tx/A15491E9BE46E5E98D0CB84B9E8F13D0AAEC195076F5C18F1B5007D2D4EFFF18"
+      "explorer": "https://explore.qore.network/tx/A15491E9BE46E5E98D0CB84B9E8F13D0AAEC195076F5C18F1B5007D2D4EFFF18",
+      "creationBytecodeHash": "0x845f65117e726bb86f4496c3c518b550463d50c04dca72d8f71047e4855602f2",
+      "constructorArguments": [
+        "0x4328d6ef2306F838849685035FAcb97461c76C28",
+        "0x4b87F9fF67bcE2f47C30298006B8cfaf95838E96",
+        "40",
+        "11051207"
+      ]
     },
     "SecretTally": {
       "contract": "SecretTally",
@@ -314,7 +472,13 @@
       "runtimeCodeHash": "0xa224a50e05f49589308878d73ec2bfee5ec703e9df77aa54ca73e3005ce00bbe",
       "sender": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
       "nativeHash": "E853CBD89493C7FA0DF9B79B324006FB988C5CAC7D26186600FC49297B0E24D3",
-      "explorer": "https://explore.qore.network/tx/E853CBD89493C7FA0DF9B79B324006FB988C5CAC7D26186600FC49297B0E24D3"
+      "explorer": "https://explore.qore.network/tx/E853CBD89493C7FA0DF9B79B324006FB988C5CAC7D26186600FC49297B0E24D3",
+      "creationBytecodeHash": "0x11434b528db87f0286798105e7bf8d67bb3f289d18f54367616d0bcb11c86f90",
+      "constructorArguments": [
+        "0x837f8277C539211AB45316381C61dC2F372A4B76",
+        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5",
+        "11051207"
+      ]
     },
     "bindConverter": {
       "hash": "0xbe15308b8769629e5ba1fe61378d82d028f64b07e93ab901710193a433afc132",
@@ -344,5 +508,6 @@
     "status": "Awaiting a separate live peer. The example uses source chain 98001."
   },
   "closesAt": 11051207,
-  "sourceCommit": "7776f2400ab530d029a706fd7a9a927c173329ba"
+  "sourceCommit": "7776f2400ab530d029a706fd7a9a927c173329ba",
+  "bytecodeVerification": "For every creation receipt, the signed input matches the compiled creation bytecode plus the ABI-encoded constructor arguments. The runtime at the creation block matches the compiler output after masking only the compiler-declared immutable slots. runtimeCodeHash covers all bytes including immutable values."
 }
