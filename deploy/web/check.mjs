@@ -1,0 +1,50 @@
+// Runs against the public deployment using the dashboard's installed Playwright and system Chrome.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+const require = createRequire(new URL("../../packages/dashboard/package.json", import.meta.url));
+const { chromium } = require("playwright");
+const origin = "https://fhish-qorechain.vercel.app";
+const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const browser = await chromium.launch({ executablePath: process.env.FHISH_CHROMIUM || (fs.existsSync(chrome) ? chrome : undefined), headless: true });
+try {
+  for (const width of [375, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    page.setDefaultTimeout(45000);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(origin + "/payment/", { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Check receipts on Diana" }).click();
+    await page.getByRole("status").filter({ hasText: "Receipts verified on Diana" }).waitFor();
+    assert.equal(await page.locator("#amount").innerText(), "1 QOR");
+    assert.equal(await page.locator("#signers").innerText(), "Node 0 and Node 1");
+    assert.equal(await page.locator("#seq").innerText(), "26");
+    assert.match(await page.locator("#digest").innerText(), /^0x[0-9a-f]{64}$/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log(width, await page.getByRole("status").innerText());
+    await page.goto(origin, { waitUntil: "domcontentloaded" });
+    const verdict = page.getByRole("region", { name: "Live encrypted credit decision" }).getByRole("status");
+    await verdict.filter({hasText: /Approved|Declined/}).waitFor();
+    const first = await verdict.innerText();
+    await page.getByRole("button", {name: "Inspect next application"}).click();
+    await verdict.filter({hasText: first === "Approved" ? "Declined" : "Approved"}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(origin + "/docs/#quickstart", { waitUntil: "domcontentloaded" });
+    await page.locator("h1").first().waitFor();
+    assert.doesNotMatch(await page.locator("h1").first().innerText(), /not found/i);
+    console.log(width, "Docs:", await page.locator("h1").first().innerText());
+    if (width === 1440) {
+      await page.goto(origin + "/#/verify", { waitUntil: "domcontentloaded" });
+      const options = page.locator("#batch-result optgroup option");
+      await options.first().waitFor({ state: "attached" });
+      await page.locator("#batch-result").selectOption(await options.first().getAttribute("value"));
+      await page.getByRole("button", { name: "Verify", exact: true }).click();
+      await page.getByText(/settlement\.verifyResult → true/).waitFor();
+      console.log("Live contract inclusion proof passed");
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
