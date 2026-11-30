@@ -11,7 +11,7 @@ type externalEuint64 is bytes32;
 type externalEbool is bytes32;
 
 /// Solidity API for encrypted computation, shaped after Zama's fhevm `FHE` library so fhevm-style contracts port
-/// with few changes: `FHE.add`, `FHE.sub`, `FHE.le`, `FHE.select`, `FHE.max`, `FHE.eq`, `FHE.asEuint64`,
+/// with few changes: `FHE.add`, `FHE.sub`, `FHE.mul` (by a public scalar), `FHE.le`, `FHE.select`, `FHE.max`, `FHE.eq`, `FHE.asEuint64`,
 /// `FHE.fromExternal`, `FHE.allow`, `FHE.allowThis`, `FHE.isAllowed`, `FHE.makePubliclyDecryptable`.
 ///
 /// A contract points the library at an executor once (`FhishApp`'s constructor does it). The executor address is
@@ -75,6 +75,11 @@ library FHE {
 
     function max(euint64 a, euint64 b) internal returns (euint64) {
         return euint64.wrap(executor().max(euint64.unwrap(a), euint64.unwrap(b)));
+    }
+
+    /// a * k for a public scalar k (wrapping).
+    function mul(euint64 a, uint64 k) internal returns (euint64) {
+        return euint64.wrap(executor().mulScalar(euint64.unwrap(a), k));
     }
 
     function select(ebool cond, euint64 ifTrue, euint64 ifFalse) internal returns (euint64) {

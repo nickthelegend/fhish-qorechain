@@ -68,15 +68,24 @@ contract ConfidentialQOR is FhishApp {
     }
 
     function confidentialTransfer(address to, externalEuint64 encryptedAmount, bytes calldata inputProof) external {
-        euint64 amount = FHE.fromExternal(encryptedAmount, inputProof);
-        euint64 fromBal = _balance(msg.sender);
+        _transfer(msg.sender, to, FHE.fromExternal(encryptedAmount, inputProof));
+    }
+
+    /// Move an encrypted amount the caller already holds as a handle (for contracts such as SpendMandate). The caller
+    /// must allow this token on the handle first; the same `select(amount <= balance, amount, 0)` rule applies.
+    function confidentialTransferHandle(address to, bytes32 amount) external {
+        _transfer(msg.sender, to, euint64.wrap(amount));
+    }
+
+    function _transfer(address from, address to, euint64 amount) internal {
+        euint64 fromBal = _balance(from);
         ebool ok = FHE.le(amount, fromBal);
         euint64 moved = FHE.select(ok, amount, FHE.asEuint64(0));
         euint64 newFrom = FHE.sub(fromBal, moved);
         euint64 newTo = FHE.add(_balance(to), moved);
-        _store(msg.sender, newFrom);
+        _store(from, newFrom);
         _store(to, newTo);
-        emit ConfidentialTransfer(msg.sender, to, euint64.unwrap(newFrom), euint64.unwrap(newTo));
+        emit ConfidentialTransfer(from, to, euint64.unwrap(newFrom), euint64.unwrap(newTo));
     }
 
     function unwrap(uint64 units) external returns (uint256 requestId) {

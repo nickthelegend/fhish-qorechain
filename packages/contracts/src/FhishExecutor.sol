@@ -21,7 +21,8 @@ contract FhishExecutor {
         Max,
         Eq,
         Trivial,
-        Input
+        Input,
+        MulScalar
     }
 
     uint8 public constant T_BOOL = 0;
@@ -123,6 +124,12 @@ contract FhishExecutor {
         _need(a, T_UINT64);
         _need(b, T_UINT64);
         return _record(Op.Max, a, b, 0, T_UINT64);
+    }
+
+    /// a * k for a public scalar k (wrapping, mod 2^64): enough for quantized linear models.
+    function mulScalar(bytes32 a, uint64 k) external returns (bytes32) {
+        _need(a, T_UINT64);
+        return _record(Op.MulScalar, a, bytes32(uint256(k)), 0, T_UINT64);
     }
 
     /// cond ? ifTrue : ifFalse
