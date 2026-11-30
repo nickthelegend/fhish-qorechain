@@ -47,3 +47,5 @@ Use case: logo-brand. A single abstract isometric geometric sealed-cube brand ma
 Use case: product-mockup. Square editorial 3D product render for threshold decryption. Exactly THREE separate wedge-like pieces of a single shattered optical obsidian key float across a diagonal with wide empty gaps between the pieces: first the circular key bow shard, then a middle shaft shard, then the toothed tip shard. Dramatically fractured luminous pale-mint glass fracture faces and glossy smoked-black glass outer faces, satin silver bevel edging. The three shards have different rotations yet read as one key in an exploded diagram. Oversized clear silhouette on genuinely transparent background, no floor, no lettering, no shadow or particles. Entire three-piece group within frame with generous padding.
 
 </details>
+
+The landing, docs, voting guide and 16:9 cover are fresh browser captures. The older console and proof screenshots retain the transactions from their original local runs. Their previous branded headers have been cropped above the product content.
