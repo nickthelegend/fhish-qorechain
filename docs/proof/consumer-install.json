@@ -542,5 +542,40 @@
       }
     },
     "failures": []
+  },
+  "browserEndToEnd": {
+    "browser": "158.0.8127.37",
+    "chainId": 98000,
+    "contract": "0x8a791620dd6260079bf849dc5567adc3f2fdc318",
+    "deployment": "0x47d30088ee6ba635756039a8e2014155d8a5d4227cecb887cf42a1511a2206c1",
+    "sealRegistration": "0x0467f8cf7511800268ff127032055232184d8bb3b4ee43f8b4ed49f069afb594",
+    "recipientKeyGeneratedInBrowser": true,
+    "value": "42",
+    "requestId": "1",
+    "nodes": [
+      0,
+      1,
+      2
+    ],
+    "handle": "0x75a39fcbb47daf380c7c4f2d2e6aa3a63d12d5cb9c7028199664eda59d030501",
+    "compute": "0x769f0fb9081380b2b5ce5854f4c9d9b678664ed715a8a311193844a372e0222d",
+    "decrypt": "0x87a08d9964f9caffdcb771897a2247e42f87ac249e2269b37da692157ee27710",
+    "finalDigest": "0xd0253fe4c8b6302430611951e54271abb58bcb2812247acbe905ffc465d4358a",
+    "envelopes": [
+      {
+        "node": 0,
+        "envelopeHash": "0x0f0ba3665aba2d5d366754f4851701aea9cb09eb1a7fd9352757a841bd8dcaf1"
+      },
+      {
+        "node": 1,
+        "envelopeHash": "0x2b0296ea4262244c0b05e7e29bb0914126fa3c307e3b027a6ffe2d0bb9512cb0"
+      },
+      {
+        "node": 2,
+        "envelopeHash": "0x0a851c5625b23f785646e17cd552c70f4d9aaefdc0d7c8d3e9b2dac0c8eb616b"
+      }
+    ],
+    "inputBytes": 16883,
+    "verifiedInput": true
   }
 }

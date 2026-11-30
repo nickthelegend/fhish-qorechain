@@ -179,13 +179,15 @@ The three 0.1.0 archives contain 58 files. A clean npm install outside the check
 | Check | Observed result |
 | --- | --- |
 | Contract import | Foundry and Hardhat 2.23.0 each compiled the five Solidity files for the generated Double contract with solc 0.8.28. |
-| Browser starter | Vite 7.1.12 produced the browser and WASM bundles. Chromium 158 checked the setup-required state at 375 px and 1440 px and encrypted a uint64 in a cross-origin-isolated page. |
+| Browser starter | Vite 7.1.12 produced the browser and WASM bundles. Chromium 158 checked the setup-required state at 375 px and 1440 px. A second run generated a QoreSeal recipient key in the page, encrypted 21, verified its attestation, submitted compute and decrypt through an EIP-1193 wallet adapter, and unsealed 42 from three signed replies in the browser. |
 | Devchain 98000 | The browser encrypted 21. The deployed consumer computed an encrypted double, verified final Merkle inclusion, and opened 42 with three authenticated QoreSeal envelopes for request 1. |
 | Diana 9800 | The npm consumer encrypted 21 with Node TFHE WASM and opened 42 with three authenticated envelopes for request 37. The transcript includes the successful deployment, compute, batch and decryption-request receipts. |
 | Standalone examples | `scripts/examples-all.sh` passed all 11 Foundry tests and all 11 encrypted application scripts on a fresh devchain. The scripts confirmed 71 successful application deployments and writes. The transcript records the individual transaction hashes and checked values. |
-| Diana applications | Three standalone scripts passed. Credit score opened 23 and approved the applicant. Salary band accepted 60 and rejected 39. Encrypted voting published one yes vote. |
+| Diana applications | Three standalone scripts passed. Credit score opened 23 and approved the applicant. Salary band accepted 60 and rejected 39. Encrypted voting published one yes vote. All four final-archive verdicts were rechecked against the deployed oracle (request IDs 13–16). |
 | Native payout | Two Rust integration tests passed, covering exact funding, bank balance rollback, caller authorization and one-time recipient payment. wasmvm 2.3.5 accepted the checked 167,306-byte Wasm module. |
 | EVM approval gate | Two Foundry tests passed. On Diana the gate crossed 0x0901 and wrote Native receipt 84 at EVM block 11,054,883. The gate’s runtime and oracle receipt hashes are recorded. |
+
+The Diana writes used the public EVM RPC with the existing matching coprocessor and three committee nodes running on loopback. The outside consumer supplied the service endpoints explicitly.
 
 The release regression run passed **46 Foundry contract tests**, **7 Rust engine tests**, **3 Node service tests**, **4 devchain tests** (including the live Diana signature probe) and **1 MCP test**. The production runner separately passed **4 Foundry tests** and **12 Node tests**. Both production counts exclude the baseline suites. All of these runs reported zero failures.
 
