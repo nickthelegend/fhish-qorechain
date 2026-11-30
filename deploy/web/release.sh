@@ -15,6 +15,11 @@ for optional in cross-vm docs/whitepaper; do
   if git cat-file -e "$revision:$optional" 2>/dev/null; then inputs+=("$optional"); fi
 done
 git archive "$revision" -- "${inputs[@]}" | tar -xf - -C "$src"
+# Contain the decorative vault when publishing dashboard revisions that let it bleed past the viewport.
+landing_css="$src/packages/dashboard/src/presentation/site.css"
+if ! grep -Eq '\.v-site[[:space:]]*\{[^}]*overflow-x:[[:space:]]*clip' "$landing_css"; then
+  echo '.v-site { overflow-x: clip; }' >> "$landing_css"
+fi
 ln -s "$repo/node_modules" "$src/node_modules"
 ln -s "$repo/packages/dashboard/node_modules" "$src/packages/dashboard/node_modules"
 ln -s "$repo/packages/node/node_modules" "$src/packages/node/node_modules"
