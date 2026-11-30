@@ -7,6 +7,11 @@ const { chromium } = require("playwright");
 const origin = "https://fhish-qorechain.vercel.app";
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browser = await chromium.launch({ executablePath: process.env.FHISH_CHROMIUM || (fs.existsSync(chrome) ? chrome : undefined), headless: true });
+const overflow = [];
+async function checkWidth(page) {
+  const bounds = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
+  if (bounds.content > bounds.viewport) overflow.push({ page: page.url(), ...bounds });
+}
 try {
   for (const width of [375, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
@@ -30,7 +35,7 @@ try {
     assert.match(await page.locator("#replay").innerText(), /Signed input accepted at block/);
     assert.equal(await page.locator("#seq").innerText(), "26");
     assert.match(await page.locator("#digest").innerText(), /^0x[0-9a-f]{64}$/);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await checkWidth(page);
     console.log(width, await page.getByRole("status").innerText());
     await page.goto(origin, { waitUntil: "domcontentloaded" });
     const verdict = page.getByRole("region", { name: "Live encrypted credit decision" }).getByRole("status");
@@ -38,10 +43,11 @@ try {
     const first = await verdict.innerText();
     await page.getByRole("button", {name: "Inspect next application"}).click();
     await verdict.filter({hasText: first === "Approved" ? "Declined" : "Approved"}).waitFor();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await checkWidth(page);
     await page.goto(origin + "/docs/#quickstart", { waitUntil: "domcontentloaded" });
     await page.locator("h1").first().waitFor();
     assert.equal(await page.locator("h1").first().innerText(), "Quickstart");
+    await checkWidth(page);
     console.log(width, "Docs:", await page.locator("h1").first().innerText());
     if (width === 1440) {
       await page.goto(origin + "/#/verify", { waitUntil: "domcontentloaded" });
@@ -63,6 +69,7 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
+  assert.deepEqual(overflow, [], "Hosted pages must fit the viewport");
 } finally {
   await browser.close();
 }
