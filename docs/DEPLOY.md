@@ -3,7 +3,7 @@
 ## Local (no money, one command)
 
 ```bash
-scripts/docker-up.sh
+FHISH_ENABLE_DRILL=1 scripts/docker-up.sh
 ```
 
 This builds the relayer image (the tfhe-rs engine and the Node services), starts a local EVM devchain that carries

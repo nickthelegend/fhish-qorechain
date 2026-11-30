@@ -1,38 +1,39 @@
 # Fhish on QoreChain
 
-**Contracts that compute on data nobody can read, with every layer post-quantum.**
-
-Every "encrypted app" we found among the fest's 274 projects is a locked box the chain can only store and hand back.
-Fhish lets a contract *compute* on encrypted values: add them, compare them, pick between them, score them. Each
-layer rests on a lattice:
-
-- **Inputs and state:** TFHE ciphertexts (LWE), encrypted in the user's browser with Zama's tfhe 1.8.2 WASM.
-- **Results:** they come back in **ML-DSA-87 signed batches**, checked on chain by QoreChain's `pqcVerify`
-  precompile (`0x…0a01`).
-- **Watchtower:** anyone can re-run every operation and win a fraud proof against a wrong result.
-- **Decryption:** **2 of 3** nodes must take part; no machine ever holds the whole TFHE key.
-- **Delivery:** a user's value is sealed to their **ML-KEM-1024** key (QoreSeal), and they combine it in their own tab.
-
-Category: **Protocol Builders.** Fhish is a confidential-compute rollup that settles on QoreChain.
-
-> **Status (Dec 1 2026).** Runs end to end on one machine:
-> - real tfhe-rs, real ML-DSA-87, real ML-KEM-1024, in Docker and in process;
-> - the contracts pass 35 Foundry tests;
-> - our signatures verify on the **live** qorechain-diana precompile.
->
-> **The testnet deploy is BLOCKED on test QOR:** the faucet needs Nick's sign-in. The accounts already exist; fund the
-> deployer `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz` and the nine others listed in docs/DEPLOY.md (20 QOR in all).
+Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets contracts compute on what’s inside, post-quantum end to end.
 
 ## The six Protocol Builders requirements
 
-| Requirement | How Fhish meets it | Where |
+| Requirement | What a judge can check |
+|---|---|
+| ML-DSA-signed batches | A posted batch binds a sequence of encrypted operations to a Merkle root. The settlement contract recomputes the root from the leaves and checks the coprocessor’s ML-DSA-87 signature through QoreChain’s `pqcVerify`. [Settlement contract](packages/contracts/src/FhishSettlement.sol) |
+| Withdrawal | Bob asks to unwrap 1 QOR. The contract compares the request with his encrypted balance and pays the amount the oracle settles. [ConfidentialQOR](packages/contracts/src/examples/ConfidentialQOR.sol) |
+| Verified settlement receipt | Each payout requires a ciphertext digest proven in a final batch and signatures from two distinct committee nodes. The receipt records the digest, batch, amount and signers. [Decryption oracle](packages/contracts/src/FhishDecryptionOracle.sol) |
+| Watchtower | Anyone can replay the operations using the public evaluation key. In the fraud drill the committee compares the disputed results under encryption, opens one bit, rewinds the batch and pays the challenger. [Watchtower](packages/node/src/watchtower.mjs) |
+| ML-KEM data protection | Two nodes return signed partial decryptions in separate QoreSeal envelopes. The user’s tab checks each signature, opens the envelopes with ML-KEM-1024 + X25519 and combines the shares. [Browser client](packages/dashboard/src/lib/fhish.js) |
+| Threat model | Setup uses a trusted dealer. One running node cannot decrypt alone. Two colluding nodes can, and all three demo nodes share an operator. [15 threats and eight limits](docs/THREAT_MODEL.md) |
+
+## How to verify in 5 minutes
+
+**Start with the recorded Docker run.** It contains transactions, ciphertext digests, receipts and watchtower decisions from the local devchain. The same steps are interactive in the dashboard on a running stack. Allow separate setup time for a cold build. [Docker run](docs/proof/docker-e2e.json) · [Local setup](#run-it)
+
+| Time | Check | Passing evidence |
 |---|---|---|
-| **ML-DSA-signed batches** | The coprocessor signs each batch: the op hash chain, the leaves and the result root. `postBatch` checks the signature with `pqcVerify` and computes the Merkle root from the calldata leaves itself | `FhishSettlement.postBatch`, `coprocessor.mjs` |
-| **Withdrawal** | `ConfidentialQOR.unwrap` computes `moved = select(want ≤ balance, want, 0)`, makes only that value public, and pays QOR only when the oracle settles it | `examples/ConfidentialQOR.sol` |
-| **Verified settlement receipt** | `fulfill` accepts a value only if its ciphertext digest is Merkle-proven in a *final, unchallenged* batch **and** two distinct committee nodes signed it with ML-DSA-87. It stores a receipt (handle, value, digest, batch, signers, hash) | `FhishDecryptionOracle.fulfill` |
-| **Watchtower** | TFHE evaluation is deterministic with the public server key (we force tfhe-fft's algorithm for that). `fhish-watch` re-runs every settled op from the on-chain leaves and challenges a mismatch with a bond. The committee rules by re-running and comparing the two ciphertexts with **FHE eq, threshold-decrypted to one bit**. Fraud invalidates that batch and all later ones, rewinds, and pays the coprocessor's bond to the challenger | `watchtower.mjs`, `FhishSettlement.challenge/resolve`, `kms-node.mjs` |
-| **ML-KEM data protection** | User decryption: each node's partial is sealed with QoreSeal (ML-KEM-1024 + X25519) to the user's key, which is registered on chain and bound to their ML-DSA-87 key (`pqcKeyStatus`). The dealer also seals each node's key shares to that node's ML-KEM key | `SealKeyRegistry`, `kms-node.mjs`, `setup.mjs` |
-| **Threat model** | 15 threats, defences, and 8 known limits, stated plainly | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) |
+| 0–1 min | Find `balances after both transfers` in the Docker run. Alice wrapped 5 QOR, sent 1.5 and then attempted 9. | The two wallets decrypt 3,500,000 and 1,500,000 base units. The second transaction moved zero. |
+| 1–2 min | Find `unwrap settled on chain`. In **Verify**, inspect the matching public decryption request. | A nonempty receipt hash, ciphertext digest, batch ID and two signers accompany exactly 1 QOR in wei. |
+| 2–3 min | In **Pay**, use Alice, wrap QOR if her handle is empty, then choose **Reveal to me**. | The tab reports which nodes answered, the verified ML-DSA-87 signatures, the sizes of their ML-KEM envelopes and the balance it combined. |
+| 3–4 min | Open **Mandate** and **Score**. In the run, find the agent’s refused decryption and the two lender decisions. | The owner reads 0.1 QOR remaining. The lender sees approved or declined. Alice can open her score of 840. |
+| 4–5 min | In **Verify**, choose a final batch’s result and verify its inclusion. Match the fraud ruling to the `watchtower re-scan` in the run. | The contract returns true for the final result. One bad result was challenged, the batch was replaced, and all 81 operations matched on replay. |
+
+The local devchain (98000) runs QoreChain’s PQC precompile logic and the Docker relayer. Diana (9800) has a separate read-only signature check. **Diana deployment is BLOCKED on test QOR**. Nick must sign in to the faucet and distribute 20 test QOR across the ten listed accounts. [Funding amounts](docs/DEPLOY.md) · [Nick’s checklist](docs/NICK.md)
+
+## Proof
+
+| Evidence | What it exercises |
+|---|---|
+| [In-process run](docs/proof/local-e2e.json) and [Docker run](docs/proof/docker-e2e.json) | Encrypted payments, spending limits, scoring, withdrawal and a bonded fraud challenge. Docker also checks a challenge caused by differing engine builds. |
+| [Test inventory and measured costs](TESTING.md) | 35 contract tests, seven engine tests, independent-process replay, WASM compatibility, devchain and MCP tests. |
+| `FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs` | Send two read-only calls to Diana. A valid signature passes and a changed message fails. |
 
 ## One product, three uses
 
@@ -41,20 +42,6 @@ Category: **Protocol Builders.** Fhish is a confidential-compute rollup that set
   prompt-injected agent learns nothing by probing. The agent can't even ask for a decryption (`NotAllowed`).
 - **Score:** a lender's public, quantized linear model runs on the applicant's encrypted features. The lender learns
   only approve or decline; the applicant alone decrypts the score.
-
-## Proof
-
-| Claim | Evidence | Re-check |
-|---|---|---|
-| Every op is correct, and any two nodes decrypt (no single one can) | 7 engine tests against the real client key: every op, every node pair, wraparound, a guessed share giving garbage | `cargo test --release` in packages/engine |
-| Two processes give identical ciphertext bytes | Found in our first e2e (tfhe-fft picks its FFT by timing); fixed by forcing the algorithm | `node --test packages/node/test/engine-determinism.test.mjs` |
-| Browser WASM encryption works with the engine | tfhe 1.8.2 WASM → expand → compute → decrypt | `node --test packages/node/test/wasm-encrypt.test.mjs` |
-| The live chain accepts our signatures | `eth_call` to qorechain-diana's `pqcVerify`: valid → true, tampered → false | `FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs` |
-| Contracts | 35 Foundry tests: real ML-DSA-87 through FFI, never a canned `true` | `forge test` in packages/contracts |
-| The whole system | Pay, Mandate, Score and a fraud drill in 54.5 s: 81 FHE ops, 7 signed batches, 29 on-chain ML-DSA-87 checks, 3 settled decryptions, 1 fraud proof won | [docs/proof/local-e2e.json](docs/proof/local-e2e.json), `node packages/node/src/e2e.mjs` |
-| The Docker relayer | The same scenario against the containerised coprocessor and nodes | [docs/proof/docker-e2e.json](docs/proof/docker-e2e.json), `scripts/docker-up.sh` then `FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs` |
-
-Measured costs and every test: [TESTING.md](TESTING.md).
 
 ## Architecture
 
@@ -101,7 +88,7 @@ node packages/node/src/e2e.mjs
 ```
 
 ```bash
-scripts/docker-up.sh
+FHISH_ENABLE_DRILL=1 scripts/docker-up.sh
 ```
 
 ```bash
