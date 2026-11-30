@@ -110,6 +110,14 @@ Run `scripts/load/production.sh all` from this checkout. The wrapper takes the s
 | `watchtower` | Use the existing fault drill on an encrypted maximum. Verify the committee ruling, invalidation, exact net bond payment, and the watchtower's clean rescan after replacement. Verify signature binding through the devchain precompile. |
 | `apps` | Exercise token, auction, payroll, swap, lending, voting, airdrop, mandate and score, plus the native converter. Cases include supply capacity, premature close, empty payroll, insufficient allowance, excessive debt, duplicate ballots and claims, payment caps and the salary-band boundary. |
 
+### Measured locally on December 1, 2026 (IST)
+
+| Run | Result |
+| --- | --- |
+| Concurrent payments and recovery | 36 concurrent-sender transfers produced 216 FHE operations. From first submission through the recovered final proof took 46.021 s (4.69 ops/s), including both interrupted evaluations/posts. Transaction admission p50/p95/max was 60/79/79 ms. Submission to recovered proof p50/p95/max was 45.454/46.021/46.021 s. This is an outage-inclusive measurement. Both owners decrypted 119 and 81 units against 200 units of backing. The devchain accepted 42 ML-DSA precompile checks. The full test took 50.906 s. |
+| Watchtower and committee | In 10.254 s the watcher challenged operation 3, the committee invalidated the batch, and the watcher received the 2 QOR coprocessor bond less transaction gas. All three operations matched on the repaired deployment. |
+| Concurrent RPC accounting | Before the fix, a transaction with a successful receipt left the destination balance unchanged. After serialization, the new regression passed in 197 ms. The three existing local devchain tests also passed in the same 0.981 s run. The optional live precompile probe was skipped. |
+
 ### Verification boundaries
 
 - The devchain exercises its real ML-DSA precompile implementation and application operator expiry. Native QoreChain EVM-window expiry requires the native ante handler. A successful scoped-window registration on Diana does not establish expiry rejection.
