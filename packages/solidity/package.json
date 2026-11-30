@@ -19,7 +19,8 @@
     "interfaces",
     "usecases",
     "examples",
-    "networks.*"
+    "networks.*",
+    "testing"
   ],
   "publishConfig": {
     "access": "public"

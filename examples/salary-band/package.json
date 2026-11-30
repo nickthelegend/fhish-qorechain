@@ -1,0 +1,13 @@
+{
+  "name": "fhish-example-salary-band",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "forge test",
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "@fhish/sdk": "0.1.0",
+    "@fhish/solidity": "0.1.0"
+  }
+}
