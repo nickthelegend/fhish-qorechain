@@ -557,7 +557,7 @@ export default function App() {
     <div className="wrap">
       <header className="top">
         <div className="brand"><img src="/fhish.svg" alt="" /><div><b>Fhish</b><br /><span>on QoreChain</span></div></div>
-        <span className="pill"><span className={`dot ${online ? "on" : "off"}`} />{online ? `relayer up · ${health.nodes.filter(Boolean).length}/3 nodes` : "relayer offline"}</span>
+        <span className="pill"><span className={`dot ${!health ? "" : online ? "on" : "off"}`} />{!health ? "checking relayer…" : online ? `relayer up · ${health.nodes.filter(Boolean).length}/3 nodes` : "relayer offline"}</span>
         <span className="pill">{NETWORK === "local" ? "devchain 98000" : "qorechain-diana"}{index ? ` · block ${index.head}` : ""}</span>
         {DEV_ACCOUNTS.length > 0 && !injected ? (
           <select value={who ?? ""} onChange={(e) => setWho(e.target.value)} aria-label="account">

@@ -69,5 +69,9 @@ One `pqcVerify` call costs 25,000 + 8 per input byte, as on QoreChain. The input
 - The live testnet deploy. It is BLOCKED on test QOR (docs/DEPLOY.md). The only live-chain check is the read-only
   `pqcVerify` call above.
 - The EVM window flow itself. The devchain has no native lane; the window commands are in docs/DEPLOY.md.
-- A browser test of the dashboard in an automated runner. It was checked by hand at 375 and 1440 px, with the
-  screenshots in docs/proof.
+- An automated browser test of the dashboard. It was driven by hand against the Docker relayer (Nov 30):
+  - *Reveal to me* bound a fresh browser ML-DSA-87 key and QoreSeal key, got sealed partials from nodes 0 and 1,
+    verified both signatures, opened them with ML-KEM-1024 and combined them in the tab: 5 QOR.
+  - *Encrypt & send* encrypted 0.5 QOR with tfhe WASM in the tab (16,883 bytes, 5 ms) and it was mined in block 93.
+  - No console errors, and no horizontal overflow at 375 px.
+  - Screenshots are in docs/proof/screens.
