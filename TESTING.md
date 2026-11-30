@@ -1,5 +1,7 @@
 # Testing
 
+The 0.1.0 consumer runs, cross-VM receipt and release-suite counts are in the [packed release checks](#packed-consumer-and-cross-vm-release-checks).
+
 No test mocks a chain, a key or a cipher:
 - Contract tests verify real ML-DSA-87 signatures. The forge EVM has no QoreChain precompile, so a harness at
   `0x…0a01` calls the official `@qorechain/pqc` over FFI; it never returns a canned answer.
@@ -181,5 +183,7 @@ The three 0.1.0 archives contain 58 files. A clean npm install outside the check
 | Diana applications | Three standalone scripts passed. Credit score opened 23 and approved the applicant. Salary band accepted 60 and rejected 39. Encrypted voting published one yes vote. |
 | Native payout | Two Rust integration tests passed, covering exact funding, bank balance rollback, caller authorization and one-time recipient payment. wasmvm 2.3.5 accepted the checked 167,306-byte Wasm module. |
 | EVM approval gate | Two Foundry tests passed. On Diana the gate crossed 0x0901 and wrote Native receipt 84 at EVM block 11,054,883. The gate’s runtime and oracle receipt hashes are recorded. |
+
+The release regression run passed **46 Foundry contract tests**, **7 Rust engine tests**, **3 Node service tests**, **4 devchain tests** (including the live Diana signature probe) and **1 MCP test**. The production runner separately passed **4 Foundry tests** and **12 Node tests**. Both production counts exclude the baseline suites. All of these runs reported zero failures.
 
 The custom payout on Diana is **BLOCKED pending governance**. A live simulation returned the allowlist refusal for the predicted address. The prepared five-message proposal stores the verified Wasm, instantiates without an admin and pins that target. The deployed gate’s receipt-book call is independently queryable on Diana. [Consumer transcript](docs/proof/consumer-install.json) · [Cross-VM receipts](cross-vm/diana.json) · [Governance proposal](cross-vm/proposal.json)
