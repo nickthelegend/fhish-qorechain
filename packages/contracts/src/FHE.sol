@@ -48,10 +48,12 @@ library FHE {
     }
 
     function fromExternal(externalEuint64 input, bytes calldata inputProof) internal returns (euint64) {
+        if (uint8(uint256(externalEuint64.unwrap(input)) >> 8) != 5) revert FhishExecutor.WrongType(externalEuint64.unwrap(input), 5);
         return euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input), msg.sender, inputProof));
     }
 
     function fromExternal(externalEbool input, bytes calldata inputProof) internal returns (ebool) {
+        if (uint8(uint256(externalEbool.unwrap(input)) >> 8) != 0) revert FhishExecutor.WrongType(externalEbool.unwrap(input), 0);
         return ebool.wrap(executor().verifyInput(externalEbool.unwrap(input), msg.sender, inputProof));
     }
 

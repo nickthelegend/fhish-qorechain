@@ -74,6 +74,7 @@ contract ConfidentialQOR is FhishApp {
     /// Move an encrypted amount the caller already holds as a handle (for contracts such as SpendMandate). The caller
     /// must allow this token on the handle first; the same `select(amount <= balance, amount, 0)` rule applies.
     function confidentialTransferHandle(address to, bytes32 amount) external {
+        require(FHE.isAllowed(euint64.wrap(amount), msg.sender), "amount ACL");
         _transfer(msg.sender, to, euint64.wrap(amount));
     }
 
@@ -82,8 +83,8 @@ contract ConfidentialQOR is FhishApp {
         ebool ok = FHE.le(amount, fromBal);
         euint64 moved = FHE.select(ok, amount, FHE.asEuint64(0));
         euint64 newFrom = FHE.sub(fromBal, moved);
-        euint64 newTo = FHE.add(_balance(to), moved);
         _store(from, newFrom);
+        euint64 newTo = FHE.add(_balance(to), moved);
         _store(to, newTo);
         emit ConfidentialTransfer(from, to, euint64.unwrap(newFrom), euint64.unwrap(newTo));
     }

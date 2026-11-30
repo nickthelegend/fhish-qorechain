@@ -13,6 +13,7 @@ contract PrivateLending is TokenApp {
     uint16 public requirement;
     struct Position { euint64 collateral; euint64 debt; }
     mapping(address => Position) public positions;
+    event Health(address indexed borrower, bytes32 collateral, bytes32 requiredCollateral);
     event RequirementSet(uint16 collateralPerDebt);
 
     constructor(FhishToken collateral, FhishToken loan_, uint16 ratio) TokenApp(collateral) {
@@ -68,7 +69,9 @@ contract PrivateLending is TokenApp {
 
     function health() external returns (euint64 collateral, euint64 requiredCollateral) {
         Position storage p = _position(msg.sender);
-        return (FHE.allow(p.collateral, msg.sender), FHE.allow(FHE.mul(p.debt, requirement), msg.sender));
+        collateral = FHE.allow(p.collateral, msg.sender);
+        requiredCollateral = FHE.allow(FHE.mul(p.debt, requirement), msg.sender);
+        emit Health(msg.sender, FHE.toBytes32(collateral), FHE.toBytes32(requiredCollateral));
     }
 
     function liquidate(address borrower) external {
