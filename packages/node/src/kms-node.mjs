@@ -25,6 +25,8 @@ import {
   raw, readJsonBody, readSecret, send, signDigest, verifyDigest, writeSecret,
 } from "./lib.mjs";
 
+import { mergePartials } from "./shared.mjs";
+
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
 
 export async function startNode({ network = "local", index, port, peers, coprocessorUrl, privateKey, dataDir, pollMs = 1500, deployment }) {
@@ -99,7 +101,13 @@ export async function startNode({ network = "local", index, port, peers, coproce
       const pk = await peerKey(theirs.node, peer);
       const { sig, ...body } = theirs;
       if (!pk || !verifyDigest(pk, keccak256(toHex(JSON.stringify(body))), sig)) continue;
-      const all = { ...mine.shares, [index]: theirs.shares[index] };
+      let all;
+      try {
+        all = mergePartials([{ node: index, partials: mine.shares }, { node: theirs.node, partials: theirs.shares }]);
+      } catch (err) {
+        log(`node${index}`, "rejected inconsistent peer partials", { peer: theirs.node, reason: err.message });
+        continue;
+      }
       const r = await engine.request({ cmd: "combine", digest: raw(digest), partials: all });
       return r.value;
     }

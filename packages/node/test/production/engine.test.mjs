@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { startEngines } from "./engine-fixture.mjs";
 
+import { mergePartials } from "../../src/shared.mjs";
+
 const MAX = (1n << 64n) - 1n;
 let f, zero, one, max;
 before(async () => {
@@ -58,4 +60,19 @@ test("fresh same-build process reproduces the serialized arithmetic result", asy
   const second = await other.request(req);
   assert.equal(second.digest, first.digest);
   assert.ok(bytes.equals(fs.readFileSync(path.join(otherStore, second.digest + ".ct"))));
+});
+
+test("replicated shares agree within the smudging bound only for the same ciphertext", async () => {
+  const answers = [];
+  for (const node of [0, 1, 2]) answers.push({ node, partials: await f.partials(max, [node]) });
+  const merged = mergePartials(answers);
+  assert.equal(BigInt((await f.evaluator.request({ cmd: "combine", digest: max, partials: merged })).value), MAX);
+  // Both sets of partials were produced by the real node engine over independent encrypted inputs.
+  for (const node of [0, 1, 2]) {
+    const different = await f.partials(one, [node]);
+    for (const j of Object.keys(different)) {
+      const comparison = answers.with(node, { node, partials: { ...answers[node].partials, [j]: different[j] } });
+      assert.throws(() => mergePartials(comparison), /inconsistent replicated share/);
+    }
+  }
 });

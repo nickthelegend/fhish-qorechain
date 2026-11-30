@@ -58,6 +58,6 @@ export async function startEngines() {
       const result = await evaluator.request({ cmd: "combine", digest, partials: await partials(digest, ids) });
       return BigInt(result.value);
     }
-    return { store, evaluator, encrypted, open, close, spawnEngine };
+    return { store, evaluator, encrypted, open, partials, close, spawnEngine };
   } catch (err) { await close(); throw err; }
 }

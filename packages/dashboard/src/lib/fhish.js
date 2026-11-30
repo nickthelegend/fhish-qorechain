@@ -7,7 +7,7 @@ import { envelopeFromText, generateSealKeys, open as sealOpen, sealKeysFromSeed 
 import init, { CompactCiphertextList, TfheCompactPublicKey } from "tfhe";
 import abis from "../generated/abi.json";
 import generated from "../generated/deployments.json";
-import { combinePartials, leaf, verifyProof, OPS, SEAL_CHAIN, CHAIN_ID } from "../../../node/src/shared.mjs";
+import { combinePartials, mergePartials, leaf, verifyProof, OPS, SEAL_CHAIN, CHAIN_ID } from "../../../node/src/shared.mjs";
 
 export { OPS };
 export const NETWORK = import.meta.env.VITE_FHISH_NETWORK ?? "local";
@@ -238,16 +238,20 @@ export async function revealInBrowser(wallet, handle, onStep = () => {}) {
       ));
       if (!mldsa87.verify(hexToBytes(a.mldsaPublicKey), hexToBytes(d), hexToBytes(a.signature))) throw new Error("bad ML-DSA-87 signature");
       const plain = sealOpen({ chainId: SEAL_CHAIN[NETWORK], purpose: "fhish-user-decrypt", envelope, keys: seal, aad: new TextEncoder().encode(`${id}|${handle}|${me.toLowerCase()}`) });
-      answers.push(JSON.parse(new TextDecoder().decode(plain)));
+      const answer = JSON.parse(new TextDecoder().decode(plain));
+      if (answer.node !== a.node || answer.handle !== handle || answer.requestId !== String(id) || answers.some(x => x.node === a.node)) {
+        throw new Error("unexpected sealed response");
+      }
+      answers.push(answer);
       onStep(`Node ${i} · verified ${(a.signature.length - 2) / 2}-byte ML-DSA-87 signature · opened ${envelope.length.toLocaleString()}-byte ML-KEM-1024 envelope ${short(d)} (signed digest)`);
     } catch (e) {
       onStep(`node ${i}: ${e.message}`);
     }
-    if (new Set(answers.flatMap((a) => Object.keys(a.partials))).size === 3) break;
   }
-  const byShare = {};
-  for (const a of answers) for (const [j, v] of Object.entries(a.partials)) byShare[j] ??= v;
-  if (Object.keys(byShare).length < 3) throw new Error("two nodes must answer to cover the three key shares");
+  const byShare = mergePartials(answers);
+  if (answers.some(a => a.digest !== answers[0].digest || JSON.stringify(a.bodies) !== JSON.stringify(answers[0].bodies))) {
+    throw new Error("nodes disagree on the ciphertext");
+  }
   onStep("combine the partials here: b − Σ⟨a, sⱼ⟩, decode each block");
   return { value: combinePartials(answers[0], byShare), nodes: answers.map((a) => a.node), digest: answers[0].digest };
 }

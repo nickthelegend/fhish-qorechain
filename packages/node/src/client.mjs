@@ -10,6 +10,8 @@ import { encodeAbiParameters, hexToBytes, keccak256, toHex } from "viem";
 import { open as sealOpen, envelopeFromText } from "@qorechain/qoreseal";
 import { ROOT, abi, combinePartials, engineBinary, verifyDigest, signDigest } from "./lib.mjs";
 
+import { mergePartials } from "./shared.mjs";
+
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
 const CHAIN_ID = { local: 98000, diana: 9800 };
 
@@ -88,7 +90,7 @@ export async function openDelivery({ network, wallet, dep, handle, sealKeys, nod
   const errors = [];
   for (const url of nodeUrls) {
     try {
-      const r = await fetch(`${url}/user-decrypt`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: id.toString() }) });
+      const r = await fetch(`${url}/user-decrypt`, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(12000), body: JSON.stringify({ id: id.toString() }) });
       const a = await r.json();
       if (!r.ok) {
         errors.push(`${url}: ${a.error}`);
@@ -109,12 +111,9 @@ export async function openDelivery({ network, wallet, dep, handle, sealKeys, nod
     } catch (e) {
       errors.push(`${url}: ${e.message}`); // try the next node
     }
-    const covered = new Set(answers.flatMap((a) => Object.keys(a.partials).map(Number)));
-    if (answers.length >= 2 && covered.size === 3) break;
   }
-  const byShare = {};
-  for (const a of answers) for (const [j, v] of Object.entries(a.partials)) byShare[j] ??= v;
-  if (answers.length < 2 || Object.keys(byShare).length < 3) throw new Error(`only ${answers.length} node(s) answered (two are needed to cover the three key shares): ${errors.join("; ")}`);
+  if (answers.length < 2) throw new Error(`only ${answers.length} node(s) answered (two are needed to cover the three key shares): ${errors.join("; ")}`);
+  const byShare = mergePartials(answers);
   const first = answers[0];
   if (answers.some((a) => a.digest !== first.digest || JSON.stringify(a.bodies) !== JSON.stringify(first.bodies))) throw new Error("nodes disagree on the ciphertext");
   return { requestId: id, value: combinePartials(first, byShare), digest: first.digest, nodes: answers.map((a) => a.node), tx: rc.transactionHash, envelopes };
