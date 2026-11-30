@@ -691,6 +691,59 @@
           1
         ]
       }
+    },
+    {
+      "step": "Native converter",
+      "verifiedAt": "2026-11-30T21:46:09.934Z",
+      "wrap": "0xf6dac2075d5a130673307ad3094fa449d537a891d11b75cd7e70af53de0b7df2",
+      "withdrawal": {
+        "requestId": "3",
+        "request": "0x23fb752b0822e87aba782cf9a406a3b8b2c9d29e99476cb9353d18ab4a6304b9",
+        "value": "3",
+        "signerBitmap": "3",
+        "receiptHash": "0xd4e6cf28f5889d9c7a356b4d9de5d264d74859186d3ecad4b081a7a624e8e058",
+        "settledAt": 11051057
+      },
+      "payout": "0xeba343b692ef560d3357f4fe3176d2125d7c9747f2392ce884250fbefe2c808b",
+      "recipient": "0x12A6B47B492998Ac3A1656F8c2E7da53528821E2",
+      "receivedWei": "3000000000000",
+      "remaining": {
+        "units": "4",
+        "handle": "0xd0c28fd39445fb890ee176bc4b3680777aeb933293b3c41fa011073be3560501",
+        "nodes": [
+          0,
+          1
+        ],
+        "request": "0xb2501b2ace13341718442463f4b2f7dc90df4009c687f7fde608a9b5fc4009cc"
+      }
+    },
+    {
+      "step": "Salary band and credit",
+      "verifiedAt": "2026-11-30T21:46:26.505Z",
+      "credit": {
+        "requestId": "4",
+        "request": "0xc72e86d34c18ec1cae5c015a8f59ba0d96fda2b87a2d2c42f1f2cd52cf04b479",
+        "value": "1",
+        "signerBitmap": "6",
+        "receiptHash": "0x21d5cd8c3d570735ddb1d93e61c4769b5c515525f82c4f329f4bbf1f36678348",
+        "settledAt": 11051059
+      },
+      "inclusiveUpperBound": {
+        "requestId": "5",
+        "request": "0x7062fba60b3df67cfbcde1458d6a54c0b35d43ff44f6ac49c56ac056269f6029",
+        "value": "1",
+        "signerBitmap": "5",
+        "receiptHash": "0x08fd5b8e1bd6777cec75c7deade0aee2b8c5380a81f88bce42cf5688935f58c6",
+        "settledAt": 11051075
+      },
+      "belowBand": {
+        "requestId": "6",
+        "request": "0x1381b679b124a9e5e5daf72eaf0386f23aee7fa43adeb5949e34dde74dc82c9e",
+        "value": "0",
+        "signerBitmap": "3",
+        "receiptHash": "0x07a2f100f2a0d80878b7be25957482cd85172960d4ea724cf6ac26e7b171cdeb",
+        "settledAt": 11051069
+      }
     }
   ],
   "keyRegistration": {
@@ -1724,6 +1777,26 @@
       "status": "success",
       "gasUsed": "62548",
       "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x24658EE3521371945B11B8eFa8e49e1D9bC49736",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "fulfill",
+      "hash": "0xa5015dd1f7294451a3632e46b629086a59322bccfd383fedc5b15a674505b239",
+      "block": 11051069,
+      "status": "success",
+      "gasUsed": "683526",
+      "feeWei": "76896675000000000"
+    },
+    {
+      "from": "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "fulfill",
+      "hash": "0x85a880171657cebd4df4b2eeb3a169820466bc1686bdc7b827aaa7c90ab91f57",
+      "block": 11051075,
+      "status": "success",
+      "gasUsed": "705073",
+      "feeWei": "79320712500000000"
     }
   ],
   "runNotes": [
@@ -1741,6 +1814,15 @@
       "stage": "Pay verification",
       "observed": "The first operator receipt parser selected the wrong withdrawal event and stopped while reading requestId. The actual payout had already committed.",
       "resolution": "Decoded the committed Unwrapped event from ConfidentialQOR and matched it to the request and two-signer oracle receipt. Reused the original transactions."
+    },
+    {
+      "stage": "Duplicate ballot",
+      "observed": "Admission refused a gas limit of 180000 for the encrypted ballot. Diana reported minimum needed 313510 for floor data gas cost. This attempt did not commit.",
+      "resolution": "Used a 500000 gas limit. The transaction then committed with the expected contract revert before the poll closed.",
+      "sources": [
+        "https://docs.qorechain.io/developer-guide/evm-development.md",
+        "https://docs.qorechain.io/appendix/faq.md"
+      ]
     }
   ],
   "accounts": {
@@ -2018,6 +2100,26 @@
       "nativeHash": "77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1",
       "block": 11050763,
       "explorer": "https://explore.qore.network/tx/77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1"
+    }
+  },
+  "expectedContractRefusals": {
+    "duplicateVote": {
+      "hash": "0xd71faff64b3c6e79024183c86b43cdba78fa38f649112e11d34857d00be3ec27",
+      "block": 11051019,
+      "status": "reverted",
+      "reason": "voting closed or already voted"
+    },
+    "revokedCashView": {
+      "hash": "0x1ee2a55a36b15796ed3c541a2caac74969fce2c9353a82271271c8d99feba877",
+      "block": 11051021,
+      "status": "reverted",
+      "reason": "no view grant"
+    },
+    "agentReadingMandateLimit": {
+      "hash": "0x61159d58f5819d29200c1a412f0c426a3927fcd1536f279646cfbebd46ed4827",
+      "block": 11051023,
+      "status": "reverted",
+      "reason": "NotAllowed"
     }
   }
 }
