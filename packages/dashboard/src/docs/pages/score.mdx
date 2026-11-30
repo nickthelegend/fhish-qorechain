@@ -6,6 +6,8 @@ The model multiplies each encrypted feature by its public weight, sums the terms
 
 ## Run the example
 
+Encrypt 7 as the single input. With a weight of 3 and a bias of 2, the score is 23. The public decision clears the threshold of 20. The applicant can open the numeric score.
+
 From the checkout, open `examples/credit-score`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="credit-score/run.mjs">{runner.trim()}</Code>

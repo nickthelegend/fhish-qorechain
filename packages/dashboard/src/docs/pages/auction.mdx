@@ -8,6 +8,8 @@ Deploy SealedAuction with payment token, lot token, fixed deposit and closing bl
 
 ## Run the example
 
+List one lot. A bidder deposits 10 and submits an encrypted bid of 7. After closing, the buyer opens a balance of one lot and the seller opens proceeds of 7.
+
 From the checkout, open `examples/sealed-bid-auction`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="sealed-bid-auction/run.mjs">{runner.trim()}</Code>

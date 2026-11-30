@@ -8,6 +8,8 @@ Deploy PrivateAirdrop with the payment token from the sponsor wallet. Authorize 
 
 ## Run the example
 
+Allocate 11 encrypted units to one recipient. The first claim pays 11 and the recipient opens that balance. The runner checks that a second claim reverts.
+
 From the checkout, open `examples/private-airdrop`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="private-airdrop/run.mjs">{runner.trim()}</Code>

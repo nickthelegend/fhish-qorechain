@@ -6,6 +6,8 @@ Set inclusive low and high bounds for the salary check. The applicant submits an
 
 ## Run the example
 
+Set the band to 40–60. The applicant encrypts 60 and 39 in separate requests. The public decision is true at the upper endpoint and false below the lower endpoint.
+
 From the checkout, open `examples/salary-band`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="salary-band/run.mjs">{runner.trim()}</Code>

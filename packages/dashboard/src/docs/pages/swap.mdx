@@ -8,6 +8,8 @@ The maker authorizes the base token, then escrows the offered quantity and names
 
 ## Run the example
 
+The maker escrows 7 base tokens for a named taker. The taker authorizes 3 quote tokens and fills the offer. Each party opens their own incoming balance.
+
 From the checkout, open `examples/confidential-swap`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="confidential-swap/run.mjs">{runner.trim()}</Code>

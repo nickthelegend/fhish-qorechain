@@ -8,6 +8,8 @@ Deploy PrivatePayroll with the salary token. The employer authorizes that contra
 
 ## Run the example
 
+Fund the payer with 20 units and submit an encrypted salary of 9 under a unique run ID. Payroll records the processed run. The employee can open the 9-unit deposit.
+
 From the checkout, open `examples/private-payroll`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="private-payroll/run.mjs">{runner.trim()}</Code>

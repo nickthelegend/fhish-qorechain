@@ -8,6 +8,8 @@ Deploy PrivateLending with collateral token, loan token and a positive uint16 co
 
 ## Run the example
 
+Deposit 10 units of collateral and borrow 4 against a two-to-one requirement. A further request for 2 exceeds the limit. The borrower opens a debt of 4 and a wallet balance of 4.
+
 From the checkout, open `examples/private-lending`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="private-lending/run.mjs">{runner.trim()}</Code>

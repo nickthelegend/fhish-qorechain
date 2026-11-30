@@ -15,3 +15,9 @@ The contract selects zero when the encrypted amount exceeds the encrypted balanc
 Solidity conditionals take a public bool. Use FHE.le or FHE.eq to produce an ebool, then FHE.select to choose a value. Request public decryption only for an output intended to be disclosed.
 
 [See the FHE.sol examples](#fhe)
+
+## My private read was mined. How do I retry delivery?
+
+Keep the mined request receipt and the matching recipient seal keypair. Call `openDelivery` with that receipt. The SDK waits for final settlement and retries committee nodes that are still indexing the request, up to `timeoutMs`. A successful delivery contains the request ID and at least two distinct verified replies.
+
+[Open an existing delivery](#sdk/settlement-and-delivery)

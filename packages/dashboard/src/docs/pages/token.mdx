@@ -8,6 +8,8 @@ Deploy one FhishToken per asset using executor, oracle, mode, asset address, uni
 
 ## Run the example
 
+Mint 20 units, transfer 4, then grant an allowance of 3 and spend 2. The recipient opens a balance of 6 and a remaining allowance of 1. The appointed auditor can open the issuer’s balance of 14.
+
 From the checkout, open `examples/confidential-token`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="confidential-token/run.mjs">{runner.trim()}</Code>

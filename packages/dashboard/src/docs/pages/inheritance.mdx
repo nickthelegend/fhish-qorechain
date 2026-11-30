@@ -6,6 +6,8 @@ The owner funds a bequest once with confidential tokens and names an heir and an
 
 ## Run the example
 
+Place 12 units in escrow with maturity 30 blocks ahead. At maturity the heir opens the 12-unit payout. The runner then checks that a second claim reverts.
+
 From the checkout, open `examples/private-inheritance`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="private-inheritance/run.mjs">{runner.trim()}</Code>

@@ -8,6 +8,8 @@ Deploy SecretTally with the executor, oracle and a future closing block. The hel
 
 ## Run the example
 
+Cast one encrypted yes ballot. When the poll closes, the public tally opens to 1. The receipt identifies the participating address.
+
 From the checkout, open `examples/encrypted-voting`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="encrypted-voting/run.mjs">{runner.trim()}</Code>

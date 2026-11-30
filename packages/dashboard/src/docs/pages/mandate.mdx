@@ -8,6 +8,8 @@ Deploy MultiLimitMandate with the token and agent address from the owner wallet.
 
 ## Run the example
 
+Start with a total budget of 8, a per-payment cap of 3 and a payee cap of 4. The agent tries 5, then 3. The owner can open the successful payment of 3 and the remaining budget of 5.
+
 From the checkout, open `examples/agent-mandate`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
 
 <Code label="agent-mandate/run.mjs">{runner.trim()}</Code>
