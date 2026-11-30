@@ -35,8 +35,13 @@ test("all three distinct node pairs recover the same wraparound and boundary res
   }
 });
 
-test("one threshold node lacks a required additive share", async () => {
-  for (const node of [0, 1, 2]) await assert.rejects(f.open(max, [node]), new RegExp("missing partial for share " + node));
+test("each single additive share and each single node fall short of threshold", async () => {
+  for (const node of [0, 1, 2]) {
+    const pair = await f.partials(max, [node]);
+    const one = (node + 1) % 3;
+    await assert.rejects(f.evaluator.request({ cmd: "combine", digest: max, partials: { [one]: pair[one] } }), /missing partial for share/);
+    await assert.rejects(f.open(max, [node]), new RegExp("missing partial for share " + node));
+  }
 });
 
 test("fifty dependent encrypted additions agree with uint64 plaintext arithmetic", async () => {
