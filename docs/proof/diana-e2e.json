@@ -835,6 +835,35 @@
           2
         ]
       }
+    },
+    {
+      "step": "Airdrop",
+      "verifiedAt": "2026-11-30T22:02:02.767Z",
+      "allocation": "0xba36e6cff948c5957c19b348b294ab382887e6e3cbe03f4a59fc0ed36bc191ff",
+      "claim": "0x07828a4e04acdfc0fcce6bcbfa0a4f8f763083853a7a51e8c586ffd1a5fcc37c",
+      "ineligible": {
+        "hash": "0xbf0591138b77d7e7d7480ab676f4499698ad12e214e47b2ef072d9d8ee7ddefd",
+        "block": 11051633,
+        "status": "reverted",
+        "reason": "no claim"
+      },
+      "secondClaim": {
+        "hash": "0x496f251f1c64276d8200a0d16d44975bb0ece4693a7d337c6a88ebf67e97cf02",
+        "block": 11051637,
+        "status": "reverted",
+        "reason": "no claim"
+      },
+      "balance": {
+        "handle": "0xd4c8f5ac7158afdad7aeccd8ea6896566efba8236b19ec0f5891592f409e0501",
+        "value": "239",
+        "request": "0x5f5b1b79739f40b492f2f37bcb1f9829ab935ab98a96f5249e8d601bfde7ec88",
+        "nodes": [
+          0,
+          1,
+          2
+        ],
+        "digest": "0xecab578734bfe60616bb0d99fe17017731f7c5a3e2e8df579841205bd3b5f2c0"
+      }
     }
   ],
   "keyRegistration": {
@@ -2207,6 +2236,372 @@
       "status": "success",
       "gasUsed": "46590",
       "feeWei": "5241375000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "deposit",
+      "hash": "0x4f1ea5fee02163d2ed8aa7abae0947c53a3522e546454ae6b090bf83cae7dca5",
+      "block": 11051547,
+      "status": "success",
+      "gasUsed": "1248315",
+      "feeWei": "140435437500000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x0d1f3d9cf2e572dea4585bfa35b2e605fe079b51708333b5901ff8350b6c030c",
+      "block": 11051548,
+      "status": "success",
+      "gasUsed": "396123",
+      "feeWei": "44563837500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "borrow",
+      "hash": "0xcc0ed1867a1731e7bf16dd08709aa7c5cabdd600439c94cc5cdd8785f3ef81e9",
+      "block": 11051551,
+      "status": "success",
+      "gasUsed": "1727979",
+      "feeWei": "194397637500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "borrow",
+      "hash": "0x065d93fb6b8afe9bb11a8eeef581be8e8e857ad57d0c4bc57564d3cdc9f9edb6",
+      "block": 11051554,
+      "status": "success",
+      "gasUsed": "1727859",
+      "feeWei": "194384137500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "repay",
+      "hash": "0x813a32c8f7c2705d1496d052c150eb108401d4da85b15856a17636a24421bcd7",
+      "block": 11051557,
+      "status": "success",
+      "gasUsed": "1129206",
+      "feeWei": "127035675000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "withdraw",
+      "hash": "0x4b6c0f124d160c097092279abede85a492cba250907bc29a9245b548424ee67c",
+      "block": 11051560,
+      "status": "success",
+      "gasUsed": "1581595",
+      "feeWei": "177929437500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "liquidate",
+      "hash": "0x97fa9449d5bebe98f7c1adae94633f191d8cf0e8ed91b7edd5d75e68d7d1ddeb",
+      "block": 11051562,
+      "status": "success",
+      "gasUsed": "1107555",
+      "feeWei": "124599937500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "health",
+      "hash": "0x964f624ee6bd9167ff6ffc729a5f8f9f97a9ce5af4f2c5b4399f7cea6d815c23",
+      "block": 11051564,
+      "status": "success",
+      "gasUsed": "151070",
+      "feeWei": "16995375000000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0xb79977fa55d46e0a0d45c956706da72c4418f0018dba56019f445f18b38d637a",
+      "block": 11051572,
+      "status": "success",
+      "gasUsed": "634335",
+      "feeWei": "71362687500000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x96f6b05482af7dbd5e27c53031c3b2cc68d5d4f66186ae8da16455be63caa189",
+      "block": 11051595,
+      "status": "success",
+      "gasUsed": "583218",
+      "feeWei": "65612025000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x4328d6ef2306f838849685035facb97461c76c28",
+      "method": "setOperator",
+      "hash": "0x7271c0c2f061e7438fb8263ed2dafeb99a2821b348b46d85c0b5e79c6dc48d40",
+      "block": 11051628,
+      "status": "success",
+      "gasUsed": "46590",
+      "feeWei": "5241375000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+      "method": "allocate",
+      "hash": "0xba36e6cff948c5957c19b348b294ab382887e6e3cbe03f4a59fc0ed36bc191ff",
+      "block": 11051631,
+      "status": "success",
+      "gasUsed": "1007773",
+      "feeWei": "113374462500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+      "method": "claim",
+      "hash": "0xbf0591138b77d7e7d7480ab676f4499698ad12e214e47b2ef072d9d8ee7ddefd",
+      "expectedRevert": true,
+      "check": "unallocatedAirdrop",
+      "block": 11051633,
+      "status": "reverted",
+      "gasUsed": "90000",
+      "feeWei": "10125000000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+      "method": "claim",
+      "hash": "0x07828a4e04acdfc0fcce6bcbfa0a4f8f763083853a7a51e8c586ffd1a5fcc37c",
+      "block": 11051635,
+      "status": "success",
+      "gasUsed": "601646",
+      "feeWei": "67685175000000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x21b5bb42bf5d9001650a66991a4bfcf36f5bdb6e85ad0f9bf1e9214ddf4aa12f",
+      "block": 11051637,
+      "status": "success",
+      "gasUsed": "396075",
+      "feeWei": "44558437500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+      "method": "claim",
+      "hash": "0x496f251f1c64276d8200a0d16d44975bb0ece4693a7d337c6a88ebf67e97cf02",
+      "expectedRevert": true,
+      "check": "doubleAirdropClaim",
+      "block": 11051637,
+      "status": "reverted",
+      "gasUsed": "90000",
+      "feeWei": "10125000000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x4328d6ef2306f838849685035facb97461c76c28",
+      "method": "confidentialTransfer",
+      "hash": "0x836a03c453dc06ea45c89453e0e944de7e1a9758a028a460b0f3aee720121b52",
+      "block": 11051640,
+      "status": "success",
+      "gasUsed": "926535",
+      "feeWei": "104235187500000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "configure",
+      "hash": "0x9e6938c7ff424d9c2d10a3f04f1f50f0eb2e425340113f0e09b4a181ea166cb3",
+      "block": 11051644,
+      "status": "success",
+      "gasUsed": "697654",
+      "feeWei": "78486075000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "setPayee",
+      "hash": "0x020198a1039a37ae0ef4a13c070714378265414c20279068c5b92c12da4f3199",
+      "block": 11051647,
+      "status": "success",
+      "gasUsed": "367521",
+      "feeWei": "41346112500000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "setPayee",
+      "hash": "0xefa039f96ad2e40ab277b51b8dafe2f8384bec0524dde4947546a8841515dfcf",
+      "block": 11051650,
+      "status": "success",
+      "gasUsed": "367449",
+      "feeWei": "41338012500000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0xdd040862feac988f7a0e94b4235db4b2315f9efdc1b03234be283a8ba597ae1e",
+      "block": 11051650,
+      "status": "success",
+      "gasUsed": "428364",
+      "feeWei": "48190950000000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "pay",
+      "hash": "0x0487775e544e614f4b3342138ab5ceb928ef019b9cf23a9e45d630a95057259a",
+      "block": 11051653,
+      "status": "success",
+      "gasUsed": "1619633",
+      "feeWei": "182208712500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "pay",
+      "hash": "0xe89f9e1a7b9f6d250c459925be0ba62ca6312d7c01f2617206dcd718a0a0642c",
+      "block": 11051656,
+      "status": "success",
+      "gasUsed": "1619585",
+      "feeWei": "182203312500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "pay",
+      "hash": "0xa4c0b35c61a9699a2a28e8fa2ce48d3bf884616722f826153dc2e52db32bf3a9",
+      "block": 11051659,
+      "status": "success",
+      "gasUsed": "1619669",
+      "feeWei": "182212762500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "pay",
+      "hash": "0xfcbe6646b7d5ade11c61e607c6dd5f7c70b77c83e4a1f9ff92520466a05f24b7",
+      "block": 11051663,
+      "status": "success",
+      "gasUsed": "1619657",
+      "feeWei": "182211412500000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x9725ab79eab3859335dcbd04cabecd9f349bde4569974d9ef770b4822d3cf514",
+      "block": 11051665,
+      "status": "success",
+      "gasUsed": "473949",
+      "feeWei": "53319262500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "pay",
+      "hash": "0x6af2f9a91b22f47c845854971c08cfd0ad604d301b4be710b4e250b67ba1c19d",
+      "block": 11051666,
+      "status": "success",
+      "gasUsed": "1619681",
+      "feeWei": "182214112500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "method": "pay",
+      "hash": "0x14433584bd81d59dfcd24985861954f3215b943512afebc6b3b9afbfd691e92b",
+      "block": 11051669,
+      "status": "success",
+      "gasUsed": "1619501",
+      "feeWei": "182193862500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x66df5caa660975fdb2f058d6482a0f774a1249b5663209d687810bbf618d5fa8",
+      "expectedRevert": true,
+      "check": "agentReadingMultiLimitRemainder",
+      "block": 11051671,
+      "status": "reverted",
+      "gasUsed": "90000",
+      "feeWei": "10125000000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "setRequirement",
+      "hash": "0x39e8f0c3c77244f0559a5151adc16244c38dabaaa8486face8c106fb2f0dee51",
+      "block": 11051681,
+      "status": "success",
+      "gasUsed": "27805",
+      "feeWei": "3128062500000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "method": "liquidate",
+      "hash": "0xad896021fcdbb02fc98793696e7149eeadecf6432047854078e30dcaa6c2aac4",
+      "block": 11051683,
+      "status": "success",
+      "gasUsed": "1107555",
+      "feeWei": "124599937500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0xac502a625aaebaaabd762313cde208b358bff35fdc6effbf194a39336b256d74",
+      "block": 11051685,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0xc7cf59bae1a832f07f3811f040632ef45360b09639c3809dcc2b133f0f18c7ec",
+      "block": 11051693,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0xcc17df198d4248a8b39ec6fe8ee3f958fd67cdb858dd4568b4be6ae75074cf90",
+      "block": 11051693,
+      "status": "success",
+      "gasUsed": "737139",
+      "feeWei": "82928137500000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x11aad565bd4fa6a9986bf878edb72006150faad6c7535f4ebb2b502f9c856fb2",
+      "block": 11051708,
+      "status": "success",
+      "gasUsed": "518383",
+      "feeWei": "58318087500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x5f5b1b79739f40b492f2f37bcb1f9829ab935ab98a96f5249e8d601bfde7ec88",
+      "block": 11051713,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
     }
   ],
   "runNotes": [
@@ -2528,6 +2923,24 @@
     "agentReadingMandateLimit": {
       "hash": "0x61159d58f5819d29200c1a412f0c426a3927fcd1536f279646cfbebd46ed4827",
       "block": 11051023,
+      "status": "reverted",
+      "reason": "NotAllowed"
+    },
+    "unallocatedAirdrop": {
+      "hash": "0xbf0591138b77d7e7d7480ab676f4499698ad12e214e47b2ef072d9d8ee7ddefd",
+      "block": 11051633,
+      "status": "reverted",
+      "reason": "no claim"
+    },
+    "doubleAirdropClaim": {
+      "hash": "0x496f251f1c64276d8200a0d16d44975bb0ece4693a7d337c6a88ebf67e97cf02",
+      "block": 11051637,
+      "status": "reverted",
+      "reason": "no claim"
+    },
+    "agentReadingMultiLimitRemainder": {
+      "hash": "0x66df5caa660975fdb2f058d6482a0f774a1249b5663209d687810bbf618d5fa8",
+      "block": 11051671,
       "status": "reverted",
       "reason": "NotAllowed"
     }
