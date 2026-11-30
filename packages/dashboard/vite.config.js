@@ -6,6 +6,6 @@ export default defineConfig({
   server: { port: 5190, strictPort: true },
   preview: { port: 5190, strictPort: true },
   optimizeDeps: { exclude: ["tfhe"] },
-  build: { target: "es2022", chunkSizeWarningLimit: 8000 },
+  build: { rollupOptions: { input: { app: "index.html", docs: "docs/index.html" } }, target: "es2022", chunkSizeWarningLimit: 8000 },
   worker: { format: "es" },
 });

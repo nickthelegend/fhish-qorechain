@@ -1,0 +1,36 @@
+.docs { background:#f2f5ef; color:var(--ink); min-height:100vh; color-scheme:light }
+.doc-mast { background:var(--abyss); color:var(--foam) }
+.doc-mast .mast { border:0 }.doc-mast .btn { background:var(--foam); border-radius:40px }
+.doc-layout { display:grid; grid-template-columns:230px minmax(0,1fr); gap:clamp(20px,4vw,70px); padding-block:32px 80px }
+.topic-panel { position:sticky; top:16px; height:fit-content; max-height:calc(100svh - 32px); overflow-y:auto; scrollbar-width:thin }
+.topics label,.topics h2,.doc-group { font:500 12px/1.4 var(--mono); letter-spacing:.03em }
+.topics label { display:grid; gap:9px }.topics input { width:100%; background:#fbfdf9; border:1px solid var(--line); border-radius:10px; min-height:44px; padding:8px 12px; font:15px var(--sans) }
+.topics h2 { color:#527267; margin:22px 0 4px }
+.topics a,.doc-link,.doc-next { display:flex; align-items:center; min-height:44px }
+.topics a { padding:7px 12px; border-radius:9px; font-size:15px }.topics a[aria-current] { background:#d9e9df; color:#114e45; font-weight:600 }
+.topics .result-title { font-weight:650; color:#14574c }.topics p { margin:20px 0 }
+.topic-toggle { display:none }
+.doc-main { min-width:0 }
+.doc-hero { position:relative; display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(100px,25%); gap:16px; padding:clamp(24px,3.8vw,56px); background:radial-gradient(ellipse at right,#155451,#092b30 68%); color:var(--foam); border-radius:22px }
+.doc-group { color:#9fdbc9; margin-bottom:14px }
+.doc-hero h1 { font-size:clamp(40px,4.6vw,76px); letter-spacing:-.055em; line-height:1.02; overflow-wrap:break-word }
+.doc-hero em { color:var(--biolum) }.doc-hero p { color:#c1d9ce; margin-top:18px; max-width:46ch; font-size:18px }
+.doc-hero img { width:100%; height:170px; object-fit:contain }
+.doc-body { max-width:78ch; margin:32px auto 0 }
+.doc-body section { padding:20px 0 25px; border-bottom:1px solid var(--line); scroll-margin-top:16px }
+.doc-body h2 { font-size:clamp(23px,2.2vw,32px); margin-bottom:12px; overflow-wrap:anywhere }
+.doc-body p { line-height:1.7; margin-bottom:9px; overflow-wrap:anywhere }
+.doc-link { color:#096356; text-decoration:underline; text-underline-offset:4px; font-weight:540 }
+.code-block { margin:18px 0 4px; background:#0a2a2e; color:#d6f5e8; border-radius:16px; overflow:hidden }
+.code-block>div { display:flex; align-items:center; gap:10px; padding:0 14px; border-bottom:1px solid #305053; font:12px var(--mono) }
+.code-block button { margin-left:auto; min-height:44px; min-width:44px; border:0; background:transparent; color:#a5edcf }
+.code-block pre { padding:16px 18px; margin:0; overflow-x:auto; font:13px/1.65 var(--mono) }
+.doc-next { justify-content:space-between; padding-block:24px; gap:12px }
+@media(max-width:800px) {
+  .doc-layout { grid-template-columns:minmax(0,1fr); gap:14px; padding-top:16px }
+  .topic-toggle { display:flex; justify-content:space-between; align-items:center; background:#e1ede4; color:var(--ink); min-height:46px; padding:8px 14px; border:1px solid var(--line); border-radius:10px }
+  .topic-panel { position:static; display:none; max-height:65svh; padding:10px 8px }.topic-panel.open { display:block }
+  .doc-hero { grid-template-columns:minmax(0,1fr); padding:23px; overflow:hidden }
+  .doc-hero .doc-group { margin-bottom:24px }.doc-hero img { position:absolute; width:64px; height:48px; top:5px; right:14px }
+  .doc-hero p { font-size:16px }.doc-body { margin-top:8px }
+}
