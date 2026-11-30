@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-import {parseAbi, keccak256, decodeErrorResult} from "viem";
+import {parseAbi, keccak256, decodeErrorResult, parseEventLogs} from "viem";
 import {privateKeyToAccount} from "viem/accounts";
 import {viemClients, mined} from "@fhish/sdk";
 import {networks} from "@fhish/solidity";
@@ -17,6 +17,43 @@ const read = async url => {
 const query = async msg => (await read(rest+"/cosmwasm/wasm/v1/contract/"+receiptBook+"/smart/"+encodeURIComponent(Buffer.from(JSON.stringify(msg)).toString("base64")))).data;
 const proofFile = "../diana.json";
 const save = p => fs.writeFileSync(proofFile,JSON.stringify(p,(_,v)=>typeof v==="bigint"?String(v):v,2)+"\n");
+const scoreAbi = parseAbi(["function applications(uint256) view returns(address,bytes32,bytes32,bool,bool)"]);
+const oracleAbi = parseAbi(["function receipts(uint256) view returns(bytes32,uint64,bytes32,uint64,uint64,uint256,uint64,bytes32)"]);
+
+function nativeSender(gate) {
+  return execFileSync("python3",["-c",'import sys;sys.path.insert(0,"..");from proposal import qor;print(qor(bytes.fromhex(sys.argv[1][2:])))',gate],{encoding:"utf8"}).trim();
+}
+
+async function verify(p) {
+  const {pub} = viemClients({chainId:9800,account:p.applicant});
+  const args = [BigInt(p.application)];
+  const [deployed, recorded, code, application, verdict, native] = await Promise.all([
+    pub.getTransactionReceipt({hash:p.deployment}), pub.getTransactionReceipt({hash:p.recordTx}),
+    pub.getCode({address:p.gate}), pub.readContract({address:p.model,abi:scoreAbi,functionName:"applications",args}),
+    pub.readContract({address:networks.diana.oracle,abi:oracleAbi,functionName:"receipts",args}),
+    query({receipt:{id:p.nativeReceipt.id}}),
+  ]);
+  assert.equal(deployed.status,"success");
+  assert.equal(deployed.contractAddress.toLowerCase(),p.gate.toLowerCase());
+  assert.equal(keccak256(code),p.runtimeHash);
+  assert.equal(recorded.status,"success");
+  assert.equal(recorded.to.toLowerCase(),p.gate.toLowerCase());
+  const events = parseEventLogs({abi:parseAbi(["event Crossed(bool payout, bytes reply)"]),logs:recorded.logs});
+  assert.ok(events.some(e=>e.address.toLowerCase()===p.gate.toLowerCase() && e.args.payout===false && e.args.reply!=="0x"));
+  assert.ok(application[3] && application[4]);
+  assert.equal(application[0].toLowerCase(),p.applicant.toLowerCase());
+  assert.equal(application[2],p.decision);
+  assert.equal(verdict[0],p.decision);
+  assert.equal(verdict[1],1n);
+  assert.equal(verdict[7],p.oracleReceiptHash);
+  assert.equal(verdict[5],BigInt(p.signerBitmap));
+  assert.ok(verdict[5].toString(2).replaceAll("0","").length>=2);
+  assert.deepEqual(native,p.nativeReceipt);
+  const sender = nativeSender(p.gate);
+  assert.equal(native.sender,sender);
+  assert.equal(native.height,Number(recorded.blockNumber));
+  console.log("Verified threshold decision and Native receipt",native.id,"at block",native.height);
+}
 function refusal(error, abi) {
   const messages = [];
   for (let e = error; e; e = e.cause) {
@@ -37,6 +74,7 @@ function refusal(error, abi) {
 }
 async function main() {
   const phase=process.argv[2];
+  if (phase==="verify") return verify(JSON.parse(fs.readFileSync(proofFile)));
   const account=privateKeyToAccount(process.env.FHISH_DEPLOYER_KEY);
   const {pub,wallet}=viemClients({account,chainId:9800});
   assert.equal(await pub.getChainId(),9800);
@@ -48,10 +86,10 @@ async function main() {
     const {score,roles}=JSON.parse(fs.readFileSync("../../deployments/diana.json"));
     const target=execFileSync("python3",["../proposal.py"],{encoding:"utf8"}).trim();
     const application=1n;
-    const model=await pub.readContract({address:score,abi:parseAbi(["function applications(uint256) view returns(address,bytes32,bytes32,bool,bool)"]),functionName:"applications",args:[application]});
+    const model=await pub.readContract({address:score,abi:scoreAbi,functionName:"applications",args:[application]});
     assert.equal(model[0].toLowerCase(),roles.alice.toLowerCase());
     assert.ok(model[3] && model[4]);
-    const oracle=await pub.readContract({address:networks.diana.oracle,abi:parseAbi(["function receipts(uint256) view returns(bytes32,uint64,bytes32,uint64,uint64,uint256,uint64,bytes32)"]),functionName:"receipts",args:[application]});
+    const oracle=await pub.readContract({address:networks.diana.oracle,abi:oracleAbi,functionName:"receipts",args:[application]});
     assert.equal(oracle[0],model[2]);assert.equal(oracle[1],1n);
     const rc=await mined(pub,await wallet.deployContract({abi,bytecode:bytecode.object,args:[score,application,roles.alice,target],...fees}));
     save({chainId:9800,model:score,applicant:roles.alice,application,decision:model[2],oracleReceiptHash:oracle[7],signerBitmap:oracle[5],
@@ -70,7 +108,7 @@ async function main() {
   const rc=await mined(pub,p.recordTx);
   p.recordBlock=Number(rc.blockNumber);
   p.after=await query({count:{}});
-  const sender=execFileSync("python3",["-c",'import sys;sys.path.insert(0,"..");from proposal import qor;print(qor(bytes.fromhex(sys.argv[1][2:])))',p.gate],{encoding:"utf8"}).trim();
+  const sender=nativeSender(p.gate);
   let record;
   for(let id=p.before.count+1;id<=p.after.count;id++) {
     const r=await query({receipt:{id}});

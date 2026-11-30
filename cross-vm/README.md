@@ -25,6 +25,8 @@ python3 proposal.py
 
 Before npm publication, install the packed @fhish/solidity and @fhish/sdk tarballs in the EVM project. The last command predicts the immutable Native address from the compiled code, governance module account and salt. Deploy DecisionGate with the verified model address, oracle request ID, applicant EVM address and that predicted Native address. For a fixed grant the sponsor must establish eligibility of the underlying application data independently. This example's encrypted features are self-reported. Use verified credentials for a production grant.
 
+After installing the EVM dependencies, run `(cd evm && node diana.mjs verify)` to check the live EVM receipts, gate runtime, committee verdict and matching Native sender and height. This command uses public RPC and REST queries.
+
 ## Governance and release
 
 Generate the proposal with the deployed gate and recipient. The generator reads the latest code ID and live bridge parameters, and includes the gzip-compressed Wasm bytes. A single vote opens the upload breaker for governance, stores code, closes the breaker, instantiates without an admin, and appends the address and its code pin. Regenerate and review immediately before submission because competing code uploads and parameter updates can change the result. The ordinary proposal deposit is 10 test QOR. [Governance guide](https://docs.qorechain.io/developer-guide/governance-proposals-contracts.md)
