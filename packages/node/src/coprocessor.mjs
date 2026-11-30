@@ -18,8 +18,8 @@ import {
   readJsonBody, readSecret, send, signDigest, ROOT,
 } from "./lib.mjs";
 
-export async function startCoprocessor({ network = "local", port = 8701, privateKey, dataDir, batchEveryMs = 3000, corruptSeq = null }) {
-  const dep = loadDeployment(network);
+export async function startCoprocessor({ network = "local", port = 8701, privateKey, dataDir, batchEveryMs = 3000, corruptSeq = null, deployment }) {
+  const dep = deployment ?? loadDeployment(network);
   const dir = dataDir ?? path.join(ROOT, ".data", network);
   const store = path.join(dir, "coprocessor", "ct");
   fs.mkdirSync(store, { recursive: true });

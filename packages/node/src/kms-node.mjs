@@ -27,8 +27,8 @@ import {
 
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
 
-export async function startNode({ network = "local", index, port, peers, coprocessorUrl, privateKey, dataDir, pollMs = 1500 }) {
-  const dep = loadDeployment(network);
+export async function startNode({ network = "local", index, port, peers, coprocessorUrl, privateKey, dataDir, pollMs = 1500, deployment }) {
+  const dep = deployment ?? loadDeployment(network);
   const dir = dataDir ?? path.join(ROOT, ".data", network);
   const me = path.join(dir, "keys", `node${index}`);
   const mldsa = mldsaKeys(readSecret(path.join(me, "mldsa.seed")));

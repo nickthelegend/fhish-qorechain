@@ -33,7 +33,7 @@ const PARAMS = {
   diana: { challengeWindow: 60n, challengeBond: parseEther("0.5"), coprocessorBond: parseEther("1"), requireChainPqcKey: true },
 };
 
-export async function deploy(network) {
+export async function deploy(network, { writeManifest = true } = {}) {
   const pub = JSON.parse(fs.readFileSync(path.join(ROOT, ".data", network, "keys", "public.json"), "utf8"));
   const keys = accountKeys(network);
   const { pub: client, wallet } = clients(network, keys.deployer);
@@ -69,9 +69,11 @@ export async function deploy(network) {
   const bondTx = await cop.wallet.writeContract({ address: out.settlement, abi: artifact("FhishSettlement").abi, functionName: "postBond", value: p.coprocessorBond });
   await client.waitForTransactionReceipt({ hash: bondTx });
   out.txs.postBond = { hash: bondTx };
-  fs.mkdirSync(path.dirname(deploymentsFile(network)), { recursive: true });
-  fs.writeFileSync(deploymentsFile(network), JSON.stringify(out, null, 1));
-  console.log(JSON.stringify({ deployment: path.relative(ROOT, deploymentsFile(network)) }));
+  if (writeManifest) {
+    fs.mkdirSync(path.dirname(deploymentsFile(network)), { recursive: true });
+    fs.writeFileSync(deploymentsFile(network), JSON.stringify(out, null, 1));
+    console.log(JSON.stringify({ deployment: path.relative(ROOT, deploymentsFile(network)) }));
+  }
   return out;
 }
 
