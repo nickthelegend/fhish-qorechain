@@ -1,25 +1,43 @@
 {
   "source": "Fresh package consumer on the SSD outside the repository",
-  "packageManager": "10.29.2",
+  "packageManager": "npm 11.17.0",
   "commands": [
-    "npm pack --pack-destination dist-packages (once in each package, destination resolved from repo root)",
-    "pnpm add --offline --store-dir <SSD-store> <three tarballs> viem@2.37.9 vite@7.1.12 @qorechain/pqc@0.2.3 @qorechain/qoreseal@0.1.0",
-    "pnpm exec create-fhish-app starter",
+    "npm pack --pack-destination <dist-packages> in each package",
+    "npm install --prefer-offline --no-audit --no-fund ../final-packs/*.tgz viem@2.37.9 @qorechain/pqc@0.2.3 @qorechain/qoreseal@0.1.0",
+    "createApp(\"starter\")",
     "forge build --offline",
-    "node run.mjs <network>"
+    "node run.mjs diana"
   ],
   "packages": {
     "create-fhish-app-0.1.0.tgz": {
+      "name": "create-fhish-app",
+      "version": "0.1.0",
+      "license": "MIT",
+      "files": 14,
+      "allInstalledFilesMatchTarball": true,
       "bytes": 4563,
-      "sha256": "caef85ca775b9e677736c2c9a8bf42e257ab3f927bad0a25bc3ad30ef37b5e4e"
+      "sha256": "caef85ca775b9e677736c2c9a8bf42e257ab3f927bad0a25bc3ad30ef37b5e4e",
+      "integrity": "sha512-GPnUrozRYR51OACDX7+TMm3v7uYoFeVJUnTygUmQ1Yzda070mgo9aTIxu8TjT8FwR5iN/BQmB6qYmek6TIYhuA=="
     },
     "fhish-sdk-0.1.0.tgz": {
-      "bytes": 8947,
-      "sha256": "84e6bbe539c7130f630b8cb47a96d3b811c79a0cb897853d5fa3e66e1709e796"
+      "name": "@fhish/sdk",
+      "version": "0.1.0",
+      "license": "MIT",
+      "files": 11,
+      "allInstalledFilesMatchTarball": true,
+      "bytes": 8956,
+      "sha256": "d50d976affc308e9ab11b2d1a4b0534b579190b58e008b29650686a4581572fa",
+      "integrity": "sha512-hGgxkkgv96kajIqq3I0GgNJNODtGS9s208gX7+TBDWfYzTXOxE9R7jpd3+HVK+xBoqAI7C2koUIXSniVbnXMSA=="
     },
     "fhish-solidity-0.1.0.tgz": {
-      "bytes": 23932,
-      "sha256": "b54a057e1d9a48e5accee37e33913945ffd2b7c54b1100a49fa1c6bb8c9b2a3b"
+      "name": "@fhish/solidity",
+      "version": "0.1.0",
+      "license": "MIT",
+      "files": 33,
+      "allInstalledFilesMatchTarball": true,
+      "bytes": 24132,
+      "sha256": "12c66c70e06323fac96000ea9f5bf74bc192a73c6874948134361aef2bf02de1",
+      "integrity": "sha512-kD/t1SG/G/4KjwCqQGOtq59N5uZxuj5T6WRwh2XOIx+9ay5wrjBF3Nxya3nYtIJ4n9vvgtcofNh3V7nI4TOtXA=="
     }
   },
   "contractSource": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\nimport {FHE, euint64, externalEuint64} from \"@fhish/solidity/FHE.sol\";\nimport {FhishConfig} from \"@fhish/solidity/FhishConfig.sol\";\n\ncontract Double {\n    mapping(address => euint64) public result;\n    constructor() { FhishConfig.configure(FhishConfig.current()); }\n\n    function compute(externalEuint64 input, bytes calldata proof) external {\n        result[msg.sender] = FHE.allow(FHE.mul(FHE.fromExternal(input, proof), 2), msg.sender);\n    }\n}\n",
@@ -30,40 +48,92 @@
       "user": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
       "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
       "oracle": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
-      "sealRegistration": "0x7e94d0f23d1a149d7a3f4c0f40ec231c86fdb4644ab5178c15359ea64a8ec673",
-      "contract": "0x7b414bc2fdd16ce3fb2df53ff10d7536a3a4f528",
-      "deployment": "0xd7551a4f0756df709c5ba8e572a8aab8c81c4bd7b7b98d8dcc0d52fba06f44b4",
-      "deploymentBlock": 11053428,
+      "sealRegistration": "0x8c00c8e660253f102cc93438a56f0e5afee2912fffae7ec21bd5e734b5f9df33",
+      "contract": "0x9898fb2910c499b784597b08840e14c6081bc165",
+      "deployment": "0x4ce0f2c79cdc6a9d43297b33a91fcece3a0ac56ec6b4e27443e7158937e63c2d",
+      "deploymentBlock": 11054055,
+      "encryptionRuntime": "Node v26.5.0",
       "input": {
         "value": "21",
         "ciphertextBytes": 16883,
-        "ctDigest": "0x3e9e75aa67f75f6df435c9d790ab662b5e7151a93db766e587478dde1f39937b",
-        "handle": "0x00cd7949a0b6cfd243c06d8f6a65ea2ad4ec50175b9629c7c077c79f936d0501",
-        "proofHash": "0x2d323ffa32fc07bcb9e0c8fd92b75679d05949e50892594a9f21195eb8197c7f",
+        "ctDigest": "0x7611fbbe2dbcec85050840131a847065020ac20605c904ad947ace434203776e",
+        "handle": "0x0ea98376b0f61556b7025096a43da34cafb3e2f68bd9a1ffba3adf9d59b40501",
+        "proofHash": "0x4415c8208d55464be6d0789847555bf4490b9a60ebd10db5c13065261b64c4cb",
         "verified": true
       },
-      "compute": "0xa987c0b5bd3f6ca96da31f2c544d51d5f714b6dad9fbeab43d00a71577491fa0",
-      "result": "0x4bfee130568eed6edaf57640681ed932c580f53c72c990a146886bef403e0501",
-      "decrypt": "0xac08f711ec4cb8eaac146f110f6a8c70cf49f003a22e52e200c6202535cc95e7",
-      "requestId": "34",
+      "compute": "0x131c28e09b9a2bf3c81cd39b14270611de6a575c9026e0f79d59afcca42e2e60",
+      "result": "0xaee15db17c2ec2efc8977a3814c9d6fdac9ae90aa382644711d1a4feecac0501",
+      "inclusion": {
+        "batchId": 38,
+        "seq": 637,
+        "postedDigest": "0x1ac0e50708a606f07c4144ebc632a7c9c84f2ecc77e2b6182b3d512b18b1947b",
+        "proof": [
+          "0xbe0f34eea2ebbb0ac530efb7b60bd61ed50a82c5bd9011ed834f5b5173c3de64"
+        ]
+      },
+      "batchTransaction": "0x6da46e605ad34cd9a290785c086dd746f5f0295436e333ee297c87096c907440",
+      "confirmedReceipts": {
+        "sealRegistration": {
+          "hash": "0x8c00c8e660253f102cc93438a56f0e5afee2912fffae7ec21bd5e734b5f9df33",
+          "block": 11054053,
+          "gasUsed": 295062,
+          "status": "success"
+        },
+        "deployment": {
+          "hash": "0x4ce0f2c79cdc6a9d43297b33a91fcece3a0ac56ec6b4e27443e7158937e63c2d",
+          "block": 11054055,
+          "gasUsed": 262910,
+          "status": "success"
+        },
+        "compute": {
+          "hash": "0x131c28e09b9a2bf3c81cd39b14270611de6a575c9026e0f79d59afcca42e2e60",
+          "block": 11054058,
+          "gasUsed": 439023,
+          "status": "success"
+        },
+        "decrypt": {
+          "hash": "0xcb60c7dc757e67ba06e5c6d7808c784fb4bb58544ef32ded0f2fccaa3d463b90",
+          "block": 11054060,
+          "gasUsed": 62548,
+          "status": "success"
+        },
+        "batch": {
+          "hash": "0x6da46e605ad34cd9a290785c086dd746f5f0295436e333ee297c87096c907440",
+          "block": 11054067,
+          "gasUsed": 363597,
+          "status": "success"
+        }
+      },
+      "envelopes": [
+        {
+          "node": 0,
+          "envelopeHash": "0xbc8e8a6fa8988daa0f7f7251db6889b5f81dd65f71d256165644f62b462af389",
+          "registeredKeyHash": "0xa38f78d1e02cd5d2a3df6dc9bfb1389f1a1fd696e45d7098c7f17e8f3ae076fb",
+          "signatureHash": "0x8bf41cebb8b638b981a7d48b1a5945c7051584482df28c59bc66c463d08a0a5e"
+        },
+        {
+          "node": 1,
+          "envelopeHash": "0x933739173b7f8e909db757c2c7ef443acc124cdf59637b67fb2e884358dc03f3",
+          "registeredKeyHash": "0x8a2d3e28bbb6bc9067540a1867b599530bc114720a237237776c31a6e485334e",
+          "signatureHash": "0x45376c9565f519474bc08b11d8b9bb6da3520cca6377c7250b04ec1d2161ffe2"
+        },
+        {
+          "node": 2,
+          "envelopeHash": "0x9b4c992821c366f68c7d4d74f4b0477bd533b10efb61fce03d48e914a07fbaac",
+          "registeredKeyHash": "0x23c86fbbecc1be396eba300340a7a7e68adf88d2700a2e295b414868a8f84083",
+          "signatureHash": "0xe6e15e3ac563187160c4216ebab3002d880b8d9e5eaa84dd611de5dce883eb62"
+        }
+      ],
+      "decrypt": "0xcb60c7dc757e67ba06e5c6d7808c784fb4bb58544ef32ded0f2fccaa3d463b90",
+      "requestId": "36",
       "value": "42",
       "nodes": [
         0,
         1,
         2
       ],
-      "settledDigest": "0x27ba2d1076f04f8ce3dcab9ee1fb35de8b439a2e4c6464074aabe8ca9361199a",
-      "verifiedAt": "2026-11-30T22:45:21.250Z",
-      "inclusion": {
-        "batchId": 32,
-        "seq": 603,
-        "postedDigest": "0x27ba2d1076f04f8ce3dcab9ee1fb35de8b439a2e4c6464074aabe8ca9361199a",
-        "proof": [
-          "0x3e25227d9867e427da49504d5056d8c506ffeaf51a96ba5427cae7d60f56544b"
-        ]
-      },
-      "encryptionRuntime": "node-tfhe 1.8.2",
-      "batchTransaction": "0x3e3aae3dbb487331004999c01fd20fb25310c019bb63dac5ab9e67ca3cadf5e1"
+      "settledDigest": "0x1ac0e50708a606f07c4144ebc632a7c9c84f2ecc77e2b6182b3d512b18b1947b",
+      "verifiedAt": "2026-11-30T23:00:46.784Z"
     }
   },
   "dianaExamples": {
@@ -99,5 +169,6 @@
         "0xea814d6bf23f4f2146fa1632f6b17cabf21234fefbc3830fe9317178462d330e"
       ]
     }
-  }
+  },
+  "sourceCommit": "6eaf1c7"
 }
