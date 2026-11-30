@@ -282,7 +282,7 @@ test(
       keySet,
       compactInputSha256: (await import("node:crypto"))
         .createHash("sha256")
-        .update(Buffer.from(list.slice(2), "hex"))
+        .update(Buffer.from(list.replace(/^0x/, ""), "hex"))
         .digest("hex"),
       evm,
       native,

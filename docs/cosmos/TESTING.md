@@ -9,7 +9,7 @@ The Rust tests use a real compact TFHE input and a freshly generated FIPS 204 ke
 | Alice | 3,500,000 | 3,500,000 |
 | Bob | 1,500,000 | 1,500,000 |
 
-Both sides received the same compact ciphertext. Its SHA-256 was `9144a3071ce0da04e7c9b080e80481382b8dae0106c8b1ea2676e202fd98e7c6`. Cosmos rejected an altered batch signature and a replay. The over-balance transfer moved zero, and the two-member withdrawal paid 1,000,000 units. The two Rust integration tests passed, covering operand ACL and type enforcement, owner-bound input authentication and single use. [Payment evidence](payment.json)
+Both sides received the same compact ciphertext. Its SHA-256 was `f7ed6e441786f954820698171f1a263b82042faca2bc8be8ea047626cf5804d0`. Cosmos rejected an altered batch signature and a replay. The over-balance transfer moved zero, and the two-member withdrawal paid 1,000,000 units. The two Rust integration tests passed, covering operand ACL and type enforcement, owner-bound input authentication and single use. [Payment evidence](payment.json)
 
 **Diana code upload is BLOCKED pending governance.** The proposal embeds the same Wasm release that these instructions use. [Governance proposal and chain parameters](DEPLOY.md)
 
