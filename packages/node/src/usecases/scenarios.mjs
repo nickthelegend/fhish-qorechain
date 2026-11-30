@@ -8,7 +8,7 @@ import { clients, signDigest } from "../lib.mjs";
 import { useCases, events } from "./index.mjs";
 import { relayBridge } from "./bridge.mjs";
 
-export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, committeeKeyHashes, relayer, settled, mine, waitFor, step }) {
+export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, committeeKeyHashes, relayer, settled, mine, waitFor, step, includeBridge = true, checks = {} }) {
   const actor = u => useCases({ ...u, pub, network, dep, relayer, nodeUrls, committeeKeyHashes, gas: 18_000_000n });
   const A = actor(users.alice), B = actor(users.bob);
   const alice = users.alice.account.address, bob = users.bob.account.address;
@@ -97,6 +97,7 @@ export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, co
     await cashA.operator(payroll, until);
     const run = keccak256(stringToHex("payroll-1"));
     const batch = await A.payroll(payroll).pay(run, [{ employee: bob, salary: 17 }, { employee: carol, salary: 9 }]);
+    await checks.payroll?.({ A, payroll, run });
     const slips = events(batch, "PrivatePayroll", payroll, "Payslip");
     assert.equal(slips.length, 2);
     await settled();
@@ -112,6 +113,7 @@ export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, co
     const auction = await deploy("SealedAuction", [cash, goods, 40n, end]);
     await goodsA.operator(auction, until); await cashB.operator(auction, until); await C.token(cash).operator(auction, until);
     await A.auction(auction).list(5);
+    await checks.auction?.({ A, auction });
     const bid1 = await B.auction(auction).bid(23), bid2 = await C.auction(auction).bid(19);
     await mine(Number(end - await pub.getBlockNumber()));
     const winner = await receiptFor(await A.auction(auction).close());
@@ -223,7 +225,7 @@ export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, co
   await scoreScenario();
   await airdropScenario();
   await mandateScenario();
-  await bridgeScenario({ A, B, bob, alice, keys, deploy, createToken, receiptFor, settled, balance, step, pub, denied });
+  if (includeBridge) await bridgeScenario({ A, B, bob, alice, keys, deploy, createToken, receiptFor, settled, balance, step, pub, denied });
   step("Use case deployments", deployed);
 }
 
