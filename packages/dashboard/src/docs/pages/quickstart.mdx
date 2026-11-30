@@ -78,3 +78,9 @@ export default defineConfig({
 Before the first read, generate and retain the recipient’s seal keys in the wallet, then register them using the account’s chain-registered ML-DSA signing callback. The SDK reference shows that binding. Supply the same keypair to the example. A completed call for 21 returns a delivery whose `value` is `42n`. Its `tx`, `digest` and `nodes` identify the request and its verified replies. Timeout means settlement or delivery is still unavailable.
 
 [Register a recipient and inspect a delivery](#sdk)
+
+## Verified on Diana
+
+A fresh package consumer deployed Double at block 11,053,428, encrypted 21 with the Node runtime and recovered 42 from request 34. The run records the computation transaction, the inclusion proof for batch 32 and replies from committee nodes 0, 1 and 2.
+
+<Files paths={["docs/proof/consumer-install.json"]} />
