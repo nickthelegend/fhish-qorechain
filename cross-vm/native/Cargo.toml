@@ -1,0 +1,24 @@
+[package]
+name = "fhish-conditional-payout"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cosmwasm-std = "=2.2.2"
+cw-storage-plus = "=2.0.0"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+cw-multi-test = "=2.2.0"
+
+[profile.release]
+opt-level = "s"
+overflow-checks = true
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
