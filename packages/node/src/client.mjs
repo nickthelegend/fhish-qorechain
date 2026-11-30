@@ -101,11 +101,11 @@ export async function openDelivery({ network, wallet, dep, handle, sealKeys, nod
       errors.push(`${url}: ${e.message}`); // try the next node
     }
     const covered = new Set(answers.flatMap((a) => Object.keys(a.partials).map(Number)));
-    if (covered.size === 3) break;
+    if (answers.length >= 2 && covered.size === 3) break;
   }
   const byShare = {};
   for (const a of answers) for (const [j, v] of Object.entries(a.partials)) byShare[j] ??= v;
-  if (Object.keys(byShare).length < 3) throw new Error(`only ${answers.length} node(s) answered (two are needed to cover the three key shares): ${errors.join("; ")}`);
+  if (answers.length < 2 || Object.keys(byShare).length < 3) throw new Error(`only ${answers.length} node(s) answered (two are needed to cover the three key shares): ${errors.join("; ")}`);
   const first = answers[0];
   if (answers.some((a) => a.digest !== first.digest || JSON.stringify(a.bodies) !== JSON.stringify(first.bodies))) throw new Error("nodes disagree on the ciphertext");
   return { requestId: id, value: combinePartials(first, byShare), digest: first.digest, nodes: answers.map((a) => a.node), tx: rc.transactionHash, envelopes };

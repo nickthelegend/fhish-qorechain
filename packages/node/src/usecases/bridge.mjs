@@ -1,3 +1,4 @@
+import { encodeAbiParameters, keccak256, parseAbiParameters } from "viem";
 import { abi } from "../lib.mjs";
 import { events } from "./index.mjs";
 
@@ -18,6 +19,10 @@ export async function relayBridge({ source, destination, endpoint, tx, witness, 
   const route = await source.readContract({ address: peer, abi: abi("BridgeEndpoint"), functionName: "peerChain" });
   if (route !== event.destinationChain) throw new Error("wrong destination chain");
   const args = [event.nonce, event.recipient, event.units];
-  const digest = await endpoint.read("messageDigest", args);
+  const digest = keccak256(encodeAbiParameters(
+    parseAbiParameters("string, uint256, address, uint256, address, uint256, address, uint64"),
+    ["FHISH_BRIDGE_V1", peerChain, peer, event.destinationChain, event.destination, ...args],
+  ));
+  if (digest !== await endpoint.read("messageDigest", args)) throw new Error("destination domain mismatch");
   return endpoint.write("deliver", [...args, witness.publicKey, await witness.sign(digest)]);
 }
