@@ -42,6 +42,14 @@ try {
       await page.getByRole("button", { name: "Verify", exact: true }).click();
       await page.getByText(/settlement\.verifyResult → true/).waitFor();
       console.log("Live contract inclusion proof passed");
+      const health = await page.request.get(origin + "/api/fhish/status");
+      if (health.status() === 503) {
+        assert.match((await health.json()).error, /Setup required/);
+        await page.getByText(/Setup required · Check the coprocessor/).waitFor();
+      } else {
+        assert.equal(health.status(), 200);
+        assert.equal((await health.json()).network, "diana");
+      }
     }
     assert.deepEqual(errors, []);
     await page.close();
