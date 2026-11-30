@@ -5,10 +5,14 @@
 # Local only: account keys come from the public test mnemonic. For diana, accounts come from .env (docs/DEPLOY.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-P=fhish-qore
+P=${FHISH_DOCKER_PROJECT:-fhish-qore}
 if [ "${1:-}" = "down" ]; then shift; docker compose -p $P --profile watch down "$@"; exit 0; fi
 (cd packages/contracts && forge build >/dev/null)
-docker build -q -t fhish-relayer:local -f docker/Dockerfile . >/dev/null
+if [ "${FHISH_REUSE_RELAYER:-0}" = 1 ]; then
+  docker image inspect fhish-relayer:local >/dev/null
+else
+  docker build -q -t fhish-relayer:local -f docker/Dockerfile . >/dev/null
+fi
 docker compose -p $P --profile watch down >/dev/null 2>&1 || true
 for v in deployments coprocessor node0 node1 node2 watchtower; do docker volume rm -f "${P}_fhish-$v" >/dev/null; done
 docker compose -p $P up -d devchain
@@ -21,13 +25,13 @@ node packages/node/src/deploy.mjs --network local | tail -1
 fill() { # volume, then paths relative to .data/local
   local vol="${P}_$1"; shift
   docker volume create "$vol" >/dev/null
-  tar -C .data/local -cf - "$@" | docker run --rm -i -v "$vol:/d" --entrypoint tar fhish-relayer:local -C /d -xf -
+  tar -C .data/local -cf - "$@" | docker run --pull=never --rm -i -v "$vol:/d" --entrypoint tar fhish-relayer:local -C /d -xf -
 }
 fill fhish-coprocessor keys/tfhe/server_key.bin keys/tfhe/public_key.bin keys/coprocessor.mldsa.seed
 for i in 0 1 2; do fill "fhish-node$i" keys/tfhe/server_key.bin "keys/node$i"; done
 fill fhish-watchtower keys/tfhe/server_key.bin
 docker volume create "${P}_fhish-deployments" >/dev/null
-tar -C deployments -cf - local.json | docker run --rm -i -v "${P}_fhish-deployments:/d" --entrypoint tar fhish-relayer:local -C /d -xf -
+tar -C deployments -cf - local.json | docker run --pull=never --rm -i -v "${P}_fhish-deployments:/d" --entrypoint tar fhish-relayer:local -C /d -xf -
 # relayer account keys into this shell only (never echoed)
 eval "$(node -e '
 import("./packages/node/src/deploy.mjs").then(({ accountKeys }) => {

@@ -26,7 +26,7 @@ import { execFileSync } from "node:child_process";
 
 /** Run the watchtower from the pinned relayer image (same engine build as the coprocessor). */
 function dockerScan({ challenge, watcherKey }) {
-  const args = ["compose", "-p", "fhish-qore", "--profile", "watch", "run", "--rm", "-e", "FHISH_WATCHER_KEY", "watchtower",
+  const args = ["compose", "-p", process.env.FHISH_DOCKER_PROJECT ?? "fhish-qore", "--profile", "watch", "run", "--rm", "-e", "FHISH_WATCHER_KEY", "watchtower",
     "node", "packages/node/bin/fhish-watch.mjs", "scan", "--network", "local", "--coprocessor", "http://coprocessor:8701", ...(challenge ? ["--challenge"] : [])];
   let out;
   try {

@@ -39,7 +39,8 @@ Each guide shows calls by the wallet that needs to sign them. Token amounts are 
 The full harness deploys each application, checks exact threshold-decrypted values and verifies settlement receipts. It uses a second local EVM for the bridge. Docker startup resets the local demo stack. Run in a disposable checkout with the existing dependencies, engine binary and relayer image available.
 
 ```sh
-FHISH_ENABLE_DRILL=1 scripts/docker-up.sh
+export FHISH_DOCKER_PROJECT=fhish-cases
+FHISH_REUSE_RELAYER=1 FHISH_ENABLE_DRILL=1 scripts/docker-up.sh
 FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs
 scripts/docker-up.sh down
 ```

@@ -52,9 +52,9 @@ services:
     volumes: ["fhish-watchtower:/repo/.data/local", "fhish-deployments:/repo/deployments:ro"]
 
 volumes:
-  fhish-deployments: { external: true, name: fhish-qore_fhish-deployments }
-  fhish-coprocessor: { external: true, name: fhish-qore_fhish-coprocessor }
-  fhish-node0: { external: true, name: fhish-qore_fhish-node0 }
-  fhish-node1: { external: true, name: fhish-qore_fhish-node1 }
-  fhish-node2: { external: true, name: fhish-qore_fhish-node2 }
-  fhish-watchtower: { external: true, name: fhish-qore_fhish-watchtower }
+  fhish-deployments: { external: true, name: "${FHISH_DOCKER_PROJECT:-fhish-qore}_fhish-deployments" }
+  fhish-coprocessor: { external: true, name: "${FHISH_DOCKER_PROJECT:-fhish-qore}_fhish-coprocessor" }
+  fhish-node0: { external: true, name: "${FHISH_DOCKER_PROJECT:-fhish-qore}_fhish-node0" }
+  fhish-node1: { external: true, name: "${FHISH_DOCKER_PROJECT:-fhish-qore}_fhish-node1" }
+  fhish-node2: { external: true, name: "${FHISH_DOCKER_PROJECT:-fhish-qore}_fhish-node2" }
+  fhish-watchtower: { external: true, name: "${FHISH_DOCKER_PROJECT:-fhish-qore}_fhish-watchtower" }

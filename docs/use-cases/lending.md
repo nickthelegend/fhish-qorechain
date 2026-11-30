@@ -23,7 +23,7 @@ const denominator = await borrower.decrypt(h.requiredCollateral);
 
 ## Price and liquidation
 
-Collateral divided by required collateral is the health factor. A zero denominator means the position has no debt. At equality the loan is healthy. Anyone may call liquidate. FHE selects either zero or the pledged collateral and clears debt only for an unhealthy position. Seized collateral goes to the lender, who bears any shortfall. The lender controls the requirement and can redeem idle loan liquidity. This fixed-term model has no third-party price feed or interest accrual.
+Collateral divided by required collateral is the health factor. A zero denominator means the position has no debt. At equality the loan is healthy. Anyone may call liquidate. FHE selects either zero or the pledged collateral and clears debt only for an unhealthy position. Seized collateral goes to the lender, who bears any shortfall. The lender controls the requirement and can redeem idle loan liquidity. This single-lender model has no third-party price feed or interest accrual.
 
 ```js
 await lender.lending(pool).price(3);
