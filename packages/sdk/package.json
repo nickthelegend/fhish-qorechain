@@ -1,0 +1,41 @@
+{
+  "name": "@fhish/sdk",
+  "version": "0.1.0",
+  "description": "Encrypt, attest and open threshold FHE results on QoreChain in browsers and Node",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./src/browser.js",
+      "node": "./src/node.js",
+      "default": "./src/browser.js"
+    },
+    "./browser": {
+      "types": "./index.d.ts",
+      "default": "./src/browser.js"
+    },
+    "./node": {
+      "types": "./index.d.ts",
+      "default": "./src/node.js"
+    }
+  },
+  "dependencies": {
+    "@qorechain/pqc": "0.2.3",
+    "@qorechain/qoreseal": "0.1.0",
+    "node-tfhe": "1.8.2",
+    "tfhe": "1.8.2",
+    "viem": "2.37.9"
+  },
+  "files": [
+    "src",
+    "index.d.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

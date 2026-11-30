@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"@fhish/sdk":"0.1.0","@fhish/solidity":"0.1.0","viem":"2.37.9"},"devDependencies":{"vite":"7.1.12"}}

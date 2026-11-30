@@ -13,3 +13,5 @@ broadcast/
 keys/
 secrets/
 .claude/
+
+dist-packages/

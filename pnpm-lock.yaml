@@ -14,6 +14,8 @@ importers:
         specifier: 0.2.3
         version: 0.2.3
 
+  packages/create-fhish-app: {}
+
   packages/dashboard:
     dependencies:
       '@qorechain/pqc':
@@ -104,6 +106,26 @@ importers:
       viem:
         specifier: 2.37.9
         version: 2.37.9(typescript@7.0.2)(zod@4.6.7)
+
+  packages/sdk:
+    dependencies:
+      '@qorechain/pqc':
+        specifier: 0.2.3
+        version: 0.2.3
+      '@qorechain/qoreseal':
+        specifier: 0.1.0
+        version: 0.1.0
+      node-tfhe:
+        specifier: 1.8.2
+        version: 1.8.2
+      tfhe:
+        specifier: 1.8.2
+        version: 1.8.2
+      viem:
+        specifier: 2.37.9
+        version: 2.37.9(typescript@7.0.2)(zod@4.6.7)
+
+  packages/solidity: {}
 
 packages:
 

@@ -1,0 +1,27 @@
+{
+  "name": "@fhish/solidity",
+  "version": "0.1.0",
+  "description": "Solidity contracts and network addresses for Fhish encrypted applications on QoreChain",
+  "type": "module",
+  "license": "MIT",
+  "types": "./networks.d.ts",
+  "exports": {
+    ".": {
+      "types": "./networks.d.ts",
+      "default": "./networks.js"
+    },
+    "./*.sol": "./*.sol",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.sol",
+    "lib",
+    "interfaces",
+    "usecases",
+    "examples",
+    "networks.*"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name":"create-fhish-app","version":"0.1.0","description":"Scaffold a Foundry and Vite encrypted application for QoreChain Diana","license":"MIT","type":"module",
+  "engines":{"node":">=22"},"bin":{"create-fhish-app":"./bin/create.js"},"types":"./index.d.ts",
+  "exports":{".":{"types":"./index.d.ts","default":"./index.js"}},
+  "files":["bin","template","index.js","index.d.ts"],"publishConfig":{"access":"public"}
+}
