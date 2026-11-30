@@ -96,10 +96,11 @@ try {
   await capture("docs");
   await page.getByRole("searchbox").fill("allowThis");
   await page.getByRole("link", { name: "allowThis(euint64)", exact: true }).click();
-  assert.equal(await page.getByRole("heading", { name: "FHE.sol reference" }).count(), 1);
-  const example = page.locator("section:focus .code-block");
+  await page.getByRole("heading", { name: "FHE.sol reference" }).waitFor();
+  const example = page.locator("section").filter({ has: page.getByRole("heading", { name: "allowThis(euint64)", exact: true }) });
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   await example.getByRole("button").click();
+  await example.getByText("Copied", { exact: true }).waitFor();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /FHE\.allowThis/);
   await page.setViewportSize({ width: 375, height: 812 });
   await button("Browse & search docs").click();
