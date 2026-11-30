@@ -20,17 +20,24 @@ try {
     mining = true;
     try { await s.mine(1); } finally { mining = false; }
   }, 600);
-  const results = {};
+  const results = {}, failures = [];
   for (const name of projects) {
-    const root = path.join(scratch,name);
-    const ctx = await exampleSession({pub:s.pub,users:[s.users.alice,s.users.bob],deployment:s.dep,
-      relayer:s.relayer,nodeUrls:s.nodeUrls,out:path.join(root,"out")});
-    const {run} = await import(pathToFileURL(path.join(root,"run.mjs")));
-    const value = await run(ctx);
-    results[name] = {value,transactions:ctx.transactions};
-    console.log("PASS",name,JSON.stringify(value),ctx.transactions.length,"application transactions");
-    if (process.env.FHISH_EXAMPLE_PROOF) fs.writeFileSync(process.env.FHISH_EXAMPLE_PROOF,JSON.stringify({chainId:s.dep.chainId,results},null,2)+"\n");
+    try {
+      const root = path.join(scratch,name);
+      const ctx = await exampleSession({pub:s.pub,users:[s.users.alice,s.users.bob],deployment:s.dep,
+        relayer:s.relayer,nodeUrls:s.nodeUrls,out:path.join(root,"out")});
+      const {run} = await import(pathToFileURL(path.join(root,"run.mjs")));
+      const value = await run(ctx);
+      results[name] = {value,transactions:ctx.transactions};
+      console.log("PASS",name,JSON.stringify(value),ctx.transactions.length,"application transactions");
+    } catch (error) {
+      failures.push(name);
+      const reason = error.shortMessage ?? error.message;
+      console.error("FAIL",name,reason.replace(/(?:0x)?[0-9a-f]{128,}/gi,"[bytes]").slice(0,900));
+    }
+    if (process.env.FHISH_EXAMPLE_PROOF) fs.writeFileSync(process.env.FHISH_EXAMPLE_PROOF,JSON.stringify({chainId:s.dep.chainId,results,failures},null,2)+"\n");
   }
+  if (failures.length) throw new Error("Failed examples: "+failures.join(", "));
 } catch (error) {
   console.error((error.shortMessage ?? error.message).replace(/(?:0x)?[0-9a-f]{128,}/gi,"[bytes]").slice(0,1500));
   process.exitCode = 1;
