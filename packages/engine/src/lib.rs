@@ -117,15 +117,29 @@ pub enum Op {
     Select,
     Max,
     Eq,
+    /// a * k for a public scalar k (wrapping); the scalar travels separately from the operands
+    MulScalar,
+}
+
+pub fn eval_scalar(op: Op, a: &Ct, k: u64) -> Result<Ct> {
+    match op {
+        Op::MulScalar => Ok(Ct::U64(a.u64()? * k)),
+        _ => bail!("{op:?} does not take a scalar"),
+    }
 }
 
 pub fn eval(op: Op, a: &Ct, b: &Ct, c: Option<&Ct>) -> Result<Ct> {
     Ok(match op {
+        Op::MulScalar => bail!("mulscalar needs a scalar: use eval_scalar"),
         Op::Add => Ct::U64(a.u64()? + b.u64()?),
         Op::Sub => Ct::U64(a.u64()? - b.u64()?),
         Op::Le => Ct::Bool(a.u64()?.le(b.u64()?)),
         Op::Max => Ct::U64(a.u64()?.max(b.u64()?)),
-        Op::Eq => Ct::Bool(a.u64()?.eq(b.u64()?)),
+        // eq also compares two ebools: the committee uses it to compare a posted result with a re-run one
+        Op::Eq => match (a, b) {
+            (Ct::Bool(x), Ct::Bool(y)) => Ct::Bool(x.eq(y)),
+            _ => Ct::Bool(a.u64()?.eq(b.u64()?)),
+        },
         // select(cond, if_true, if_false)
         Op::Select => {
             let t = b.u64()?;

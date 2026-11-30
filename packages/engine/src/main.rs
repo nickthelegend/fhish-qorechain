@@ -2,7 +2,7 @@
 //!
 //!   fhish-engine keygen  --out DIR [--keep-client-key]      dealer: keys + three replicated share files
 //!   fhish-engine encrypt --keys DIR --ty 5 --value N        client: a CompactCiphertextList (hex) under the public key
-//!   fhish-engine serve   --keys DIR --store DIR [--shares FILE] [--client-key FILE]
+//!   fhish-engine serve   --keys DIR --store DIR [--shares FILE] [--lazy-server-key] [--client-key FILE]
 //!                         JSON lines on stdin/stdout (one request per line, one response per line)
 //!   fhish-engine selftest --keys DIR                        needs client_key.bin: ops + threshold decryption vs the real key
 use std::collections::HashMap;
@@ -69,6 +69,8 @@ fn keygen(out: &Path, keep_client_key: bool) -> Result<()> {
 }
 
 struct Server {
+    keys: PathBuf,
+    server_key_loaded: bool,
     store: PathBuf,
     shares: Option<NodeShares>,
     ck: Option<ClientKey>,
@@ -106,8 +108,20 @@ impl Server {
         Ct::from_bytes(&bytes)
     }
 
+    /// Load the 180 MB server key on first use. Decryption nodes only need it to re-run disputed operations.
+    fn ensure_server_key(&mut self) -> Result<()> {
+        if !self.server_key_loaded {
+            tfhe::set_server_key(load_server_key(&self.keys)?);
+            self.server_key_loaded = true;
+        }
+        Ok(())
+    }
+
     fn handle(&mut self, req: &Value) -> Result<Value> {
         let cmd = req["cmd"].as_str().ok_or_else(|| anyhow!("missing cmd"))?;
+        if matches!(cmd, "input" | "trivial" | "op") {
+            self.ensure_server_key()?;
+        }
         let ty = || -> Result<FheType> { FheType::from_id(req["ty"].as_u64().ok_or_else(|| anyhow!("missing ty"))? as u8) };
         let t = Instant::now();
         let out = match cmd {
@@ -126,6 +140,13 @@ impl Server {
             "op" => {
                 let op: Op = serde_json::from_value(req["op"].clone())?;
                 let a = self.get(req["a"].as_str().ok_or_else(|| anyhow!("missing a"))?)?;
+                if op == Op::MulScalar {
+                    let k: u64 = req["scalar"].as_str().ok_or_else(|| anyhow!("mulscalar needs scalar (decimal string)"))?.parse()?;
+                    let r = eval_scalar(op, &a, k)?;
+                    let ty = r.ty() as u8;
+                    let (d, n) = self.put(&r)?;
+                    return Ok(json!({ "digest": d, "bytes": n, "ty": ty, "ms": t.elapsed().as_millis() as u64 }));
+                }
                 let b = self.get(req["b"].as_str().ok_or_else(|| anyhow!("missing b"))?)?;
                 let c = match req["c"].as_str() {
                     Some(c) => Some(self.get(c)?),
@@ -187,8 +208,10 @@ fn serve(args: &[String]) -> Result<()> {
     let store = PathBuf::from(need(args, "--store")?);
     fs::create_dir_all(&store)?;
     let t = Instant::now();
-    let sk = load_server_key(&keys)?;
-    tfhe::set_server_key(sk);
+    let lazy = flag(args, "--lazy-server-key");
+    if !lazy {
+        tfhe::set_server_key(load_server_key(&keys)?);
+    }
     let shares = match arg(args, "--shares") {
         Some(p) => Some(serde_json::from_slice::<NodeShares>(&fs::read(p)?)?),
         None => None,
@@ -197,7 +220,7 @@ fn serve(args: &[String]) -> Result<()> {
         Some(p) => Some(de::<ClientKey>(&fs::read(p)?)?),
         None => None,
     };
-    let mut server = Server { store, shares, ck, cache: HashMap::new() };
+    let mut server = Server { keys, server_key_loaded: !lazy, store, shares, ck, cache: HashMap::new() };
     let stdout = io::stdout();
     let mut out = stdout.lock();
     writeln!(out, "{}", json!({ "ready": true, "load_ms": t.elapsed().as_millis() as u64 }))?;
