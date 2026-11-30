@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { abi, leaf, merkleRoot, OPS } from "../../packages/node/src/lib.mjs";
-import { batch, contracts, flip, json, quantity, rpcCall, viem, wasm } from "./common.mjs";
+import { batch, contracts, flip, quantity, rpcCall, viem, wasm } from "./common.mjs";
 import { storage } from "./storage.mjs";
 
 const {

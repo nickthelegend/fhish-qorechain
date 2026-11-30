@@ -1,0 +1,3 @@
+# Transient read captures and isolated service state (may contain unsealed KMS material).
+.work/
+run-*/

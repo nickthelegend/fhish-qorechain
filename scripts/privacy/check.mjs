@@ -1,0 +1,54 @@
+// MIT · Copyright (c) 2026 Nivesh Gajengi
+import assert from "node:assert/strict";
+import path from "node:path";
+import { markers, read, ROOT } from "./common.mjs";
+import { patterns, scanner } from "./scan.mjs";
+
+for (const [name, number] of Object.entries(markers)) {
+  for (const { encoding, needle } of patterns(name, number)) {
+    const s = scanner();
+    s.scan("control", "probe", Buffer.concat([Buffer.from([0x71]), needle, Buffer.from([0x72])]));
+    assert.ok(s.result().hits.some((h) => h.encoding === encoding && h.marker === name));
+  }
+}
+if (process.argv.includes("--controls")) process.exit(0);
+const networks = process.argv.slice(2);
+for (const network of networks.length ? networks : ["devchain", "diana"]) {
+  assert.ok(["devchain", "diana"].includes(network));
+  const r = read(path.join(ROOT, "docs/proof/privacy-audit-" + network + ".json"));
+  assert.equal(r.result, "FAIL");
+  assert.equal(r.custody.machineSeparation, "FAIL");
+  assert.equal(r.custody.clientKeyFile, false);
+  assert.ok(r.chain.transactions > 0 && r.chain.receipts === r.chain.transactions);
+  assert.ok(r.chain.ciphertext.operationCount > 0);
+  assert.equal(r.chain.ciphertext.typedDigestMatches, r.chain.ciphertext.operationCount);
+  assert.equal(r.chain.ciphertext.tfheDeserialized, r.chain.ciphertext.distinctBlobs);
+  assert.deepEqual(r.chain.issues, []);
+  assert.ok(r.chain.storage.words > 0 && Object.keys(r.chain.storage.contracts).length >= 20);
+  for (const v of Object.values(r.chain.pqc)) {
+    assert.ok(v.accepted > 0);
+    assert.equal(v.accepted, v.tamperedRejected);
+    assert.equal(v.unexpected, 0);
+  }
+  assert.ok(r.chain.privateRequests > r.chain.confirmedDeliveries);
+  assert.equal(r.encryption.compactDistinct, 200);
+  assert.equal(r.encryption.compactBytes.length, 1);
+  assert.deepEqual(r.scan.hits, []);
+  if (network === "diana") {
+    assert.ok(Object.keys(r.fresh.methods).length >= 13);
+    assert.ok(r.fresh.sealedRead.wrongRecipientRefused && r.fresh.sealedRead.unauthorizedRequestRefused);
+    assert.ok(r.clientPlaintextFiles.length > 0);
+  } else {
+    assert.ok(r.sealedRead.wrongRecipientRefused);
+    assert.ok(r.httpAndLogs.coprocessor.inputSchemas["app,list,ty,user;type=5"] > 0);
+    assert.ok(r.httpAndLogs.coprocessor.inputSchemas["app,list,ty,user;type=0"] > 0);
+    assert.ok(r.sealedRead.single.every((x) => !x.zeroFilledMissingMatched));
+    assert.ok(r.bridgeSource.transactions && !r.bridgeSource.error);
+    for (const capture of Object.values(r.httpAndLogs)) {
+      assert.ok(capture.surfaces["HTTP request"].bytes > 0);
+      assert.ok(capture.surfaces["service stdio"].records > 0);
+      assert.deepEqual(capture.hits, []);
+    }
+  }
+}
+console.log("Scanner controls and selected evidence verified.");
