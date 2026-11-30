@@ -1,0 +1,14 @@
+node_modules/
+target/
+dist/
+out/
+cache/
+broadcast/
+.env
+.env.*
+!.env.example
+.data/
+*.log
+.DS_Store
+keys/
+secrets/
