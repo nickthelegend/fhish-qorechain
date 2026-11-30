@@ -35,6 +35,7 @@ try {
   const ids = new Set(data.txs.map((t) => t.hash));
   for (const t of prior.evmTransactions) assert.ok(ids.has(t.hash), t.hash);
   result.reconciledPriorTransactions = prior.evmTransactions.length;
+  console.log("Reconciled Diana block and receipt corpus");
   result.archiveReplay = await archivedCalls(rpc, dep, data);
   const { pub } = clients("diana");
   result.custody = custody("diana");
@@ -48,8 +49,10 @@ try {
       reason: String(e.stderr ?? e.message).split("\n").find(Boolean)?.slice(0, 240),
     };
   }
+  console.log("Checked archive calls and evaluator availability");
   result.encryption = await encryption("diana", pub, dep, tmp);
   result.fresh = await replay({ dep, end, data, dir: tmp, s, rpc });
+  console.log("Measured fresh encrypted inputs and threshold delivery");
   result.chain = await auditChain({
     rpc,
     dep,

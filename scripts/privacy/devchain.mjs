@@ -138,7 +138,7 @@ try {
     pub,
     gas: 8000000n,
   });
-  const exceeded = await agent.input(dep.mandate, m.limit + 1n);
+  const exceeded = await agent.input(dep.mandate, m.overLimit);
   await write(
     "mandate over limit",
     agent.contract("SpendMandate", dep.mandate).write("pay", [bob, exceeded.handle, exceeded.proof]),

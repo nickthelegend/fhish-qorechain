@@ -30,8 +30,34 @@ export async function dockerEvaluator() {
     if (!ready() && fs.existsSync(path.join(os.homedir(), ".colima/_lima/colima/disk"))) {
       daemon = ["--host", "unix://" + path.join(os.homedir(), ".colima/default/docker.sock")];
       if (!ready()) {
-        execFileSync("colima", ["start", "--activate=false"], { timeout: 160000, stdio: "pipe" });
-        started = true;
+        const pidFile = path.join(os.homedir(), ".colima/_lima/colima/ha.pid");
+        let existing = false;
+        if (fs.existsSync(pidFile)) {
+          const pid = Number(fs.readFileSync(pidFile, "utf8").trim());
+          if (Number.isSafeInteger(pid) && pid > 0) {
+            try {
+              process.kill(pid, 0);
+              existing = true;
+            } catch (e) {
+              if (e.code !== "ESRCH") throw e;
+            }
+          }
+        }
+        started = !existing;
+        try {
+          execFileSync("colima", ["start", "--save-config=false", "--activate=false", "--vz-rosetta"], {
+            timeout: 120000,
+            stdio: "pipe",
+          });
+        } catch (e) {
+          if (e.code === "ETIMEDOUT") {
+            throw Error("Colima did not make its existing Docker engine available within 120 seconds");
+          }
+          throw Error(
+            "Unable to start the existing Colima Docker engine: " +
+              String(e.stderr ?? e.message).trim().split("\n").at(-1),
+          );
+        }
       }
     }
     const image = execFileSync("docker", [...daemon, "image", "inspect", "--format", "{{.Id}}", tag], {
@@ -99,6 +125,11 @@ export async function dockerEvaluator() {
       pulled: false,
     };
   } finally {
-    if (started) execFileSync("colima", ["stop"], { timeout: 120000, stdio: "pipe" });
+    if (started) {
+      const stopped = spawnSync("colima", ["stop"], { timeout: 25000, stdio: "pipe" });
+      if (stopped.status !== 0) {
+        execFileSync("colima", ["stop", "--force"], { timeout: 45000, stdio: "pipe" });
+      }
+    }
   }
 }

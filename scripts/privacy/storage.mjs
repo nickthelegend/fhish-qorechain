@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
+import { abi } from "../../packages/node/src/lib.mjs";
 import { batch, quantity, ROOT, viem } from "./common.mjs";
 const { keccak256, encodeAbiParameters, toHex } = viem;
 function layouts() {
@@ -79,6 +80,12 @@ export async function storage({ rpc, map, dep, events, txs, s, end }) {
   for (const [address, name] of Object.entries(map)) {
     const { storage, types } = all[name].storageLayout;
     report[address] = { contract: name, fields: storage.map((x) => x.label), words: 0, nonzero: 0 };
+    // The FHE library writes its namespaced executor configuration using assembly.
+    if (abi(name).some((e) => e.type === "function" && e.name === "fhishExecutor")) {
+      const slot = 0xba579a85b77333168b91bb6bc4793f1aa5c8b21227cfee096c69bb8605df6500n;
+      add(address, slot, "FHE.CONFIG_SLOT");
+      report[address].fields.push("FHE.CONFIG_SLOT");
+    }
     function walk(type, slot, label) {
       const t = types[type];
       add(address, slot, label);
@@ -90,7 +97,7 @@ export async function storage({ rpc, map, dep, events, txs, s, end }) {
         let tuples = keys[label] ?? nested[address + "/" + label];
         if (!tuples) {
           const key = types[t.key].label;
-          if (types[t.value].encoding === "mapping") tuples = []; // entries come from the corresponding write events
+          if (types[t.value].encoding === "mapping") tuples = []; // No matching write event in this scenario.
           else if (key === "address") tuples = [...addresses].map((a) => [a]);
           else if (key.startsWith("uint")) {
             tuples = [

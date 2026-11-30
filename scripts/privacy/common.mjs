@@ -26,6 +26,7 @@ export const markers = Object.fromEntries(
     feature: "0f27ab49651d3ce8",
     allocation: "6c04d3a12f958be7",
     limit: "4b01d79c263ae58f",
+    overLimit: "4b01d79c263ae590",
     withdraw: "29bc061ef7d3845a",
   }).map(([k, v]) => [k, BigInt("0x" + v)]),
 );

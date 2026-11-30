@@ -8,17 +8,7 @@ import { abi, clients, NETWORKS, readSecret } from "../../packages/node/src/lib.
 import { startCoprocessor } from "../../packages/node/src/coprocessor.mjs";
 import { startNode } from "../../packages/node/src/kms-node.mjs";
 import { encryptWasm, fetchPublicKey, openDelivery, submitInput } from "../../packages/node/src/client.mjs";
-import {
-  contracts,
-  json,
-  markers,
-  quantity,
-  requireNode,
-  ROOT,
-  rpcCall,
-  viem,
-  wasm,
-} from "./common.mjs";
+import { contracts, json, markers, quantity, requireNode, ROOT, rpcCall, viem, wasm } from "./common.mjs";
 import { thresholdEvidence } from "./threshold.mjs";
 import { gatewayProbe } from "./probes.mjs";
 import { scanTree } from "./scan.mjs";
@@ -116,7 +106,29 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
     for (const n of ["tfhe", "coprocessor.mldsa.seed"]) {
       fs.symlinkSync(path.join(prodKeys, n), path.join(keys, n));
     }
-    fs.copyFileSync(path.join(live, "coprocessor/state.json"), path.join(cd, "coprocessor/state.json"));
+    const snapshot = JSON.parse(fs.readFileSync(path.join(live, "coprocessor/state.json")));
+    snapshot.ops = snapshot.ops.filter((op) => op.block <= end);
+    snapshot.batches = snapshot.batches.filter((b) => b && b.block <= end);
+    snapshot.handles = Object.fromEntries(snapshot.ops.map((o) => [o.result, o.digest.slice(2)]));
+    snapshot.fromBlock = end + 1;
+    const { pub: snapshotClient } = clients("diana");
+    assert.equal(
+      BigInt(snapshot.ops.length),
+      await snapshotClient.readContract({
+        address: dep.executor,
+        abi: abi("FhishExecutor"),
+        functionName: "seq",
+      }),
+    );
+    assert.equal(
+      BigInt(snapshot.batches.length),
+      await snapshotClient.readContract({
+        address: dep.settlement,
+        abi: abi("FhishSettlement"),
+        functionName: "batchCount",
+      }),
+    );
+    fs.writeFileSync(path.join(cd, "coprocessor/state.json"), JSON.stringify(snapshot));
     for (const f of fs.readdirSync(path.join(live, "coprocessor/ct"))) {
       if (f.endsWith(".ct")) fs.symlinkSync(path.join(live, "coprocessor/ct", f), path.join(ct, f));
     }

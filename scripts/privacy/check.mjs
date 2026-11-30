@@ -1,6 +1,7 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 import assert from "node:assert/strict";
 import path from "node:path";
+import { OPS } from "../../packages/node/src/shared.mjs";
 import { markers, read, ROOT } from "./common.mjs";
 import { patterns, scanner } from "./scan.mjs";
 
@@ -11,6 +12,21 @@ for (const [name, number] of Object.entries(markers)) {
     assert.ok(s.result().hits.some((h) => h.encoding === encoding && h.marker === name));
   }
 }
+for (const [name, value] of Object.entries(markers)) {
+  const s = scanner();
+  const mixed = value.toString(16).replace(
+    /[a-f]/g,
+    (letter, offset) => offset % 2 ? letter : letter.toUpperCase(),
+  );
+  for (const sample of [mixed, `{"amount":${value}}`, JSON.stringify({ amount: String(value) })]) {
+    s.scan("text", "positive", sample);
+  }
+  assert.equal(s.result().surfaces.text.matchingRecords, 3);
+  assert.ok(s.result().hits.every((row) => row.marker === name));
+}
+const negative = scanner();
+negative.scan("control", "negative", Buffer.from("no audit markers in this negative control"));
+assert.deepEqual(negative.result().hits, []);
 if (process.argv.includes("--controls")) process.exit(0);
 const networks = process.argv.slice(2);
 for (const network of networks.length ? networks : ["devchain", "diana"]) {
@@ -21,6 +37,7 @@ for (const network of networks.length ? networks : ["devchain", "diana"]) {
   assert.equal(r.custody.clientKeyFile, false);
   assert.ok(r.chain.transactions > 0 && r.chain.receipts === r.chain.transactions);
   assert.ok(r.chain.ciphertext.operationCount > 0);
+  assert.deepEqual(Object.keys(r.chain.operations).sort(), [...OPS].sort());
   assert.equal(r.chain.ciphertext.typedDigestMatches, r.chain.ciphertext.operationCount);
   assert.equal(r.chain.ciphertext.tfheDeserialized, r.chain.ciphertext.distinctBlobs);
   assert.deepEqual(r.chain.issues, []);

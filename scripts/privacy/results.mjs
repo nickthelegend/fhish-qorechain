@@ -1,5 +1,7 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 // Policy findings are evidence-derived. Missing measurements never become zero-hit successes.
+import { markers } from "./common.mjs";
+import { patterns, scenarioValues } from "./scan.mjs";
 export function findings(report) {
   const c = report.chain, delivery = report.sealedRead ?? report.fresh?.sealedRead;
   const traffic = Object.values(report.httpAndLogs ?? {});
@@ -51,5 +53,15 @@ export function findings(report) {
       replayedSignatureFailures: Object.values(c.pqc).reduce((n, x) => n + x.unexpected, 0),
     },
   };
-  return { claims, result: Object.values(claims).some((c) => c.status === "FAIL") ? "FAIL" : "PARTIAL" };
+  const testVectors = {
+    distinctiveUint64: Object.fromEntries(Object.entries(markers).map(([k, v]) => [k, String(v)])),
+    otherKnownIntegers: scenarioValues.map(String),
+    booleanValues: [false, true],
+    markerEncodings: patterns("payment", markers.payment).map((e) => e.encoding),
+  };
+  return {
+    testVectors,
+    claims,
+    result: Object.values(claims).some((c) => c.status === "FAIL") ? "FAIL" : "PARTIAL",
+  };
 }
