@@ -127,6 +127,9 @@ test("services", async t => {
   assert.equal(balanceB.value, expected.bob);
   assert.equal(balanceB.value + recovered.value, 200n);
   await oracle.write("confirmDelivery", [request.id, recovered.envelopes]);
+  await assert.rejects(s.pub.simulateContract({ account: a.account, address: s.dep.oracle,
+    abi: abi("FhishDecryptionOracle"), functionName: "confirmDelivery", args: [request.id, recovered.envelopes] }),
+  /unknown or confirmed/);
   assert.equal(await oracle.read("deliverySigners", [request.id]), 5n);
   assert.equal(await token(s, "alice").read("wrappedWei"), 200n * unit);
   const stats = await s.pub.request({ method: "qore_devStats" });
@@ -189,24 +192,48 @@ test("gas", async t => {
     await s.settled();
     const index = await chainIndex(s.pub, s.dep);
     verifyOrder(index);
-    const last = index.batches.at(-1);
-    assert.equal(last.fromSeq, before + 1);
-    assert.equal(last.toSeq - before, n);
-    const { gasUsed } = await s.pub.getTransactionReceipt({ hash: last.tx });
-    assert.ok(gasUsed <= cap);
+    const posted = index.batches.filter(b => b.toSeq > before);
+    assert.equal(posted[0].fromSeq, before + 1);
+    assert.equal(posted.at(-1).toSeq, before + n);
+    const receipts = [];
+    for (const b of posted) {
+      const rc = await s.pub.getTransactionReceipt({ hash: b.tx });
+      assert.equal(rc.status, "success");
+      assert.ok(rc.gasUsed <= cap);
+      receipts.push({ leaves: b.toSeq - b.fromSeq + 1, gas: Number(rc.gasUsed) });
+    }
     await s.crash("coprocessor");
-    return gasUsed;
+    return receipts;
   }
-  // Measure overhead and marginal cost on this deployment before selecting the final honest batch.
-  const one = await batch(1);
-  const sample = await batch(201);
-  const marginal = (sample - one) / 200n;
-  const n = Number((cap * 93n / 100n - one) / marginal);
-  assert.ok(n > 201);
-  const gas = await batch(n);
-  t.diagnostic(JSON.stringify({ calibrationGas: [Number(one), Number(sample)], leaves: n, gasUsed: Number(gas),
-    blockGasLimit: Number(cap), utilizationPercent: Number(gas * 10000n / cap) / 100 }));
-  assert.ok(gas * 100n >= cap * 90n, "settled batch must consume at least 90% of block gas");
+
+  // Large Merkle batches incur EVM memory expansion. Use real receipts to correct the
+  // next estimate, and keep a bracket if the relayer had to split an oversized range.
+  let [low] = await batch(1);
+  let high;
+  let n = 201;
+  const trials = [];
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const receipts = await batch(n);
+    trials.push({ requested: n, receipts });
+    const best = receipts.reduce((a, b) => a.gas > b.gas ? a : b);
+    if (BigInt(best.gas) * 100n >= cap * 90n) {
+      t.diagnostic(JSON.stringify({ leaves: best.leaves, gasUsed: best.gas, blockGasLimit: Number(cap),
+        utilizationPercent: Number(BigInt(best.gas) * 10000n / cap) / 100, trials }));
+      return;
+    }
+    if (receipts.length > 1) high = n;
+    const previous = low;
+    if (best.leaves > low.leaves) low = best;
+    if (high !== undefined) {
+      assert.ok(high - low.leaves > 1, "no remaining batch size between the measured bounds");
+      n = Math.floor((low.leaves + high) / 2);
+    } else {
+      const marginal = (low.gas - previous.gas) / (low.leaves - previous.leaves);
+      assert.ok(Number.isFinite(marginal) && marginal > 0);
+      n = low.leaves + Math.max(1, Math.floor((Number(cap) * 0.94 - low.gas) / marginal));
+    }
+  }
+  assert.fail("no single mined batch reached 90% of block gas: " + JSON.stringify(trials));
 });
 
 test("watchtower", async t => {

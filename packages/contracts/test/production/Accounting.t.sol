@@ -214,13 +214,20 @@ contract AccountingHandler is Test {
         bytes32 handle = ex.inputHandleOf(ct, owner, app, 5);
         bytes32 msgHash = ex.inputAttestationDigest(handle, ct, owner, app);
         bytes memory sig = _sig(0, msgHash);
+        bytes memory proof = abi.encode(ct, keys[0], sig);
         assertTrue(PQC.verifyDigest(keys[0], sig, msgHash));
         assertFalse(PQC.verifyDigest(keys[0], sig, ex.inputAttestationDigest(handle, ct, holders[1], app)));
         assertFalse(PQC.verifyDigest(keys[1], sig, msgHash));
+        vm.expectRevert(FhishExecutor.BadInputHandle.selector);
+        vm.prank(app);
+        ex.verifyInput(handle, holders[1], proof);
         uint256 chain = block.chainid;
         vm.chainId(chain + 1);
         assertNotEq(handle, ex.inputHandleOf(ct, owner, app, 5));
         assertFalse(PQC.verifyDigest(keys[0], sig, ex.inputAttestationDigest(handle, ct, owner, app)));
+        vm.expectRevert(FhishExecutor.BadInputHandle.selector);
+        vm.prank(app);
+        ex.verifyInput(handle, owner, proof);
         vm.chainId(chain);
 
         bytes32 root = st.leaf(ex.seq(), token.balanceOf(owner), digests[token.balanceOf(owner)]);
