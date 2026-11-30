@@ -1,0 +1,73 @@
+# Testing
+
+No test mocks a chain, a key or a cipher:
+- Contract tests verify real ML-DSA-87 signatures. The forge EVM has no QoreChain precompile, so a harness at
+  `0x…0a01` calls the official `@qorechain/pqc` over FFI; it never returns a canned answer.
+- Engine tests use real tfhe-rs keys.
+- Every service test runs real processes.
+
+## Counts (Nov 30 2026)
+
+| Suite | Tests | Command | What it covers |
+|---|---|---|---|
+| Contracts (Foundry) | **35** | `cd packages/contracts && forge test` | Executor (8): typed handles, op hash chain, ACL, input attestations bound to user and app, wrong key or digest. Settlement (8): ML-DSA-87 batches, on-chain leaves and root, finality, fraud proof with invalidation, rewind and payout, rejected challenge, 2-distinct-node rule, bonds and windows. cQOR (7): wrap/transfer/unwrap paid only against a settled 2-of-3 receipt, unaffordable unwrap pays 0, forged/unsettled/replayed results refused, one node alone refused. Seal keys (3): ML-DSA binding, pqcKeyStatus match. PQC (3): fails loudly when the precompile is inactive, real accept/reject. Mandate (3) and Score (3) |
+| Engine (Rust) | **7** | `cd packages/engine && cargo test --release` | Every op against the real client key, any two nodes decrypt, shares sum to the real LWE key, a guessed share gives garbage, determinism, serialization |
+| Engine selftest | 72 checks | `fhish-engine keygen --out K --keep-client-key && fhish-engine selftest --keys K` | 4 rounds of random values, 6 ops, 3 node pairs |
+| Node services | **3** | `cd packages/node && node --test test/*.test.mjs` | Two engine processes give identical bytes (5 ops plus select and ebool eq); WASM-encrypted inputs expand, compute and decrypt; wrong-type inputs refused |
+| Devchain | **3 + 1 live** | `cd packages/devchain && node --test test/*.test.mjs` (`FHISH_LIVE=1` adds the live one) | pqcVerify accepts and rejects; pqcKeyStatus needs a proof of possession; a mined transfer. **Live:** qorechain-diana's precompile accepts the same signature and rejects a tampered one |
+| MCP | **1** | `cd packages/mcp && node --test test/*.test.mjs` | A real MCP client lists the 7 read-only tools; schema-checked input |
+| End to end, in process | 1 scenario, 23 checked steps | `node packages/node/src/e2e.mjs` | Below |
+| End to end, Docker relayer | 1 scenario | `scripts/docker-up.sh && FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs` | The same scenario against the containerised coprocessor and nodes |
+
+**Total: 49 automated tests + 1 live chain test + 2 end-to-end scenarios.**
+
+## The end-to-end scenario ([docs/proof/local-e2e.json](docs/proof/local-e2e.json))
+
+54.5 s on an M-series laptop: 81 FHE operations, 12 attested inputs, 7 ML-DSA-87 signed batches, 29 on-chain
+`pqcVerify` calls (all true), 3 settled 2-of-3 decryptions, 1 fraud proof.
+
+| Step | Checked result |
+|---|---|
+| Alice and Bob register QoreSeal keys bound to their ML-DSA-87 keys | registered (366k gas each) |
+| Alice wraps 5 QOR, then decrypts her balance (2 nodes, sealed to her ML-KEM key) | 5,000,000 |
+| Alice encrypts 1.5 QOR client-side (tfhe WASM, 16,883 bytes, 5 ms) and sends it | Alice 3,500,000 · Bob 1,500,000 |
+| Alice tries to send 9 QOR she does not have | nothing moves (balances above unchanged) |
+| Bob unwraps 1 QOR | paid exactly 1 QOR against a receipt signed by nodes 0 and 1 |
+| Mandate: Alice funds 2 QOR and sets an encrypted 1 QOR limit; the agent pays 0.4, tries 0.8, pays 0.5 | remaining 100,000 (Alice decrypts); Bob 1,400,000; the agent's decryption request refused (`NotAllowed`) |
+| Score: Alice (120, 90, 40), Bob (50, 30, 20); model 100 + 3x₁ + 2x₂ + 5x₃ ≥ 700 | Alice approved, Bob declined; only Alice decrypts her score: 840 |
+| Fraud drill: the coprocessor posts a real ciphertext of a wrong value (result + 7) | watchtower: 80 of 81 ops match, challenges the one that doesn't |
+| Committee re-runs; FHE eq(posted, recomputed) threshold-decrypted | fraud; batches invalidated; the watcher gains 1.9998 QOR (bond 2 + own 0.5 − gas) |
+| Honest results re-posted; the watchtower re-scans | 81 of 81 match; Alice's balance 4,500,000 |
+
+## Measured costs (devchain, same gas formula as QoreChain's precompile)
+
+| Action | Gas |
+|---|---|
+| Deploy executor / settlement / oracle / token | 1.48 M / 1.62 M / 0.91 M / 0.83 M |
+| Post a batch (one ML-DSA-87 check + leaves) | 360 k (2 ops) to 567 k (34 ops) |
+| Settle a public decryption (2 ML-DSA-87 checks + Merkle proof) | 680–700 k |
+| Encrypted transfer (attested input + 6 FHE ops) | 848 k |
+| Agent payment through a Mandate | 1.15 M |
+| Score application (3 attested features, 9 FHE ops, a decryption request) | 1.75 M |
+| Register a seal key | 366 k |
+
+One `pqcVerify` call costs 25,000 + 8 per input byte, as on QoreChain. The input is a 2,592-byte key plus a
+4,627-byte signature, so each check is about 85 k gas plus calldata.
+
+## Engine timings (Apple M-series, 2_2 parameters, tfhe at opt-level 2)
+
+| | |
+|---|---|
+| Keygen (server key 180.6 MB) | 4.8 s |
+| 6 ops on euint64 (add, sub, le, select, max, eq) | ≈ 1.7 s |
+| Expand one input | 2–7 ms |
+| Browser-WASM encryption of one u64 | 5 ms (16,883-byte list) |
+| Coprocessor evaluation, whole e2e | 81 ops in 12.9 s |
+
+## What is not tested here
+
+- The live testnet deploy. It is BLOCKED on test QOR (docs/DEPLOY.md). The only live-chain check is the read-only
+  `pqcVerify` call above.
+- The EVM window flow itself. The devchain has no native lane; the window commands are in docs/DEPLOY.md.
+- A browser test of the dashboard in an automated runner. It was checked by hand at 375 and 1440 px, with the
+  screenshots in docs/proof.

@@ -1,0 +1,57 @@
+# Build Before Q-Day: project form (draft for the project page)
+
+The fields as they appear on build.qorechain.io. Items marked **Nick** can only be done by Nick.
+
+| Field | Value |
+|---|---|
+| Name | Fhish on QoreChain |
+| Category | Protocol Builders (team of 2–4) |
+| One line | Contracts that compute on data nobody can read, with every layer post-quantum: TFHE inputs, ML-DSA-87 signed batches checked by pqcVerify, and ML-KEM-1024 sealed results, plus a 2-of-3 key nobody holds alone |
+| Team | Nick (nickthelegend), Manikanta. **Nick**: both register with GitHub + X + a QoreX testnet address |
+| Repository | **Nick**: public GitHub repo (MIT), pushed only on his yes |
+| Video (≤ 3 min) | **Nick**: record from docs/FILM.md |
+| Cover image (16:9, ≥ 1200 × 675) | **Nick**: approve or generate; the dashboard Overview at 1600 × 900 works as a fallback |
+| Testnet addresses (qor1…) | **BLOCKED until funded**: the deployer, coprocessor and node addresses come from `setup.mjs --network diana` (each 0x address is also a qor1 address) |
+| Country / region | **Nick** |
+| Kits used (verified from the repo) | `@qorechain/pqc` (qorechain-pqc), `@qorechain/qoreseal` (QoreSeal); the pqcVerify and pqcKeyStatus precompiles; the EVM authorisation window flow (docs/DEPLOY.md) |
+| Special awards | Best AI-Native Build (AI_USAGE.md), Top-Quality, People's Choice |
+
+## Description
+
+Every "encrypted app" we found among the fest's projects stores a locked box the chain can only hand back. Fhish
+lets contracts compute on encrypted values: add, subtract, compare, select, max, and multiply by a public scalar,
+through a Zama-style `FHE.sol`. Each layer is a lattice:
+- TFHE inputs encrypted in the browser;
+- results settled in ML-DSA-87 signed batches that QoreChain verifies with its pqcVerify precompile;
+- decryption by 2 of 3 nodes that never hold the key alone, sealed to the user's ML-KEM-1024 key through QoreSeal.
+
+A watchtower re-runs every operation, and a wrong result loses the relayer its bond.
+
+Three uses ship in one product:
+- **Pay:** confidential QOR.
+- **Mandate:** an AI agent that spends under a limit it cannot read.
+- **Score:** a lender's model on features nobody sees; the lender learns only yes or no.
+
+## How it's made
+
+- **Engine and contracts:**
+  - tfhe-rs 1.8.2 engine, with deterministic FFT so watchtowers reproduce results byte for byte;
+  - a 2-of-3 additive split of the LWE key, with smudged partial decryptions;
+  - Solidity executor, settlement, committee, oracle and seal-key registry on QoreChain's EVM;
+  - Node coprocessor, decryption nodes and watchtower, running in Docker.
+- **Browser:** tfhe WASM to encrypt; QoreSeal and qorechain-pqc to open and verify.
+- **Tests:**
+  - 35 Foundry tests check real ML-DSA-87;
+  - an end-to-end run covers Pay, Mandate, Score and a fraud proof;
+  - our signatures were checked against diana's live precompile.
+- **Credits:** built on the published Fhish core (MIT, Oct 2026), credited and pinned as a submodule.
+
+## Nick's remaining steps
+
+1. Register Nick and Manikanta on build.qorechain.io (GitHub + X + QoreX testnet address each).
+2. Sign in to the faucet and send test QOR to the addresses `setup.mjs --network diana` prints; then the testnet
+   deploy follows docs/DEPLOY.md.
+3. Say yes to the public push (MIT repo).
+4. The 16:9 cover image.
+5. Record the video from docs/FILM.md.
+6. Put the qor1 addresses on the project page.
