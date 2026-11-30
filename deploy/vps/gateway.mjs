@@ -38,7 +38,7 @@ async function event(hash, target, emitter, topic) {
   if (receipt.status !== "0x1" || receipt.transactionHash !== hash || receipt.to?.toLowerCase() !== target || !log) {
     throw new Error("Receipt does not match the recorded payment");
   }
-  return { transaction: hash, block: Number(receipt.blockNumber), log };
+  return { transaction: hash, block: Number(receipt.blockNumber), log, logs: receipt.logs };
 }
 
 async function payment() {
@@ -51,6 +51,10 @@ async function payment() {
   ]);
   const address = (topic) => "0x" + topic.slice(-40);
   const bob = roles.bob.toLowerCase();
+  const input = sent.logs.find(l => l.address.toLowerCase() === deployment.executor &&
+    l.topics[0] === "0x160df21efd3b8e4f7cfd5391059bab27fd85ed5c29243856a5d4c3538c694c4e" &&
+    address(l.topics[3]) === token && BigInt("0x" + l.data.slice(2, 66)) === 7n);
+  if (!input) throw new Error("Missing encrypted input in the transfer receipt");
   const words = withdrawal.log.data.slice(2).match(/.{64}/g);
   if (address(sent.log.topics[1]) !== roles.alice.toLowerCase() || address(sent.log.topics[2]) !== bob ||
       address(opened.log.topics[3]) !== bob || opened.log.topics[2] !== pay.bob.handle ||
@@ -58,7 +62,8 @@ async function payment() {
       BigInt("0x" + words[0]).toString() !== pay.withdrawal.units || BigInt("0x" + words[3]).toString() !== pay.withdrawal.signerBitmap) {
     throw new Error("Payment events disagree with the deployment record");
   }
-  return { ...chain, transfer: { transaction: sent.transaction, block: sent.block, recipient: bob },
+  return { ...chain, encryptedInput: { sequence: Number(input.topics[1]), handle: input.topics[2], digest: "0x" + input.data.slice(66, 130) },
+    transfer: { transaction: sent.transaction, block: sent.block, recipient: bob },
     privateReadRequest: { transaction: opened.transaction, block: opened.block, handle: opened.log.topics[2] },
     publicSettlement: { transaction: withdrawal.transaction, block: withdrawal.block, amountBaseUnits: pay.withdrawal.units,
       signerBitmap: pay.withdrawal.signerBitmap, receiptHash: pay.withdrawal.receiptHash } };

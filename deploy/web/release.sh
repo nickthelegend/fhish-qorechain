@@ -43,6 +43,7 @@ api=/api/fhish
 )
 test -s "$site/.vercel/output/static/index.html"
 test -s "$site/.vercel/output/static/docs/index.html"
+cp -R deploy/web/payment "$site/.vercel/output/static/payment"
 cp deploy/web/routes.json "$site/.vercel/output/config.json"
 cd "$site"
 export VERCEL_TELEMETRY_DISABLED=1

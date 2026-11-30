@@ -2,6 +2,8 @@
   "version": 3,
   "routes": [
     { "src": "/(.*)", "headers": { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" }, "continue": true },
+    { "src": "^/payment$", "status": 308, "headers": { "Location": "/payment/" } },
+    { "src": "^/payment/$", "dest": "/payment/index.html" },
     { "src": "^/docs$", "status": 308, "headers": { "Location": "/docs/" } },
     { "src": "^/docs/$", "dest": "/docs/index.html" },
     { "src": "^/api/fhish/(.*)$", "dest": "https://fhish-api.201-18-198-162.sslip.io/$1" },

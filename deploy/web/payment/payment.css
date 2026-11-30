@@ -1,0 +1,15 @@
+@font-face{font-family:Geist;src:url(/fonts/geist-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Instrument;src:url(/fonts/instrument-serif-latin-400-italic.woff2);font-style:italic;font-display:swap}
+:root{color-scheme:dark;background:#070d0a;color:#f4f5ef;font:100%/1.55 Geist,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{max-width:1160px;margin:auto;padding:0 clamp(20px,5vw,70px) 60px}
+header,nav,.brand{display:flex;align-items:center}header{min-height:80px;justify-content:space-between;border-bottom:1px solid #32473b}nav{gap:18px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}header a,.action{min-height:44px;display:inline-flex;align-items:center}
+.brand{gap:10px;font-weight:650;font-size:24px;text-decoration:none}.brand img{width:36px;height:36px}
+.intro{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:30px;padding:clamp(42px,8vw,90px) 0}
+.network{font-size:.9rem;color:#acf6cb}h1{font-size:clamp(3.1rem,6.5vw,6rem);line-height:.99;letter-spacing:-.06em;font-weight:520;margin:.25em 0}
+h1 em{font-family:Instrument,Georgia,serif;color:#acf6cb;font-weight:400}p{max-width:53ch;color:#c2cdc5}.art{width:100%;max-height:330px;object-fit:contain}
+button{min-height:48px;padding:0 20px;background:#acf6cb;color:#10291b;border:none;border-radius:7px;font:600 1rem Geist,system-ui;cursor:pointer}button:disabled{opacity:.65}
+#status{min-height:1.6em;font-size:.9rem}h2{font-size:2rem;letter-spacing:-.04em}ol{padding:0;list-style:none}
+li{border-top:1px solid #32473b;padding:20px 0}h3{margin:0;font-size:1.3rem}dl{display:grid;grid-template-columns:145px minmax(0,1fr);gap:.35em 1em}
+dt{color:#adc0b2}dd{margin:0;overflow-wrap:anywhere;font:normal .9rem/1.5 ui-monospace,monospace}.action{color:#acf6cb}a:focus-visible,button:focus-visible{outline:3px solid #acf6cb;outline-offset:4px}
+@media(max-width:650px){.intro{grid-template-columns:1fr}.art{display:none}dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
