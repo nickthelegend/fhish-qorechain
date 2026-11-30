@@ -49,6 +49,8 @@ All 49 local tests passed. Diana accepted the valid signature and rejected the c
 
 The browser check fetches the public payment references from Vercel, reads the corresponding receipts directly from Diana, confirms the historical call accepts the signed input, switches between the two live credit decisions, opens the docs, and submits a Merkle inclusion proof to the settlement contract using a read-only call. Run `scripts/privacy/locked.sh node deploy/web/check.mjs` with the installed Chromium. [Payment demo](https://fhish-qorechain.vercel.app/payment/) · [Browser check](deploy/web/check.mjs)
 
+On 1 December 2026 (IST), headless Chromium passed on the production deployment built from `94586b6`. At 375 and 1440 pixels, the verifier read chain heads 11,055,514 and 11,055,516 and confirmed the 1 QOR settlement with nodes 0 and 1. The landing page switched between approved and declined, Quickstart opened, and all three pages fit both widths. The mobile verifier recovered after an interrupted RPC connection. The desktop console returned `true` from `settlement.verifyResult`. The dashboard proxy and direct VPS endpoint agreed on the transfer (11,050,558), private read request (11,050,653) and settlement (11,050,668). [Gateway receipt](https://fhish-api.201-18-198-162.sslip.io/payment)
+
 **BLOCKED for a fresh hosted payment and private delivery.** The VPS lacks the four Diana service signers, original role-specific ceremony material and ciphertext state, and a compatible Linux amd64 runtime. The public page replays the original calldata with a read-only EVM call. [Deployment prerequisites](deploy/README.md)
 
 ## Measured costs (devchain, same gas formula as QoreChain's precompile)
