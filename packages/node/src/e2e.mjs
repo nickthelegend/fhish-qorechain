@@ -12,6 +12,7 @@ import path from "node:path";
 import { parseEther, toHex, decodeEventLog, keccak256 } from "viem";
 import { mldsa87 } from "@qorechain/pqc";
 import { generateSealKeys } from "@qorechain/qoreseal";
+import { runUseCases } from "./usecases/scenarios.mjs";
 import { startDevchain } from "../../devchain/src/server.mjs";
 import { ROOT, abi, clients, chainIndex, loadDeployment, log } from "./lib.mjs";
 import { setup } from "./setup.mjs";
@@ -305,6 +306,7 @@ try {
     step("alice's balance after the extra wrap", { value: a.value.toString() });
     if (a.value !== 5_000_000n) throw new Error(`alice ${a.value}, want 5000000`);
   }
+  await runUseCases({ network, dep, users, keys, pub, nodeUrls, committeeKeyHashes, relayer: RELAYER, settled, mine, waitFor, step });
   proof.deployment = { executor: dep.executor, committee: dep.committee, settlement: dep.settlement, oracle: dep.oracle, sealKeys: dep.sealKeys, token: dep.token, mandate: dep.mandate, score: dep.score };
 
   proof.devchain = await pub.request({ method: "qore_devStats" });
