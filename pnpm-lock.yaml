@@ -98,13 +98,13 @@ importers:
       '@qorechain/qoreseal':
         specifier: 0.1.0
         version: 0.1.0
-      viem:
-        specifier: 2.37.9
-        version: 2.37.9(typescript@7.0.2)(zod@4.6.7)
-    devDependencies:
       node-tfhe:
         specifier: 1.8.2
         version: 1.8.2
+      viem:
+        specifier: 2.37.9
+        version: 2.37.9(typescript@7.0.2)(zod@4.6.7)
+
 
 packages:
 

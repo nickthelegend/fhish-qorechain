@@ -25,10 +25,19 @@ export function encrypt(network, ty, value) {
 export async function encryptWasm(wasm, publicKeyBytes, ty, value) {
   const LIMIT = 1n << 30n;
   const pk = wasm.TfheCompactPublicKey.safe_deserialize(publicKeyBytes, LIMIT);
-  const b = wasm.CompactCiphertextList.builder(pk);
-  if (ty === 0) b.push_boolean(Boolean(value));
-  else b.push_u64(BigInt(value));
-  return "0x" + Buffer.from(b.build().safe_serialize(LIMIT)).toString("hex");
+  let builder;
+  let list;
+  try {
+    builder = wasm.CompactCiphertextList.builder(pk);
+    if (ty === 0) builder.push_boolean(Boolean(value));
+    else builder.push_u64(BigInt(value));
+    list = builder.build();
+    return "0x" + Buffer.from(list.safe_serialize(LIMIT)).toString("hex");
+  } finally {
+    list?.free();
+    builder?.free();
+    pk.free();
+  }
 }
 
 export async function fetchPublicKey(relayerUrl) {

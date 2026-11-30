@@ -15,9 +15,12 @@
     "@noble/hashes": "^2.4.0",
     "@qorechain/pqc": "0.2.3",
     "@qorechain/qoreseal": "0.1.0",
-    "viem": "2.37.9"
-  },
-  "devDependencies": {
+    "viem": "2.37.9",
     "node-tfhe": "1.8.2"
+  },
+  "exports": {
+    "./usecases": "./src/usecases/index.mjs",
+    "./usecases/bridge": "./src/usecases/bridge.mjs",
+    "./*": "./*"
   }
 }

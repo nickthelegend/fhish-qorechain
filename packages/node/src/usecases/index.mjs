@@ -38,6 +38,23 @@ export function useCases({ pub, wallet, network, dep, relayer, nodeUrls, committ
       },
     };
   }
+  async function waitForHandle(handle, timeoutMs = 180_000) {
+    const settlement = contract("FhishSettlement", dep.settlement);
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const response = await fetch(`${relayer}/handle/${handle}`);
+      if (!response.ok && response.status !== 404) throw new Error(`handle lookup failed (HTTP ${response.status})`);
+      if (response.ok) {
+        const result = await response.json();
+        if (result.batchId != null && await settlement.read("verifyResult", [
+          BigInt(result.batchId), BigInt(result.seq), handle, result.postedDigest, result.proof,
+        ])) return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    throw new Error(`timed out waiting for a final batch for ${handle}`);
+  }
+
   const typed = (name, address) => {
     const c = contract(name, address);
     const seal = value => input(address, value);
@@ -52,9 +69,9 @@ export function useCases({ pub, wallet, network, dep, relayer, nodeUrls, committ
     return result;
   };
   return {
-    input, contract,
+    input, contract, waitForHandle,
     register: mldsa => registerSealKey({ ...reader, mldsa }),
-    decrypt: handle => userDecrypt({ ...reader, handle }),
+    async decrypt(handle) { await waitForHandle(handle); return userDecrypt({ ...reader, handle }); },
     async deploy(name, args) {
       const a = artifact(name);
       const receipt = await mined(await wallet.deployContract({ ...a, args, gas }));
@@ -65,6 +82,7 @@ export function useCases({ pub, wallet, network, dep, relayer, nodeUrls, committ
       const c = typed("FhishToken", address);
       async function audit(receipt) {
         const [request] = events(receipt, "FhishToken", address, "ViewRequested");
+        await waitForHandle(request.handle);
         const delivery = await openDelivery({ ...reader, handle: request.handle, receipt });
         const confirmed = await contract("FhishDecryptionOracle", dep.oracle).write("confirmDelivery", [delivery.requestId, delivery.envelopes]);
         return { value: delivery.value, nodes: delivery.nodes, requestId: delivery.requestId, request: receipt.transactionHash, confirmation: confirmed.transactionHash };
