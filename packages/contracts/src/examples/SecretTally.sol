@@ -15,9 +15,7 @@ contract SecretTally is FhishApp {
     bool public settled;
     uint64 public yesVotes;
 
-    constructor(FhishExecutor ex, FhishDecryptionOracle or_, uint256 endBlock)
-        FhishApp(ex, or_)
-    {
+    constructor(FhishExecutor ex, FhishDecryptionOracle or_, uint256 endBlock) FhishApp(ex, or_) {
         require(endBlock > block.number, "deadline passed");
         closesAt = endBlock;
         yes = FHE.asEuint64(0);

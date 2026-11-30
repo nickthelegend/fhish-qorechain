@@ -83,6 +83,16 @@ const { handle, proof } = await submitInput(relayer, { ty: 5, list, user, app })
   page("secret-tally", "Build an app", "Build Secret Tally", "Collect a private yes or no from each address and publish one total after voting closes.", "ballot", [
     section("Define the disclosure", "A boolean ballot bounds each contribution to zero or one. The contract alone can use the running total. The closing block fixes the last eligible vote. Participation and timing are public. One address gets one vote, so a real election needs an eligibility policy. A very small electorate can also disclose individual choices through the final count."),
     section("Compile the example", "The following source is included at packages/contracts/src/examples/SecretTally.sol. Deploy it yourself with the executor, oracle and a future closing block from your network. The standard demo deployment installs Pay, Mandate and Score.", code("Shell", "(cd packages/contracts && forge build src/examples/SecretTally.sol)"), code("Solidity", tallySource.trim())),
+    section("Deploy to your local chain", "In a Node module under packages/node, use your connected viem public client and funded wallet. Load the executor and oracle from that chain’s deployment manifest. This poll stays open for 100 blocks. Use the returned address as the input’s app and the built contract ABI when voting.", code("JavaScript", `import { artifact, loadDeployment } from "./src/lib.mjs";
+const dep = loadDeployment("local");
+const { abi: tallyAbi, bytecode } = artifact("SecretTally");
+const closesAt = (await pub.getBlockNumber()) + 100n;
+const deployment = await wallet.deployContract({
+  abi: tallyAbi, bytecode, args: [dep.executor, dep.oracle, closesAt]
+});
+const receipt = await pub.waitForTransactionReceipt({ hash: deployment });
+if (receipt.status !== "success") throw new Error("Deployment reverted");
+const app = receipt.contractAddress;`)),
     section("Cast a ballot", "From the SDK example, use the voter address as user and the deployed SecretTally address as app. Encrypt a boolean with type 0. Call vote from that same voter before closesAt. voted(address) records participation. The running total is a fresh encrypted handle after each addition.", code("JavaScript", `const list = await encryptWasm(wasm, pk, 0, true);
 const { handle, proof } = await submitInput(relayer, { ty: 0, list, user, app });
 const hash = await wallet.writeContract({
