@@ -36,6 +36,12 @@ Private reads need a final settlement batch. The local devchain mines on demand.
 
 Each guide shows calls by the wallet that needs to sign them. Token amounts are integers in confidential base units. An application that pulls funds needs an encrypted allowance or an unexpired operator permission from the holder. Supply a configured token address when deploying each application. The scenarios deploy separate instances so their reserves and permissions are independently inspectable.
 
+## Find the deployed instances
+
+The Diana manifest lists the application addresses under useCases, including Cash, PrivatePayroll and SealedAuction. The local harness records each deployment address and creation transaction in the Use case deployments step of its proof. Use the manifest or proof from the same deployment as the relayer.
+
+[Diana deployment manifest](../../deployments/diana.json)
+
 ## Run all scenarios
 
 The full harness deploys each application, checks exact threshold-decrypted values and verifies settlement receipts. It uses a second local EVM for the bridge. Docker startup resets the local demo stack. Run in a disposable checkout with the existing dependencies, engine binary and relayer image available.
