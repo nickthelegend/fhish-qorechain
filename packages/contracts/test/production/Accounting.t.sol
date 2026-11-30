@@ -3,6 +3,7 @@
 pragma solidity ^0.8.28;
 
 import {Test, Vm} from "forge-std/Test.sol";
+import {PQC} from "../../src/lib/PQC.sol";
 import {Merkle, PqcVerifyFfi} from "../utils/PqcHarness.sol";
 import {FhishExecutor} from "../../src/FhishExecutor.sol";
 import {FhishDecryptionOracle} from "../../src/FhishDecryptionOracle.sol";
@@ -107,6 +108,9 @@ contract AccountingHandler is Test {
         assertFalse(st.isFinal(id));
         vm.roll(finalAt);
         assertTrue(st.isFinal(id));
+        bytes32[] memory firstProof = Merkle.proof(leaves, 0);
+        assertTrue(st.verifyResult(id, from, results[0], ct[0], firstProof));
+        if (n > 1) assertFalse(st.verifyResult(id, from, results[1], ct[1], firstProof));
         assertEq(st.nextSeq(), to + 1);
     }
 
@@ -164,7 +168,11 @@ contract AccountingHandler is Test {
             pks[n] = keys[n + 1];
             sigs[n] = _sig(n + 1, message);
         }
-        oracle.fulfill(id, decrypted, digests[h], uint64(batches-1), Merkle.proof(leaves, ex.producedBy(h) - from), idx, pks, sigs);
+        bytes32[] memory proof = Merkle.proof(leaves, ex.producedBy(h) - from);
+        uint64 batchId = uint64(batches - 1);
+        oracle.fulfill(id, decrypted, digests[h], batchId, proof, idx, pks, sigs);
+        vm.expectRevert(abi.encodeWithSelector(FhishDecryptionOracle.AlreadyDone.selector, id));
+        oracle.fulfill(id, decrypted, digests[h], batchId, proof, idx, pks, sigs);
         (,,,,done) = oracle.requests(id);
         assertTrue(done);
         (bytes32 receiptHandle,uint64 paid,,,,uint256 signers,,) = oracle.receipts(id);
@@ -175,6 +183,27 @@ contract AccountingHandler is Test {
         balances[i] -= expected;
         payouts += expected * token.UNIT();
         ++completed;
+    }
+
+    function checkSignatureDomains(uint64 units) public {
+        address owner = holders[0];
+        address app = address(token);
+        bytes32 ct = abi.decode(_ffi("input", abi.encode(units)), (bytes32));
+        bytes32 handle = ex.inputHandleOf(ct, owner, app, 5);
+        bytes32 msgHash = ex.inputAttestationDigest(handle, ct, owner, app);
+        bytes memory sig = _sig(0, msgHash);
+        assertTrue(PQC.verifyDigest(keys[0], sig, msgHash));
+        assertFalse(PQC.verifyDigest(keys[0], sig, ex.inputAttestationDigest(handle, ct, holders[1], app)));
+        assertFalse(PQC.verifyDigest(keys[1], sig, msgHash));
+        uint256 chain = block.chainid;
+        vm.chainId(chain + 1);
+        assertNotEq(handle, ex.inputHandleOf(ct, owner, app, 5));
+        assertFalse(PQC.verifyDigest(keys[0], sig, ex.inputAttestationDigest(handle, ct, owner, app)));
+        vm.chainId(chain);
+
+        bytes32 root = st.leaf(ex.seq(), token.balanceOf(owner), digests[token.balanceOf(owner)]);
+        bytes32 batch = st.batchDigest(batches, ex.seq(), ex.seq(), ex.accAt(ex.seq()), root);
+        assertFalse(PQC.verifyDigest(keys[0], _sig(1, batch), batch));
     }
 
     function checkAccounting() public {
@@ -202,6 +231,7 @@ contract AccountingHandler is Test {
 contract AccountingTest is Test {
     AccountingHandler internal h;
     function setUp() public {
+        vm.skip(!vm.envExists("FHISH_FFI_SOCKET"), "run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI");
         h = new AccountingHandler();
         bytes4[] memory selectors = new bytes4[](3);
         selectors[0] = h.wrap.selector;
@@ -213,6 +243,10 @@ contract AccountingTest is Test {
 
     function invariant_thresholdBalancesMatchDepositsLessSettledWithdrawals() public {
         h.checkAccounting();
+    }
+
+    function testFuzz_signatureDomains(uint64 amount) public {
+        h.checkSignatureDomains(amount);
     }
 
     function testFuzz_transferThenWithdraw(uint8 side, uint16 amount) public {
