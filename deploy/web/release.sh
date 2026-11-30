@@ -10,7 +10,7 @@ site="$work/site"
 mkdir -p "$src" "$site/.vercel/output/static"
 # Build a reproducible snapshot even while local signers or other contributors are working.
 revision=$(git rev-parse HEAD)
-inputs=(packages/dashboard packages/node/src/shared.mjs packages/contracts/src packages/solidity deployments/diana.json docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
+inputs=(deploy/web packages/dashboard packages/node/src/shared.mjs packages/contracts/src packages/solidity deployments/diana.json docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
 for optional in cross-vm docs/whitepaper; do
   if git cat-file -e "$revision:$optional" 2>/dev/null; then inputs+=("$optional"); fi
 done
@@ -44,8 +44,8 @@ api=/api/fhish
 )
 test -s "$site/.vercel/output/static/index.html"
 test -s "$site/.vercel/output/static/docs/index.html"
-cp -R deploy/web/payment "$site/.vercel/output/static/payment"
-cp deploy/web/routes.json "$site/.vercel/output/config.json"
+cp -R "$src/deploy/web/payment" "$site/.vercel/output/static/payment"
+cp "$src/deploy/web/routes.json" "$site/.vercel/output/config.json"
 cd "$site"
 export VERCEL_TELEMETRY_DISABLED=1
 vercel link --yes --project fhish-qorechain
