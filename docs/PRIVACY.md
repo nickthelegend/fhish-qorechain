@@ -14,17 +14,17 @@ On the local devchain the runner deploys fresh contracts, runs the repository sc
 
 | Measurement | Devchain, destination | Diana, historical corpus |
 | --- | ---: | ---: |
-| Transactions / receipts / event logs | 206 / 206 / 1282 | 198 / 198 / 1195 |
+| Transactions / receipts / event logs | 205 / 205 / 1280 | 198 / 198 / 1195 |
 | Final FHE results with a matching typed ciphertext | 643 / 643 | 601 / 601 |
 | Distinct TFHE ciphertexts deserialized | 484 | 457 |
-| Storage words read at the end block | 4,397 | 4,294 |
+| Storage words read at the end block | 4,408 | 4,294 |
 | Public openings / private requests / confirmed private requests | 11 / 29 / 3 | 9 / 33 / 3 |
-| Signature checks accepted / one-bit mutations rejected | 134 / 134 | 122 / 122 |
+| Signature checks accepted / one-bit mutations rejected | 133 / 133 | 122 / 122 |
 | Distinctive plaintext marker matches | 0 | 0 |
-| Client timing classifier, correct / held out | 52 / 100 | 49 / 100 |
-| Gateway timing classifier, correct / held out | 11 / 24 | 7 / 24 |
-| Client encryption median in ms, zero / maximum | 0.73 / 0.73 | 0.72 / 0.72 |
-| Gateway median in ms, zero / maximum | 19.88 / 20.08 | 523.76 / 526.52 |
+| Client timing classifier, correct / held out | 51 / 100 | 49 / 100 |
+| Gateway timing classifier, correct / held out | 9 / 24 | 7 / 24 |
+| Client encryption median in ms, zero / maximum | 0.72 / 0.72 | 0.72 / 0.72 |
+| Gateway median in ms, zero / maximum | 19.76 / 17.82 | 523.76 / 526.52 |
 | Compact / expanded uint64 ciphertext bytes, both classes | 16,883 / 528,102 | 16,883 / 528,102 |
 
 The bridge source contributed 5 more devchain transactions, 2 event logs, 13 storage words and a separately verified witness signature. On Diana the audit matched the deployed bytecode at 22 addresses, reconciled 175 previously recorded transaction hashes and reproduced all 176 success or revert outcomes at their parent blocks. The fresh-input replay exercised 28 combinations of application address, method and ballot value. Both live bridge peer addresses were zero.

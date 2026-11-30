@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { OPS } from "../../packages/node/src/shared.mjs";
 import { markers, read, ROOT } from "./common.mjs";
-import { patterns, scanner } from "./scan.mjs";
+import { patterns, scanner, scenarioValues } from "./scan.mjs";
 
 for (const [name, number] of Object.entries(markers)) {
   for (const { encoding, needle } of patterns(name, number)) {
@@ -33,6 +33,12 @@ for (const network of networks.length ? networks : ["devchain", "diana"]) {
   assert.ok(["devchain", "diana"].includes(network));
   const r = read(path.join(ROOT, "docs/proof/privacy-audit-" + network + ".json"));
   assert.equal(r.result, "FAIL");
+  assert.deepEqual(
+    r.testVectors.distinctiveUint64,
+    Object.fromEntries(Object.entries(markers).map(([name, value]) => [name, String(value)])),
+  );
+  assert.deepEqual(r.testVectors.otherKnownIntegers, scenarioValues.map(String));
+  assert.ok(Object.values(r.chain.storage.contracts).some((c) => c.fields.includes("FHE.CONFIG_SLOT")));
   assert.equal(r.custody.machineSeparation, "FAIL");
   assert.equal(r.custody.clientKeyFile, false);
   assert.ok(r.chain.transactions > 0 && r.chain.receipts === r.chain.transactions);
@@ -56,6 +62,7 @@ for (const network of networks.length ? networks : ["devchain", "diana"]) {
     assert.ok(r.fresh.sealedRead.wrongRecipientRefused && r.fresh.sealedRead.unauthorizedRequestRefused);
     assert.ok(r.clientPlaintextFiles.length > 0 && r.publishedTestOpenings.length > 0);
     assert.equal(r.archiveReplay.transactions, r.archiveReplay.matching);
+    assert.ok(r.archiveReplay.callsAfterIndexZero > 0);
     assert.deepEqual(r.archiveReplay.mismatches, []);
     assert.equal(r.activeCommittee.hybridEnvelopes, 3);
     assert.equal(r.activeCommittee.minedConfirmationBitmap, "0");
