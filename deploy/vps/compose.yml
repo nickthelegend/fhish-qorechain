@@ -1,0 +1,35 @@
+name: fhish
+services:
+  gateway:
+    image: node:24-alpine
+    pull_policy: never
+    command: ["node", "/app/gateway.mjs"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    restart: unless-stopped
+    mem_limit: 128m
+    networks: [coolify, relayer]
+    volumes:
+      - ./gateway.mjs:/app/gateway.mjs:ro
+      - ./diana.json:/app/diana.json:ro
+      - ./diana-e2e.json:/app/diana-e2e.json:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    logging:
+      options: { max-size: "2m", max-file: "2" }
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.routers.hk-fhish.rule: Host(`fhish-api.201-18-198-162.sslip.io`)
+      traefik.http.routers.hk-fhish.entrypoints: https
+      traefik.http.routers.hk-fhish.tls: "true"
+      traefik.http.routers.hk-fhish.tls.certresolver: letsencrypt
+      traefik.http.services.hk-fhish.loadbalancer.server.port: "8080"
+networks:
+  coolify:
+    external: true
+  relayer: {}
