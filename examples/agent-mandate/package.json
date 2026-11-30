@@ -9,5 +9,6 @@
   "dependencies": {
     "@fhish/sdk": "0.1.0",
     "@fhish/solidity": "0.1.0"
-  }
+  },
+  "license": "MIT"
 }
