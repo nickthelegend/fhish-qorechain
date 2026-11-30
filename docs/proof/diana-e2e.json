@@ -256,6 +256,218 @@
       "maxTxs": 22,
       "maxQor": 9,
       "blocks": 3200
+    },
+    {
+      "role": "deployer",
+      "action": "scopedWindow",
+      "hash": "FD2590325F70EF196F78CEBB573DB76923C908B6D2F88E5DA4C6B51411577BB3",
+      "block": 11050475,
+      "gasUsed": "189700",
+      "feeUqor": "21371",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0xf158e1dae24bc4102e168c3c460d86b3db00790b"
+      ],
+      "maxTxs": 8,
+      "maxQor": 1,
+      "blocks": 8000
+    },
+    {
+      "role": "coprocessor",
+      "action": "scopedWindow",
+      "hash": "C8C7420421C1DA3E93E87570177DD8386B0153B8740E69D43089CC470F8814CC",
+      "block": 11050477,
+      "gasUsed": "189777",
+      "feeUqor": "21378",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0xc0f79c4479cc3926334d4a836080e1daade2f1aa"
+      ],
+      "maxTxs": 350,
+      "maxQor": 35,
+      "blocks": 8000
+    },
+    {
+      "role": "node0",
+      "action": "scopedWindow",
+      "hash": "BC715572EC6CD5B12A78FBC936D61D7C4C14CB1A29860BDAA4C9340BDBC3846D",
+      "block": 11050479,
+      "gasUsed": "191534",
+      "feeUqor": "21571",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+        "0xc0f79c4479cc3926334d4a836080e1daade2f1aa"
+      ],
+      "maxTxs": 120,
+      "maxQor": 12,
+      "blocks": 8000
+    },
+    {
+      "role": "node1",
+      "action": "scopedWindow",
+      "hash": "F378E7EF4F3E48A64C1A495B2323B7EA4384C4BBEA93D1284E23EF3B1A6129C2",
+      "block": 11050481,
+      "gasUsed": "191534",
+      "feeUqor": "21569",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+        "0xc0f79c4479cc3926334d4a836080e1daade2f1aa"
+      ],
+      "maxTxs": 120,
+      "maxQor": 12,
+      "blocks": 8000
+    },
+    {
+      "role": "node2",
+      "action": "scopedWindow",
+      "hash": "2F13590586B7F1FFA1D9212F6B5D3776A52E518DD7909B29F4FBD56A353EC3C8",
+      "block": 11050483,
+      "gasUsed": "191534",
+      "feeUqor": "21569",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+        "0xc0f79c4479cc3926334d4a836080e1daade2f1aa"
+      ],
+      "maxTxs": 120,
+      "maxQor": 12,
+      "blocks": 8000
+    },
+    {
+      "role": "watcher",
+      "action": "scopedWindow",
+      "hash": "DDA13166168E25A0E5956D32A439A9720113FFD40BEC0A46B0F421E81D7CA779",
+      "block": 11050485,
+      "gasUsed": "189634",
+      "feeUqor": "21360",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0xc0f79c4479cc3926334d4a836080e1daade2f1aa"
+      ],
+      "maxTxs": 6,
+      "maxQor": 2,
+      "blocks": 8000
+    },
+    {
+      "role": "lender",
+      "action": "scopedWindow",
+      "hash": "DDBB044066A13E45A2D3995C450F0F8B6F3C313D8BC2F29C7905D97195D8452F",
+      "block": 11050488,
+      "gasUsed": "191464",
+      "feeUqor": "21566",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5"
+      ],
+      "maxTxs": 18,
+      "maxQor": 2,
+      "blocks": 8000
+    },
+    {
+      "role": "user_alice",
+      "action": "scopedWindow",
+      "hash": "49DBE83CEA3A6FF423FDCA708DEDAC5607AFA9F03D3D166F1621ABABB3F4BFA5",
+      "block": 11050490,
+      "gasUsed": "189736",
+      "feeUqor": "21369",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x10837dfd3151b25235c249f87e1ccefdb9f66877"
+      ],
+      "maxTxs": 1,
+      "maxQor": 1,
+      "blocks": 3200
+    },
+    {
+      "role": "user_alice",
+      "action": "scopedWindow",
+      "hash": "9A4BF2AB51FB6E38813329DEC23A3E943F0E0FBD2FE6E730F9D378906F7A7792",
+      "block": 11050494,
+      "gasUsed": "216670",
+      "feeUqor": "24342",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6",
+        "0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1",
+        "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+        "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
+        "0x4328d6ef2306f838849685035facb97461c76c28",
+        "0x4b87f9ff67bce2f47c30298006b8cfaf95838e96",
+        "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+        "0x20a8cb6cc3069b6a22cd165b2ee2bf0a590c0b82",
+        "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+        "0x3632c85a0d0020aca75666572d07dde25eee9f43",
+        "0x025e524648acfdbfab79ca92113399474b401afe",
+        "0x9c42efb27de2a422dbfa3c4a98a8513fb256989f",
+        "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+        "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+        "0xc317d94acfa7de15d1be467edc7e5e76950d43f1"
+      ],
+      "maxTxs": 400,
+      "maxQor": 55,
+      "blocks": 8000
+    },
+    {
+      "role": "user_bob",
+      "action": "scopedWindow",
+      "hash": "8657FAE35D5D49F8AF20E3985BD57F7693EBB9C89DB3B1CC46FE98922BBBE38B",
+      "block": 11050496,
+      "gasUsed": "216637",
+      "feeUqor": "24332",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6",
+        "0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1",
+        "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+        "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
+        "0x4328d6ef2306f838849685035facb97461c76c28",
+        "0x4b87f9ff67bce2f47c30298006b8cfaf95838e96",
+        "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+        "0x20a8cb6cc3069b6a22cd165b2ee2bf0a590c0b82",
+        "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+        "0x3632c85a0d0020aca75666572d07dde25eee9f43",
+        "0x025e524648acfdbfab79ca92113399474b401afe",
+        "0x9c42efb27de2a422dbfa3c4a98a8513fb256989f",
+        "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+        "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+        "0xc317d94acfa7de15d1be467edc7e5e76950d43f1"
+      ],
+      "maxTxs": 250,
+      "maxQor": 25,
+      "blocks": 8000
+    },
+    {
+      "role": "agent",
+      "action": "scopedWindow",
+      "hash": "AE3F9661DCD268BB4733A99E40999B5EEF0EDC184EE8578E1C343A42A42434E4",
+      "block": 11050498,
+      "gasUsed": "213024",
+      "feeUqor": "23933",
+      "signature": "hybrid-v2",
+      "targets": [
+        "0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1",
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+        "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
+        "0x4328d6ef2306f838849685035facb97461c76c28",
+        "0x4b87f9ff67bce2f47c30298006b8cfaf95838e96",
+        "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+        "0x20a8cb6cc3069b6a22cd165b2ee2bf0a590c0b82",
+        "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+        "0x3632c85a0d0020aca75666572d07dde25eee9f43",
+        "0x025e524648acfdbfab79ca92113399474b401afe",
+        "0x9c42efb27de2a422dbfa3c4a98a8513fb256989f",
+        "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+        "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+        "0xc317d94acfa7de15d1be467edc7e5e76950d43f1"
+      ],
+      "maxTxs": 150,
+      "maxQor": 15,
+      "blocks": 8000
     }
   ],
   "fundingVerified": true,
@@ -267,5 +479,22 @@
     "verifiedKEMAccounts": 10,
     "kem": "ML-KEM-1024",
     "verification": "Compared each public key in the native registry with its local role before continuing."
+  },
+  "deployment": "../../deployments/diana.json",
+  "verifiedContractInstances": 22,
+  "services": {
+    "mode": "in-process",
+    "network": "qorechain-diana",
+    "coprocessor": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+    "nodes": [
+      "0x24658EE3521371945B11B8eFa8e49e1D9bC49736",
+      "0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1",
+      "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF"
+    ],
+    "threshold": 2
+  },
+  "bridge": {
+    "status": "blocked",
+    "reason": "BridgeEndpoint requires peerChain != block.chainid. The scenario peer is 98001. This run is authorized only for transactions on Diana (9800). Both endpoint types and the wrapper are deployed on Diana. No peer has been bound."
   }
 }

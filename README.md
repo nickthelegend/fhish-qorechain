@@ -27,7 +27,34 @@ Read the [developer docs](http://localhost:5190/docs/) in the dashboard preview.
 | 3–4 min | Open **Mandate** and **Score**. In the run, find the agent’s refused decryption and the two lender decisions. | The owner reads 0.1 QOR remaining. The lender sees approved or declined. Alice can open her score of 840. |
 | 4–5 min | In **Verify**, choose a final batch’s result and verify its inclusion. Match the fraud ruling to the `watchtower re-scan` in the run. | The contract returns true for the final result. One bad result was challenged, the batch was replaced, and all 81 operations matched on replay. |
 
-The local devchain (98000) runs QoreChain’s PQC precompile logic and the Docker relayer. Diana (9800) has a separate read-only signature check. **Diana deployment is BLOCKED on test QOR**. Nick must sign in to the faucet and distribute 20 test QOR across the ten listed accounts. [Funding amounts](docs/DEPLOY.md) · [Nick’s checklist](docs/NICK.md)
+## Diana deployment
+
+Select **Testnet** in the explorer. The 22 instances below run on EVM chain 9800. Each creation receipt also has an EVM hash and runtime bytecode hash in the [deployment manifest](deployments/diana.json). [End-to-end evidence](docs/proof/diana-e2e.json)
+
+| Contract instance | Diana address | Creation block |
+|---|---|---:|
+| FhishExecutor | [`0x837f8277c539211ab45316381c61dc2f372a4b76`](https://explore.qore.network/address/0x837f8277c539211ab45316381c61dc2f372a4b76) | [11,050,411](https://explore.qore.network/tx/DC653F95763B15E3B1ACF3252C9B8FDDDFBCF918342AB83780F707E036C7143B) |
+| FhishCommittee | [`0x9e14ce235494f7c313265bc889d5f3719f4455b8`](https://explore.qore.network/address/0x9e14ce235494f7c313265bc889d5f3719f4455b8) | [11,050,413](https://explore.qore.network/tx/70060547614A9D3006AC370DAAB053CE4AEFA99F393F5402EB6ECFD3BEDF3915) |
+| FhishSettlement | [`0xc0f79c4479cc3926334d4a836080e1daade2f1aa`](https://explore.qore.network/address/0xc0f79c4479cc3926334d4a836080e1daade2f1aa) | [11,050,415](https://explore.qore.network/tx/56487128FAC0FF3DE368346F7A37C7754FD0C00A92F34BF89CD174D152D61D35) |
+| SealKeyRegistry | [`0xf158e1dae24bc4102e168c3c460d86b3db00790b`](https://explore.qore.network/address/0xf158e1dae24bc4102e168c3c460d86b3db00790b) | [11,050,417](https://explore.qore.network/tx/758F884F9CB522E68F9872ED77AE3854045FA953B7CECEB6912412BB356A8EA3) |
+| FhishDecryptionOracle | [`0x02e87d3209d935260d02701a1f1809ae9c0dfae5`](https://explore.qore.network/address/0x02e87d3209d935260d02701a1f1809ae9c0dfae5) | [11,050,419](https://explore.qore.network/tx/7770F204A66617F0A212040E918B817679087CD46774FF893C5285BC0F22D73A) |
+| ConfidentialQOR | [`0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6`](https://explore.qore.network/address/0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6) | [11,050,421](https://explore.qore.network/tx/9C82F0D3798292A41E3CC6D2DA7EBFF9A7753593C8CF2242E6DABAA8D20A5AB0) |
+| SpendMandate | [`0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1`](https://explore.qore.network/address/0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1) | [11,050,424](https://explore.qore.network/tx/A5FCC41BBD82C775BA5548136776D15087F60A31F88905474462934324FF6D31) |
+| EncryptedScore | [`0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189`](https://explore.qore.network/address/0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189) | [11,050,426](https://explore.qore.network/tx/F1AF7E80BC0DCA9B45C1F6F125A6FD6CE4F3BC409B185D90873B34B27D8DBCAF) |
+| FhishToken (Cash) | [`0x4328d6ef2306f838849685035facb97461c76c28`](https://explore.qore.network/address/0x4328d6ef2306f838849685035facb97461c76c28) | [11,050,429](https://explore.qore.network/tx/A4CC7DD7ADC1C6EA49547AF2C76DE0E2263E593C7FD546B832B839DC7D7546B2) |
+| FhishToken (Goods) | [`0x4b87f9ff67bce2f47c30298006b8cfaf95838e96`](https://explore.qore.network/address/0x4b87f9ff67bce2f47c30298006b8cfaf95838e96) | [11,050,432](https://explore.qore.network/tx/C8096E587C72017535F45831FC9C4715775AC62F0340AE3B15C3B30D08BAECCE) |
+| FhishToken (Native) | [`0xf2a07dad02f95c18eba09f84c6ad7b76b651150a`](https://explore.qore.network/address/0xf2a07dad02f95c18eba09f84c6ad7b76b651150a) | [11,050,435](https://explore.qore.network/tx/C702862FE9FC38459273EBDC1ED0E46E9FD261C1E43265BEBF3104EC77DBF257) |
+| PrivatePayroll | [`0x20a8cb6cc3069b6a22cd165b2ee2bf0a590c0b82`](https://explore.qore.network/address/0x20a8cb6cc3069b6a22cd165b2ee2bf0a590c0b82) | [11,050,438](https://explore.qore.network/tx/264D793382BBC31DE5EB9A9D4BF81BB797E79ED7C75C4FCD857C5B1A0228B4D1) |
+| ConfidentialOTC | [`0x3632c85a0d0020aca75666572d07dde25eee9f43`](https://explore.qore.network/address/0x3632c85a0d0020aca75666572d07dde25eee9f43) | [11,050,440](https://explore.qore.network/tx/BC52B46139A85C578477327E0A67F8A86BF680EF041ECECE152ACCA2FC29B918) |
+| PrivateLending | [`0x025e524648acfdbfab79ca92113399474b401afe`](https://explore.qore.network/address/0x025e524648acfdbfab79ca92113399474b401afe) | [11,050,442](https://explore.qore.network/tx/2EBD08D7D7ECBD3A1B42BC58AC365039F6C019E9EC29766D61068B0D82D3DB37) |
+| SalaryBandScore | [`0x9c42efb27de2a422dbfa3c4a98a8513fb256989f`](https://explore.qore.network/address/0x9c42efb27de2a422dbfa3c4a98a8513fb256989f) | [11,050,445](https://explore.qore.network/tx/892E49EB2ED703022AF40D3F5A15593C57A84900560269EA334441BA4D2412B7) |
+| PrivateAirdrop | [`0x474d0f38248ba36162b9d739ed7fda0385f37648`](https://explore.qore.network/address/0x474d0f38248ba36162b9d739ed7fda0385f37648) | [11,050,447](https://explore.qore.network/tx/42C2A117590F35DF056494EC81D251CFE5CBADDDEF3428F1748CEACD7B3C3363) |
+| MultiLimitMandate | [`0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191`](https://explore.qore.network/address/0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191) | [11,050,449](https://explore.qore.network/tx/B05872431ADD4C78A81F0711B97A5BA4F2DB19FB02C73F1939D23D7C799F317E) |
+| BridgeEscrow | [`0x9f2d9ade78b4737a8775ea54acd439403f58e2f5`](https://explore.qore.network/address/0x9f2d9ade78b4737a8775ea54acd439403f58e2f5) | [11,050,452](https://explore.qore.network/tx/AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111) |
+| BridgedQOR | [`0x10837dfd3151b25235c249f87e1ccefdb9f66877`](https://explore.qore.network/address/0x10837dfd3151b25235c249f87e1ccefdb9f66877) | [11,050,454](https://explore.qore.network/tx/0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F) |
+| FhishToken (BridgeWrapper) | [`0x27ccee85abc03c6f4ed2935746daf6273ba9757b`](https://explore.qore.network/address/0x27ccee85abc03c6f4ed2935746daf6273ba9757b) | [11,050,457](https://explore.qore.network/tx/DA88C340E915CE5AEF47C2FAA1CB5853E12F260F4759F496DDE118E53E667EC2) |
+| SealedAuction | [`0xdab1d3d78b59363b8853032dc8e17adbad4e1081`](https://explore.qore.network/address/0xdab1d3d78b59363b8853032dc8e17adbad4e1081) | [11,050,460](https://explore.qore.network/tx/A15491E9BE46E5E98D0CB84B9E8F13D0AAEC195076F5C18F1B5007D2D4EFFF18) |
+| SecretTally | [`0xc317d94acfa7de15d1be467edc7e5e76950d43f1`](https://explore.qore.network/address/0xc317d94acfa7de15d1be467edc7e5e76950d43f1) | [11,050,463](https://explore.qore.network/tx/E853CBD89493C7FA0DF9B79B324006FB988C5CAC7D26186600FC49297B0E24D3) |
 
 ## Proof
 
