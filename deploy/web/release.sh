@@ -45,6 +45,7 @@ api=/api/fhish
 test -s "$site/.vercel/output/static/index.html"
 test -s "$site/.vercel/output/static/docs/index.html"
 cp -R "$src/deploy/web/payment" "$site/.vercel/output/static/payment"
+node "$src/deploy/web/payment-record.mjs" "$src" "$site/.vercel/output/static/payment/transaction.json"
 cp "$src/deploy/web/routes.json" "$site/.vercel/output/config.json"
 cd "$site"
 export VERCEL_TELEMETRY_DISABLED=1

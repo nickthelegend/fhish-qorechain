@@ -1,3 +1,11 @@
+import { payment } from "./diana.mjs";
+
+async function checkReceipts() {
+  const response = await fetch("./transaction.json", { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw Error("Payment descriptor unavailable");
+  const { deployment, pay } = await response.json();
+  return payment(deployment, pay);
+}
 const el = id => document.getElementById(id);
 const put = (id, text) => { el(id).textContent = text; };
 el("check").addEventListener("click", async () => {
@@ -5,9 +13,7 @@ el("check").addEventListener("click", async () => {
   el("results").hidden = true;
   put("status", "Reading the transfer, private read request and settlement on Diana…");
   try {
-    const response = await fetch("/api/fhish/payment", {cache: "no-store", signal: AbortSignal.timeout(15000)});
-    if (!response.ok) throw Error();
-    const {chainId, block, encryptedInput, transfer, transferReplay, privateReadRequest, publicSettlement} = await response.json();
+    const {chainId, block, encryptedInput, transfer, transferReplay, privateReadRequest, publicSettlement} = await checkReceipts();
     if (chainId !== 9800) throw Error();
     put("seq", encryptedInput.sequence);
     put("digest", encryptedInput.digest);

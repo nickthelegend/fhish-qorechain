@@ -14,6 +14,7 @@ services:
     networks: [coolify, relayer]
     volumes:
       - ./gateway.mjs:/app/gateway.mjs:ro
+      - ./diana.mjs:/app/diana.mjs:ro
       - ./diana.json:/app/diana.json:ro
       - ./diana-e2e.json:/app/diana-e2e.json:ro
     healthcheck:
