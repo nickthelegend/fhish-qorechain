@@ -75,9 +75,14 @@ export async function stack(t, { nodes = true } = {}) {
     });
     children.set(role, p);
     const ready = new Promise((resolve, reject) => {
-      const earlyExit = code => reject(new Error(role + " exited during startup (" + code + ")"));
+      const timer = setTimeout(() => reject(new Error(role + " timed out during startup")), 90_000);
+      const earlyExit = code => {
+        clearTimeout(timer);
+        reject(new Error(role + " exited during startup (" + code + ")"));
+      };
       p.once("exit", earlyExit);
       p.once("message", msg => {
+        clearTimeout(timer);
         p.off("exit", earlyExit);
         msg === "ready" ? resolve() : reject(new Error("unexpected startup message"));
       });

@@ -3,6 +3,9 @@ import { startCoprocessor } from "../../src/coprocessor.mjs";
 import { startNode } from "../../src/kms-node.mjs";
 import { accountKeys } from "../../src/deploy.mjs";
 
+// The engine reads stdin from this worker. Closing its pipes also releases it if the test driver exits.
+process.once("disconnect", () => process.exit(0));
+
 process.once("message", async ({ role, ...options }) => {
   const keys = accountKeys("local");
   try {
