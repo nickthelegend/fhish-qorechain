@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { setup } from "../packages/node/src/setup.mjs";
 import { stack } from "../packages/node/test/production/stack-fixture.mjs";
 
 const [scratch,...projects] = process.argv.slice(2);
@@ -12,6 +13,7 @@ const {exampleSession} = await import(pathToFileURL(client));
 const cleanup = [];
 let tick;
 try {
+  setup("local");
   const s = await stack({after:fn => cleanup.push(fn)});
   // The devchain normally mines only on transactions. Advance its challenge window between calls.
   let mining = false;
