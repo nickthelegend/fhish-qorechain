@@ -22,8 +22,7 @@ The dashboard is then at http://localhost:5190. Stop everything with `scripts/do
 
 ## qorechain-diana (testnet)
 
-**Status: BLOCKED on test QOR.** The faucet (dashboard.qorechain.io, 100 QOR/day) needs Nick's sign-in. Nothing
-else is missing: the contracts, the relayer and the scripts are the ones the local run uses.
+The deployer received 100 test QOR. The nine role transfers below committed together at block 11,050,314. Check the receipt before funding an existing deployment again. [Funding transaction](https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620) · [Run evidence](proof/diana-e2e.json)
 
 ### Fund these addresses (generated Nov 30; keys in `.env`, gitignored, mode 600, never printed)
 
@@ -41,9 +40,7 @@ else is missing: the contracts, the relayer and the scripts are the ones the loc
 | lender | `qor1z2ntg76f9xv2cwsk2muv9e762dfgsg0zh04wwt` | `0x12A6B47B492998Ac3A1656F8c2E7da53528821E2` | 1 |
 | **Total** | | | **20** |
 
-The faucet gives 100 QOR a day: claim to Nick's QoreX wallet, then send these amounts from QoreX. Each address is one
-key on both lanes. Every one of them must then register its ML-DSA-87 key and open an EVM window (step 3 below)
-before it can send an EVM transaction.
+The deployer column shows its working allowance. The other nine rows total 15 QOR. Diana requires the deployer to register its ML-DSA-87 key before a hybrid-signed native bank send. The first registration uses the eth_secp256k1 signature and an ML-DSA-87 proof of possession. Subsequent bank sends, KEM registrations and window openings use both transaction signatures.
 
 ### What it costs
 

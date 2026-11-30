@@ -1,0 +1,39 @@
+{
+  "network": "qorechain-diana",
+  "chainId": 9800,
+  "result": "in_progress",
+  "initialDeployerBalanceUqor": "100000000",
+  "nativeTransactions": [
+    {
+      "role": "deployer",
+      "action": "registerPQCKeyV2",
+      "hash": "840617C1ED224DD35B95F7613573D099DEDF9F16C3D858E93AF5C2BF544EA868",
+      "block": 11050308,
+      "gasUsed": "299317",
+      "feeUqor": "33425",
+      "signature": "eth_secp256k1 + ML-DSA-87 proof of possession"
+    },
+    {
+      "role": "deployer",
+      "action": "fundNineAccounts",
+      "hash": "FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620",
+      "block": 11050314,
+      "gasUsed": "485403",
+      "feeUqor": "53895",
+      "signature": "hybrid-v2",
+      "amountsQor": {
+        "coprocessor": 3,
+        "node0": 1,
+        "node1": 1,
+        "node2": 1,
+        "user_alice": 3,
+        "user_bob": 3,
+        "watcher": 1,
+        "agent": 1,
+        "lender": 1
+      }
+    }
+  ],
+  "fundingVerified": true,
+  "steps": []
+}
