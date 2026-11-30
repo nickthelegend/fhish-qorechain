@@ -1,0 +1,240 @@
+// Everything the dashboard does with the chain, the relayer and the post-quantum crypto. All encryption and
+// decryption happens in this browser tab: plaintext values never leave it.
+import { createPublicClient, createWalletClient, custom, decodeEventLog, defineChain, encodeAbiParameters, hexToBytes, http, keccak256, toHex } from "viem";
+import { mnemonicToAccount } from "viem/accounts";
+import { mldsa87 } from "@qorechain/pqc";
+import { envelopeFromText, generateSealKeys, open as sealOpen, sealKeysFromSeed } from "@qorechain/qoreseal";
+import init, { CompactCiphertextList, TfheCompactPublicKey } from "tfhe";
+import abis from "../generated/abi.json";
+import generated from "../generated/deployments.json";
+import { combinePartials, leaf, verifyProof, OPS, SEAL_CHAIN, CHAIN_ID } from "../../../node/src/shared.mjs";
+
+export { OPS };
+export const NETWORK = import.meta.env.VITE_FHISH_NETWORK ?? "local";
+export const dep = generated.deployments[NETWORK];
+export const pubInfo = generated.public[NETWORK];
+export const RPC = import.meta.env.VITE_FHISH_RPC ?? (NETWORK === "local" ? "http://127.0.0.1:8645" : "https://evm-testnet.qore.host");
+export const RELAYER = import.meta.env.VITE_FHISH_RELAYER ?? "http://127.0.0.1:8701";
+export const NODES = [0, 1, 2].map((i) => import.meta.env[`VITE_FHISH_NODE${i}`] ?? `http://127.0.0.1:${8710 + i}`);
+export const EXPLORER = NETWORK === "diana" ? "https://explore.qore.network" : null;
+export const A = abis;
+
+export const chain = defineChain({
+  id: CHAIN_ID[NETWORK],
+  name: NETWORK === "local" ? "Fhish devchain" : "qorechain-diana",
+  nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 },
+  rpcUrls: { default: { http: [RPC] } },
+});
+export const pub = createPublicClient({ chain, transport: http(RPC), pollingInterval: 400, cacheTime: 0 });
+
+// ---------------------------------------------------------------- accounts
+
+const DEV_MNEMONIC = "test test test test test test test test test test test junk"; // public test mnemonic, local only
+export const DEV_ACCOUNTS = NETWORK === "local" && dep ? [
+  ["Alice", 5], ["Bob", 6], ["Agent", 8], ["Lender", 9],
+].map(([name, i]) => ({ name, account: mnemonicToAccount(DEV_MNEMONIC, { addressIndex: i }) })) : [];
+
+export function walletFor(account) {
+  return createWalletClient({ chain, transport: http(RPC), account });
+}
+
+export async function injectedWallet() {
+  if (!window.ethereum) throw new Error("No browser wallet found. Install QoreX (or another EVM wallet) and switch it to qorechain-diana.");
+  const [address] = await window.ethereum.request({ method: "eth_requestAccounts" });
+  return createWalletClient({ chain, transport: custom(window.ethereum), account: address });
+}
+
+// Post-quantum keys for this account, kept in this browser (demo storage; a wallet would hold them).
+export function pqKeys(address) {
+  const k = `fhish.pq.${NETWORK}.${address.toLowerCase()}`;
+  let s = null;
+  try {
+    s = JSON.parse(localStorage.getItem(k) ?? "null");
+  } catch {}
+  if (!s) {
+    const mldsaSeed = crypto.getRandomValues(new Uint8Array(32));
+    const seal = generateSealKeys();
+    s = { mldsaSeed: toHex(mldsaSeed), sealSeed: toHex(seal.seed) };
+    try {
+      localStorage.setItem(k, JSON.stringify(s));
+    } catch {}
+  }
+  return { mldsa: mldsa87.keygen(hexToBytes(s.mldsaSeed)), seal: sealKeysFromSeed(hexToBytes(s.sealSeed)) };
+}
+
+// ---------------------------------------------------------------- reads
+
+export async function relayerStatus() {
+  const get = async (u) => {
+    try {
+      const r = await fetch(`${u}/status`, { signal: AbortSignal.timeout(2500) });
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  };
+  const [coprocessor, ...nodes] = await Promise.all([get(RELAYER), ...NODES.map(get)]);
+  return { coprocessor, nodes };
+}
+
+async function logs(address, abi, name) {
+  const event = abi.find((x) => x.type === "event" && x.name === name);
+  return pub.getLogs({ address, event, fromBlock: BigInt(dep.deployedAt), toBlock: await pub.getBlockNumber(), strict: true });
+}
+
+export async function chainIndex() {
+  const [posted, leavesLogs, opLogs, head] = await Promise.all([
+    logs(dep.settlement, A.FhishSettlement, "BatchPosted"),
+    logs(dep.settlement, A.FhishSettlement, "BatchLeaves"),
+    logs(dep.executor, A.FhishExecutor, "FheOp"),
+    pub.getBlockNumber(),
+  ]);
+  const batches = await Promise.all(posted.map(async (p) => {
+    const id = Number(p.args.batchId);
+    const l = leavesLogs.find((x) => Number(x.args.batchId) === id);
+    const b = await pub.readContract({ address: dep.settlement, abi: A.FhishSettlement, functionName: "batches", args: [BigInt(id)] });
+    const status = ["None", "Pending", "Challenged", "Invalid"][b[6]];
+    return {
+      id, fromSeq: Number(p.args.fromSeq), toSeq: Number(p.args.toSeq), root: p.args.resultsRoot, finalAt: Number(p.args.finalAt), status,
+      final: status === "Pending" && head >= p.args.finalAt, block: Number(p.blockNumber), tx: p.transactionHash,
+      leaves: l.args.results.map((r, i) => ({ seq: Number(p.args.fromSeq) + i, result: r, digest: l.args.digests[i] })),
+    };
+  }));
+  const ops = opLogs.map((o) => ({ seq: Number(o.args.seq), op: OPS[o.args.op], a: o.args.a, b: o.args.b, c: o.args.c, result: o.args.result, caller: o.args.caller, block: Number(o.blockNumber), tx: o.transactionHash }));
+  ops.sort((x, y) => x.seq - y.seq);
+  return { batches, ops, head: Number(head) };
+}
+
+export function claimFor(index, handle) {
+  const op = index.ops.find((o) => o.result === handle);
+  if (!op) return null;
+  for (let i = index.batches.length - 1; i >= 0; i--) {
+    const b = index.batches[i];
+    if (b.status === "Invalid" || op.seq < b.fromSeq || op.seq > b.toSeq) continue;
+    const k = op.seq - b.fromSeq;
+    const leaves = b.leaves.map((l) => leaf(l.seq, l.result, l.digest));
+    const proof = [];
+    let level = leaves;
+    let idx = k;
+    while (level.length > 1) {
+      if (idx % 2 === 1) proof.push(level[idx - 1]);
+      else if (idx + 1 < level.length) proof.push(level[idx + 1]);
+      const next = [];
+      for (let j = 0; j < level.length; j += 2) next.push(j + 1 < level.length ? pairOf(level[j], level[j + 1]) : level[j]);
+      level = next;
+      idx = Math.floor(idx / 2);
+    }
+    return { op, batch: b, digest: b.leaves[k].digest, proof, proofOk: verifyProof(proof, b.root, leaves[k]) };
+  }
+  return { op, batch: null };
+}
+const pairOf = (a, b) => keccak256(encodeAbiParameters([{ type: "bytes32" }, { type: "bytes32" }], BigInt(a) < BigInt(b) ? [a, b] : [b, a]));
+
+export async function receipts() {
+  return (await logs(dep.oracle, A.FhishDecryptionOracle, "DecryptionSettled")).map((l) => ({ ...l.args, tx: l.transactionHash, block: Number(l.blockNumber) }));
+}
+
+export async function challenges() {
+  const n = await pub.readContract({ address: dep.settlement, abi: A.FhishSettlement, functionName: "challengeCount" });
+  const out = [];
+  for (let i = 0n; i < n; i++) {
+    const c = await pub.readContract({ address: dep.settlement, abi: A.FhishSettlement, functionName: "challenges", args: [i] });
+    out.push({ id: Number(i), batchId: Number(c[0]), seq: Number(c[1]), challenger: c[4], resolved: c[6], fraud: c[7] });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- browser FHE
+
+let tfheReady = null;
+let networkKey = null;
+export async function encryptInBrowser(ty, value) {
+  tfheReady ??= init();
+  await tfheReady;
+  if (!networkKey) {
+    const r = await fetch(`${RELAYER}/keys/public`);
+    if (!r.ok) throw new Error("the relayer does not serve the network public key");
+    networkKey = TfheCompactPublicKey.safe_deserialize(new Uint8Array(await r.arrayBuffer()), 1n << 30n);
+  }
+  const t = performance.now();
+  const b = CompactCiphertextList.builder(networkKey);
+  if (ty === 0) b.push_boolean(Boolean(value));
+  else b.push_u64(BigInt(value));
+  const bytes = b.build().safe_serialize(1n << 30n);
+  return { hex: toHex(bytes), bytes: bytes.length, ms: Math.round(performance.now() - t) };
+}
+
+export async function attestInput({ ty, list, user, app }) {
+  const r = await fetch(`${RELAYER}/input`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ty, list, user, app }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(`the relayer refused the input: ${j.error}`);
+  return j;
+}
+
+// ---------------------------------------------------------------- transactions
+
+export async function send(wallet, address, abi, functionName, args = [], value) {
+  const hash = await wallet.writeContract({ address, abi, functionName, args, value, gas: 12_000_000n });
+  const rc = await pub.waitForTransactionReceipt({ hash });
+  if (rc.status !== "success") throw new Error(`${functionName} reverted (${hash.slice(0, 10)}…)`);
+  return rc;
+}
+
+export async function ensureSealKey(wallet, onStep = () => {}) {
+  const me = wallet.account.address;
+  const { mldsa, seal } = pqKeys(me);
+  const kemHash = keccak256(toHex(seal.mlkemPublicKey));
+  const reg = await pub.readContract({ address: dep.sealKeys, abi: A.SealKeyRegistry, functionName: "kemKeyHash", args: [me] });
+  if (reg === kemHash) return { mldsa, seal, fresh: false };
+  if (NETWORK === "local") {
+    onStep("register this browser's ML-DSA-87 key as the account's post-quantum key (devchain stand-in for MsgRegisterPQCKey)");
+    const pop = mldsa87.sign(mldsa.secretKey, new TextEncoder().encode(`qorechain-pqc-register|${CHAIN_ID.local}|${me.toLowerCase()}`));
+    await pub.request({ method: "qore_devRegisterPqcKey", params: [me, toHex(mldsa.publicKey), toHex(pop)] });
+  }
+  onStep("bind a QoreSeal key (ML-KEM-1024 + X25519) to that ML-DSA-87 key on chain");
+  const x = toHex(seal.x25519PublicKey);
+  const d = await pub.readContract({ address: dep.sealKeys, abi: A.SealKeyRegistry, functionName: "bindingDigest", args: [me, kemHash, x] });
+  const sig = toHex(mldsa87.sign(mldsa.secretKey, hexToBytes(d)));
+  await send(wallet, dep.sealKeys, A.SealKeyRegistry, "register", [toHex(seal.mlkemPublicKey), x, toHex(mldsa.publicKey), sig]);
+  return { mldsa, seal, fresh: true };
+}
+
+/** Ask on chain, collect two nodes' sealed partials, verify their ML-DSA-87 signatures, open with ML-KEM, combine. */
+export async function revealInBrowser(wallet, handle, onStep = () => {}) {
+  const me = wallet.account.address;
+  const { seal } = await ensureSealKey(wallet, onStep);
+  onStep("request a user decryption on chain (the contract checks you may read this value)");
+  const rc = await send(wallet, dep.oracle, A.FhishDecryptionOracle, "requestUserDecryption", [handle]);
+  const ev = A.FhishDecryptionOracle.find((x) => x.type === "event" && x.name === "UserDecryptionRequested");
+  const id = rc.logs.map((l) => { try { return decodeEventLog({ abi: [ev], ...l }); } catch { return null; } }).find(Boolean).args.id;
+  const answers = [];
+  for (const [i, url] of NODES.entries()) {
+    onStep(`node ${i}: partial decryption sealed to your ML-KEM-1024 key`);
+    try {
+      const r = await fetch(`${url}/user-decrypt`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: id.toString() }) });
+      const a = await r.json();
+      if (!r.ok) throw new Error(a.error);
+      const envelope = envelopeFromText(a.envelope);
+      if (keccak256(a.mldsaPublicKey) !== pubInfo.nodes[a.node].mldsaKeyHash) throw new Error("not a committee key");
+      const d = keccak256(encodeAbiParameters(
+        [{ type: "string" }, { type: "uint256" }, { type: "address" }, { type: "uint256" }, { type: "bytes32" }],
+        ["FHISH_USERDEC_V1", BigInt(CHAIN_ID[NETWORK]), dep.oracle, id, keccak256(envelope)],
+      ));
+      if (!mldsa87.verify(hexToBytes(a.mldsaPublicKey), hexToBytes(d), hexToBytes(a.signature))) throw new Error("bad ML-DSA-87 signature");
+      const plain = sealOpen({ chainId: SEAL_CHAIN[NETWORK], purpose: "fhish-user-decrypt", envelope, keys: seal, aad: new TextEncoder().encode(`${id}|${handle}|${me.toLowerCase()}`) });
+      answers.push(JSON.parse(new TextDecoder().decode(plain)));
+      onStep(`node ${i}: ML-DSA-87 signature verified, envelope opened`);
+    } catch (e) {
+      onStep(`node ${i}: ${e.message}`);
+    }
+    if (new Set(answers.flatMap((a) => Object.keys(a.partials))).size === 3) break;
+  }
+  const byShare = {};
+  for (const a of answers) for (const [j, v] of Object.entries(a.partials)) byShare[j] ??= v;
+  if (Object.keys(byShare).length < 3) throw new Error("two nodes must answer to cover the three key shares");
+  onStep("combine the partials here: b − Σ⟨a, sⱼ⟩, decode each block");
+  return { value: combinePartials(answers[0], byShare), nodes: answers.map((a) => a.node), digest: answers[0].digest };
+}
+
+export const short = (h, n = 6) => (h ? `${h.slice(0, n + 2)}…${h.slice(-4)}` : "—");
+export const fmtQor = (units) => (Number(units) / 1e6).toLocaleString(undefined, { maximumFractionDigits: 6 });

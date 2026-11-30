@@ -1,0 +1,25 @@
+{
+  "name": "@fhish/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "gen": "node scripts/gen.mjs",
+    "build": "node scripts/gen.mjs && vite build",
+    "preview": "vite preview --port 5190 --strictPort",
+    "test": "node scripts/gen.mjs --check"
+  },
+  "dependencies": {
+    "@qorechain/pqc": "0.2.3",
+    "@qorechain/qoreseal": "0.1.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tfhe": "1.8.2",
+    "viem": "2.37.9"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.0",
+    "vite": "7.1.12"
+  }
+}

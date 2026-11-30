@@ -108,43 +108,10 @@ export function writeSecret(file, value) {
   fs.writeFileSync(file, value, { mode: 0o600 });
 }
 
-// ------------------------------------------------------------------ Merkle (matches FhishSettlement / test Merkle)
+// ------------------------------------------------------------------ Merkle and combine (browser-safe, see shared.mjs)
 
-export function leaf(seq, result, digest) {
-  const inner = keccak256(encodeAbiParameters([{ type: "uint64" }, { type: "bytes32" }, { type: "bytes32" }], [BigInt(seq), result, digest]));
-  return keccak256(concat([inner]));
-}
-
-const pair = (a, b) => (BigInt(a) < BigInt(b) ? keccak256(encodeAbiParameters([{ type: "bytes32" }, { type: "bytes32" }], [a, b])) : keccak256(encodeAbiParameters([{ type: "bytes32" }, { type: "bytes32" }], [b, a])));
-
-export function merkleRoot(leaves) {
-  let level = leaves;
-  while (level.length > 1) {
-    const next = [];
-    for (let i = 0; i < level.length; i += 2) next.push(i + 1 < level.length ? pair(level[i], level[i + 1]) : level[i]);
-    level = next;
-  }
-  return level[0];
-}
-
-export function merkleProof(leaves, index) {
-  const proof = [];
-  let level = leaves;
-  while (level.length > 1) {
-    if (index % 2 === 1) proof.push(level[index - 1]);
-    else if (index + 1 < level.length) proof.push(level[index + 1]);
-    const next = [];
-    for (let i = 0; i < level.length; i += 2) next.push(i + 1 < level.length ? pair(level[i], level[i + 1]) : level[i]);
-    level = next;
-    index = Math.floor(index / 2);
-  }
-  return proof;
-}
-
-export function verifyProof(proof, root, node) {
-  for (const p of proof) node = pair(node, p);
-  return node === root;
-}
+export { leaf, merkleRoot, merkleProof, verifyProof, combinePartials } from "./shared.mjs";
+import { leaf, merkleProof, OPS as SHARED_OPS } from "./shared.mjs";
 
 // ------------------------------------------------------------------ contracts and chains
 
@@ -196,7 +163,7 @@ export function loadDeployment(network) {
   return JSON.parse(fs.readFileSync(f, "utf8"));
 }
 
-export const OPS = ["add", "sub", "le", "select", "max", "eq", "trivial", "input", "mulscalar"];
+export const OPS = SHARED_OPS;
 
 /** The engine request that recomputes an op, given a digest lookup for operand handles. */
 export function engineRequestFor(op, digestOf) {
@@ -308,24 +275,4 @@ export async function fetchCiphertext(baseUrl, digest, storeDir) {
   fs.writeFileSync(f + ".tmp", bytes);
   fs.renameSync(f + ".tmp", f);
   return f;
-}
-
-/** Combine partial decryptions in JS (user side): b_k - sum_j p_jk mod 2^64, decode, recompose. */
-export function combinePartials({ bodies, encoding, ty }, partialsByShare) {
-  const M = 1n << 64n;
-  const msg = BigInt(encoding.message_modulus);
-  const carry = BigInt(encoding.carry_modulus);
-  const delta = (1n << 63n) / (msg * carry);
-  const full = 2n * msg * carry;
-  const bits = BigInt(msg.toString(2).length - 1);
-  let value = 0n;
-  bodies.forEach((b, k) => {
-    let plain = BigInt(b);
-    for (const j of [0, 1, 2]) plain = (plain - BigInt(partialsByShare[j][k]) + M) % M;
-    let q = plain / delta + ((plain % delta) >= delta / 2n + (delta % 2n) ? 1n : 0n);
-    const m = (q % full) % msg;
-    if (BigInt(k) * bits < 64n) value |= m << (BigInt(k) * bits);
-  });
-  value &= M - 1n;
-  return ty === 0 ? value & 1n : value;
 }

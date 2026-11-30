@@ -1,0 +1,36 @@
+// Copy the contract ABIs and the deployments the dashboard needs into src/generated (gitignored outputs are not
+// used: the dashboard ships what the repo built). --check only verifies they exist.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "../../..");
+const out = path.join(here, "../src/generated");
+const names = ["FhishExecutor", "FhishSettlement", "FhishDecryptionOracle", "FhishCommittee", "SealKeyRegistry", "ConfidentialQOR", "SpendMandate", "EncryptedScore"];
+const abis = {};
+for (const n of names) {
+  const f = path.join(root, "packages/contracts/out", `${n}.sol`, `${n}.json`);
+  if (!fs.existsSync(f)) throw new Error(`${f} missing: run forge build in packages/contracts`);
+  abis[n] = JSON.parse(fs.readFileSync(f, "utf8")).abi;
+}
+const deployments = {};
+for (const net of ["local", "diana"]) {
+  const f = path.join(root, "deployments", `${net}.json`);
+  if (fs.existsSync(f)) deployments[net] = JSON.parse(fs.readFileSync(f, "utf8"));
+}
+const pub = {};
+for (const net of ["local", "diana"]) {
+  const f = path.join(root, ".data", net, "keys", "public.json");
+  if (fs.existsSync(f)) {
+    const p = JSON.parse(fs.readFileSync(f, "utf8"));
+    pub[net] = { keySetId: p.keySetId, nodes: p.nodes.map((n) => ({ index: n.index, mldsaKeyHash: n.mldsaKeyHash })), coprocessor: { mldsaKeyHash: p.coprocessor.mldsaKeyHash } };
+  }
+}
+if (process.argv.includes("--check")) {
+  console.log(JSON.stringify({ abis: Object.keys(abis).length, deployments: Object.keys(deployments) }));
+  process.exit(0);
+}
+fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, "abi.json"), JSON.stringify(abis));
+fs.writeFileSync(path.join(out, "deployments.json"), JSON.stringify({ deployments, public: pub }));
+console.log(JSON.stringify({ abis: Object.keys(abis).length, deployments: Object.keys(deployments) }));
