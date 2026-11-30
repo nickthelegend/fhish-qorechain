@@ -153,3 +153,37 @@ test("apps", async t => {
   const stats = await s.pub.request({ method: "qore_devStats" });
   t.diagnostic(JSON.stringify({ scenarios: 10, operations: Number(await s.seq()), precompileAcceptances: stats.pqcVerifyTrue }));
 });
+
+test("gas", async t => {
+  const s = await stack(t, { nodes: false });
+  const address = (await s.sdk.alice.deploy("LoadOps", [])).contractAddress;
+  const load = s.sdk.alice.contract("LoadOps", address);
+  const cap = (await s.pub.getBlock()).gasLimit;
+  async function batch(n) {
+    const before = Number(await s.seq());
+    for (let done = 0; done < n; done += 220) {
+      await load.write("record", [s.dep.executor, Math.min(220, n - done)]);
+    }
+    await s.start("coprocessor");
+    await s.settled();
+    const index = await chainIndex(s.pub, s.dep);
+    verifyOrder(index);
+    const last = index.batches.at(-1);
+    assert.equal(last.fromSeq, before + 1);
+    assert.equal(last.toSeq - before, n);
+    const { gasUsed } = await s.pub.getTransactionReceipt({ hash: last.tx });
+    assert.ok(gasUsed <= cap);
+    await s.crash("coprocessor");
+    return gasUsed;
+  }
+  // Measure overhead and marginal cost on this deployment before selecting the final honest batch.
+  const one = await batch(1);
+  const sample = await batch(201);
+  const marginal = (sample - one) / 200n;
+  const n = Number((cap * 93n / 100n - one) / marginal);
+  assert.ok(n > 201);
+  const gas = await batch(n);
+  t.diagnostic(JSON.stringify({ calibrationGas: [Number(one), Number(sample)], leaves: n, gasUsed: Number(gas),
+    blockGasLimit: Number(cap), utilizationPercent: Number(gas * 10000n / cap) / 100 }));
+  assert.ok(gas * 100n >= cap * 90n, "settled batch must consume at least 90% of block gas");
+});

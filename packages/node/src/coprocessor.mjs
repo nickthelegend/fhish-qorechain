@@ -113,11 +113,16 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   }
 
   let lastPost = 0;
+  let retrySize;
   async function maybePost() {
     await recoverPostedBatches();
     const nextSeq = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "nextSeq" }));
-    const todo = s.ops.filter((o) => o.seq >= nextSeq);
-    if (!todo.length || Date.now() - lastPost < batchEveryMs) return;
+    const pending = s.ops.filter((o) => o.seq >= nextSeq);
+    if (!pending.length || Date.now() - lastPost < batchEveryMs) return;
+    const { gasLimit } = await pub.getBlock();
+    // Even the event alone costs 512 gas per pair of bytes32 values. Bound work before hashing and signing.
+    const todo = pending.slice(0, Math.min(retrySize ?? Infinity, Math.max(1, Number(gasLimit / 512n))));
+
     // After a fraud proof the chain rewinds nextSeq; from then on only honest digests are posted.
     const digestOf = (o) => (s.honest ? o.digest : o.posted);
     const leaves = todo.map((o) => leaf(o.seq, o.result, digestOf(o)));
@@ -135,9 +140,25 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     }
     const results = todo.map((o) => o.result);
     const digests = todo.map((o) => digestOf(o));
-    const hash = await wallet.writeContract({ address: dep.settlement, abi: stAbi, functionName: "postBatch", args: [BigInt(toSeq), results, digests, pkHex, sig], gas: 3_000_000n + 12_000n * BigInt(todo.length) });
+    const call = { address: dep.settlement, abi: stAbi, functionName: "postBatch", args: [BigInt(toSeq), results, digests, pkHex, sig] };
+    let gas = 3_000_000n + 12_000n * BigInt(todo.length);
+    if (gas > gasLimit) {
+      try {
+        const estimate = await pub.estimateContractGas({ ...call, account, gas: gasLimit });
+        gas = estimate < gasLimit ? estimate : gasLimit;
+      } catch (err) {
+        if (todo.length === 1 || !/out of gas|exceeds.*gas|gas.*exceed/i.test(err.message)) throw err;
+        retrySize = Math.ceil(todo.length / 2);
+        return;
+      }
+    }
+    const hash = await wallet.writeContract({ ...call, gas });
     const rc = await pub.waitForTransactionReceipt({ hash });
-    if (rc.status !== "success") throw new Error(`postBatch reverted (${hash})`);
+    if (rc.status !== "success") {
+      if (rc.gasUsed === gas && todo.length > 1) retrySize = Math.ceil(todo.length / 2);
+      throw new Error(`postBatch reverted (${hash})`);
+    }
+    retrySize = undefined;
     const usedLeaves = todo.map((o) => ({ seq: o.seq, result: o.result, digest: digestOf(o) }));
     s.batches[batchId] = { id: batchId, fromSeq: nextSeq, toSeq, root, leaves: usedLeaves, tx: hash, block: Number(rc.blockNumber), gasUsed: rc.gasUsed.toString() };
     save();
