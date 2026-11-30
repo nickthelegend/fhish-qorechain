@@ -1,6 +1,6 @@
 {
   "protocolRevision": "b6c01b69cd627d0f56de089bcdd722a395068bf5",
-  "checkedAt": "2026-11-30T22:13:49.277630+00:00",
+  "checkedAt": "2026-11-30T22:55:48.365989+00:00",
   "foundry": {
     "passed": 46,
     "failed": 0,
@@ -48,8 +48,7 @@
       375,
       1440
     ],
-    "newGuidesOpened": 10,
-    "guideVerification": "Isolated build of the integration draft"
+    "newGuidesOpened": 10
   },
   "e2e": {
     "inProcess": "use-cases-local.json",
@@ -73,6 +72,69 @@
         "expectedSingleBatchStart": 203,
         "detail": "The settlement relayer split the calibrated workload. The test requires one mined batch using at least 90 percent of block gas."
       }
+    },
+    "serializedDevchainRecheck": {
+      "revision": "bbac339b641974e03cad9f58e05bc36f59fcc43c",
+      "command": "scripts/load/production.sh gas",
+      "passed": 0,
+      "failed": 1
+    },
+    "gasRecheck": {
+      "revision": "184e3218a1e69c84241a30442683893cb78e1a0c",
+      "command": "scripts/load/production.sh gas",
+      "passed": 1,
+      "failed": 0,
+      "testBlob": "3aab753b826a1c90137e7cd547e6d15f685e4373",
+      "testRevision": "94eb1f8bc797e804e1fc7ad108e3f829447393f2",
+      "measured": {
+        "leaves": 3809,
+        "gasUsed": 29516212,
+        "blockGasLimit": 30000000,
+        "utilizationPercent": 98.38,
+        "trials": [
+          {
+            "requested": 201,
+            "receipts": [
+              {
+                "leaves": 201,
+                "gas": 1649128
+              }
+            ]
+          },
+          {
+            "requested": 4354,
+            "receipts": [
+              {
+                "leaves": 2177,
+                "gas": 15848401
+              },
+              {
+                "leaves": 2177,
+                "gas": 15848709
+              }
+            ]
+          },
+          {
+            "requested": 3265,
+            "receipts": [
+              {
+                "leaves": 3265,
+                "gas": 24765361
+              }
+            ]
+          },
+          {
+            "requested": 3809,
+            "receipts": [
+              {
+                "leaves": 3809,
+                "gas": 29516212
+              }
+            ]
+          }
+        ]
+      }
     }
-  }
+  },
+  "docsRevision": "7c5f8be913da659ec0e63396015073fab53ef067"
 }
