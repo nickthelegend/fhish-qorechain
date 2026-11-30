@@ -1,0 +1,27 @@
+{
+  "runtime": {
+    "native": "cw-multi-test",
+    "evm": "local EthereumJS VM"
+  },
+  "keySet": "c75e057285b314396d92dc816bc37aa2ccdb4f0e7d584ce341eadf4b09804e2c",
+  "compactInputSha256": "9144a3071ce0da04e7c9b080e80481382b8dae0106c8b1ea2676e202fd98e7c6",
+  "evm": {
+    "wrap": "0xf48ae62f746c703f2737a883e8f94e0b891a3c242d95fe3fa9d57f65b3fc2999",
+    "transfer": "0xddcc3df6cc4600b89e9e7079f90800b3793590497107948f9d9b922f0bb00e23",
+    "balances": [
+      "3500000",
+      "1500000"
+    ]
+  },
+  "native": {
+    "balances": [
+      "3500000",
+      "1500000"
+    ],
+    "settled": "21",
+    "withdrawal": "1000000",
+    "source": "cosmwasm1suhgf5svhu4usrurvxzlgn54ksxmn8gljarjtxqnapv8kjnp4nrsc84uuw",
+    "settlement": "cosmwasm1mzdhwvvh22wrt07w59wxyd58822qavwkx5lcej7aqfkpqqlhaqfsgn6fq2",
+    "oracle": "cosmwasm14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9s8jef58"
+  }
+}
