@@ -8,6 +8,12 @@ The gate calls the cross-VM precompile at `0x0901` with lane 1, a native target 
 
 The custom payout awaits governance approval for its native target. Funding and release follow approval. The separate receipt path uses an already approved native contract. The integration README describes both calls and their prerequisites.
 
+## Diana receipt
+
+The gate recorded application 1’s approval in the native receipt book at block 11,054,883. Receipt 84 identifies the gate as the sender and carries the note “Fhish threshold approval.” The EVM transaction and the native receipt share the same block height.
+
+[View the gate transaction](https://explore.qore.network/tx/DFC0895B286D65F25203EDF2A1000AB4083B7B9D7FF649AFBBA36AF14944B9FE) · [Read receipt 84 from the native contract](https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8/smart/eyJyZWNlaXB0Ijp7ImlkIjo4NH19)
+
 ## Implementation
 
 <Files paths={["cross-vm/"]} />
