@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "routes": [
+    { "src": "^/docs$", "status": 308, "headers": { "Location": "/docs/" } },
+    { "src": "^/docs/$", "dest": "/docs/index.html" },
+    { "handle": "filesystem" }
+  ]
+}
