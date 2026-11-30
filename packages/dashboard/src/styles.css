@@ -236,6 +236,7 @@ td.mono,.op { font:13px var(--mono) }
   .stage { gap:14px; padding:44px 0 30px }
   .pitch h1 { font-size:clamp(52px,13.6vw,78px) }
   .pitch p { font-size:17px; margin:18px 0 }
+  .current-lines { inset:4% 11% 6% }
   .hero-fish { width:94%; height:155px; margin:0 auto }
   .hero-scene .batch-print { width:100%; padding:12px 14px 4px }
   .hero-scene .batch-print canvas,.hero-scene .no-print { height:60px }
