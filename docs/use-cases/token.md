@@ -1,10 +1,19 @@
-# Confidential token
+# Fhish Confidential Token
 
 Hold, pay and delegate in encrypted base units. A standalone issuer mints and holders burn. A converter escrows one underlying asset and lets holders withdraw it.
 
 ## Choose the denomination
 
 Deploy one FhishToken per asset using executor, oracle, mode, asset address, unit, decimals, name and symbol. Modes 0, 1 and 2 select standalone, ERC-20 and native QOR. Pass the zero address for standalone and native. Unit is the number of raw underlying units represented by one confidential base unit. For six-decimal QOR use 10¹² wei. For an 18-decimal ERC-20 with six confidential decimals also use 10¹². The converter checks divisibility, actual incoming balance delta and the uint64 supply cap. Rebasing assets need a fixed-balance wrapper first. ERC-20s that charge the recipient an exit fee can reduce the net amount received.
+
+```js
+import { zeroAddress } from "viem";
+
+const issued = await issuer.deploy("FhishToken", [
+  dep.executor, dep.oracle, 0, zeroAddress, 1n, 6, "Private cash", "pCASH",
+]);
+const cash = issued.contractAddress;
+```
 
 ## Mint, pay and delegate
 
@@ -31,7 +40,7 @@ await owner.token(native).collect(alice);
 
 ## Authorize a reader
 
-The issuer rotates the auditor to a registered account. Each permitted request names a reader and the hash of its current seal key. Two KMS nodes seal their shares for the request. The SDK verifies their signatures, combines the shares locally and submits the signed envelope hashes for an on-chain delivery receipt. Rotation and grant revocation take effect for new requests. A reader can still open previously authorized deliveries. Balances and transfer amounts are scoped separately. The auditor may request any recorded movement. A holder's viewer may request only that holder's balance.
+The issuer rotates the auditor to a registered account. That account can also register a fresh seal key for future requests. Each permitted request names a reader and the hash of its current seal key. Two KMS nodes seal their shares for the request. The SDK verifies their signatures, combines the shares locally and submits the signed envelope hashes for an on-chain delivery receipt. Rotation and grant revocation take effect for new requests. A reader can still open previously authorized deliveries. Balances and transfer amounts are scoped separately. The auditor may request any recorded movement. A holder's viewer may request only that holder's balance.
 
 ```js
 await issuer.token(cash).setAuditor(reviewer);

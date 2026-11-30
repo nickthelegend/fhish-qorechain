@@ -21,6 +21,6 @@ const [slip] = events(rc, "PrivatePayroll", payroll, "Payslip");
 const delivery = await auditor.token(cash).auditMovement(slip.paid);
 ```
 
-Each payslip points to the amount actually moved. An underfunded line moves zero. A repeated run ID reverts. The auditor can open a payslip under the token's current policy. Employees can open their own payment handles through the KMS. The on-chain receipt stores the signed delivery evidence and keeps the salary private.
+For a large payroll, split it into transactions within the chain's gas limit and use a distinct run ID per batch. Each payslip points to the amount actually moved. An underfunded line moves zero. A repeated run ID reverts. The auditor can open a payslip under the token's current policy. Employees can open their own payment handles through the KMS. The on-chain receipt stores the signed delivery evidence and keeps the salary private.
 
 [PrivatePayroll source](../../packages/contracts/src/usecases/PrivatePayroll.sol)
