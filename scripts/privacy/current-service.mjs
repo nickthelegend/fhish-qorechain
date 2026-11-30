@@ -8,7 +8,7 @@ import { read, requireNode, viem } from "./common.mjs";
 import { scanner } from "./scan.mjs";
 
 // Recover an already authorized test request against the operator's running Diana services.
-export async function currentService() {
+export async function currentService(reference, onOpened) {
   const gateway = process.env.FHISH_PRIVACY_DIANA_RELAYER ?? "http://127.0.0.1:8820";
   const nodes = (process.env.FHISH_PRIVACY_DIANA_NODES ??
     "http://127.0.0.1:8821,http://127.0.0.1:8822,http://127.0.0.1:8823").split(",");
@@ -18,7 +18,7 @@ export async function currentService() {
   );
   assert.equal(health.network, "diana");
   assert.equal(health.executor.toLowerCase(), dep.executor.toLowerCase());
-  const prior = read("docs/proof/diana-e2e.json").steps.find((x) => x.step === "Pay").bob;
+  const prior = reference ?? read("docs/proof/diana-e2e.json").steps.find((x) => x.step === "Pay").bob;
   const receipt = await pub.getTransactionReceipt({ hash: prior.tx });
   const metadata = read(".data/diana/keys/public.json"), seal = requireNode("@qorechain/qoreseal");
   const keys = seal.sealKeysFromSeed(
@@ -37,6 +37,7 @@ export async function currentService() {
           const p = seal.parseEnvelope(seal.envelopeFromText(JSON.parse(body).envelope));
           assert.equal(p.mode, "hybrid");
           assert.equal(p.entries[0].mlkemCiphertext.length, 1568);
+          assert.equal(p.entries[0].x25519Ciphertext.length, 32);
           sealed++;
         }
       }
@@ -54,7 +55,8 @@ export async function currentService() {
       receipt,
     });
     assert.equal(delivery.digest, prior.digest);
-    assert.equal(String(delivery.value), prior.value);
+    if (prior.value !== undefined) assert.equal(String(delivery.value), prior.value);
+    onOpened?.(String(delivery.value));
     const block = await pub.getBlockNumber();
     const oracle = { address: dep.oracle, abi: abi("FhishDecryptionOracle"), blockNumber: block };
     const bitmap = await pub.readContract({
@@ -86,7 +88,7 @@ export async function currentService() {
       request: String(delivery.requestId),
       verifiedNodes: delivery.nodes,
       ciphertextDigest: delivery.digest,
-      recipientMatchesKnownValue: true,
+      recipientMatchesKnownValue: prior.value === undefined ? null : true,
       hybridEnvelopes: sealed,
       minedConfirmationBitmap: String(bitmap),
       confirmDeliverySimulation: bitmap === 0n

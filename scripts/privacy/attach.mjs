@@ -6,13 +6,17 @@ import path from "node:path";
 import { abi, clients } from "../../packages/node/src/lib.mjs";
 import { events } from "../../packages/node/src/usecases/index.mjs";
 import { flip, read, ROOT, viem } from "./common.mjs";
-const [kmsFile, paymentFile] = process.argv.slice(2);
-assert.ok(kmsFile && paymentFile, "Pass the active committee and mined payment evidence files");
+const [kmsFile, paymentFile, outputFile] = process.argv.slice(2);
+const verifyOnly = kmsFile === "--verify";
+assert.ok(
+  verifyOnly || kmsFile && paymentFile && outputFile,
+  "Use --verify or pass the committee, payment and output evidence files",
+);
 const reportFile = path.join(ROOT, "docs/proof/privacy-audit-diana.json");
 const r = read(reportFile),
-  kms = read(kmsFile),
-  p = read(paymentFile),
-  dep = read(path.join(ROOT, "deployments/diana.json"));
+  kms = verifyOnly ? r.activeCommittee : read(kmsFile),
+  p = verifyOnly ? r.minedSelfTransfer : read(paymentFile);
+const dep = read(path.join(ROOT, "deployments/diana.json"));
 const { pub } = clients("diana");
 assert.equal(await pub.getChainId(), dep.chainId);
 assert.equal(kms.executor, r.executor);
@@ -110,9 +114,44 @@ assert.ok(p.batchSignatures.length);
 p.blockHash = rec.blockHash;
 p.finalBlockHash = (await pub.getBlock({ blockNumber: BigInt(p.finalBlock) })).hash;
 for (const scan of [p.inputScan, p.scan, kms.scan]) assert.deepEqual(scan.hits, []);
-r.activeCommittee = kms;
-r.minedSelfTransfer = p;
-r.activeEvidenceVerifiedAt = new Date().toISOString();
-fs.writeFileSync(reportFile + ".tmp", JSON.stringify(r, null, 2) + "\n");
-fs.renameSync(reportFile + ".tmp", reportFile);
-console.log("Verified and attached live committee, self-transfer and settlement");
+const output = verifyOnly ? p.authorizedOpening : read(outputFile);
+assert.equal(output.payment, p.tx);
+assert.equal(output.outputHandle, p.outputHandle);
+assert.equal(
+  output.observed.ciphertextDigest,
+  p.finalResults.find((row) => row.handle === p.outputHandle).digest,
+);
+const oldBalance = await readAt(dep.token, "ConfidentialQOR", "balanceOf", [p.actor], p.block - 1);
+assert.equal(oldBalance, output.previousHandle);
+for (const [hash, handle] of [[output.previousRequest, oldBalance], [output.requestTx, p.outputHandle]]) {
+  const receipt = await pub.getTransactionReceipt({ hash });
+  const req = events(receipt, "FhishDecryptionOracle", dep.oracle, "UserDecryptionRequested").find((x) =>
+    x.handle === handle && x.user === p.actor
+  );
+  assert.ok(req);
+  if (hash === output.requestTx) {
+    assert.equal(receipt.blockHash, output.requestBlockHash);
+    assert.equal(String(req.id), output.observed.request);
+    assert.equal(
+      String(
+        await readAt(dep.oracle, "FhishDecryptionOracle", "deliverySigners", [req.id], output.observed.block),
+      ),
+      output.observed.minedConfirmationBitmap,
+    );
+  }
+}
+assert.ok(output.unauthorizedCallerRefused && output.observed.recipientMatchesKnownValue);
+assert.ok(new Set(output.observed.verifiedNodes).size >= 2);
+assert.deepEqual(output.observed.scan.hits, []);
+assert.deepEqual(output.scan.hits, []);
+p.authorizedOpening = output;
+if (verifyOnly) {
+  console.log("Verified recorded live committee and payment anchors against Diana");
+} else {
+  r.activeCommittee = kms;
+  r.minedSelfTransfer = p;
+  r.activeEvidenceVerifiedAt = new Date().toISOString();
+  fs.writeFileSync(reportFile + ".tmp", JSON.stringify(r, null, 2) + "\n");
+  fs.renameSync(reportFile + ".tmp", reportFile);
+  console.log("Verified and attached live committee, self-transfer and settlement");
+}

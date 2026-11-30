@@ -37,7 +37,23 @@ for (const network of networks.length ? networks : ["devchain", "diana"]) {
   if (network === "diana") {
     assert.ok(Object.keys(r.fresh.methods).length >= 13);
     assert.ok(r.fresh.sealedRead.wrongRecipientRefused && r.fresh.sealedRead.unauthorizedRequestRefused);
-    assert.ok(r.clientPlaintextFiles.length > 0);
+    assert.ok(r.clientPlaintextFiles.length > 0 && r.publishedTestOpenings.length > 0);
+    assert.equal(r.archiveReplay.transactions, r.archiveReplay.matching);
+    assert.deepEqual(r.archiveReplay.mismatches, []);
+    assert.equal(r.activeCommittee.hybridEnvelopes, 3);
+    assert.equal(r.activeCommittee.minedConfirmationBitmap, "0");
+    assert.ok(r.activeCommittee.recipientMatchesKnownValue);
+    assert.ok(r.minedSelfTransfer.finalResults.length > 0 && r.minedSelfTransfer.block > r.chain.to);
+    assert.equal(r.minedSelfTransfer.attestation.changedMessageRejected, true);
+    assert.ok(
+      r.minedSelfTransfer.batchSignatures.length > 0 &&
+        r.minedSelfTransfer.batchSignatures.every((row) => row.accepted && row.changedMessageRejected),
+    );
+    assert.deepEqual(r.minedSelfTransfer.scan.hits, []);
+    assert.equal(r.minedSelfTransfer.authorizedOpening.observed.recipientMatchesKnownValue, true);
+    assert.equal(r.minedSelfTransfer.authorizedOpening.outputHandle, r.minedSelfTransfer.outputHandle);
+
+    assert.ok(r.docker.status === "BLOCKED" || (r.docker.addDigest && r.docker.directDecryptionRefusal));
   } else {
     assert.ok(r.sealedRead.wrongRecipientRefused);
     assert.ok(r.httpAndLogs.coprocessor.inputSchemas["app,list,ty,user;type=5"] > 0);

@@ -89,8 +89,20 @@ try {
     record.externalHandle = input.handle;
     record.inputDigest = input.ctDigest;
     record.inputScan = structuredClone(s.result());
-    record.tx = await wallet.writeContract({ ...opts, gas, gasPrice, type: "legacy" });
-    save();
+    const signed = await account.signTransaction({
+      chainId: dep.chainId,
+      nonce,
+      gas,
+      gasPrice,
+      to: dep.token,
+      value: 0n,
+      type: "legacy",
+      data: viem.encodeFunctionData(opts),
+    });
+    record.tx = viem.keccak256(signed);
+    // Reserve this checkpoint before broadcast. Concurrent runs cannot submit different payments.
+    fs.writeFileSync(file, json(record) + "\n", { flag: "wx", mode: 0o600 });
+    assert.equal(await wallet.sendRawTransaction({ serializedTransaction: signed }), record.tx);
   }
   const receipt = await pub.waitForTransactionReceipt({ hash: record.tx });
   assert.equal(receipt.status, "success");
