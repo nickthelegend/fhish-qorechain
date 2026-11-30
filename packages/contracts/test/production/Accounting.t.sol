@@ -41,7 +41,9 @@ contract AccountingHandler is Test {
         vm.etch(address(0xa01), address(new PqcVerifyFfi()).code);
         keys = abi.decode(_ffi("keys", ""), (bytes[4]));
         bytes32[] memory hashes = new bytes32[](3);
-        for (uint256 i; i < 3; ++i) hashes[i] = keccak256(keys[i + 1]);
+        for (uint256 i; i < 3; ++i) {
+            hashes[i] = keccak256(keys[i + 1]);
+        }
         ex = new FhishExecutor(keccak256(keys[0]));
         FhishCommittee committee = new FhishCommittee(hashes, 2);
         st = new FhishSettlement(ex, committee, address(this), WINDOW, 0.5 ether);
@@ -87,9 +89,10 @@ contract AccountingHandler is Test {
         for (uint256 i; i < logs.length; ++i) {
             if (logs[i].emitter != address(ex) || logs[i].topics[0] != FhishExecutor.FheOp.selector) continue;
             assertEq(uint256(logs[i].topics[1]), from + j);
-            (uint8 op, bytes32 a, bytes32 b, bytes32 c,) = abi.decode(logs[i].data, (uint8,bytes32,bytes32,bytes32,bytes32));
+            (uint8 op, bytes32 a, bytes32 b, bytes32 c,) =
+                abi.decode(logs[i].data, (uint8, bytes32, bytes32, bytes32, bytes32));
             results[j] = logs[i].topics[2];
-            records[j] = Record(op, results[j], [a,b,c], [digests[a],digests[b],digests[c]]);
+            records[j] = Record(op, results[j], [a, b, c], [digests[a], digests[b], digests[c]]);
             ++j;
         }
         assertEq(j, n);
@@ -129,16 +132,21 @@ contract AccountingHandler is Test {
 
     function transfer(uint8 side, uint64 units) public {
         uint8 i = side % 2;
+        uint8 sample = (side / 2) % 4;
+        if (sample == 0) units %= balances[i] + 1;
+        if (sample == 1) units = balances[i];
+        if (sample == 2) units = balances[i] + 1;
         address owner = holders[i];
         bytes32 ct = abi.decode(_ffi("input", abi.encode(units)), (bytes32));
         bytes32 handle = ex.inputHandleOf(ct, owner, address(token), 5);
-        bytes memory proof = abi.encode(ct, keys[0], _sig(0, ex.inputAttestationDigest(handle, ct, owner, address(token))));
+        bytes memory proof =
+            abi.encode(ct, keys[0], _sig(0, ex.inputAttestationDigest(handle, ct, owner, address(token))));
         vm.recordLogs();
         vm.prank(owner);
-        token.confidentialTransfer(holders[1-i], externalEuint64.wrap(handle), proof);
+        token.confidentialTransfer(holders[1 - i], externalEuint64.wrap(handle), proof);
         if (units <= balances[i]) {
             balances[i] -= units;
-            balances[1-i] += units;
+            balances[1 - i] += units;
         }
         _recordedBatch();
     }
@@ -173,9 +181,9 @@ contract AccountingHandler is Test {
         oracle.fulfill(id, decrypted, digests[h], batchId, proof, idx, pks, sigs);
         vm.expectRevert(abi.encodeWithSelector(FhishDecryptionOracle.AlreadyDone.selector, id));
         oracle.fulfill(id, decrypted, digests[h], batchId, proof, idx, pks, sigs);
-        (,,,,done) = oracle.requests(id);
+        (,,,, done) = oracle.requests(id);
         assertTrue(done);
-        (bytes32 receiptHandle,uint64 paid,,,,uint256 signers,,) = oracle.receipts(id);
+        (bytes32 receiptHandle, uint64 paid,,,, uint256 signers,,) = oracle.receipts(id);
         assertEq(receiptHandle, h);
         assertEq(paid, expected);
         assertEq(signers, 3);
@@ -211,7 +219,7 @@ contract AccountingHandler is Test {
         for (uint256 i; i < 2; ++i) {
             bytes32 h = token.balanceOf(holders[i]);
             assertTrue(ex.isAllowed(h, holders[i]));
-            assertFalse(ex.isAllowed(h, holders[1-i]));
+            assertFalse(ex.isAllowed(h, holders[1 - i]));
             assertFalse(ex.isAllowed(h, OUTSIDER));
             assertFalse(ex.publicDecryptable(h));
             uint64 opened = _open(h);
@@ -230,8 +238,11 @@ contract AccountingHandler is Test {
 
 contract AccountingTest is Test {
     AccountingHandler internal h;
+
     function setUp() public {
-        vm.skip(!vm.envExists("FHISH_FFI_SOCKET"), "run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI");
+        vm.skip(
+            !vm.envExists("FHISH_FFI_SOCKET"), "run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI"
+        );
         h = new AccountingHandler();
         bytes4[] memory selectors = new bytes4[](3);
         selectors[0] = h.wrap.selector;

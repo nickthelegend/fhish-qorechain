@@ -8,7 +8,9 @@ import {AccountingHandler} from "./Accounting.t.sol";
 
 contract CapacityTest is Test {
     function testAggregateWrapCapacityIsRepresentableAfterConsolidation() public {
-        vm.skip(!vm.envExists("FHISH_FFI_SOCKET"), "run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI");
+        vm.skip(
+            !vm.envExists("FHISH_FFI_SOCKET"), "run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI"
+        );
         AccountingHandler fixture = new AccountingHandler();
         ConfidentialQOR token = fixture.token();
         uint256 unit = token.UNIT();

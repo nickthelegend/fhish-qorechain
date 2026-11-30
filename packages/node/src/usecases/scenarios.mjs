@@ -115,7 +115,7 @@ export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, co
     await goodsA.operator(auction, until); await cashB.operator(auction, until); await C.token(cash).operator(auction, until);
     await A.auction(auction).list(5);
     await checks.auction?.({ A, auction });
-    const bid1 = await B.auction(auction).bid(23), bid2 = await C.auction(auction).bid(19);
+    const bid1 = await B.auction(auction).bid(23), bid2 = await C.auction(auction).bid(checks.losingBid ?? 19);
     await mine(Number(end - await pub.getBlockNumber()));
     const winner = await receiptFor(await A.auction(auction).close());
     const winnerAddress = await A.contract("SealedAuction", auction).read("winner");

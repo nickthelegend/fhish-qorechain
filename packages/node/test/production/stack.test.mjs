@@ -47,10 +47,10 @@ test("services", async t => {
     const regular = who === "alice" ? 1n : 2n;
     prepared[who] = [];
     for (let i = 0; i < 18; i++) {
-      const amount = i === 0 ? (1n << 64n) - 1n : regular;
+      const amount = who === "alice" && i === 0 ? (1n << 64n) - 1n : regular;
       const input = await s.sdk[who].input(s.dep.token, amount);
       prepared[who].push([s.users[other].account.address, input.handle, input.proof]);
-      if (i > 0) { expected[who] -= amount; expected[other] += amount; }
+      if (amount === regular) { expected[who] -= amount; expected[other] += amount; }
     }
   }
   await s.crash("coprocessor");
@@ -159,7 +159,15 @@ test("apps", async t => {
       assert.equal((await s.pub.getBlock()).timestamp + 1n, until);
       assert.equal(await cashA.read("isOperator", [owner, bob]), false);
     },
-    payroll: ({ payroll }) => simulate("PrivatePayroll", payroll, "pay", ["0x" + "00".repeat(32), [], []], /invalid pay run/),
+    losingBid: 41, // deposit is 40; the losing bidder still gets the entire deposit back
+    payroll: async ({ A, payroll }) => {
+      const run = "0x" + "00".repeat(32);
+      await simulate("PrivatePayroll", payroll, "pay", [run, [], []], /invalid pay run/);
+      const rc = await A.payroll(payroll).pay(run, [{ employee: s.users.bob.account.address, salary: (1n << 64n) - 1n }]);
+      const [slip] = events(rc, "PrivatePayroll", payroll, "Payslip");
+      await s.settled();
+      assert.equal((await A.decrypt(slip.paid)).value, 0n);
+    },
     auction: ({ auction }) => simulate("SealedAuction", auction, "close", [], /cannot close/),
   } });
   assert.equal(checked.length, 11); // nine named apps, the native converter, and deployment inventory
