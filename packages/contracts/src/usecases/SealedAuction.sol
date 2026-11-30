@@ -65,7 +65,7 @@ contract SealedAuction is TokenApp {
     function settleBid(address account) external {
         euint64 paid = escrow[account];
         require(decided && FHE.isInitialized(paid), "no settled bid");
-        delete escrow[account];
+        escrow[account] = euint64.wrap(0);
         if (account == winner) {
             _send(token, seller, high);
             paid = FHE.sub(paid, high);
