@@ -40,7 +40,9 @@ Each guide shows calls by the wallet that needs to sign them. Token amounts are 
 
 The Diana manifest lists the application addresses under useCases, including Cash, PrivatePayroll and SealedAuction. The local harness records each deployment address and creation transaction in the Use case deployments step of its proof. Use the manifest or proof from the same deployment as the relayer.
 
-[Diana deployment manifest](../../deployments/diana.json)
+The Diana verification covers the confidential token and all eight applications. The bridge endpoints are deployed there. The recorded two-chain round trip uses the local networks.
+
+[Diana deployment manifest](../../deployments/diana.json) · [Diana transactions and scenario coverage](../proof/diana-e2e.json)
 
 ## Run all scenarios
 

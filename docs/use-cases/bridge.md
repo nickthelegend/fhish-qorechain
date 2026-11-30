@@ -23,3 +23,9 @@ await relayBridge({
 The destination mints public bridge receipts directly into the converter's custody. For a return, the holder requests an encrypted unwrap, collects the settled ERC-20s, then calls returnToSource. Relay the finalized burn in the opposite direction. The source recipient calls collect to receive QOR. Cross-chain amounts, recipients and settlement timing are public. Balances and transfers inside the wrapper remain encrypted. The executable scenario uses local chain IDs 98001 and 98000.
 
 [BridgeEscrow source](../../packages/contracts/src/usecases/BridgeEscrow.sol) · [BridgedQOR source](../../packages/contracts/src/usecases/BridgedQOR.sol)
+
+## Verified routes
+
+The Docker proof records deposits, destination issuance, redemption and the return payout on chains 98001 and 98000. The Diana report records both endpoint deployments on chain 9800. A live round trip requires a bound and funded peer on a second chain.
+
+[Docker round trip](../proof/use-cases-docker.json) · [Diana deployment and peer status](../proof/diana-e2e.json)
