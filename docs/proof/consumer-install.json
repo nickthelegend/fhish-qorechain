@@ -54,8 +54,50 @@
       ],
       "settledDigest": "0x27ba2d1076f04f8ce3dcab9ee1fb35de8b439a2e4c6464074aabe8ca9361199a",
       "verifiedAt": "2026-11-30T22:45:21.250Z",
+      "inclusion": {
+        "batchId": 32,
+        "seq": 603,
+        "postedDigest": "0x27ba2d1076f04f8ce3dcab9ee1fb35de8b439a2e4c6464074aabe8ca9361199a",
+        "proof": [
+          "0x3e25227d9867e427da49504d5056d8c506ffeaf51a96ba5427cae7d60f56544b"
+        ]
+      },
       "encryptionRuntime": "node-tfhe 1.8.2",
       "batchTransaction": "0x3e3aae3dbb487331004999c01fd20fb25310c019bb63dac5ab9e67ca3cadf5e1"
+    }
+  },
+  "dianaExamples": {
+    "credit-score": {
+      "value": {
+        "request": "9",
+        "approved": true,
+        "score": "23"
+      },
+      "transactions": [
+        "0x3c351942792b4cc89134d4a1714942fb405af602103355d0e382aeeb27940213",
+        "0x7ca994dd73992fb2647eaa0400823b17a3de6a3d7c589a8ccd9f2e223cfff128"
+      ]
+    },
+    "salary-band": {
+      "value": {
+        "atUpperBound": true,
+        "belowLowerBound": false
+      },
+      "transactions": [
+        "0x92edb3b4c6097cf65bb9e13f327ebb2965e9782fc105da4e3010107ccece4552",
+        "0x69650559ad5ab644a8884ed9a853e482741e0dc23ad2870456c7958bacb2144f",
+        "0xe4122424d717b79050c2507c2000d3dafc8ec4b0360a7621c246f3774c9fe034"
+      ]
+    },
+    "encrypted-voting": {
+      "value": {
+        "yesVotes": "1"
+      },
+      "transactions": [
+        "0x30df9d17745f353a6e865cbd0a098e8227c7720741b349744a363b8ce7e50715",
+        "0x4d977a86e57eab9fffbedf3f76fba0502aa790e6adb32a713e5db5590184e45e",
+        "0xea814d6bf23f4f2146fa1632f6b17cabf21234fefbc3830fe9317178462d330e"
+      ]
     }
   }
 }
