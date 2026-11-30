@@ -17,7 +17,7 @@ No test mocks a chain, a key or a cipher:
 | Devchain | **3 + 1 live** | `cd packages/devchain && node --test test/*.test.mjs` (`FHISH_LIVE=1` adds the live one) | pqcVerify accepts and rejects; pqcKeyStatus needs a proof of possession; a mined transfer. **Live:** qorechain-diana's precompile accepts the same signature and rejects a tampered one |
 | MCP | **1** | `cd packages/mcp && node --test test/*.test.mjs` | A real MCP client lists the 7 read-only tools; schema-checked input |
 | End to end, in process | 1 scenario, 23 checked steps | `node packages/node/src/e2e.mjs` | Below |
-| End to end, Docker relayer | 1 scenario | `scripts/docker-up.sh && FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs` | The same scenario against the containerised coprocessor and nodes |
+| End to end, Docker relayer | 1 scenario + 1 step | `scripts/docker-up.sh && FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs` | The same scenario against the containerised coprocessor and nodes, with the watchtower run from the same pinned image ([docs/proof/docker-e2e.json](docs/proof/docker-e2e.json), 114 s). The extra step: a watchtower on another engine build (macOS) challenges a noise-bit difference; the committee re-runs on the pinned build, rules no fraud, and the challenger loses its 0.5 QOR bond |
 
 **Total: 49 automated tests + 1 live chain test + 2 end-to-end scenarios.**
 
