@@ -4,6 +4,7 @@ pragma solidity ^0.8.28;
 import {FhishExecutor} from "./FhishExecutor.sol";
 import {FhishSettlement} from "./FhishSettlement.sol";
 import {FhishCommittee} from "./FhishCommittee.sol";
+import {PQC} from "./lib/PQC.sol";
 import {SealKeyRegistry} from "./SealKeyRegistry.sol";
 
 /// k-of-n threshold decryption, verified on chain.
@@ -46,6 +47,17 @@ contract FhishDecryptionOracle {
     mapping(uint256 => Receipt) public receipts;
     uint256 public userRequestCount;
 
+    mapping(uint256 => bytes32) public userRequestCommitment;
+    mapping(uint256 => uint256) public deliverySigners;
+
+    struct EnvelopeSignature {
+        uint8 node;
+        bytes32 envelopeHash;
+        bytes publicKey;
+        bytes signature;
+    }
+
+    event PrivateDelivery(uint256 indexed id, bytes32 indexed commitment, uint256 signers);
     event DecryptionRequested(uint256 indexed id, bytes32 indexed handle, address indexed requester, bytes4 callback);
     event DecryptionSettled(
         uint256 indexed id,
@@ -121,10 +133,33 @@ contract FhishDecryptionOracle {
 
     /// Ask the committee to re-encrypt a value to the caller. Nodes check this event before they answer.
     function requestUserDecryption(bytes32 handle) external returns (uint256 id) {
+        return requestUserDecryptionFor(handle, msg.sender);
+    }
+
+    /// A handle owner can authorize a single sealed delivery without issuing a permanent executor ACL.
+    function requestUserDecryptionFor(bytes32 handle, address reader) public returns (uint256 id) {
         if (!executor.isAllowed(handle, msg.sender)) revert NotAllowed(handle, msg.sender);
-        bytes32 kem = sealKeys.kemKeyHash(msg.sender);
-        if (kem == bytes32(0)) revert NoSealKey(msg.sender);
+        bytes32 kem = sealKeys.kemKeyHash(reader);
+        if (kem == bytes32(0)) revert NoSealKey(reader);
         id = ++userRequestCount;
-        emit UserDecryptionRequested(id, handle, msg.sender, kem);
+        userRequestCommitment[id] = keccak256(abi.encode(handle, reader, kem));
+        emit UserDecryptionRequested(id, handle, reader, kem);
+    }
+
+    /// Proves that distinct KMS nodes produced sealed envelopes for this exact request.
+    function confirmDelivery(uint256 id, EnvelopeSignature[] calldata envelopes) external {
+        require(userRequestCommitment[id] != 0 && deliverySigners[id] == 0, "unknown or confirmed");
+        require(envelopes.length >= committee.threshold(), "below quorum");
+        uint256 bitmap;
+        for (uint256 i; i < envelopes.length; ++i) {
+            EnvelopeSignature calldata e = envelopes[i];
+            uint256 bit = uint256(1) << e.node;
+            require(bitmap & bit == 0 && committee.nodeKeyHash(e.node) == keccak256(e.publicKey), "bad signer");
+            bytes32 digest = keccak256(abi.encode("FHISH_USERDEC_V1", block.chainid, address(this), id, e.envelopeHash));
+            require(PQC.verifyDigest(e.publicKey, e.signature, digest), "bad envelope signature");
+            bitmap |= bit;
+        }
+        deliverySigners[id] = bitmap;
+        emit PrivateDelivery(id, userRequestCommitment[id], bitmap);
     }
 }

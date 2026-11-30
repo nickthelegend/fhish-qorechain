@@ -64,10 +64,17 @@ export async function userDecrypt({ network, pub, wallet, dep, handle, sealKeys,
   const hash = await wallet.writeContract({ address: dep.oracle, abi: or, functionName: "requestUserDecryption", args: [handle], gas: 500_000n });
   const rc = await pub.waitForTransactionReceipt({ hash });
   if (rc.status !== "success") throw new Error(`requestUserDecryption reverted (${hash})`);
+  return openDelivery({ network, pub, wallet, dep, handle, sealKeys, nodeUrls, committeeKeyHashes, receipt: rc });
+}
+
+/** Collect and verify the sealed replies to an already mined oracle request, including app-scoped audit reads. */
+export async function openDelivery({ network, wallet, dep, handle, sealKeys, nodeUrls, committeeKeyHashes, receipt: rc }) {
+  const or = abi("FhishDecryptionOracle");
   const ev = or.find((x) => x.type === "event" && x.name === "UserDecryptionRequested");
   const { decodeEventLog } = await import("viem");
-  const id = rc.logs.map((l) => { try { return decodeEventLog({ abi: [ev], ...l }); } catch { return null; } }).find(Boolean).args.id;
+  const id = rc.logs.filter((l) => l.address.toLowerCase() === dep.oracle.toLowerCase()).map((l) => { try { return decodeEventLog({ abi: [ev], ...l }); } catch { return null; } }).find(Boolean).args.id;
 
+  const envelopes = [];
   const answers = [];
   const errors = [];
   for (const url of nodeUrls) {
@@ -86,7 +93,10 @@ export async function userDecrypt({ network, pub, wallet, dep, handle, sealKeys,
       if (keccak256(a.mldsaPublicKey) !== committeeKeyHashes[a.node]) { errors.push(`${url}: not a committee key`); continue; }
       if (!verifyDigest(a.mldsaPublicKey, envDigest, a.signature)) { errors.push(`${url}: bad ML-DSA-87 signature on the envelope`); continue; }
       const plain = sealOpen({ chainId: SEAL_CHAIN[network], purpose: "fhish-user-decrypt", envelope, keys: sealKeys, aad: new TextEncoder().encode(`${id}|${handle}|${wallet.account.address.toLowerCase()}`) });
-      answers.push(JSON.parse(new TextDecoder().decode(plain)));
+      const answer = JSON.parse(new TextDecoder().decode(plain));
+      if (answer.node !== a.node || answer.handle !== handle || answer.requestId !== String(id) || envelopes.some(e => e.node === a.node)) throw new Error("unexpected sealed response");
+      answers.push(answer);
+      envelopes.push({ node: a.node, envelopeHash: keccak256(envelope), publicKey: a.mldsaPublicKey, signature: a.signature });
     } catch (e) {
       errors.push(`${url}: ${e.message}`); // try the next node
     }
@@ -98,5 +108,5 @@ export async function userDecrypt({ network, pub, wallet, dep, handle, sealKeys,
   if (Object.keys(byShare).length < 3) throw new Error(`only ${answers.length} node(s) answered (two are needed to cover the three key shares): ${errors.join("; ")}`);
   const first = answers[0];
   if (answers.some((a) => a.digest !== first.digest || JSON.stringify(a.bodies) !== JSON.stringify(first.bodies))) throw new Error("nodes disagree on the ciphertext");
-  return { requestId: id, value: combinePartials(first, byShare), digest: first.digest, nodes: answers.map((a) => a.node), tx: hash };
+  return { requestId: id, value: combinePartials(first, byShare), digest: first.digest, nodes: answers.map((a) => a.node), tx: rc.transactionHash, envelopes };
 }
