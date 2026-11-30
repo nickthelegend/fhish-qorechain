@@ -22,6 +22,10 @@
     "./node": {
       "types": "./index.d.ts",
       "default": "./src/node.js"
+    },
+    "./foundry": {
+      "types": "./src/foundry.d.ts",
+      "default": "./src/foundry.js"
     }
   },
   "dependencies": {
