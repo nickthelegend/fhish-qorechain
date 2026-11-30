@@ -8,6 +8,12 @@ importers:
 
   .: {}
 
+  packages/contracts:
+    dependencies:
+      '@qorechain/pqc':
+        specifier: 0.2.3
+        version: 0.2.3
+
   packages/devchain:
     dependencies:
       '@ethereumjs/block':

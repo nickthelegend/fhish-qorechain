@@ -1,0 +1,17 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+evm_version = "cancun"   # PUSH0, TLOAD and MCOPY run on qorechain-diana (checked Nov 30 by eth_call); BLOBBASEFEE does not
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+# Tests verify real ML-DSA-87 signatures through @qorechain/pqc (test/ffi/pqc.mjs), etched at the precompile address.
+ffi = true
+fs_permissions = [{ access = "read", path = "./" }]
+
+[fmt]
+line_length = 120
