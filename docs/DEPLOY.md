@@ -42,44 +42,29 @@ The deployer received 100 test QOR. The nine role transfers below committed toge
 
 The deployer column shows its working allowance. The other nine rows total 15 QOR. Diana requires the deployer to register its ML-DSA-87 key before a hybrid-signed native bank send. The first registration uses the eth_secp256k1 signature and an ML-DSA-87 proof of possession. Subsequent bank sends, KEM registrations and window openings use both transaction signatures.
 
-### What it costs
+### What the live run used
 
-| Item | QOR | Notes |
-|---|---|---|
-| Deploy 8 contracts | ≈ 7.1 M gas | Measured on the devchain (see TESTING.md). At diana's 100 wei floor price that is a fraction of a QOR; the window's `max_value` counts the maximum fee per transaction, so open it with a generous cap |
-| Coprocessor bond | 1 QOR | `postBond`, slashed on a proven fraud |
-| Challenge bond (watchtower) | 0.5 QOR | Only if it challenges |
-| Gas per batch / per decryption | ≈ 0.4–0.6 M / ≈ 0.7 M gas | One ML-DSA-87 check per batch, two per decryption |
-| Each EVM account | ≈ 0.1 QOR | To register its ML-DSA-87 key and open EVM windows (native, hybrid-signed transactions) |
+The initial bank transaction sent 15 QOR to the nine roles. The deployer later sent Alice another 12 QOR for application creation, fees and the Pay, Mandate and dispute transactions. It sent the coprocessor another 3 QOR for batch fees and the replacement bond. Every transfer is itemized in the proof. [Native transaction ledger](proof/diana-e2e.json)
 
-### Steps
+| Item | Live configuration |
+|---|---|
+| Accounts | Ten eth_secp256k1 keys from the existing private environment file. One native and one EVM encoding per account. |
+| Native signatures | First registration used the account's classical key and a separate ML-DSA-87 proof of possession. Subsequent native messages used v2 hybrid signatures. The receipt must contain a successful hybrid verification event. |
+| Contracts | Eight core instances and fourteen application instances, including four configurations of FhishToken. The manifest includes the creation hash on each lane and the Keccak-256 hash of runtime code. |
+| EVM fees | During deployment the RPC quoted 112.5 gwei against a 100 gwei base fee. Read the current fee before signing. Gas estimates plus a margin kept the reserved window value bounded. |
+| Bonds and finality | 1 QOR coprocessor bond, 0.5 QOR challenge bond, 60 Diana blocks before an unchallenged batch becomes final. |
 
-1. **Accounts.** `node packages/node/src/setup.mjs --network diana` creates the TFHE keys, the committee and
-   coprocessor ML-DSA-87 keys, and fresh EVM accounts in `.env` (gitignored). It prints only addresses.
-2. **Fund** the deployer, coprocessor, the three nodes and the demo users from the faucet. Each EVM address is also
-   a `qor1…` address (one key, two encodings).
-3. **Register an ML-DSA-87 key for every EVM account and open an EVM window.** On QoreChain every EVM sender needs both:
-   ```bash
-   qorechaind keys import-hex deployer <hex> --key-type eth_secp256k1
-   qorechaind tx pqc gen-key deployer-mldsa
-   qorechaind tx pqc register-key-v2 dilithium5 <public_key_hex> hybrid --pqc-key deployer-mldsa --from deployer --chain-id qorechain-diana --node https://rpc-testnet.qore.host:443 --gas auto --gas-adjustment 1.3 --gas-prices 0.2uqor
-   qorechaind tx pqc open-evm-window 3000 20 10qor --from deployer --chain-id qorechain-diana --node https://rpc-testnet.qore.host:443 --gas 400000 --fees 80000uqor --generate-only > window.json
-   qorechaind tx pqc cosign window.json --from deployer --pqc-key deployer-mldsa --chain-id qorechain-diana --node https://rpc-testnet.qore.host:443
-   ```
-   The release `qorechaind` binary is needed (`gen-key` and `cosign` are not in a community build).
-4. **Deploy with an unscoped window.** A window with `--allowed-targets` or `--native-only` refuses contract creation.
-   ```bash
-   FHISH_RPC=https://evm-testnet.qore.host node packages/node/src/deploy.mjs --network diana
-   ```
-5. **Scope later windows.** The coprocessor's window can list only the settlement contract; each node's only the
-   oracle and settlement; users' only the token, Mandate and Score.
-6. **Run the relayer** against diana (no devchain service needed):
-   ```bash
-   FHISH_NETWORK=diana FHISH_RPC=https://evm-testnet.qore.host docker compose up -d coprocessor node0 node1 node2
-   ```
-7. **Seal keys on diana.** `SealKeyRegistry` is deployed with `requireChainPqcKey = true`, so the ML-DSA-87 key that
-   binds a user's QoreSeal key must be the account's registered key (pqcKeyStatus, with proof of possession). The
-   user signs the binding with that key, for example with the qorechain-pqc library and the key file from step 3.
+### Reproducing the Diana sequence
+
+1. **Recover the project accounts and ceremony.** Reuse the gitignored environment and the existing Diana key directory. Confirm all ten derived addresses against the table. A fresh installation needs its own key ceremony and creates a different deployment.
+2. **Register the deployer, then fund the other accounts.** Read its native account number and sequence. Submit `/qorechain.pqc.v1.MsgRegisterPQCKeyV2` with algorithm 1, key type `hybrid`, its compressed eth_secp256k1 public key and the ML-DSA proof. Query `/qorechain/pqc/v1/account/{address}` and compare the registered public key and possession flag. The registered deployer can now send the nine native `MsgSend` messages in one hybrid transaction. Repeat registration for the nine funded accounts. [Hybrid signing specification](https://docs.qorechain.io/qoresign/spec/hybrid-signing-v1.md)
+3. **Publish each recipient key.** Send a hybrid-signed `MsgRegisterKEMKey` with algorithm 2 and the 1,568-byte ML-KEM-1024 public key. Read `/qorechain/pqc/v1/kem/{address}` and compare the complete public key. Fhish also requires a signature binding this ML-KEM key and its X25519 companion to the application's SealKeyRegistry for users receiving decryptions. [QoreSeal guide](https://docs.qorechain.io/developer-tools/qoreseal.md)
+4. **Create contracts during unscoped windows.** Open a bounded, hybrid-signed `MsgOpenEVMWindow` for the deployer and for Alice, who owns the application instances. Read the EVM nonce after opening each window. Follow the constructor dependencies in the manifest. Check receipt status, contract address and nonempty runtime code after each creation. Set the auction and poll deadlines against a live height with enough time to enter. [Manifest](../deployments/diana.json) · [Window reference](https://docs.qorechain.io/developer-guide/evm-window-reference.md)
+5. **Replace creation windows with target lists.** After the final deployment, open each role's scoped window and read back its allowed targets. The coprocessor and watcher use settlement. The nodes use settlement and the oracle. Product users need their application addresses, the oracle and the seal registry. Each list is limited to 16 addresses. Alice used a separate one-call window to bind the bridge converter. See the proof for each exact list, cap, block limit and opening transaction. [Window replacement rules](https://docs.qorechain.io/appendix/faq.md)
+6. **Run the four services against Diana.** This run used the existing native Fhish engine because another process held the heavy lock. The entry points were `startCoprocessor` and `startNode`, with `network: "diana"`, their matching funded signers and the existing ceremony. Bind loopback ports, give each node the other two peer URLs, and check the network, contract addresses and node identities at `/status`. The coprocessor posts the bond before its first batch. For a fresh run, verify EVM chain ID 9800 and wait for the chain's actual block heights, receipts and events. The repository's default Compose configuration and E2E script target the local devchain.
+7. **Verify both transaction IDs.** Select Testnet in the public explorer. Its transaction pages use the native ID. For an EVM hash, query the native REST transaction search with `ethereum_tx.ethereumTxHash='<lowercase 0x hash>'` and check the receipt height and status. [Explorer documentation](https://docs.qorechain.io/dashboard/explorer.md) · [Explorer links for all deployments](../README.md#diana-deployment)
+
+The public QoreChain Core release assets inspected for this run did not include a Darwin ARM64 binary. The operator used the protobuf message encoders from the integrity-checked TypeScript SDK 0.14.0 package, the existing QoreSign 0.1.0 install and the existing QoreSeal 0.1.0 install. Native messages were simulated before signing the final fee, broadcast and checked on-chain. The Ethereum private keys stayed on the signing host. [Core releases](https://github.com/qorechain/qorechain-core/releases) · [SDK FAQ](https://docs.qorechain.io/sdk/faq.md)
 
 ## What was checked live already
 
