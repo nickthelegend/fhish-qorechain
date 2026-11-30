@@ -8,7 +8,7 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 | Asset | Where it lives | Who may learn it |
 |---|---|---|
 | Encrypted values (balances, amounts) | TFHE ciphertexts in the coprocessor store; handles on chain | The accounts the contract allows (ACL), via user decryption |
-| The TFHE secret key | Never assembled. Three additive shares; each decryption node holds two | Nobody |
+| The TFHE secret key | The trusted dealer generates it at setup and splits it into three additive shares. Each running node holds two shares. | The dealer during setup. Two colluding nodes can reconstruct it. |
 | Correctness of results | Batches (digests) on chain, ciphertexts in the store | Everyone can check |
 | Funds wrapped in cQOR | The ConfidentialQOR contract | Paid out only against a 2-of-3 signed, settlement-proven decryption |
 
@@ -56,7 +56,7 @@ and where the protection stops. A limit we know about is stated as a limit, not 
    3 keys run by one operator in this build; production needs independent operators, ideally with attested hardware.
 4. **Determinism across machines.** TFHE uses floating-point FFTs; the same engine build gives identical bytes on the
    same CPU family. The FHE-eq ruling covers euint64 differences, but an ebool result that differs only in noise
-   would be ruled fraud. Pin the engine build (the README gives the version and the key-set id).
+   would be ruled fraud. Pin the engine build (the engine manifest pins the version and the in-process proof records the key-set ID).
 5. **Smudging is argued, not proven.** 2^48 noise is far below Δ/2 (2^58) and far above the ciphertext noise at rest,
    but there is no formal proof for this parameter set.
 6. **Liveness.** The coprocessor and two nodes must be online for results to settle and for decryptions to happen.
