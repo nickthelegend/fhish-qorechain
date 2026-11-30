@@ -14,6 +14,12 @@ The gate recorded application 1’s approval in the native receipt book at block
 
 [View the gate transaction](https://explore.qore.network/tx/DFC0895B286D65F25203EDF2A1000AB4083B7B9D7FF649AFBBA36AF14944B9FE) · [Read receipt 84 from the native contract](https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8/smart/eyJyZWNlaXB0Ijp7ImlkIjo4NH19)
 
+After installing the EVM example dependencies, run the verifier from the repository root. It reads the EVM gate and the native receipt using public endpoints.
+
+```sh
+(cd cross-vm/evm && node diana.mjs verify)
+```
+
 ## Implementation
 
 <Files paths={["cross-vm/"]} />

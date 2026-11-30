@@ -1,7 +1,7 @@
 // Vite publishes the original example files next to the documentation on static hosts.
 const files = import.meta.glob([
   "../../../../examples/*/{README.md,*.sol,*.mjs,src/*.sol,test/*.t.sol}",
-  "../../../../cross-vm/{README.md,evm/src/*.sol,evm/diana.mjs,native/src/lib.rs}",
+  "../../../../cross-vm/{README.md,diana.json,evm/src/*.sol,evm/diana.mjs,native/src/lib.rs}",
   "../../../solidity/{FHE.sol,FhishConfig.sol,examples/*.sol,usecases/*.sol}",
   "../../../../docs/{DEPLOY.md,THREAT_MODEL.md,proof/{diana-e2e,consumer-install}.json}",
 ], {eager:true, query:"?url&no-inline", import:"default"});
