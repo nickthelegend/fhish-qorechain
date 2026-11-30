@@ -43,6 +43,12 @@ All 49 local tests passed. Diana accepted the valid signature and rejected the c
 | Committee re-runs; FHE eq(posted, recomputed) threshold-decrypted | fraud; batches invalidated; the watcher gains 1.9998 QOR (bond 2 + own 0.5 − gas) |
 | Honest results re-posted; the watchtower re-scans | 81 of 81 match; Alice's balance 4,500,000 |
 
+## Public Diana demo
+
+The browser check fetches the public payment references from Vercel, reads the corresponding receipts directly from Diana, confirms the historical call accepts the signed input, switches between the two live credit decisions, opens the docs, and submits a Merkle inclusion proof to the settlement contract using a read-only call. Run `scripts/privacy/locked.sh node deploy/web/check.mjs` with the installed Chromium. [Payment demo](https://fhish-qorechain.vercel.app/payment/) · [Browser check](deploy/web/check.mjs)
+
+**BLOCKED for a fresh hosted payment and private delivery.** The VPS lacks the four Diana service signers, original role-specific ceremony material and ciphertext state, and a compatible Linux amd64 runtime. The public page replays the original calldata with a read-only EVM call. [Deployment prerequisites](deploy/README.md)
+
 ## Measured costs (devchain, same gas formula as QoreChain's precompile)
 
 | Action | Gas |

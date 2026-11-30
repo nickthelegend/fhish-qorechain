@@ -1,5 +1,9 @@
 # Submission handoff
 
+For judging, open the payment page and choose **Check receipts on Diana**. Then open the console to verify a posted result against settlement. The gateway’s health endpoint reports the current EVM block. [Verify a payment](https://fhish-qorechain.vercel.app/payment/) · [Dashboard](https://fhish-qorechain.vercel.app/) · [Docs](https://fhish-qorechain.vercel.app/docs/) · [Gateway](https://fhish-api.201-18-198-162.sslip.io/health)
+
+**BLOCKED for a new hosted encrypt → pay → decrypt run.** Provision the original Diana service identities and per-node ceremony material, the persistent ciphertext store and checkpoint, and an amd64 TFHE relayer image on the VPS. New writes also need a funded, scoped Diana wallet with a matching registered seal identity. [Deployment handoff](../deploy/README.md)
+
 Fhish has 22 live contract instances on Diana. Fourteen scenarios passed, including a fraud challenge that invalidated three batches and paid the challenger 1.5 QOR. The bridge round trip still needs a second live network. [Committee ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Live run evidence](proof/diana-e2e.json)
 
 The deployer received 100 test QOR and funded the nine other roles at Diana block 11,050,314. All ten accounts registered their signing and encryption keys. [Funding transaction](https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620)

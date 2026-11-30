@@ -27,6 +27,12 @@ Read the [developer docs](http://localhost:5190/docs/) in the dashboard preview.
 | 3–4 min | Open **Mandate** and **Score**. In the run, find the agent’s refused decryption and the two lender decisions. | The owner reads 0.1 QOR remaining. The lender sees approved or declined. Alice can open her score of 840. |
 | 4–5 min | In **Verify**, choose a final batch’s result and verify its inclusion. Match the fraud ruling to the `watchtower re-scan` in the run. | The contract returns true for the final result. One bad result was challenged, the batch was replaced, and all 81 operations matched on replay. |
 
+## Public judge demo
+
+Open **Check receipts on Diana** to inspect the signed encrypted input, replay Alice’s original transfer, and verify Bob’s private read request and the committee’s 1 QOR withdrawal settlement. The page reads the deployed contracts’ transactions on chain 9800. [Verify the payment](https://fhish-qorechain.vercel.app/payment/) · [Live dashboard](https://fhish-qorechain.vercel.app/) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)
+
+**BLOCKED for new hosted private payments.** The VPS needs a Linux amd64 Fhish runtime, the four matching service signers and ceremony material, and the Diana checkpoint and ciphertext store. The payment receipt check and console’s final-batch proof are available without a wallet. [VPS provisioning](deploy/README.md)
+
 ## Diana deployment
 
 Select **Testnet** in the explorer. The 22 instances below run on EVM chain 9800 from contract source revision `7776f24`. Fourteen live scenarios passed, including Pay, Mandate, Score and a fraud challenge. The bridge round trip requires a second live network. Each deployment has a creation receipt and runtime bytecode hash. [Deployment manifest](deployments/diana.json) · [End-to-end evidence](docs/proof/diana-e2e.json)
