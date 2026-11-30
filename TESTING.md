@@ -96,3 +96,22 @@ The script checks for horizontal page overflow at 375 and 1440 px and fails on u
 
 - The screenshots exercise local chain 98000. The separate Diana run records native funding and ML-DSA registrations. Live receipts also confirm the executor and Secret Tally deployments. [Diana evidence](docs/proof/diana-e2e.json)
 - The EVM window flow itself. The devchain has no native lane; the window commands are in docs/DEPLOY.md.
+
+## Production suite
+
+Run `scripts/load/production.sh all` from this checkout. The wrapper takes the shared heavy lock. It uses the installed node modules, offline Solidity compiler, compiled engine, and existing local key ceremony. The engine fixture needs the local public and server keys and the three node-specific share files under `.data/local/keys`. Service tests deploy an ephemeral loopback devchain and create private scratch stores on the project volume. Each service crash targets its own process group. The shared deployment manifest and any running developer network are independent of this run.
+
+| Command argument | Assertion |
+| --- | --- |
+| `foundry` | A stateful handler wraps, transfers encrypted inputs, and unwraps. Its model checks both threshold-opened balances, backing, holder grants, receipt count and bond balance. Each batch uses evaluated ciphertext digests, real ML-DSA-87 signatures, Merkle inclusion, and finality at the exact window boundary. Fuzz cases check account and chain binding. Ordinary Forge runs report these tests as skipped when the FFI evaluator is absent. |
+| `engine` | Encrypt zero, one and uint64 max. Check wrapping arithmetic, ordering, selection and maximum with every node pair. Check every intermediate in a 50-operation chain, each single node's missing share, redundant partials and independent-process serialization. |
+| `services` | Submit a burst from two accounts, interrupt evaluation, then interrupt the restarted relayer after mining and before receipt delivery. Compare all sequence numbers, result handles and Merkle roots to the chain. A stopped KMS node leaves a working pair. On recovery that node participates in opening the same request. Both owners open their balances. |
+| `gas` | Measure one leaf and 201 leaves, size a batch against the devchain's block gas limit, and require its mined receipt to consume at least 90% of the limit. Repeated real TFHE boolean constants isolate settlement gas from private arithmetic throughput. |
+| `watchtower` | Use the existing fault drill on an encrypted maximum. Verify the committee ruling, invalidation, exact net bond payment, and the watchtower's clean rescan after replacement. Verify signature binding through the devchain precompile. |
+| `apps` | Exercise token, auction, payroll, swap, lending, voting, airdrop, mandate and score, plus the native converter. Cases include supply capacity, premature close, empty payroll, insufficient allowance, excessive debt, duplicate ballots and claims, payment caps and the salary-band boundary. |
+
+### Verification boundaries
+
+- The devchain exercises its real ML-DSA precompile implementation and application operator expiry. Native QoreChain EVM-window expiry requires the native ante handler. A successful scoped-window registration on Diana does not establish expiry rejection.
+- Replicated shares carry independent smudging noise. Checking two distinct nodes compares their common share. With three replies, every share has a second observation. This check detects inconsistent partials outside the engine's noise bound. Authentication alone cannot establish correctness for a share seen only once.
+- For a second host, create a public vector with `scripts/load/production.sh vector-create /path/to/vector.json`. On a separately provisioned evaluator with the matching TFHE server key, run `scripts/load/production.sh vector-check /path/to/vector.json`. The file contains two fresh public test ciphertext lists and nine expected digests. The comparison requires byte-identical serialized outputs on both hosts. A second process on one machine establishes same-host reproducibility only.
