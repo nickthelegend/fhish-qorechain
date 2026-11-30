@@ -91,6 +91,22 @@ try {
   await route("overview");
   await page.getByRole("heading", { name: "Live operations" }).waitFor();
   await capture("overview");
+  await page.goto(origin + "/docs/");
+  await page.getByRole("heading", { name: "Developer overview" }).waitFor();
+  await capture("docs");
+  await page.getByRole("searchbox").fill("allowThis");
+  await page.getByRole("link", { name: "allowThis(euint64)", exact: true }).click();
+  assert.equal(await page.getByRole("heading", { name: "FHE.sol reference" }).count(), 1);
+  const example = page.locator("section:focus .code-block");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await example.getByRole("button").click();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /FHE\.allowThis/);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await button("Browse & search docs").click();
+  await page.getByRole("searchbox").fill("Secret Tally");
+  await page.getByRole("link", { name: "Build Secret Tally", exact: true }).first().click();
+  await page.getByRole("heading", { name: "Build Secret Tally" }).waitFor();
+  await capture("secret-tally");
   assert.deepEqual(errors, []);
   console.log("Browser flow passed.");
 } finally {
