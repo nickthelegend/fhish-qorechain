@@ -45,4 +45,4 @@ FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs
 scripts/docker-up.sh down
 ```
 
-[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/docker-e2e.json) · [Testing](../../TESTING.md)
+[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/use-cases-docker.json) · [In-process proof](../proof/use-cases-local.json) · [Testing](../../TESTING.md)

@@ -1,0 +1,706 @@
+{
+ "what": "Fhish local end-to-end run",
+ "mode": "in-process",
+ "startedAt": "2026-11-30T21:07:05.638Z",
+ "steps": [
+  {
+   "step": "devchain up",
+   "sec": 0.2,
+   "chainId": 98000,
+   "rpc": "http://127.0.0.1:8645"
+  },
+  {
+   "step": "keys ready",
+   "sec": 1.9,
+   "keySetId": "0c12ab6c1333034f63e41773075245e6ef95280a90ccfcfae3acdeb633eca756",
+   "lweDimension": 2048,
+   "nodes": 3,
+   "threshold": 2
+  },
+  {
+   "step": "contracts deployed",
+   "sec": 2.2,
+   "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "settlement": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+   "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+   "token": "0x5fc8d32690cc91d4c39d9d3abcbd16989f875707",
+   "gas": {
+    "FhishExecutor": "1482765",
+    "FhishCommittee": "453879",
+    "FhishSettlement": "1616665",
+    "SealKeyRegistry": "471045",
+    "FhishDecryptionOracle": "1253260",
+    "ConfidentialQOR": "874540",
+    "SpendMandate": "608287",
+    "EncryptedScore": "785449"
+   }
+  },
+  {
+   "step": "coprocessor and 3 decryption nodes up (in-process)",
+   "sec": 2.3
+  },
+  {
+   "step": "network public key fetched from the relayer for client-side WASM encryption",
+   "sec": 2.3,
+   "bytes": 33034
+  },
+  {
+   "step": "alice registered a QoreSeal key bound to her ML-DSA-87 key",
+   "sec": 2.4,
+   "tx": "0x14ccb2a8a1bfcd0ba96fa945bf9dcf5de0db0a7362bf2a59485a99f08cb0b553",
+   "gas": "366050"
+  },
+  {
+   "step": "bob registered a QoreSeal key bound to his ML-DSA-87 key",
+   "sec": 2.4,
+   "tx": "0xb10be5b496b4b7dd85388077f369365c3906a3ea50b36a520c86ebad0767483a",
+   "gas": "366026"
+  },
+  {
+   "step": "alice wraps 5 QOR",
+   "sec": 2.4,
+   "tx": "0xf48ae62f746c703f2737a883e8f94e0b891a3c242d95fe3fa9d57f65b3fc2999",
+   "gas": "344701"
+  },
+  {
+   "step": "alice decrypts her balance (sealed to her ML-KEM key, 2 nodes)",
+   "sec": 3.6,
+   "value": "5000000",
+   "nodes": [
+    0,
+    1
+   ]
+  },
+  {
+   "step": "alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation",
+   "sec": 3.6,
+   "ciphertextBytes": 16883,
+   "encryptMs": 6,
+   "handle": "0x063dcc59a5f4cd365053fc01d55eca69b29da179ffa9a1aae3efd38bcf010501",
+   "expandMs": 2
+  },
+  {
+   "step": "alice sends the encrypted amount to bob",
+   "sec": 3.7,
+   "tx": "0xcbc47d29711c08e9d38d6351664d0bfb3e684d26fce04129d0b667a091a20231",
+   "gas": "848014"
+  },
+  {
+   "step": "alice tries to send 9 QOR she does not have",
+   "sec": 3.7,
+   "tx": "0x6e116fd447bc6a5a905ab5498140724d1ac51ac53c4234cf57f5eafe7c406d52",
+   "gas": "762326"
+  },
+  {
+   "step": "balances after both transfers (each decrypted by its owner only)",
+   "sec": 7.1,
+   "alice": "3500000",
+   "bob": "1500000"
+  },
+  {
+   "step": "bob asks to unwrap 1 QOR",
+   "sec": 7.1,
+   "tx": "0xa9b0fed84d0a70de6b915dcf4c273c6ec8c72e89952afe3bebdfd4dcad1ea250",
+   "request": "0"
+  },
+  {
+   "step": "unwrap settled on chain: 2 ML-DSA-87 node signatures over a settlement-proven digest",
+   "sec": 10.7,
+   "plaintext": "1000000",
+   "ctDigest": "0xa414f419277cc4c2a31a834da98c476e217d0c387005bc35e0ca0243f821f638",
+   "batchId": 2,
+   "signers": "11",
+   "receiptHash": "0xeade42b11929d75c6eb672fa3b7446588cbfd942c9b2b7e95ec2d5d7995d21b1",
+   "qorReceivedWei": "1000000000000000000"
+  },
+  {
+   "step": "mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent",
+   "sec": 10.8,
+   "tx": "0xe9f95d1b6ac9d22f13d3edd0d8397bba0795d784b2a69958c560025f2d18007d"
+  },
+  {
+   "step": "mandate: the agent pays bob 0.4, then tries 0.8 (over what is left), then 0.5 QOR; every call succeeds",
+   "sec": 10.9,
+   "pays": [
+    {
+     "asked": "400000",
+     "tx": "0xf8bedd29df9de9a326bec1e224e045f52af86ceaf9d7fc28751d176e30e8859e",
+     "gas": "1154281"
+    },
+    {
+     "asked": "800000",
+     "tx": "0x3670c643df75e14ae4f9e952d7894fdb4ff08948264dbc94ac92c4a22c7086dd",
+     "gas": "1154449"
+    },
+    {
+     "asked": "500000",
+     "tx": "0xb28f26dcc8a002b52c068cceca8f298efaf0a43e4b3dabb3afa889a7711ff8c9",
+     "gas": "1154209"
+    }
+   ]
+  },
+  {
+   "step": "mandate: alice decrypts what is left; the agent cannot even ask",
+   "sec": 18,
+   "remaining": "100000",
+   "bobBalance": "1400000",
+   "agentRequestRefused": "NotAllowed"
+  },
+  {
+   "step": "score: alice and bob submit three encrypted features each",
+   "sec": 18.3,
+   "decisions": {
+    "alice": {
+     "tx": "0xc852453e2e60b75796872ac40651dad58d5d47e33de1f6b361ab4f1ddc7c958d",
+     "gas": "1750094"
+    },
+    "bob": {
+     "tx": "0x9f06534f5faa74481f3fb27b63a989c7f659b2c5d98145652d5a1088190df196",
+     "gas": "1750298"
+    }
+   }
+  },
+  {
+   "step": "score: the decisions settle on chain; only alice can decrypt her score",
+   "sec": 25.7,
+   "aliceApproved": true,
+   "bobApproved": false,
+   "aliceScore": "840"
+  },
+  {
+   "step": "fraud drill: the coprocessor is told to post a wrong digest for the next wrap",
+   "sec": 25.7,
+   "corruptSeq": 81,
+   "tx": "0x2da6d0b7e32fe83a7a91d3e4487d4c686b09764d547d1235c568455820474731"
+  },
+  {
+   "step": "watchtower re-runs every op with its own engine and challenges",
+   "sec": 42.9,
+   "opsChecked": 81,
+   "ok": 80,
+   "mismatches": [
+    {
+     "batch": 5,
+     "seq": 81,
+     "op": "add",
+     "result": "0x095ae0b1217188897270b4e1eb9c8399a49c06473d27d00a6e2565c3f37d0501",
+     "posted": "0x296064abd6b423a681cdfb6440e8712b5ebb786122ef6fc75061823a240587a0",
+     "recomputed": "0x725f709614a382a3d41dd9a87803a40e5e3fbcd40bd57ce9e3090cc7ba7d1e3c",
+     "status": "Pending",
+     "final": false
+    }
+   ],
+   "challenges": [
+    {
+     "batch": 5,
+     "seq": 81,
+     "tx": "0xc25367de1994ba72473c8df08bf21ff9776e61dfe2af131002e184d38b7a62cd",
+     "status": "success"
+    }
+   ]
+  },
+  {
+   "step": "committee ruled fraud (FHE eq of posted vs recomputed, threshold-decrypted to one bit)",
+   "sec": 46.5,
+   "fraud": true,
+   "watcherGainWei": "1999819697000000000"
+  },
+  {
+   "step": "honest results re-posted after the rewind",
+   "sec": 46.5,
+   "batches": [
+    {
+     "id": 0,
+     "from": 1,
+     "to": 3,
+     "status": "Pending"
+    },
+    {
+     "id": 1,
+     "from": 4,
+     "to": 16,
+     "status": "Pending"
+    },
+    {
+     "id": 2,
+     "from": 17,
+     "to": 21,
+     "status": "Pending"
+    },
+    {
+     "id": 3,
+     "from": 22,
+     "to": 55,
+     "status": "Pending"
+    },
+    {
+     "id": 4,
+     "from": 56,
+     "to": 79,
+     "status": "Pending"
+    },
+    {
+     "id": 5,
+     "from": 80,
+     "to": 81,
+     "status": "Invalid"
+    },
+    {
+     "id": 6,
+     "from": 80,
+     "to": 81,
+     "status": "Pending"
+    }
+   ]
+  },
+  {
+   "step": "watchtower re-scan of live batches",
+   "sec": 60.7,
+   "opsChecked": 81,
+   "ok": 81,
+   "mismatches": 0
+  },
+  {
+   "step": "alice's balance after the drill",
+   "sec": 60.9,
+   "value": "4500000"
+  },
+  {
+   "step": "Confidential token: private issuance, burn, self-transfer, encrypted allowance, expiring operator, auditor rotation and revoked view grant",
+   "sec": 80.4,
+   "balances": [
+    {
+     "value": "1978",
+     "handle": "0x4ae3ed3e686ad62831f38ad5fece694877fe830b54a2c3abb361bf4426c20501",
+     "tx": "0xd26a575d36862a1b672f8508c667b810511f1192a3aa0e3a3c995f72c017007a",
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "value": "211",
+     "handle": "0xd8c0fe1fd2fef5deb5e2c1aee55295fe91d4c2a5d805f99423c7ebc5e7220501",
+     "tx": "0x93d419af9e38ee43374817f52638bb6ae4ec7925193752bc3908abea50750541",
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "value": "107",
+     "handle": "0x07986e94f9801436d874aaa5d53eaabc8b384fba3731d0589f917b7423060501",
+     "tx": "0x3175ae5d368b1beac51210ed0a540376535606ea2cee58aa5d2b3d1e41c86b4a",
+     "nodes": [
+      0,
+      1
+     ]
+    }
+   ],
+   "allowance": {
+    "value": "2",
+    "handle": "0x8b33311502a5f6adf9f74caffcbae4731750d477afafec43c7a93559354b0501",
+    "tx": "0xdc5bed3f127ae136d52e2274350b67f3c2712ad82e378c62465786e5c31ba0a7",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "auditReceipt": "0x7184f1df662f4dc75b3fefd4587221b903797dcd33bd7e0d5829da7917f80ab6",
+   "viewReceipt": "0x2f8dbea29f28d3bfd3162a3731901ad87e84c6c9befe4bc9670a87b1f37a05e9"
+  },
+  {
+   "step": "Native converter: encrypted withdrawal settled and collected",
+   "sec": 84.8,
+   "withdrawal": {
+    "id": "3",
+    "value": "3",
+    "receiptHash": "0x06971fdb16561ad5db6baa49511324f38103264494d059b826c1d91fc1261791",
+    "signers": "3",
+    "tx": "0x23829c622a70777525904b8da5490c0348e3e3f70666b86723d44a5977b91fd9"
+   },
+   "payout": "0xbce55bb42e2cee641028fae8d3097da1683d57b97dd9e000e4909b74d2a81e05",
+   "balance": {
+    "value": "4",
+    "handle": "0x107c463f9f9f52f23bc97401d87db95cfd323a8e639733abbffe16961e1f0501",
+    "tx": "0xe1b5e4914a3ca8ca312b49d016f58363571b63d6853b2ed2759047676de82d85",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Payroll: two encrypted salaries delivered and the auditor verified a signed payslip",
+   "sec": 88.4,
+   "run": "0xbbe7bb66e08d70fb8216e84dbfd8b1114d2242c3faa5c54a0a349d2657f77c2a",
+   "auditorReceipt": "0x517822e53f033f22bc4cd310d9f03b3c2d128a6fc9f1bdba8ee0dea53945825d",
+   "bob": {
+    "value": "228",
+    "handle": "0x39c8d8a0ef52d02b489b602ef8af5f26e3b364f1dcd34241cc72e47a140c0501",
+    "tx": "0xdddb0e3ebcf33ad5d13676b20d6a73e0dc9cc1952313cdf66f5c79ae18883daa",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "carol": {
+    "value": "116",
+    "handle": "0x3c9ec2c234e7e5900130d0c89e66bd3d85d39e7dae6c48ac91d6e565f4340501",
+    "tx": "0xa01ca3f0c5ef48f235ebae05a307276c41e14e8bef0923d6c684feda1af24b47",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Auction: the committee opens only the winning bidder index, the seller receives payment and the losing deposit returns in full",
+   "sec": 104.3,
+   "bids": [
+    "0x18f3f25cb1b8c1029414e47d2027cb1e1217c498b670560a564d55f187a0d2c9",
+    "0x36e0f9dd1a5eed67175c09218086c636a1b7fb5ccc9da4be6c2e86394e9c4dd6"
+   ],
+   "winnerAddress": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+   "winner": {
+    "id": "4",
+    "value": "1",
+    "receiptHash": "0xcdddf1d7bec16d8271c284bc36e35009693ec7b61d2abd28c8adc437fcb2fa2d",
+    "signers": "3",
+    "tx": "0xa0c85b0e7848e13124c021e37194ab81ca979675d3ae82b4c0091c8ef2eb09b2"
+   },
+   "winnerLotBalance": {
+    "value": "35",
+    "handle": "0x0c1657fc0136d5380f4748684f69f1e2d70da1416f5363ac6e36844c733c0501",
+    "tx": "0xf73a69c887d99e34f50f67ee9824761f2480949d9c39b6e43c04e76f724251d2",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "refundBalance": {
+    "value": "116",
+    "handle": "0xc827814be8915c067897a9566dfc5d72a48fd805263daf3653b23ef075570501",
+    "tx": "0x680af6ce907d8826a990fc03d20f3f075c58dc3ec928363dc9427810fa643443",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "seller": {
+    "value": "1975",
+    "handle": "0xb28462bd0a799ac1c26300e814db230c4c61ae43e47328bd4335983e6ca50501",
+    "tx": "0x4ad23bb2f8eb48288a02953a86b70243ecfdadb496d56478c02bee469c8f11c2",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "OTC: an underfunded quote changes neither wallet; the funded fill exchanges both encrypted legs exactly once",
+   "sec": 120.9,
+   "offer": "0xa93e8dd3b8c431e671b2b346546150e9e3f716b9f860b133e34601698d92115b",
+   "fill": "0xdd2b1632f02de337117c92d54f119e89ccd6bfdca9010b2c6c71bb87e428406b",
+   "base": {
+    "value": "220",
+    "handle": "0x3eb1be846df96327827851e031ac1207a6c0d741f6c5629835ec2327fa610501",
+    "tx": "0x27bb140d7aab6b6672595d2cb2968224b1489f23e749ec7c7d7e2a938807f4a1",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "quote": {
+    "value": "32",
+    "handle": "0x4d542bf2ed59d91de2d3f5a8092a5c516f301bb188e0eeb4649fc63201cc0501",
+    "tx": "0xebe6138c51d68177d1f023d9bbd181c370e7ad0d8b960cd6618c09f19c6a455a",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Lending: encrypted collateral gates borrowing and withdrawals, then a price change permits liquidation",
+   "sec": 143.4,
+   "healthBefore": [
+    {
+     "value": "16",
+     "handle": "0xbeca2294c6174eaca0ccd997751113ab26727154dae1205a654bbe938fb00501",
+     "tx": "0xad1594333264832e2e4bdaa4501b55b9de9880c18b339f84fcdefd4bd85a8dab",
+     "nodes": [
+      0,
+      1
+     ]
+    },
+    {
+     "value": "12",
+     "handle": "0x5cdeb3a8752a0d088308abf918ffc1a9b0aeaf61cf467b33905543bb8c830501",
+     "tx": "0x3a19975ccfc8c2a28b77fb9b382adf46e572ac86c0c007d88daf05f968453641",
+     "nodes": [
+      0,
+      1
+     ]
+    }
+   ],
+   "liquidation": "0x9bafc5e4fd2b571a2ca4a3baa33cdb7dc499304599e49ae27f398e981a0b1208",
+   "collateral": {
+    "value": "0",
+    "handle": "0x80682071c9746961a96a0515e5d5d75942bc1016ce10920b24ce9f66b3330501",
+    "tx": "0x77098af8112f9d93ab9658b00a066e61055ff8cc5eea994ff5d3fedbf121a889",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "debt": {
+    "value": "0",
+    "handle": "0x9ee34ff17ef46e12e1694aceb4aa986c2e3c400a947b96da82edb92e76eb0501",
+    "tx": "0xb8e12a47ded1867263f7118cca184e2ef51cbb6375248e02126763b9f2671d02",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "lenderCollateral": {
+    "value": "1014",
+    "handle": "0x2372671d0b896fb26ec24295980acf687adeaa83088fe1e6c5642764c1d00501",
+    "tx": "0x75a7c4e41fa380b565d9cdd4b51cbb6871ef459ff2c5707d208c60db2281658e",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "borrowerCash": {
+    "value": "226",
+    "handle": "0x579f140aafaaaa0eef5f5b87b1d43b2f8404212c70a06c5e797b53c77da40501",
+    "tx": "0x650ecd262625895131144fe5c4e9b6de8816f10784910cba7ff3df7d2c9654d7",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Secret Tally: three private ballots, duplicate rejected and only the closing count opened",
+   "sec": 146.2,
+   "count": {
+    "id": "5",
+    "value": "2",
+    "receiptHash": "0x4563658518c75231cce1b806b9654ca85a124caa02e9cbe3f17ad7a298e613ee",
+    "signers": "6",
+    "tx": "0x472eb40f40a5d6e2b790951d8c387c35914275b6e1cab82a19ffdcda6a6ea26a"
+   }
+  },
+  {
+   "step": "Salary band and credit: the model and inclusive salary band publish their decisions",
+   "sec": 157.2,
+   "scored": {
+    "id": "6",
+    "value": "1",
+    "receiptHash": "0xe40945e279ee5249d7a3e4383808b1afcc2ea551bbbdce33b4a198f082d45bbc",
+    "signers": "3",
+    "tx": "0x798b624930ce7a38273ca90ab432f80b7f58e8eb57773a2d46ab0f1fe5e0d49c"
+   },
+   "inBand": {
+    "id": "7",
+    "value": "1",
+    "receiptHash": "0xde059cd6bd64a22e258719bf9c4d28c8e97e440db6413cf7f10a241a0116762c",
+    "signers": "3",
+    "tx": "0x977b6818b65069707afc574e895f047bf93333465d0cdac424cf26b8279672e7"
+   },
+   "outside": {
+    "id": "8",
+    "value": "0",
+    "receiptHash": "0xe79f7b452604bf41ca00fe4add3e39de31dd403942a9d5b41edaf68437653a95",
+    "signers": "6",
+    "tx": "0xbdd58bcb17e30307ff68f16060b366bd1000fecbe387d4bae0c88b959026ef69"
+   }
+  },
+  {
+   "step": "Airdrop: an eligible recipient claims escrowed tokens once",
+   "sec": 160.8,
+   "allocation": "0x455bcd38c484c82e1f60b2f0e04ae3d3851e8676ac0e661e58ff4c4410e23167",
+   "claim": "0x6dd1a980f3b5a51b8ddf156bd83a1f287353b896accac325d975f103f8c24911",
+   "balance": {
+    "value": "239",
+    "handle": "0xc9c68855a23266d5dfc9202be996c0470edb9e4a945ea6582761c41b42ce0501",
+    "tx": "0xaf272942a069525ce8fb48ddea007a1fa69afbea6f4f8aca14d6a3d31904a286",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Agent mandate: per-payment, per-payee and aggregate caps are enforced independently",
+   "sec": 183.5,
+   "pays": [
+    "0xfcd0fa83cc1c96eb07302744ce3c7b4aadf51f47439cda9d4c24b1a6915a7ce4",
+    "0xdbac0d5f9b8da15d0f267b63b858f483b4559bbc30f53c4bef0bca41583d832b",
+    "0xa63ad23f77be91dfdac58dc32f6813e2cfbf7a0aaa82ef3008fad843848f8a1e",
+    "0xa010b428a46d1a89846d85180f129c90bda495f97e4708b3248cdf57f3c767f6",
+    "0x612d2265a2b9aa4d1b1db0c84a228e6ce8e5c44892987c17c96d4f7babf5070f",
+    "0x7968aca2d15b7a92cae252ff77d8ac70f7feaaefa603100b4c5655d599e315d1"
+   ],
+   "remaining": {
+    "value": "0",
+    "handle": "0x48617f925d7e6ca8c17fa0277f1399f8f97075cedc724086709818471b990501",
+    "tx": "0x1ecdb64b2f0b7c6ddfc6a2554be6b892975f6179bcb5cc33c1e07bde2a3e3269",
+    "nodes": [
+     0,
+     1
+    ]
+   },
+   "payeeBalance": {
+    "value": "246",
+    "handle": "0x360e61d8289ced734f178ab98f0b0c9b9f618c852caee468889837c34df40501",
+    "tx": "0x69526a4f3e5921dce2ea6f89bd33b940772a5b7f5292bebf126d2eb8dfc4e8c2",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Bridge and ERC-20 converter: lock on 98001, receive confidential units on 98000, unwrap, rewrap and return to source",
+   "sec": 191.1,
+   "sourceChain": 98001,
+   "destinationChain": 98000,
+   "escrow": "0x0116686e2291dbd5e317f47fadbfb43b599786ef",
+   "backing": "0xf73b582aee0997d13180b25c4b03cf8281cc3bfb",
+   "wrapper": "0x98270da146ec2d09b71a17eb2beffccb70857055",
+   "lock": "0xe2c3a2aa9f692c95657cecb70595ea193e16eb0c80e19a9cb15d9c391d24c398",
+   "mint": "0x5fe707941c1f904c884123fbf2f393b159b83d11dc4a93f17a2a07acb319f992",
+   "withdrawal": {
+    "id": "9",
+    "value": "5",
+    "receiptHash": "0xce671350816ca889c5dabf069825cfaacb4e4dc5b18825cc16defdf9ac52c20d",
+    "signers": "3",
+    "tx": "0x6f4cab308f9ba2b47d943b95a98eed93618846ee460bf80ae6064102162401b1"
+   },
+   "burn": "0x2d765c2d1155ff1f04f9a431e2586dd1dbee710c4698f1f2c46d4c51fe2ba43c",
+   "release": "0x1f0efc8cbab742ff978ebe4b01df152fe797a5e4640d8e9164a209b7318eb94d",
+   "payout": "0x0e7a93db10c73d42ea53150ca576a2e10f3ba9520df40af5f6d42c40946dfd8a",
+   "backingUnits": "9",
+   "confidentialBalance": {
+    "value": "9",
+    "handle": "0x3e2a8595903481b7e448048a1ddd9bc4523f988c3b364666a4ba0263f87b0501",
+    "tx": "0x8d293ccea83f44a423ff0aee3b509de4c33df57ee307431af2fa896ed786764f",
+    "nodes": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "step": "Use case deployments",
+   "sec": 191.1,
+   "Cash": {
+    "address": "0xbdccd14b9d7299aabe2a46a9caf0c2d3c384909e",
+    "tx": "0xaf6843fb89f4bcc5b1f9ba665ec5ec56e9c3dc6841a1573ece86973a4cafa08a"
+   },
+   "Goods": {
+    "address": "0x059cf723efc126f82dc1d1bfc06efa9bb3d1fa62",
+    "tx": "0x2b7b339c0da6ff9ab3fdac5a45d7180d5091bdbbafc78712d124081f4a14b553"
+   },
+   "Native": {
+    "address": "0x425a22a10c04c7fcacb0fd8dfe2094bd43cb5874",
+    "tx": "0xa103f9ab1a2db3ef098508e091beb7797b3dcd729055fa7d12196b6d7a5cc347"
+   },
+   "PrivatePayroll": {
+    "address": "0x57ab17f7bd7db72a9851c003b3cd1d2abac61208",
+    "tx": "0x09b9cf93f253f21e68e56ebb41d6789a3d144a5b149c570de49d2498901d20af"
+   },
+   "SealedAuction": {
+    "address": "0x553b17b9e9dbc624b874a4d521d123ed8491941e",
+    "tx": "0x1ac367773a719f426cc9d765e018f94b929c8f6f132fc3d31f72a557859c26c4"
+   },
+   "ConfidentialOTC": {
+    "address": "0x10c246e3b657a9b091c0d20454f76506e23f4f87",
+    "tx": "0x21d650ca9c01d6af50395317b654fd0b0747b565a0484685d121cdc6fbe6e037"
+   },
+   "PrivateLending": {
+    "address": "0x58aae248b0d85404e7ee33341b97cab51a35f3dd",
+    "tx": "0x09b4667c0b30e004ff6d9b72180bfcaffdda264e2f770d97fffb19636e2c68d3"
+   },
+   "SecretTally": {
+    "address": "0xa8aaf23287b30b6af5e7ae98f7a3e9c9f271c688",
+    "tx": "0x485822c1db5a9afc569c2cf39b44ebc527db53591f987b80180dbf1de74ab2e2"
+   },
+   "SalaryBandScore": {
+    "address": "0x389bbe4643bd4942c254752199e70b70059ceb37",
+    "tx": "0x456ddc478a34e6173323f2c25d09655c2dc2a937e089b551485c50819dc86771"
+   },
+   "PrivateAirdrop": {
+    "address": "0x631bca7a8a1359cb0723ba526229bc21a1848ebc",
+    "tx": "0x3e310f366de35103973db0cb7c274f49a590be2c6692e80fb30b4fcfe3759a8f"
+   },
+   "MultiLimitMandate": {
+    "address": "0xbabdddc56b60062aa6886b273706e9d999f8cc5e",
+    "tx": "0x054b83f8a085e2a777f386ec54396defb2134fff1a3db3bd47e4941543e4e49e"
+   },
+   "BridgedQOR": {
+    "address": "0xf73b582aee0997d13180b25c4b03cf8281cc3bfb",
+    "tx": "0xaa8e5f42bd00846068451fc03c14ea4bbe3248a806b7926f779b61ad46c6c9f3"
+   },
+   "BridgeConverter": {
+    "address": "0x98270da146ec2d09b71a17eb2beffccb70857055",
+    "tx": "0x90582aa59fa700480d1b1c7c3ff8286f499129a34a0bae6992b3d8b8d06dc34b"
+   }
+  },
+  {
+   "step": "done",
+   "sec": 191.1
+  }
+ ],
+ "deployment": {
+  "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "committee": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "settlement": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+  "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+  "sealKeys": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+  "token": "0x5fc8d32690cc91d4c39d9d3abcbd16989f875707",
+  "mandate": "0x0165878a594ca255338adfa4d48449f69242eb8f",
+  "score": "0xa513e6e4b8f2a923d98304ec87f64353c4d5c853"
+ },
+ "devchain": {
+  "blocks": 372,
+  "txs": 202,
+  "logs": 1227,
+  "pqcVerifyCalls": 120,
+  "pqcVerifyTrue": 120,
+  "pqcKeys": 3
+ },
+ "coprocessor": {
+  "evaluated": 614,
+  "inputs": 63,
+  "batches": 26,
+  "evalMs": 109695,
+  "errors": 0
+ },
+ "nodes": [
+  {
+   "decrypted": 7,
+   "verdicts": 1,
+   "userDecrypts": 35,
+   "relayed": 5
+  },
+  {
+   "decrypted": 10,
+   "verdicts": 1,
+   "userDecrypts": 35,
+   "relayed": 3
+  },
+  {
+   "decrypted": 10,
+   "verdicts": 1,
+   "userDecrypts": 0,
+   "relayed": 3
+  }
+ ],
+ "result": "pass",
+ "finishedAt": "2026-11-30T21:10:16.696Z",
+ "seconds": 191.1
+}
