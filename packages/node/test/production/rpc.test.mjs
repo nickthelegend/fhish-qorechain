@@ -1,8 +1,8 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseEther } from "viem";
-import { startDevchain } from "../../../devchain/src/server.mjs";
+import { encodeFunctionData, parseAbi, parseEther } from "viem";
+import { PQC_KEY_STATUS, startDevchain } from "../../../devchain/src/server.mjs";
 import { accountKeys } from "../../src/deploy.mjs";
 import { clients, NETWORKS } from "../../src/lib.mjs";
 
@@ -29,4 +29,23 @@ test("parallel gas estimates and a mined payment preserve balances and the sende
   assert.equal(rc.status, "success");
   assert.equal(await alice.pub.getBalance({ address: bob }), start + value);
   assert.equal(await alice.pub.getTransactionCount({ address: alice.account.address }), 1);
+});
+
+test("gas estimation respects the transaction budget including calldata and access-list costs", async t => {
+  const chain = await startDevchain({ port: 0 });
+  const saved = NETWORKS.local.rpc;
+  NETWORKS.local.rpc = "http://127.0.0.1:" + chain.server.address().port;
+  t.after(async () => { NETWORKS.local.rpc = saved; await chain.close(); });
+  const { account, pub, wallet } = clients("local", accountKeys("local").alice);
+  const args = { account, to: PQC_KEY_STATUS, data: encodeFunctionData({
+    abi: parseAbi(["function pqcKeyStatus(address account)"]), functionName: "pqcKeyStatus", args: [account.address],
+  }), accessList: [{ address: PQC_KEY_STATUS, storageKeys: [] }] };
+  // Price the real call by mining it. The same request must be estimable with its exact budget.
+  const hash = await wallet.sendTransaction({ ...args, gas: 100_000n });
+  const receipt = await pub.getTransactionReceipt({ hash });
+  assert.equal(receipt.status, "success");
+  assert.ok(receipt.gasUsed > 21_000n + 2_400n + 2_500n);
+  assert.equal(await pub.estimateGas({ ...args, gas: receipt.gasUsed }), receipt.gasUsed);
+  await assert.rejects(pub.estimateGas({ ...args, gas: receipt.gasUsed - 1n }), /out of gas/i);
+  await assert.rejects(pub.estimateGas({ account, to: account.address, gas: 20_999n }), /intrinsic gas/i);
 });

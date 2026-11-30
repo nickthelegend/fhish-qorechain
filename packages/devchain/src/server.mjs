@@ -15,7 +15,7 @@ import http from "node:http";
 import { fileURLToPath } from "node:url";
 import { createVM, runTx } from "@ethereumjs/vm";
 import { Mainnet, Hardfork, createCustomCommon } from "@ethereumjs/common";
-import { createTxFromRLP } from "@ethereumjs/tx";
+import { createAccessList2930Tx, createLegacyTx, createTxFromRLP } from "@ethereumjs/tx";
 import { createBlock } from "@ethereumjs/block";
 import { Account, createAddressFromString, bytesToHex, hexToBytes } from "@ethereumjs/util";
 import { EVMError } from "@ethereumjs/evm";
@@ -159,15 +159,36 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
 
   async function call(params, estimate = false) {
     const block = blockFor(head().number + 1n, head().timestamp + 1n);
+    const data = hexToBytes(params.data ?? params.input ?? "0x");
+    const sender = createAddressFromString(params.from ?? "0x0000000000000000000000000000000000000000");
+    const requested = BigInt(params.gas ?? BLOCK_GAS_LIMIT);
+    const ceiling = estimate && requested > BLOCK_GAS_LIMIT ? BLOCK_GAS_LIMIT : requested;
+    let intrinsic = 0n;
     await vm.stateManager.checkpoint();
     try {
+      if (estimate) {
+        const fields = { to: params.to ?? undefined, data, accessList: params.accessList };
+        const tx = params.accessList ? createAccessList2930Tx(fields, { common }) : createLegacyTx(fields, { common });
+        intrinsic = tx.getIntrinsicGas();
+        if (ceiling < intrinsic) throw new Error("intrinsic gas exceeds transaction gas limit");
+        // A mined Cancun transaction starts with these accounts and its explicit access list warm.
+        const journal = vm.evm.journal;
+        for (const address of vm.evm.precompiles.keys()) journal.addAlwaysWarmAddress(address);
+        journal.addAlwaysWarmAddress(sender.toString());
+        journal.addAlwaysWarmAddress(block.header.coinbase.toString());
+        if (params.to) journal.addAlwaysWarmAddress(params.to.toLowerCase());
+        for (const { address, storageKeys } of params.accessList ?? []) {
+          journal.addAlwaysWarmAddress(address.toLowerCase());
+          for (const slot of storageKeys) journal.addAlwaysWarmSlot(address.toLowerCase(), slot.toLowerCase());
+        }
+      }
       const r = await vm.evm.runCall({
         to: params.to ? createAddressFromString(params.to) : undefined,
-        caller: createAddressFromString(params.from ?? "0x0000000000000000000000000000000000000000"),
-        origin: createAddressFromString(params.from ?? "0x0000000000000000000000000000000000000000"),
-        data: hexToBytes(params.data ?? params.input ?? "0x"),
+        caller: sender,
+        origin: sender,
+        data,
         value: params.value ? BigInt(params.value) : 0n,
-        gasLimit: params.gas ? BigInt(params.gas) : BLOCK_GAS_LIMIT,
+        gasLimit: ceiling - intrinsic,
         block,
         skipBalance: true,
       });
@@ -179,12 +200,12 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
         throw err;
       }
       if (!estimate) return bytesToHex(r.execResult.returnValue);
-      const input = hexToBytes(params.data ?? params.input ?? "0x");
-      const intrinsic = 21_000n + input.reduce((a, b) => a + (b === 0 ? 4n : 16n), 0n) + (params.to ? 0n : 32_000n);
       const est = ((r.execResult.executionGasUsed + intrinsic) * 13n) / 10n + 10_000n;
-      return q(est > BLOCK_GAS_LIMIT ? BLOCK_GAS_LIMIT : est);
+      return q(est > ceiling ? ceiling : est);
     } finally {
       await vm.stateManager.revert();
+      vm.evm.journal.cleanJournal();
+      vm.stateManager.originalStorageCache.clear();
     }
   }
 
