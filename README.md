@@ -29,6 +29,10 @@ The local devchain (98000) runs QoreChain’s PQC precompile logic and the Docke
 
 ## Proof
 
+![Fhish displaying a signed batch from the local devchain](docs/shots/featured.jpg)
+
+[Desktop and mobile captures of every view](docs/shots) · [Three-minute film plan](docs/FILM.md)
+
 | Evidence | What it exercises |
 |---|---|
 | [In-process run](docs/proof/local-e2e.json) and [Docker run](docs/proof/docker-e2e.json) | Encrypted payments, spending limits, scoring, withdrawal and a bonded fraud challenge. Docker also checks a challenge caused by differing engine builds. |
@@ -67,7 +71,7 @@ The local devchain (98000) runs QoreChain’s PQC precompile logic and the Docke
 | `packages/contracts` | `FHE.sol` (Zama-style API), `FhishExecutor`, `FhishSettlement`, `FhishCommittee`, `FhishDecryptionOracle`, `SealKeyRegistry`, and the examples `ConfidentialQOR`, `SpendMandate`, `EncryptedScore` |
 | `packages/node` | coprocessor, decryption node, watchtower (`fhish-watch`), key ceremony, deploy, client SDK, e2e |
 | `packages/devchain` | Local EVM JSON-RPC node (ethereumjs 10, Cancun) whose `pqcVerify` and `pqcKeyStatus` use the official `@qorechain/pqc` |
-| `packages/dashboard` | Vite + React: Overview, Pay, Mandate, Score, Verify. Encryption and decryption run in the tab |
+| `packages/dashboard` | Vite + React landing, Overview, Pay, Mandate, Score and Verify. Encryption and decryption run in the tab |
 | `packages/mcp` | Read-only MCP server: status, ops, batches, handle proofs, receipts, challenges, watchtower scan |
 | `docker/`, `docker-compose.yml` | The relayer (engine + services) in containers, each mounting only its own keys |
 
@@ -102,7 +106,7 @@ pnpm --filter @fhish/dashboard build && pnpm --filter @fhish/dashboard preview
 - `node packages/node/src/e2e.mjs` runs everything in one process; it writes `docs/proof/local-e2e.json`.
 - `scripts/docker-up.sh` starts the relayer in Docker.
 - `FHISH_E2E_EXTERNAL=1` runs the same scenario against the Docker relayer.
-- The dashboard is served at http://localhost:5190.
+- Open the dashboard at http://localhost:5190. The local devchain mines on demand. When a batch is waiting, use **Advance challenge window**, then reveal or inspect the settled receipt. Stop the preview with Ctrl+C and the stack with `scripts/docker-up.sh down`.
 
 Testnet: [docs/DEPLOY.md](docs/DEPLOY.md). MCP: `FHISH_NETWORK=local node packages/mcp/src/server.mjs` (stdio).
 

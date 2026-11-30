@@ -1,26 +1,20 @@
-# Film plan (3:00 cap, target 2:50)
+# Film plan · 2 minutes 50 seconds
 
-Rules we hold ourselves to:
-- Open on the live product in the first 15 seconds, never on title cards.
-- Real output only, never edited; redactions use a visible box.
-- One local Chatterbox voice.
-- Full-width app screens, and zooms only on measured targets (scale ≤ 1.35).
-- Say what is local and what is testnet, out loud and on screen.
+Start recording on **Pay** with Alice selected and 0.5 QOR in the amount field. Keep the network label in frame. Use the Docker demo’s actual block numbers, timings, signer IDs and envelopes throughout. A single local Chatterbox voice narrates. Show a visible cut when skipping a wait. Keep zooms at or below 1.35×.
 
-| Time | Beat | On screen | Voice (plain words) |
-|---|---|---|---|
-| 0:00 | The product, live | Dashboard › Pay. Alice types 0.5, presses *Encrypt & send*; the step log ticks: "encrypt the amount here… 16,883 bytes in 5 ms… attested with ML-DSA-87… sent" | "This payment's amount was encrypted in this browser tab. The chain moved it without ever seeing it." |
-| 0:15 | The problem | Overview hero, then a quick scroll of the fest's project list | "Every encrypted app here stores a locked box. None of them can compute on it, and in a few years a quantum computer reads anything signed with ECDSA." |
-| 0:30 | How a value moves | The six-step pipeline card | "Encrypt in the browser. A contract adds, compares, picks. A relayer runs real FHE. Results come back signed with ML-DSA-87, which QoreChain checks with its own precompile." |
-| 0:50 | Reveal, only to you | Alice presses *Reveal to me*: "node 0: sealed to your ML-KEM-1024 key… signature verified… combine here" → amber 3.5 QOR | "Only Alice can read her balance. Two of three nodes each send a sealed share; her tab combines them. No machine ever held the key." |
-| 1:10 | Withdraw with a receipt | *Unwrap 0.25* → "settled: 0.25 QOR paid · signers 0 + 2 · receipt 0x…" | "Money leaves only against a receipt: the ciphertext final on chain, and two node signatures over the amount." |
-| 1:25 | Mandate | Agent pays 0.4, 0.8, 0.5; *Try to read the limit* → "refused on chain: NotAllowed"; Alice reveals 0.1 left | "An AI agent pays from a budget it can't read. Over the limit, nothing moves, and it can't even ask." |
-| 1:50 | Score | Sliders → *Encrypt & apply* → approved; the lender's table shows only "approved" | "A lender's model runs on features nobody sees. The lender learns yes or no. The applicant alone reads the score." |
-| 2:10 | Catch a cheat | Terminal: the fraud drill; watchtower "MISMATCH seq 81"; Verify tab: challenge → "fraud: bond slashed", batch "undone by a fraud proof" | "If the relayer lies, anyone can re-run the math and prove it. The committee compares the two ciphertexts in FHE, decrypts one bit, slashes the bond." |
-| 2:30 | Proof | `forge test` 35 passed; the live diana `pqcVerify` test passing; README requirement table | "Thirty-five contract tests, real lattice crypto, and our signatures verified on QoreChain's live testnet." |
-| 2:45 | Close | Logo on the deep-sea background | "Fhish. Compute on what nobody can read, before Q-Day." |
+| Time | Live action | Narration |
+|---|---|---|
+| 0:00–0:18 | Click **Encrypt & send** in the opening frame. Hold on the WASM byte count, attestation digest and mined transaction. | “Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets a contract compute on the amount inside. I just sent half a QOR on our local devchain.” |
+| 0:18–0:38 | Once the batch posts, use **Advance challenge window** if needed. In Alice’s balance, press **Reveal to me**. Frame the two node responses and the combined balance. | “The browser checked two ML-DSA-87 signatures and opened two ML-KEM-1024 envelopes. Watch where the balance first appears. Those shares come together here, in Alice’s tab.” |
+| 0:38–0:59 | In Pay, unwrap 0.25 QOR. Advance the local window after the batch posts. Hold on the settled amount and receipt hash, then expand the corresponding receipt in **Verify**. | “To withdraw, the ciphertext must be in a final batch. Two committee members sign the amount. This receipt identifies the digest, the batch and the signers behind the payout.” |
+| 0:59–1:20 | In **Mandate**, reveal the owner’s remaining allowance. Click **Try to read the limit** as the agent. Hold on the contract’s refusal. | “Alice can open the remaining budget. Her agent can make a payment against it, but the contract refuses the agent’s request to read it.” |
+| 1:20–1:43 | In **Score**, submit the displayed features. Advance the challenge window after posting. Show the lender’s decision and reveal the applicant’s score. | “The lender publishes the weights. Alice encrypts her inputs here. The contract computes on all three. The lender gets a decision. Alice gets her score.” |
+| 1:43–2:14 | In **Verify**, show the invalidated batch and the fraud ruling from the completed drill. Choose an operation from a final replacement batch and press **Verify**. Cut to the replay totals in the recorded Docker run. | “The watchtower replayed the encrypted operations and found one wrong result. Two nodes opened a single comparison bit. The challenger won the bond. Here’s the replacement root and the contract checking an actual result against it.” |
+| 2:14–2:37 | Show the six requirements on the landing page, then the passing contract suite and the two read-only Diana signature checks from the devchain test. | “The demo runs locally against real cryptography. On Diana we checked the signature precompile with a valid signature and a changed message. Deploying the contracts there still needs faucet funds.” |
+| 2:37–2:50 | Return to the landing page and change the selected batch. Hold on the updated root and fingerprint. | “Each shape comes from an actual batch root. Open Verify, pick a result and check it yourself.” |
 
-**Before recording:**
-- Fresh `scripts/docker-up.sh`, so the relayer on screen is the Docker one.
-- If testnet is funded by then, swap the 0:00 beat to diana and show explorer links.
-- Otherwise, show the caption "local devchain with QoreChain's PQC precompiles · testnet pending faucet" from 0:00.
+## Before recording
+
+1. Start a fresh local demo with the drill enabled. Run the external e2e, then build and preview the dashboard. The e2e performs the real payments, applications and challenge that appear in the explorer. [Run commands](../README.md#run-it)
+2. Use a fresh browser profile. Capture the opening payment before repeating any other payments. The screenshot capture script also sends 0.5 QOR, so use a separate fresh deployment for a take with the same starting balance.
+3. Keep the distinction between the local product and the read-only testnet check visible on screen. If the status changes, replace the Diana beat only after a funded deployment has an explorer receipt.

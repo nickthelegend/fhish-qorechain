@@ -76,3 +76,5 @@ The build brief asked for:
 
 A follow-up asked to build on the published Fhish core as a credited submodule, run the relayer in Docker, encrypt in
 the browser, and fold in Mandate and Score.
+
+For the presentation pass, Codex rebuilt the dashboard and judge guide, derived the batch fingerprint from the on-chain root and captured the live Docker product with Playwright. The submitted cover uses browser pixels from that run.

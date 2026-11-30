@@ -6,11 +6,11 @@ The fields as they appear on build.qorechain.io. Items marked **Nick** can only 
 |---|---|
 | Name | Fhish on QoreChain |
 | Category | Protocol Builders (team of 2–4) |
-| One line | Contracts that compute on data nobody can read, with every layer post-quantum: TFHE inputs, ML-DSA-87 signed batches checked by pqcVerify, and ML-KEM-1024 sealed results, plus a 2-of-3 key nobody holds alone |
+| One line | Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets contracts compute on what’s inside, post-quantum end to end. |
 | Team | Nick (nickthelegend), Manikanta. **Nick**: both register with GitHub + X + a QoreX testnet address |
 | Repository | **Nick**: public GitHub repo (MIT), pushed only on his yes |
 | Video (≤ 3 min) | **Nick**: record from docs/FILM.md |
-| Cover image (16:9, ≥ 1200 × 675) | **Nick**: approve or generate; the dashboard Overview at 1600 × 900 works as a fallback |
+| Cover image (16:9, ≥ 1200 × 675) | [Featured image, 1440 × 810](docs/shots/featured.jpg) · the live dashboard reading a local signed batch |
 | Testnet addresses (qor1…) | **BLOCKED until funded**. Deployer `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz`, coprocessor `qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`, nodes `qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd`, `qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy`, `qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5` (full list and amounts in docs/DEPLOY.md) |
 | Country / region | **Nick** |
 | Kits used (verified from the repo) | `@qorechain/pqc` (qorechain-pqc), `@qorechain/qoreseal` (QoreSeal); the pqcVerify and pqcKeyStatus precompiles; the EVM authorisation window flow (docs/DEPLOY.md) |
@@ -52,6 +52,5 @@ Three uses ship in one product:
 2. Sign in to the faucet and send test QOR to the addresses `setup.mjs --network diana` prints; then the testnet
    deploy follows docs/DEPLOY.md.
 3. Say yes to the public push (MIT repo).
-4. The 16:9 cover image.
-5. Record the video from docs/FILM.md.
-6. Put the qor1 addresses on the project page.
+4. Record the video from docs/FILM.md.
+5. Put the qor1 addresses on the project page.
