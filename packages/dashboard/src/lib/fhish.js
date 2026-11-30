@@ -1,6 +1,6 @@
 // Everything the dashboard does with the chain, the relayer and the post-quantum crypto. All encryption and
 // decryption happens in this browser tab: plaintext values never leave it.
-import { createPublicClient, createWalletClient, custom, decodeEventLog, defineChain, encodeAbiParameters, hexToBytes, http, keccak256, toHex } from "viem";
+import { createPublicClient, createWalletClient, custom, decodeAbiParameters, decodeEventLog, defineChain, encodeAbiParameters, hexToBytes, http, keccak256, toHex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 import { mldsa87 } from "@qorechain/pqc";
 import { envelopeFromText, generateSealKeys, open as sealOpen, sealKeysFromSeed } from "@qorechain/qoreseal";
@@ -77,22 +77,28 @@ export async function relayerStatus() {
   return { coprocessor, nodes };
 }
 
-async function logs(address, abi, name) {
+export async function logs(address, abi, name, head = null) {
   const event = abi.find((x) => x.type === "event" && x.name === name);
-  return pub.getLogs({ address, event, fromBlock: BigInt(dep.deployedAt), toBlock: await pub.getBlockNumber(), strict: true });
+  const end = head ?? await pub.getBlockNumber();
+  const events = [];
+  for (let from = BigInt(dep.deployedAt); from <= end; from += 5000n) {
+    const to = from + 4999n;
+    events.push(...await pub.getLogs({ address, event, fromBlock: from, toBlock: to < end ? to : end, strict: true }));
+  }
+  return events;
 }
 
 export async function chainIndex() {
-  const [posted, leavesLogs, opLogs, head] = await Promise.all([
-    logs(dep.settlement, A.FhishSettlement, "BatchPosted"),
-    logs(dep.settlement, A.FhishSettlement, "BatchLeaves"),
-    logs(dep.executor, A.FhishExecutor, "FheOp"),
-    pub.getBlockNumber(),
+  const head = await pub.getBlockNumber();
+  const [posted, leavesLogs, opLogs] = await Promise.all([
+    logs(dep.settlement, A.FhishSettlement, "BatchPosted", head),
+    logs(dep.settlement, A.FhishSettlement, "BatchLeaves", head),
+    logs(dep.executor, A.FhishExecutor, "FheOp", head),
   ]);
   const batches = await Promise.all(posted.map(async (p) => {
     const id = Number(p.args.batchId);
     const l = leavesLogs.find((x) => Number(x.args.batchId) === id);
-    const b = await pub.readContract({ address: dep.settlement, abi: A.FhishSettlement, functionName: "batches", args: [BigInt(id)] });
+    const b = await pub.readContract({ address: dep.settlement, abi: A.FhishSettlement, functionName: "batches", blockNumber: head, args: [BigInt(id)] });
     const status = ["None", "Pending", "Challenged", "Invalid"][b[6]];
     return {
       id, fromSeq: Number(p.args.fromSeq), toSeq: Number(p.args.toSeq), root: p.args.resultsRoot, finalAt: Number(p.args.finalAt), status,
@@ -171,6 +177,16 @@ export async function attestInput({ ty, list, user, app }) {
   return j;
 }
 
+export async function encryptAndAttest(value, user, app, step) {
+  step("Encrypting in this browser with TFHE WASM…");
+  const ciphertext = await encryptInBrowser(5, value);
+  step(`Encrypted ${ciphertext.bytes.toLocaleString()} bytes in ${ciphertext.ms} ms · ${short(ciphertext.hex, 10)}`);
+  const input = await attestInput({ ty: 5, list: ciphertext.hex, user, app });
+  const [, , signature] = decodeAbiParameters([{ type: "bytes32" }, { type: "bytes" }, { type: "bytes" }], input.proof);
+  step(`ML-DSA-87 attestation · ${(signature.length - 2) / 2} bytes · digest ${short(input.ctDigest, 10)}`);
+  return input;
+}
+
 // ---------------------------------------------------------------- transactions
 
 export async function send(wallet, address, abi, functionName, args = [], value) {
@@ -209,9 +225,9 @@ export async function revealInBrowser(wallet, handle, onStep = () => {}) {
   const id = rc.logs.map((l) => { try { return decodeEventLog({ abi: [ev], ...l }); } catch { return null; } }).find(Boolean).args.id;
   const answers = [];
   for (const [i, url] of NODES.entries()) {
-    onStep(`node ${i}: partial decryption sealed to your ML-KEM-1024 key`);
+    onStep(`Request #${id} · contacting node ${i} for a sealed partial…`);
     try {
-      const r = await fetch(`${url}/user-decrypt`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: id.toString() }) });
+      const r = await fetch(`${url}/user-decrypt`, { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(12000), body: JSON.stringify({ id: id.toString() }) });
       const a = await r.json();
       if (!r.ok) throw new Error(a.error);
       const envelope = envelopeFromText(a.envelope);
@@ -223,7 +239,7 @@ export async function revealInBrowser(wallet, handle, onStep = () => {}) {
       if (!mldsa87.verify(hexToBytes(a.mldsaPublicKey), hexToBytes(d), hexToBytes(a.signature))) throw new Error("bad ML-DSA-87 signature");
       const plain = sealOpen({ chainId: SEAL_CHAIN[NETWORK], purpose: "fhish-user-decrypt", envelope, keys: seal, aad: new TextEncoder().encode(`${id}|${handle}|${me.toLowerCase()}`) });
       answers.push(JSON.parse(new TextDecoder().decode(plain)));
-      onStep(`node ${i}: ML-DSA-87 signature verified, envelope opened`);
+      onStep(`Node ${i} · verified ${(a.signature.length - 2) / 2}-byte ML-DSA-87 signature · opened ${envelope.length.toLocaleString()}-byte ML-KEM-1024 envelope ${short(d)} (signed digest)`);
     } catch (e) {
       onStep(`node ${i}: ${e.message}`);
     }
@@ -237,4 +253,7 @@ export async function revealInBrowser(wallet, handle, onStep = () => {}) {
 }
 
 export const short = (h, n = 6) => (h ? `${h.slice(0, n + 2)}…${h.slice(-4)}` : "—");
-export const fmtQor = (units) => (Number(units) / 1e6).toLocaleString(undefined, { maximumFractionDigits: 6 });
+export const fmtQor = (units) => {
+  const fraction = (units % 1000000n).toString().padStart(6, "0").replace(/0+$/, "");
+  return (units / 1000000n).toLocaleString() + (fraction ? `.${fraction}` : "");
+};

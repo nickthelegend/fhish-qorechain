@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Fingerprint from "./Fingerprint.jsx";
+import Landing, { Brand, networkName } from "./Landing.jsx";
+import { createContext, useContext, useCallback, useEffect, useMemo, useState } from "react";
 import { decodeEventLog, formatEther, parseEther } from "viem";
 import {
-  A, DEV_ACCOUNTS, EXPLORER, NETWORK, RELAYER, attestInput, chainIndex, challenges, claimFor, dep, encryptInBrowser,
+  A, DEV_ACCOUNTS, EXPLORER, NETWORK, RELAYER, logs, chainIndex, challenges, claimFor, dep, encryptAndAttest,
   fmtQor, injectedWallet, pub, receipts, relayerStatus, revealInBrowser, send, short, walletFor,
 } from "./lib/fhish.js";
 
@@ -21,7 +23,7 @@ function Tx({ hash }) {
 function Steps({ steps }) {
   if (!steps.length) return null;
   return (
-    <ul className="steps">
+    <ul className="steps" aria-live="polite">
       {steps.map((s, i) => <li key={i} className={s.state}><span>{s.text}</span></li>)}
     </ul>
   );
@@ -61,24 +63,27 @@ function statusOf(index, seq) {
 
 function useIndex(ms = 3000) {
   const [index, setIndex] = useState(null);
+  const [rc, setRc] = useState(null);
+  const [ch, setCh] = useState(null);
   const [health, setHealth] = useState(null);
   const [error, setError] = useState(null);
-  const refresh = useCallback(async () => {
-    try {
-      const [i, h] = await Promise.all([chainIndex(), relayerStatus()]);
-      setIndex(i);
-      setHealth(h);
-      setError(null);
-    } catch (e) {
-      setError(e.shortMessage ?? e.message);
-    }
-  }, []);
   useEffect(() => {
-    refresh();
-    const t = setInterval(refresh, ms);
-    return () => clearInterval(t);
-  }, [refresh, ms]);
-  return { index, health, error, refresh };
+    if (!dep) return;
+    let active = true, timer;
+    async function read() {
+      try {
+        const [i, h, r, c] = await Promise.all([chainIndex(), relayerStatus(), receipts(), challenges()]);
+        if (active) { setIndex(i); setHealth(h); setRc(r); setCh(c); setError(null); }
+      } catch (e) {
+        if (active) { setError(e.shortMessage ?? e.message); setIndex(null); setHealth(null); setRc(null); setCh(null); }
+      } finally {
+        if (active) timer = setTimeout(read, ms);
+      }
+    }
+    read();
+    return () => { active = false; clearTimeout(timer); };
+  }, [ms]);
+  return { index, health, rc, ch, error };
 }
 
 // ------------------------------------------------------------------ Overview
@@ -90,10 +95,6 @@ function Overview({ index, health, rc, ch }) {
   const settledOps = index ? index.batches.filter((b) => b.final).reduce((n, b) => n + b.leaves.length, 0) : 0;
   return (
     <>
-      <div className="hero">
-        <h1>Contracts that compute on data <em>nobody can read</em>. Post-quantum, end to end.</h1>
-        <p>Inputs are TFHE ciphertexts (LWE lattices), encrypted in your browser. Results come back in ML-DSA-87 signed batches that QoreChain checks with its pqcVerify precompile. Your answers are sealed to your ML-KEM-1024 key. No single machine ever holds the decryption key.</p>
-      </div>
       <div className="grid g5">
         <div className="card kpi"><div className="n">{index ? index.ops.length : "—"}</div><div className="l">FHE operations recorded</div></div>
         <div className="card kpi"><div className="n">{index ? settledOps : "—"}</div><div className="l">results final on chain</div></div>
@@ -104,7 +105,7 @@ function Overview({ index, health, rc, ch }) {
 
       <div className="section card">
         <h2>How one value moves</h2>
-        <p className="sub">Every step below is live in this deployment; nothing is simulated.</p>
+        <p className="sub">From a private input to a result its owner can open.</p>
         <div className="pipe">
           <div className="st"><div className="ic">1</div><b>Encrypt here</b><span>tfhe WASM, network key</span></div>
           <div className="st"><div className="ic">2</div><b>Attest input</b><span>ML-DSA-87, checked on chain</span></div>
@@ -176,21 +177,50 @@ function label(addr) {
 
 // ------------------------------------------------------------------ Pay
 
+function units(text) {
+  if (!/^\d+(?:\.\d{1,6})?$/.test(text)) throw new Error("Enter a positive QOR amount with up to six decimal places.");
+  const [whole, fraction = ""] = text.split(".");
+  const result = BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, "0"));
+  if (!result || result > 2n ** 64n - 1n) throw new Error("Amount is outside the encrypted token’s range.");
+  return result;
+}
+
+function useContractRead(load) {
+  const [error, setError] = useState(null);
+  const refresh = useCallback(async () => {
+    try { await load(); setError(null); }
+    catch (e) { setError(e.shortMessage ?? e.message); }
+  }, [load]);
+  useEffect(() => {
+    refresh();
+    const timer = setInterval(refresh, 3000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+  return { refresh, error };
+}
+
+const IndexContext = createContext(null);
+
 function Reveal({ wallet, handle, unit = "QOR", scale = fmtQor }) {
   const a = useAction();
   const [value, setValue] = useState(null);
   useEffect(() => setValue(null), [handle]);
-  if (!handle || /^0x0+$/.test(handle)) return <div className="note">Nothing encrypted here yet.</div>;
+  const index = useContext(IndexContext);
+  const op = index?.ops.find(o => o.result === handle);
+  const batch = op && index.batches.findLast(b => b.status !== "Invalid" && op.seq >= b.fromSeq && op.seq <= b.toSeq);
+  if (handle == null) return <div className="note">Reading the encrypted handle…</div>;
+  if (/^0x0+$/.test(handle)) return <div className="note">Nothing encrypted here yet.</div>;
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <Cipher h={handle} />
-        <button className="btn amber" disabled={a.busy} onClick={() => a.run(async (step) => {
+        <button className="btn amber" disabled={a.busy || !batch?.final} onClick={() => a.run(async (step) => {
           const r = await revealInBrowser(wallet, handle, step);
           setValue(r.value);
           step(`decrypted by you, with nodes ${r.nodes.join(" and ")}`);
         })}>{a.busy ? "Revealing…" : "Reveal to me"}</button>
       </div>
+      {!batch?.final && <p className="note">{batch ? "Waiting for batch finality." : "Waiting for a settled operation on this handle."}</p>}
       {value != null && <div style={{ marginTop: 12 }} className="lantern">{scale(value)} <small>{unit}</small></div>}
       <Steps steps={a.steps} />
     </div>
@@ -208,59 +238,54 @@ function Pay({ wallet, accounts }) {
   const sendA = useAction();
   const unA = useAction();
   const load = useCallback(async () => setBal(await pub.readContract({ address: dep.token, abi: A.ConfidentialQOR, functionName: "balanceOf", args: [me] })), [me]);
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 3000);
-    return () => clearInterval(t);
-  }, [load]);
-  const units = (s) => BigInt(Math.round(Number(s) * 1e6));
+  const { refresh, error } = useContractRead(load);
+
   return (
-    <div className="grid g2">
-      <div className="card">
-        <h2>Your cQOR balance</h2>
-        <p className="sub">A ciphertext handle. Only you (and the token contract) may read it.</p>
-        <Reveal wallet={wallet} handle={bal} />
-      </div>
-      <div className="card">
-        <h2>Wrap QOR</h2>
-        <p className="sub">Native QOR in, an encrypted balance out (6 decimals, like uqor).</p>
-        <div className="row">
-          <input value={wrapAmt} onChange={(e) => setWrapAmt(e.target.value)} inputMode="decimal" aria-label="QOR to wrap" />
-          <button className="btn" disabled={wrapA.busy} onClick={() => wrapA.run(async (step) => {
-            step(`wrap ${wrapAmt} QOR`);
-            const rc = await send(wallet, dep.token, A.ConfidentialQOR, "wrap", [], parseEther(wrapAmt));
-            step(`included in block ${rc.blockNumber} · ${rc.gasUsed} gas · ${rc.transactionHash.slice(0, 12)}…`);
-            load();
-          })}>Wrap</button>
-        </div>
-        <Steps steps={wrapA.steps} />
+    <div className="grid g2 pay-grid">
+      {error && <p className="setup" role="alert">{error}</p>}
+      <div className="card balance">
+        <h2>Your encrypted balance</h2>
+        <p className="sub">{accounts.find(x => x.account.address === me)?.name ?? short(me)} · Confidential QOR</p>
+        {bal && !/^0x0+$/.test(bal) && <div className="balance-art"><Fingerprint root={bal} label="Visual fingerprint of your encrypted balance handle"/></div>}
+        <Reveal key={bal} wallet={wallet} handle={bal} />
       </div>
       <div className="card">
         <h2>Send privately</h2>
         <p className="sub">The amount is encrypted in this tab. If it exceeds your balance, nothing moves and nobody learns that.</p>
-        <div className="field"><label>To</label>
-          <select value={to} onChange={(e) => setTo(e.target.value)}>
+        <div className="field"><label htmlFor="recipient">Recipient</label>
+          {accounts.length ? <select id="recipient" value={to} onChange={(e) => setTo(e.target.value)}>
             {accounts.filter((x) => x.account.address !== me).map((x) => <option key={x.name} value={x.account.address}>{x.name} · {short(x.account.address)}</option>)}
-          </select>
+          </select> : <input id="recipient" value={to} onChange={(e) => setTo(e.target.value)} placeholder="0x… recipient address" />}
         </div>
         <div className="row">
-          <input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" aria-label="QOR to send" />
+          <label className="amount-label">Amount in QOR<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" aria-label="QOR to send" /></label>
           <button className="btn" disabled={sendA.busy} onClick={() => sendA.run(async (step) => {
-            step("encrypt the amount here (tfhe 1.8.2 WASM, network public key)");
-            const enc = await encryptInBrowser(5, units(amt));
-            step(`ciphertext ${enc.bytes.toLocaleString()} bytes in ${enc.ms} ms; the relayer attests it with ML-DSA-87`);
-            const inp = await attestInput({ ty: 5, list: enc.hex, user: me, app: dep.token });
-            step("the token checks that attestation with pqcVerify and computes select(amount ≤ balance, amount, 0)");
+            const inp = await encryptAndAttest(units(amt), me, dep.token, step);
             const rc = await send(wallet, dep.token, A.ConfidentialQOR, "confidentialTransfer", [to, inp.handle, inp.proof]);
-            step(`sent · block ${rc.blockNumber} · ${rc.gasUsed} gas`);
-            load();
+            step(`pqcVerify accepted · block ${rc.blockNumber} · ${rc.gasUsed} gas · tx ${short(rc.transactionHash)}`);
+            await refresh();
           })}>Encrypt & send</button>
         </div>
         <Steps steps={sendA.steps} />
       </div>
       <div className="card">
+        <h2>Wrap QOR</h2>
+        <p className="sub">Deposit native QOR into your encrypted balance.</p>
+        <div className="row">
+          <input value={wrapAmt} onChange={(e) => setWrapAmt(e.target.value)} inputMode="decimal" aria-label="QOR to wrap" />
+          <button className="btn" disabled={wrapA.busy} onClick={() => wrapA.run(async (step) => {
+            units(wrapAmt);
+            step(`Wrap ${wrapAmt} QOR`);
+            const rc = await send(wallet, dep.token, A.ConfidentialQOR, "wrap", [], parseEther(wrapAmt));
+            step(`included in block ${rc.blockNumber} · ${rc.gasUsed} gas · ${rc.transactionHash.slice(0, 12)}…`);
+            await refresh();
+          })}>Wrap</button>
+        </div>
+        <Steps steps={wrapA.steps} />
+      </div>
+      <div className="card">
         <h2>Unwrap</h2>
-        <p className="sub">Paid only against a receipt: 2 of 3 nodes sign the decrypted amount, and the ciphertext must be final in settlement.</p>
+        <p className="sub">Withdraw native QOR once your batch is final and two nodes sign the amount.</p>
         <div className="row">
           <input value={unAmt} onChange={(e) => setUnAmt(e.target.value)} inputMode="decimal" aria-label="QOR to unwrap" />
           <button className="btn ghost" disabled={unA.busy} onClick={() => unA.run(async (step) => {
@@ -275,7 +300,7 @@ function Pay({ wallet, accounts }) {
                 const after = await pub.getBalance({ address: me });
                 step(`settled: ${fmtQor(r[1])} QOR paid · signers ${[0, 1, 2].filter((j) => (r[5] >> BigInt(j)) & 1n).join(" + ")} · receipt ${short(r[7])}`);
                 step(`your QOR balance changed by ${formatEther(after - before)} (after gas)`);
-                load();
+                await refresh();
                 return;
               }
               await new Promise((s) => setTimeout(s, 1500));
@@ -304,33 +329,29 @@ function Mandate({ accounts }) {
   const payA = useAction();
   const probe = useAction();
   const load = useCallback(async () => setRemaining(await pub.readContract({ address: dep.mandate, abi: A.SpendMandate, functionName: "remaining" })), []);
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 3000);
-    return () => clearInterval(t);
-  }, [load]);
+  const { refresh, error } = useContractRead(load);
   if (!ow || !ag) return <div className="setup">Mandate needs the owner and agent accounts of this deployment.</div>;
-  const units = (s) => BigInt(Math.round(Number(s) * 1e6));
+
   return (
     <div className="grid g2">
+      {error && <p className="setup" role="alert">{error}</p>}
       <div className="card">
         <h2>Owner · {owner.name}</h2>
-        <p className="sub">Sets the agent's budget as a ciphertext only the owner may decrypt.</p>
+        <p className="sub">Fund with 2 QOR and set an encrypted spending limit. Only the owner can reveal what remains.</p>
         <div className="row">
           <input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="decimal" aria-label="limit in QOR" />
           <button className="btn" disabled={setA.busy} onClick={() => setA.run(async (step) => {
-            step("fund the mandate with 2 QOR of cQOR");
+            const quantity = units(limit);
+            step("Fund the mandate with 2 QOR");
             await send(ow, dep.mandate, A.SpendMandate, "fund", [], parseEther("2"));
-            step("encrypt the limit here and get it attested");
-            const enc = await encryptInBrowser(5, units(limit));
-            const inp = await attestInput({ ty: 5, list: enc.hex, user: owner.account.address, app: dep.mandate });
+            const inp = await encryptAndAttest(quantity, owner.account.address, dep.mandate, step);
             const rc = await send(ow, dep.mandate, A.SpendMandate, "setLimit", [inp.handle, inp.proof]);
             step(`limit set · block ${rc.blockNumber}`);
-            load();
+            await refresh();
           })}>Fund & set limit</button>
         </div>
         <Steps steps={setA.steps} />
-        <div style={{ marginTop: 16 }}><Reveal wallet={ow} handle={remaining} /></div>
+        <div style={{ marginTop: 16 }}><Reveal key={remaining} wallet={ow} handle={remaining} /></div>
       </div>
       <div className="card">
         <h2>Agent</h2>
@@ -339,18 +360,18 @@ function Mandate({ accounts }) {
           <input value={pay} onChange={(e) => setPay(e.target.value)} inputMode="decimal" aria-label="payment in QOR" />
           <button className="btn" disabled={payA.busy} onClick={() => payA.run(async (step) => {
             step(`encrypt ${pay} QOR here (the agent's own input)`);
-            const enc = await encryptInBrowser(5, units(pay));
-            const inp = await attestInput({ ty: 5, list: enc.hex, user: agent.account.address, app: dep.mandate });
+            const inp = await encryptAndAttest(units(pay), agent.account.address, dep.mandate, step);
             const rc = await send(ag, dep.mandate, A.SpendMandate, "pay", [shop.account.address, inp.handle, inp.proof]);
             step(`paid ${shop.name} whatever the limit allows · block ${rc.blockNumber} · the agent's call always succeeds`);
-            load();
+            await refresh();
           })}>Pay {shop?.name}</button>
           <button className="btn ghost" disabled={probe.busy} onClick={() => probe.run(async (step) => {
-            step("the agent asks to decrypt its own limit…");
+            step("Checking the agent’s read permission…");
             try {
               await pub.simulateContract({ account: agent.account, address: dep.oracle, abi: A.FhishDecryptionOracle, functionName: "requestUserDecryption", args: [remaining] });
             } catch (e) {
-              throw new Error(`refused on chain: ${e.cause?.data?.errorName ?? e.shortMessage}`);
+              if (e.cause?.data?.errorName === "NotAllowed") { step("Access refused on chain · NotAllowed"); return; }
+              throw e;
             }
             throw new Error("unexpected: the request was allowed");
           })}>Try to read the limit</button>
@@ -365,30 +386,26 @@ function Mandate({ accounts }) {
 
 function Score({ wallet }) {
   const me = wallet.account.address;
-  const model = dep.scoreModel ?? { weights: ["3", "2", "5"], bias: "100", threshold: "700" };
-  const names = ["Income band", "Years repaid on time", "Savings band"];
+  const model = dep.scoreModel;
+  const names = ["Income band", "Repayment band", "Savings band"];
   const [xs, setXs] = useState([120, 90, 40]);
   const [mine, setMine] = useState(null);
-  const [decisions, setDecisions] = useState([]);
+  const [decisions, setDecisions] = useState(null);
   const a = useAction();
   const load = useCallback(async () => {
     const id = await pub.readContract({ address: dep.score, abi: A.EncryptedScore, functionName: "latest", args: [me] });
     const app = await pub.readContract({ address: dep.score, abi: A.EncryptedScore, functionName: "applications", args: [id] });
     setMine(app[0].toLowerCase() === me.toLowerCase() ? { id, score: app[1], decided: app[3], approved: app[4] } : null);
-    const ev = A.EncryptedScore.find((x) => x.type === "event" && x.name === "Decided");
-    const logs = await pub.getLogs({ address: dep.score, event: ev, fromBlock: BigInt(dep.deployedAt), toBlock: await pub.getBlockNumber(), strict: true });
-    setDecisions(logs.map((l) => ({ ...l.args, tx: l.transactionHash })).reverse());
+    const events = await logs(dep.score, A.EncryptedScore, "Decided");
+    setDecisions(events.map((l) => ({ ...l.args, tx: l.transactionHash })).reverse());
   }, [me]);
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 3000);
-    return () => clearInterval(t);
-  }, [load]);
+  const { refresh, error } = useContractRead(load);
   return (
     <div className="grid g2">
+      {error && <p className="setup" role="alert">{error}</p>}
       <div className="card">
         <h2>Apply</h2>
-        <p className="sub">Public model: score = {model.bias} + {model.weights.map((w, i) => `${w}·x${i + 1}`).join(" + ")}; approved if score ≥ {model.threshold}. Your features are encrypted here.</p>
+        {model && <p className="sub">Public model · {model.bias} + {model.weights.map((w, i) => `${w}·x${i + 1}`).join(" + ")}. Approval threshold {model.threshold}.</p>}
         {names.map((n, i) => (
           <div className="field" key={n}><label>{n} (x{i + 1})</label>
             <div className="range">
@@ -401,13 +418,12 @@ function Score({ wallet }) {
           const ins = [];
           for (const [i, x] of xs.entries()) {
             step(`encrypt x${i + 1} here and get it attested`);
-            const enc = await encryptInBrowser(5, BigInt(x));
-            ins.push(await attestInput({ ty: 5, list: enc.hex, user: me, app: dep.score }));
+            ins.push(await encryptAndAttest(BigInt(x), me, dep.score, step));
           }
           step("the contract runs mulScalar and add on the ciphertexts, then score ≥ threshold");
           const rc = await send(wallet, dep.score, A.EncryptedScore, "submit", [ins.map((x) => x.handle), ins.map((x) => x.proof)]);
           step(`submitted · ${rc.gasUsed} gas · the decision settles after the challenge window`);
-          load();
+          await refresh();
         })}>Encrypt & apply</button>
         <Steps steps={a.steps} />
         {mine && (
@@ -416,19 +432,19 @@ function Score({ wallet }) {
               <span className="note">Decision</span>
               {mine.decided ? <span className={`tag ${mine.approved ? "ok" : "no"}`}>{mine.approved ? "approved" : "declined"}</span> : <span className="tag pending">settling…</span>}
             </div>
-            <Reveal wallet={wallet} handle={mine.score} unit="points" scale={(v) => v.toString()} />
+            <Reveal key={mine.score} wallet={wallet} handle={mine.score} unit="points" scale={(v) => v.toString()} />
           </div>
         )}
       </div>
       <div className="card">
-        <h2>What the lender sees</h2>
+        <h2>Lender decisions</h2>
         <p className="sub">Only the decision, threshold-decrypted by 2 of 3 nodes. Never the score, never a feature.</p>
         <div className="tablewrap">
-          <table style={{ minWidth: 380 }}>
+          <table >
             <thead><tr><th>Applicant</th><th>Decision</th><th>Request</th></tr></thead>
             <tbody>
-              {!decisions.length && <tr><td colSpan={3} className="empty">No decisions yet.</td></tr>}
-              {decisions.map((d) => (
+              {!decisions?.length && <tr><td colSpan={3} className="empty">{decisions ? "No decisions yet." : "Reading decisions…"}</td></tr>}
+              {decisions?.map((d) => (
                 <tr key={d.requestId}><td className="mono">{label(d.applicant)}</td><td><span className={`tag ${d.approved ? "ok" : "no"}`}>{d.approved ? "approved" : "declined"}</span></td><td className="mono">#{d.requestId.toString()}</td></tr>
               ))}
             </tbody>
@@ -447,8 +463,16 @@ function Verify({ index, rc, ch }) {
   return (
     <>
       <div className="card section">
-        <h2>Check any result yourself</h2>
+        <h2>Verify a result</h2>
         <p className="sub">Paste a ciphertext handle: we find the op that made it, the digest the coprocessor posted, its Merkle proof, and ask the settlement contract whether it is final.</p>
+        <div className="field"><label htmlFor="batch-result">Choose a posted result</label>
+          <select id="batch-result" value={h} onChange={(e) => setH(e.target.value)}>
+            <option value="">Select batch and operation</option>
+            {[...(index?.batches ?? [])].reverse().filter(b => b.status !== "Invalid").map(b => <optgroup key={b.id} label={`Batch #${b.id} · ${b.final ? "final" : b.status}`}>
+              {b.leaves.map(l => <option key={l.seq} value={l.result}>Batch #{b.id} · Op {l.seq} · {short(l.result)}</option>)}
+            </optgroup>)}
+          </select>
+        </div>
         <div className="row">
           <input value={h} onChange={(e) => setH(e.target.value.trim())} placeholder="0x… handle" aria-label="handle" />
           <button className="btn" disabled={a.busy || !/^0x[0-9a-fA-F]{64}$/.test(h)} onClick={() => a.run(async (step) => {
@@ -487,7 +511,7 @@ function Verify({ index, rc, ch }) {
         <div>
           <h3 style={{ fontFamily: "var(--display)", fontWeight: 500, fontSize: 14, color: "var(--tide)", textTransform: "uppercase", letterSpacing: "0.08em" }}>Challenges</h3>
           <div className="tablewrap">
-            <table style={{ minWidth: 360 }}>
+            <table >
               <thead><tr><th>#</th><th>Batch · op</th><th>Ruling</th></tr></thead>
               <tbody>
                 {!ch?.length && <tr><td colSpan={3} className="empty">No challenges.</td></tr>}
@@ -501,12 +525,12 @@ function Verify({ index, rc, ch }) {
         <div>
           <h3 style={{ fontFamily: "var(--display)", fontWeight: 500, fontSize: 14, color: "var(--tide)", textTransform: "uppercase", letterSpacing: "0.08em" }}>Decryption receipts</h3>
           <div className="tablewrap">
-            <table style={{ minWidth: 360 }}>
-              <thead><tr><th>Request</th><th>Value</th><th>Signers</th></tr></thead>
+            <table >
+              <thead><tr><th>Request</th><th>Value</th><th>Signers</th><th>Proof</th></tr></thead>
               <tbody>
                 {!rc?.length && <tr><td colSpan={3} className="empty">No public decryptions yet.</td></tr>}
                 {rc?.map((r) => (
-                  <tr key={r.id.toString()}><td className="mono">#{r.id.toString()}</td><td><span className="tag amber">{r.plaintext.toString()}</span></td><td className="mono">{[0, 1, 2].filter((j) => (r.signers >> BigInt(j)) & 1n).map((j) => `node ${j}`).join(" + ")}</td></tr>
+                  <tr key={r.id.toString()}><td className="mono">#{r.id.toString()}</td><td><span className="tag amber">{r.plaintext.toString()}</span></td><td className="mono">{[0, 1, 2].filter((j) => (r.signers >> BigInt(j)) & 1n).map((j) => `node ${j}`).join(" + ")}</td><td><details className="receipt"><summary>Receipt</summary><div>Batch #{r.batchId.toString()}</div><div>Digest <code>{r.ctDigest}</code></div><div>Receipt <code>{r.receiptHash}</code></div></details></td></tr>
                 ))}
               </tbody>
             </table>
@@ -519,69 +543,68 @@ function Verify({ index, rc, ch }) {
 
 // ------------------------------------------------------------------ shell
 
-export default function App() {
-  const [tab, setTab] = useState(() => {
-    try {
-      return localStorage.getItem("fhish.tab") ?? "Overview";
-    } catch {
-      return "Overview";
-    }
-  });
-  const { index, health, error } = useIndex();
-  const [rc, setRc] = useState(null);
-  const [ch, setCh] = useState(null);
-  const [who, setWho] = useState(DEV_ACCOUNTS[0]?.name ?? null);
-  const [injected, setInjected] = useState(null);
-  useEffect(() => {
-    try {
-      localStorage.setItem("fhish.tab", tab);
-    } catch {}
-  }, [tab]);
-  useEffect(() => {
-    const load = () => Promise.all([receipts(), challenges()]).then(([r, c]) => { setRc(r); setCh(c); }).catch(() => {});
-    load();
-    const t = setInterval(load, 4000);
-    return () => clearInterval(t);
-  }, []);
-  const wallet = useMemo(() => {
-    if (injected) return injected;
-    const a = DEV_ACCOUNTS.find((x) => x.name === who);
-    return a ? walletFor(a.account) : null;
-  }, [who, injected]);
+const views = {
+  Overview: ["Protocol overview", "Operations, contracts and the services that evaluate them.", "executor"],
+  Pay: ["Private payments", "Move QOR while the amount stays encrypted.", "token"],
+  Mandate: ["Spending mandate", "Give an agent a budget only its owner can read.", "mandate"],
+  Score: ["Encrypted scoring", "Let the lender learn a decision while your features stay private.", "score"],
+  Verify: ["Watchtower & batches", "Inspect signed batches, verify a result and follow a challenge to its ruling.", "settlement"],
+};
 
-  if (!dep) {
-    return <div className="wrap"><div className="setup" style={{ marginTop: 40 }}><b>Setup required.</b> No deployment found for network “{NETWORK}”. Run <code>scripts/docker-up.sh</code> (or <code>node packages/node/src/deploy.mjs --network {NETWORK}</code>), then <code>pnpm --filter @fhish/dashboard build</code>.</div></div>;
-  }
+export default function App() {
+  const [hash, setHash] = useState(window.location.hash);
+  const tab = TABS.find(t => hash === `#/${t.toLowerCase()}`);
+  const data = useIndex();
+  const { index, rc, ch, health, error } = data;
+  const [who, setWho] = useState(DEV_ACCOUNTS[0]?.name);
+  const [injected, setInjected] = useState(null);
+  const connect = useAction();
+  const mine = useAction();
+  useEffect(() => {
+    const change = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    document.title = `${tab ?? "Encrypted compute"} · Fhish on QoreChain`;
+    if (hash === "#proof" || hash === "#protocol") document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [hash, tab]);
+  const wallet = useMemo(() => {
+    const local = DEV_ACCOUNTS.find(x => x.name === who);
+    return injected ?? (local && walletFor(local.account));
+  }, [injected, who]);
+  if (!tab) return <Landing {...data} error={error ?? (!dep ? "Setup required" : null)} />;
+  const [title, description, contract] = views[tab];
   const online = health?.coprocessor && health.nodes.filter(Boolean).length >= 2;
-  return (
-    <div className="wrap">
-      <header className="top">
-        <div className="brand"><img src="/fhish.svg" alt="" /><div><b>Fhish</b><br /><span>on QoreChain</span></div></div>
-        <span className="pill"><span className={`dot ${!health ? "" : online ? "on" : "off"}`} />{!health ? "checking relayer…" : online ? `relayer up · ${health.nodes.filter(Boolean).length}/3 nodes` : "relayer offline"}</span>
-        <span className="pill">{NETWORK === "local" ? "devchain 98000" : "qorechain-diana"}{index ? ` · block ${index.head}` : ""}</span>
-        {DEV_ACCOUNTS.length > 0 && !injected ? (
-          <select value={who ?? ""} onChange={(e) => setWho(e.target.value)} aria-label="account">
-            {DEV_ACCOUNTS.map((a) => <option key={a.name} value={a.name}>{a.name} · {short(a.account.address)}</option>)}
-          </select>
-        ) : (
-          <button className="btn ghost" onClick={async () => setInjected(await injectedWallet())}>{injected ? short(injected.account.address) : "Connect wallet"}</button>
-        )}
-      </header>
-      <nav className="tabs" role="tablist">
-        {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}</button>)}
-      </nav>
-      {error && <div className="setup"><b>Can't read the chain.</b> {error}</div>}
-      {!online && health && <div className="setup"><b>The relayer is not reachable.</b> Start it with <code>scripts/docker-up.sh</code>; nothing can be computed or revealed until it is up.</div>}
-      {tab === "Overview" && <Overview index={index} health={health} rc={rc} ch={ch} />}
-      {tab === "Pay" && wallet && <Pay wallet={wallet} accounts={DEV_ACCOUNTS} />}
-      {tab === "Mandate" && <Mandate accounts={DEV_ACCOUNTS} />}
-      {tab === "Score" && wallet && <Score wallet={wallet} />}
-      {tab === "Verify" && <Verify index={index} rc={rc} ch={ch} />}
-      <footer className="foot">
-        <span>Fhish · MIT · built on the Fhish core (credited) and Zama's tfhe-rs</span>
-        <span>ML-DSA-87 via QoreChain pqcVerify 0x…0a01 · ML-KEM-1024 via QoreSeal</span>
-        {NETWORK === "local" && <span>Local accounts use the public test mnemonic; keys for seal and ML-DSA live in this browser.</span>}
-      </footer>
-    </div>
-  );
+  const pending = index?.batches.filter(b => b.status === "Pending" && !b.final) ?? [];
+  const needsWallet = tab === "Score" || tab === "Pay";
+  return <div className="console">
+    <header className="mast wrap"><Brand /><div className="network"><i className={'dot '+(online ? 'on' : '')}/>{networkName}{index && ` / #${index.head}`}</div>
+      {DEV_ACCOUNTS.length ? <label className="account">Account <select aria-label="Account" value={who} onChange={e=>setWho(e.target.value)}>{DEV_ACCOUNTS.map(a=><option key={a.name}>{a.name}</option>)}</select></label> :
+        <button className="btn ghost" onClick={()=>connect.run(async()=>setInjected(await injectedWallet()))}>{injected ? short(injected.account.address) : "Connect wallet"}</button>}
+    </header>
+    <div className="tab-bar"><nav className="tabs wrap" aria-label="Application views">{TABS.map(t=><a key={t} aria-current={t === tab ? "page" : undefined} href={`#/${t.toLowerCase()}`}>{t}</a>)}</nav></div>
+    <main className="wrap workspace">
+      <header className="view-title"><div><h1>{title}</h1><p>{description}</p></div>{dep && <div className="contract-id"><span>{contract} contract</span><code title={dep[contract]}>{short(dep[contract],8)}</code></div>}</header>
+      <Steps steps={connect.steps}/>
+      {!dep || error ? <div className="setup" role="alert"><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Start the local stack with <code>scripts/docker-up.sh</code>, then build and preview the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
+        !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
+          {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
+          {needsWallet && !wallet && <div className="setup">Connect your wallet to open {tab}.</div>}
+          {tab === "Overview" && <Overview {...data}/>}
+          {tab === "Pay" && wallet && <Pay key={wallet.account.address} wallet={wallet} accounts={DEV_ACCOUNTS}/>}
+          {tab === "Mandate" && <Mandate accounts={DEV_ACCOUNTS}/>}
+          {tab === "Score" && wallet && <Score key={wallet.account.address} wallet={wallet}/>}
+          {tab === "Verify" && <Verify index={index} rc={rc} ch={ch}/>}
+          {NETWORK === "local" && pending.length > 0 && <aside className="mine"><span>Local finality · the devchain mines on demand.</span><button className="btn ghost" disabled={mine.busy} onClick={()=>mine.run(async step=>{
+            const current = await chainIndex();
+            const end = Math.max(current.head, ...current.batches.filter(b => b.status === "Pending").map(b => b.finalAt));
+            const blocks = end - current.head;
+            if (blocks > 0) await pub.request({ method: "qore_devMine", params: [`0x${blocks.toString(16)}`] });
+            step(blocks ? `Mined ${blocks} local blocks` : "All posted windows have elapsed");
+          })}>Advance challenge window</button><Steps steps={mine.steps}/></aside>}
+        </IndexContext.Provider>}
+    </main><footer className="foot wrap"><span>Fhish on QoreChain</span><span>{NETWORK === "local" ? "Local demo accounts · Browser-held seal keys" : "Diana testnet"}</span><a href="#/">Protocol home ↗</a></footer>
+  </div>;
 }
