@@ -1,0 +1,17 @@
+## What a batch commits to
+
+The bonded coprocessor submits consecutive results beginning at nextSeq. Each leaf double-hashes the ABI encoding of the sequence number, result handle and ciphertext digest. The contract checks which operation produced the handle, sorts sibling hashes, promotes an odd node, and recomputes the Merkle root.
+
+## Signature and finality
+
+The ML-DSA-87 signature binds the chain, settlement contract, batch ID, sequence range, operation accumulator and results root. BatchLeaves exposes the claimed handles and digests. A pending batch becomes final once its finalAt block arrives with no active challenge.
+
+## Verify a receipt
+
+verifyResult checks finality, range, producer and inclusion. For public decryption the oracle also checks signatures from two distinct committee members over the request-bound result. Its receipt contains the ciphertext digest, value, batch, signer bitmap and receipt hash. An app’s onlyOracle callback can now release funds or record an outcome.
+
+```solidity
+bool valid = settlement.verifyResult(batchId, seq, handle, digest, proof);
+```
+
+[Inspect batches and receipts](/#/verify)

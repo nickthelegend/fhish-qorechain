@@ -1,0 +1,25 @@
+## Fully homomorphic encryption
+
+TFHE lets a worker evaluate instructions on ciphertext with a public evaluation key. Fhish supports encrypted unsigned 64-bit integers and booleans. A comparison produces an encrypted bit. Use an encrypted select to choose the next value. Solidity branches and event parameters are public.
+
+## Handles and the ACL
+
+A handle is a public bytes32 identifier. The input attestation binds its ciphertext digest to a sender, application, executor and chain. The executor tracks which accounts may use the handle. A fresh computation produces a fresh handle. Grant its intended readers access before requesting delivery.
+
+## Coprocessor and batches
+
+The coprocessor expands inputs, reads ordered executor events and evaluates each operation. A batch commits its result handles and ciphertext digests in a Merkle root. Diana verifies the ML-DSA-87 signature. A result becomes usable for settlement once its batch survives the challenge window.
+
+[Inspect the batch format](#settlement)
+
+## Watchtower and challenges
+
+A watcher replays the same operations and compares its results with the posted batch. A disputed result goes to a bonded challenge. A signed fraud ruling invalidates the batch and its successors, so the worker must post the corrected range.
+
+[Run the watchtower](#watchtower)
+
+## Threshold decryption and QoreSeal
+
+The trusted dealer creates three shares. Each node holds a different pair. Two nodes can supply the material to open a result. For a private read, each node seals its signed reply to the recipient’s registered QoreSeal key. The browser authenticates the replies, checks the final digest and combines the shares. For a public callback, the oracle checks a quorum and records the revealed value on chain.
+
+[Follow a sealed delivery](#decryption)

@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/sealed-bid-auction/run.mjs?raw"
+
+## Disclosure and permissions
+
+A seller escrows a confidential lot. Each bidder locks the same deposit and submits a separate encrypted price. Only the winning bidder index is opened at close.
+
+Deploy SealedAuction with payment token, lot token, fixed deposit and closing block. The seller authorizes the lot transfer and lists its size. Bidders authorize the payment token before bidding. A bid above the actual deposit, a zero bid or an unfunded lot cannot win. FHE.max tracks the highest price and an encrypted selection retains the earliest positive bid on a tie.
+
+## Run the example
+
+From the checkout, open `examples/sealed-bid-auction`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="sealed-bid-auction/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/sealed-bid-auction/"]} />

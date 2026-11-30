@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/confidential-swap/run.mjs?raw"
+
+## Disclosure and permissions
+
+Two named counterparties settle an encrypted fixed-price trade in two confidential tokens on the same Fhish executor and oracle.
+
+The maker authorizes the base token, then escrows the offered quantity and names a taker. The taker can privately inspect the actual escrow and price from the order before authorizing the quote token. Read the order ID from the Offered event.
+
+## Run the example
+
+From the checkout, open `examples/confidential-swap`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="confidential-swap/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/confidential-swap/"]} />

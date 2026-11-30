@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export function Code({ label, children }) {
   const [status, setStatus] = useState("");
@@ -11,5 +11,23 @@ export function Code({ label, children }) {
 
 export function InstallTabs({ packages = "@fhish/solidity @fhish/sdk" }) {
   const [current,setCurrent] = useState("npm");
-  return <div className="install"><div className="manager-options" role="group" aria-label="Package manager">{["npm","pnpm","yarn"].map(m => <button key={m} aria-pressed={m === current} onClick={() => setCurrent(m)}>{m}</button>)}</div><Code key={current} label="Shell">{current + (current === "npm" ? " install " : " add ") + packages}</Code></div>;
+  const groupId = useId();
+  const managers = ["npm", "pnpm", "yarn"];
+  function navigate(event) {
+    const index = managers.indexOf(current);
+    const target = {ArrowRight:(index+1)%3, ArrowLeft:(index+2)%3, Home:0, End:2}[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    setCurrent(managers[target]);
+    document.getElementById(groupId + managers[target]).focus();
+  }
+  return <div className="install">
+    <div className="manager-options" role="tablist" aria-label="Package manager">{managers.map(m =>
+      <button key={m} id={groupId+m} role="tab" aria-selected={m === current} tabIndex={m===current ? 0 : -1}
+        aria-controls={groupId+"panel"} onKeyDown={navigate} onClick={()=>setCurrent(m)}>{m}</button>
+    )}</div>
+    <div role="tabpanel" id={groupId+"panel"} aria-labelledby={groupId+current}>
+      <Code key={current} label="Shell">{current + (current === "npm" ? " install " : " add ") + packages}</Code>
+    </div>
+  </div>;
 }

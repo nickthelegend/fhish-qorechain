@@ -1,0 +1,15 @@
+import runner from "../../../../../examples/credit-score/run.mjs?raw"
+
+## Disclosure and permissions
+
+The model multiplies each encrypted feature by its public weight, sums the terms and compares the result with the public threshold. The committee delivers a yes or no. Only the applicant receives a private view grant on the numeric score.
+
+## Run the example
+
+From the checkout, open `examples/credit-score`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="credit-score/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/credit-score/"]} />

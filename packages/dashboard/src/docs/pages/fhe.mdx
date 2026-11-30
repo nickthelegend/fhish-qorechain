@@ -1,0 +1,297 @@
+## The four handle types
+
+euint64 wraps a bytes32 handle to an unsigned encrypted integer. ebool wraps a bytes32 handle to a boolean. externalEuint64 and externalEbool wrap input handles from the gateway, before the app imports them using the matching proof. The type tags are 5 for uint64 and 0 for bool.
+
+```solidity
+import {FHE, euint64, ebool, externalEuint64, externalEbool} from "@fhish/solidity/FHE.sol";
+
+contract InputExample {
+function readInputs(externalEuint64 amountIn, bytes calldata p,
+                    externalEbool choiceIn, bytes calldata q) internal {
+    euint64 amount = FHE.fromExternal(amountIn, p);
+    ebool choice = FHE.fromExternal(choiceIn, q);
+    FHE.allow(FHE.select(choice, amount, FHE.asEuint64(0)), msg.sender);
+}
+}
+```
+
+## Calling convention
+
+Examples are statements inside an app contract. Import FhishExecutor when naming that type. Inherit FhishApp and pass the deployed executor and oracle to its base constructor. Operations enqueue work and return handles immediately. Only authorized handles can be operands. Each newly produced result has its own permissions.
+
+## setExecutor(address)
+
+Set the executor in the calling contract’s configuration slot during initialization. FhishApp does this in its constructor.
+
+`function setExecutor(address ex) internal;`
+
+```solidity
+FHE.setExecutor(address(ex));
+```
+
+## executor()
+
+Read the configured executor. An unset address reverts with ExecutorNotSet().
+
+`function executor() internal view returns (FhishExecutor ex);`
+
+```solidity
+FhishExecutor ex = FHE.executor();
+```
+
+## asEuint64(uint64)
+
+Create an encrypted handle for a public literal. The constant appears in the operation log.
+
+`function asEuint64(uint64 value) internal returns (euint64);`
+
+```solidity
+euint64 zero = FHE.asEuint64(0);
+```
+
+## asEbool(bool)
+
+Create a boolean handle from a public constant.
+
+`function asEbool(bool value) internal returns (ebool);`
+
+```solidity
+ebool enabled = FHE.asEbool(true);
+```
+
+## fromExternal(externalEuint64, bytes)
+
+Verify an input attestation for this sender and app, then record an integer input.
+
+`function fromExternal(externalEuint64 input, bytes calldata inputProof) internal returns (euint64);`
+
+```solidity
+euint64 amount = FHE.fromExternal(amountInput, proof);
+```
+
+## fromExternal(externalEbool, bytes)
+
+Import a boolean ballot with its coprocessor attestation.
+
+`function fromExternal(externalEbool input, bytes calldata inputProof) internal returns (ebool);`
+
+```solidity
+ebool choice = FHE.fromExternal(ballotInput, proof);
+```
+
+## add(euint64, euint64)
+
+Add two encrypted integers modulo 2⁶⁴.
+
+`function add(euint64 a, euint64 b) internal returns (euint64);`
+
+```solidity
+euint64 next = FHE.add(balance, amount);
+```
+
+## sub(euint64, euint64)
+
+Subtract modulo 2⁶⁴. Use a comparison and select when underflow should move zero.
+
+`function sub(euint64 a, euint64 b) internal returns (euint64);`
+
+```solidity
+euint64 left = FHE.sub(balance, moved);
+```
+
+## le(euint64, euint64)
+
+Return the encrypted inclusive comparison a ≤ b.
+
+`function le(euint64 a, euint64 b) internal returns (ebool);`
+
+```solidity
+ebool affordable = FHE.le(amount, balance);
+```
+
+## eq(euint64, euint64)
+
+Compare two encrypted integers for equality.
+
+`function eq(euint64 a, euint64 b) internal returns (ebool);`
+
+```solidity
+ebool equal = FHE.eq(balance, amount);
+```
+
+## max(euint64, euint64)
+
+Choose the larger encrypted integer.
+
+`function max(euint64 a, euint64 b) internal returns (euint64);`
+
+```solidity
+euint64 peak = FHE.max(previous, current);
+```
+
+## mul(euint64, uint64)
+
+Multiply an encrypted integer by a public uint64 scalar modulo 2⁶⁴.
+
+`function mul(euint64 a, uint64 k) internal returns (euint64);`
+
+```solidity
+euint64 weighted = FHE.mul(feature, 3);
+```
+
+## select(ebool, euint64, euint64)
+
+Use an encrypted condition to choose one of two integer handles without exposing the decision.
+
+`function select(ebool cond, euint64 ifTrue, euint64 ifFalse) internal returns (euint64);`
+
+```solidity
+euint64 moved = FHE.select(affordable, amount, zero);
+```
+
+## isInitialized(euint64)
+
+Check whether the wrapped handle is nonzero. This tests initialization, not the encrypted value.
+
+`function isInitialized(euint64 v) internal pure returns (bool);`
+
+```solidity
+bool exists = FHE.isInitialized(balance);
+```
+
+## allow(euint64, address)
+
+Grant an address access to an integer handle. A new result has its own ACL.
+
+`function allow(euint64 v, address account) internal returns (euint64);`
+
+```solidity
+FHE.allow(balance, msg.sender);
+```
+
+## allowThis(euint64)
+
+Grant the current contract access to an integer it is authorized to share. Newly recorded results already authorize their caller.
+
+`function allowThis(euint64 v) internal returns (euint64);`
+
+```solidity
+FHE.allowThis(next);
+```
+
+## allow(ebool, address)
+
+Grant access to a particular encrypted boolean.
+
+`function allow(ebool v, address account) internal returns (ebool);`
+
+```solidity
+FHE.allow(approved, lender);
+```
+
+## isAllowed(euint64, address)
+
+Read an account’s permission for this integer handle.
+
+`function isAllowed(euint64 v, address account) internal view returns (bool);`
+
+```solidity
+bool canRead = FHE.isAllowed(balance, owner);
+```
+
+## makePubliclyDecryptable(euint64)
+
+Permit public decryption of this integer. Request the oracle callback separately.
+
+`function makePubliclyDecryptable(euint64 v) internal returns (euint64);`
+
+```solidity
+FHE.makePubliclyDecryptable(total);
+```
+
+## makePubliclyDecryptable(ebool)
+
+Permit public decryption of a decision bit.
+
+`function makePubliclyDecryptable(ebool v) internal returns (ebool);`
+
+```solidity
+FHE.makePubliclyDecryptable(approved);
+```
+
+## toBytes32(euint64)
+
+Unwrap an integer handle for the oracle or an event.
+
+`function toBytes32(euint64 v) internal pure returns (bytes32);`
+
+```solidity
+bytes32 handle = FHE.toBytes32(total);
+```
+
+## toBytes32(ebool)
+
+Unwrap a boolean handle for the oracle or an event.
+
+`function toBytes32(ebool v) internal pure returns (bytes32);`
+
+```solidity
+bytes32 handle = FHE.toBytes32(approved);
+```
+
+## Network configuration
+
+Import FhishConfig from `@fhish/solidity/FhishConfig.sol`. Use explicit addresses for a custom deployment. Each of these calls belongs inside a Solidity function or constructor.
+
+### diana
+
+`function diana() internal pure returns (Network memory)`
+
+```solidity
+FhishConfig.Network memory net = FhishConfig.diana();
+```
+
+### devchain
+
+`function devchain() internal pure returns (Network memory)`
+
+```solidity
+FhishConfig.Network memory net = FhishConfig.devchain();
+```
+
+### mainnet
+
+`function mainnet() internal view returns (Network memory)`
+
+Mainnet currently reverts with UnconfiguredNetwork.
+
+```solidity
+FhishConfig.Network memory net = FhishConfig.mainnet();
+```
+
+### current
+
+`function current() internal view returns (Network memory)`
+
+```solidity
+FhishConfig.Network memory net = FhishConfig.current();
+```
+
+### configure
+
+`function configure(Network memory network) internal`
+
+```solidity
+FhishConfig.configure(FhishConfig.current());
+```
+
+## Application base
+
+`FhishApp.fhishExecutor() external view returns (address)` returns the configured executor. The generated `oracle()` getter returns the decryption oracle. A callback using `onlyOracle` rejects other senders.
+
+```solidity
+address configured = app.fhishExecutor();
+FhishDecryptionOracle oracle = app.oracle();
+```
+
+<Files paths={["packages/solidity/FHE.sol","packages/solidity/FhishConfig.sol"]} />

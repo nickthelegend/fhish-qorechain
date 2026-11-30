@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/private-airdrop/run.mjs?raw"
+
+## Disclosure and permissions
+
+A sponsor escrows an encrypted allocation for a named recipient, who can privately inspect and claim it once.
+
+Deploy PrivateAirdrop with the payment token from the sponsor wallet. Authorize the campaign to pull tokens. Each entry records the amount actually deposited. If the sponsor lacks funds or sufficient allowance, the entry holds zero. A recipient can verify the allocation before claiming.
+
+## Run the example
+
+From the checkout, open `examples/private-airdrop`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="private-airdrop/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/private-airdrop/"]} />

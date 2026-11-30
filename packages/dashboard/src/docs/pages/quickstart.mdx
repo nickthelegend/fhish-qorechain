@@ -1,0 +1,80 @@
+import double from "../../presentation/Double.sol?raw"
+import browser from "../double-in-browser.js?raw"
+
+## Install the packages
+
+Use Node 22+, Foundry and a browser wallet connected to Diana. These are the package names for registry installations.
+
+<InstallTabs />
+
+The release candidate is available from this checkout. From the repository root, pack both packages into a new project and install those files with viem and Vite.
+
+```sh
+mkdir -p first-fhish/src
+npm pack ./packages/solidity ./packages/sdk --pack-destination ./first-fhish
+cd first-fhish
+npm init -y
+npm install ./fhish-solidity-0.1.0.tgz ./fhish-sdk-0.1.0.tgz viem@2.37.9
+npm install -D vite@7.1.12
+```
+
+## Write and compile the contract
+
+Save this as `src/Double.sol`. Each call replaces the sender’s previous result with a new handle. Multiplication wraps modulo 2⁶⁴.
+
+<Code label="src/Double.sol">{double.trim()}</Code>
+
+Use this Foundry configuration, then run `forge build`.
+
+```toml
+[profile.default]
+src = "src"
+libs = ["node_modules"]
+remappings = ["@fhish/solidity/=node_modules/@fhish/solidity/"]
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+via_ir = true
+```
+
+## Deploy to Diana
+
+Fund the deployer with test QOR, register its ML-DSA-87 key and open a creation-capable EVM window on the native lane. Supply the name of your funded Foundry keystore in place of `diana`. Keep the deployed address printed by Forge.
+
+```sh
+forge create src/Double.sol:Double --rpc-url https://evm-testnet.qore.host --account diana --broadcast
+```
+
+For the caller, open a window covering Double, the seal-key registry and the decryption oracle. Obtain a trusted Diana input gateway and committee endpoints from the operator. A public EVM RPC can read contracts but cannot serve the network encryption key or the sealed partials. [Window and precompile guide](#qorechain)
+
+## Encrypt in the browser
+
+Save this module as `src/double-in-browser.js`. Call its exported function from a wallet-connected form. Pass the deployed application address, the trusted gateway URL, the three committee URLs and the sender’s registered QoreSeal keypair. Use `21n` for the first input. The integer is encrypted before the first request carrying input data.
+
+<Code label="src/double-in-browser.js">{browser.trim()}</Code>
+
+TFHE uses shared WebAssembly memory. Serve the page with cross-origin isolation and exclude TFHE from Vite’s dependency optimizer. Use the Vite dev server with an HTML module entry or the wallet form in the repository starter.
+
+```js
+// vite.config.mjs
+import { defineConfig } from "vite";
+
+// TFHE 1.8's shared WebAssembly memory requires a cross-origin-isolated page.
+const headers = {
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+};
+export default defineConfig({
+  server: {headers},
+  preview: {headers},
+  optimizeDeps: {exclude: ["tfhe"]},
+  worker: {format: "es"},
+  build: {target: "esnext"},
+});
+```
+
+## Open the result
+
+Before the first read, generate and retain the recipient’s seal keys in the wallet, then register them using the account’s chain-registered ML-DSA signing callback. The SDK reference shows that binding. Supply the same keypair to the example. A completed call for 21 returns a delivery whose `value` is `42n`. Its `tx`, `digest` and `nodes` identify the request and its verified replies. Timeout means settlement or delivery is still unavailable.
+
+[Register a recipient and inspect a delivery](#sdk)

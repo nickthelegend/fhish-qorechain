@@ -1,0 +1,25 @@
+## Chain and window
+
+Diana uses EVM chain ID 9800 and RPC https://evm-testnet.qore.host. Each sender registers an ML-DSA-87 key with proof of possession and opens a hybrid-signed EVM window on the native lane. The window budgets blocks, transactions and value. Contract creation needs an unscoped window. Scope subsequent windows to the contracts each role calls.
+
+[QoreChain EVM window reference](https://docs.qorechain.io/developer-guide/evm-window-reference/)
+
+## Two precompiles
+
+At 0x0A01, pqcVerify checks a 2,592-byte public key, a 4,627-byte signature and a raw message. Fhish signs domain-separated 32-byte digests. At 0x0A02, pqcKeyStatus returns registration, algorithm ID, public key and possessionProven. SealKeyRegistry checks the account’s proven key when configured for Diana. Fhish rejects missing or malformed precompile output.
+
+[Official EVM precompile reference](https://docs.qorechain.io/developer-guide/evm-precompiles/)
+
+## Deployment status
+
+The project accounts have received test QOR and registered their keys. Diana receipts confirm deployment of the executor and Secret Tally. You can repeat the live signature check without a funded wallet. Local chain 98000 reproduces the two precompiles and has no native authorization lane.
+
+```shell
+FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs
+```
+
+## Deployment and run evidence
+
+Select Testnet in the explorer. The Diana run records applications, public receipts and the watchtower ruling.
+
+<Files paths={["docs/DEPLOY.md","docs/proof/diana-e2e.json"]} />

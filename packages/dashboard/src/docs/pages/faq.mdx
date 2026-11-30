@@ -1,0 +1,17 @@
+## Why is Reveal to me disabled?
+
+Confirm the handle has been produced, its batch is final and two nodes are reachable. On the local devchain, advance the challenge window in the dashboard. Check account permissions and seal-key registration if the request is rejected.
+
+## What does Setup required mean?
+
+The dashboard needs a deployment manifest during the build and a reachable chain at runtime. Start the local stack, build again and restart preview. Compare the network banner with your intended chain. The documentation works with the stack stopped.
+
+## Why did a payment succeed without moving funds?
+
+The contract selects zero when the encrypted amount exceeds the encrypted balance. The receipt shows a mined transaction either way. An authorized account can decrypt its resulting balance.
+
+## Can a contract branch on a secret?
+
+Solidity conditionals take a public bool. Use FHE.le or FHE.eq to produce an ebool, then FHE.select to choose a value. Request public decryption only for an output intended to be disclosed.
+
+[See the FHE.sol examples](#fhe)

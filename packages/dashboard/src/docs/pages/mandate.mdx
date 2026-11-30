@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/agent-mandate/run.mjs?raw"
+
+## Disclosure and permissions
+
+Give an agent permission to pay approved recipients from a funded contract. Three encrypted limits constrain the agent's authority.
+
+Deploy MultiLimitMandate with the token and agent address from the owner wallet. The owner funds it, sets the remaining total and per-payment maximum, then sets each payee's cumulative limit. Reconfiguration replaces the corresponding budget. The owner can reclaim unused funding.
+
+## Run the example
+
+From the checkout, open `examples/agent-mandate`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="agent-mandate/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/agent-mandate/"]} />

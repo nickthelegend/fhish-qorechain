@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/encrypted-voting/run.mjs?raw"
+
+## Disclosure and permissions
+
+Secret Tally is the full voting application. Each address casts one encrypted yes/no ballot before a closing block. Anyone can request settlement of the final yes count.
+
+Deploy SecretTally with the executor, oracle and a future closing block. The helper encrypts a boolean and binds the attestation to the voter and this poll. The contract adds a selected zero or one to its private running total.
+
+## Run the example
+
+From the checkout, open `examples/encrypted-voting`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="encrypted-voting/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/encrypted-voting/"]} />

@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/private-lending/run.mjs?raw"
+
+## Disclosure and permissions
+
+A borrower posts encrypted collateral and takes a loan from a funded pool. The lender publishes the required collateral units per unit of debt. Actual collateral, debt and health stay encrypted.
+
+Deploy PrivateLending with collateral token, loan token and a positive uint16 collateral requirement. The lender funds the pool with loan tokens. Borrowers authorize collateral deposits and authorize the loan token when repaying. A request above the collateral or available liquidity pays zero. Borrower debt is bounded so future price updates cannot overflow its encrypted collateral requirement.
+
+## Run the example
+
+From the checkout, open `examples/private-lending`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="private-lending/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/private-lending/"]} />

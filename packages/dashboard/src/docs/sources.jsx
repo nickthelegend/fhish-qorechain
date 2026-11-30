@@ -1,0 +1,12 @@
+// Vite publishes the original example files next to the documentation on static hosts.
+const files = import.meta.glob([
+  "../../../../examples/*/{README.md,*.sol,*.mjs,src/*.sol,test/*.t.sol}",
+  "../../../../cross-vm/{README.md,evm/src/*.sol,native/src/lib.rs}",
+  "../../../solidity/{FHE.sol,FhishConfig.sol,examples/*.sol,usecases/*.sol}",
+  "../../../../docs/{DEPLOY.md,THREAT_MODEL.md,proof/diana-e2e.json}",
+], {eager:true, query:"?url&no-inline", import:"default"});
+export function Files({ paths }) {
+  const items = Object.entries(files).map(([key,href])=>[key.replace(/^\.\.\/\.\.\/\.\.\/\.\.\//,"").replace(/^\.\.\/\.\.\/\.\.\/solidity\//,"packages/solidity/"),href]);
+  const selected = items.filter(([path])=>paths.some(ref=>path===ref || (ref.endsWith("/") && path.startsWith(ref))));
+  return <div className="doc-files">{selected.map(([path,href])=><a key={path} href={href}>{path} ↗</a>)}</div>;
+}

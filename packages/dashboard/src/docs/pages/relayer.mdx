@@ -1,0 +1,32 @@
+## Start a local deployment
+
+From a disposable checkout, use Docker Compose, Node 22+, pnpm, Foundry and the release engine binary. The bootstrap script creates a fresh devchain, deploys the contracts and provisions separate volumes for the coprocessor and three committee nodes. Running it again resets that project’s demo state. Choose a dedicated Compose project name.
+
+```sh
+export FHISH_DOCKER_PROJECT=fhish-reader
+scripts/docker-up.sh
+docker compose -p "$FHISH_DOCKER_PROJECT" ps
+```
+
+For an existing fhish-relayer:local image, set FHISH_REUSE_RELAYER=1 before startup. The default setup binds service ports to loopback. Public clients need operator-provided HTTPS endpoints on the same deployment.
+
+## Input gateway
+
+GET /keys/public returns the compact TFHE public key. POST /input accepts a type tag, a serialized compact ciphertext list, the user and the destination app. The gateway expands the list, checks its type, hashes the ciphertext and signs the binding with ML-DSA-87. Submit the returned handle and proof in the app transaction.
+
+## Evaluation and storage
+
+The executor emits FheOp events. The relayer resolves operand handles to ciphertexts, evaluates each instruction in sequence using the public server key, and stores the output by digest. GET /ops lists recent work, `/batch/{id}` exposes a posted batch, and `/ct/{digest}` returns the corresponding ciphertext.
+
+## Inspect Docker services
+
+The devchain listens on 8645, the coprocessor on 8701 and the three nodes on 8710–8712. Each node has its own volume. The coprocessor only needs the evaluation material, input gateway signing key and funded batch account. A private reveal needs two reachable nodes.
+
+```shell
+curl -fsS http://127.0.0.1:8701/status
+curl -fsS http://127.0.0.1:8710/status
+```
+
+## Stop the services
+
+In the same shell, run `scripts/docker-up.sh down`. The project name selects the stack to stop.

@@ -1,0 +1,17 @@
+## Run a read-only scan
+
+Use the same engine build and CPU family as the relayer. Give the watcher access to the network server key, contract deployment and RPC. A scan prints mismatches and exits with status 3 if it finds any.
+
+```shell
+node packages/node/bin/fhish-watch.mjs scan --network local
+```
+
+## Challenge before finality
+
+A funded watcher can submit the exact challenge bond, the disputed sequence and an inclusion proof before finalAt. The batch enters Challenged. The committee independently recomputes the operation. For differing uint64 ciphertexts it compares values under encryption and opens one equality bit. Different builds can produce different noise bytes for the same value.
+
+## Read the ruling
+
+A two-signature fraud verdict invalidates the batch and later batches, rewinds nextSeq and pays both bonds to the challenger. Rejection returns the batch to Pending and pays the challenge bond to the coprocessor. Inspect the recorded fraud ruling and subsequent clean replay in the Diana evidence.
+
+<Files paths={["docs/proof/diana-e2e.json"]} />

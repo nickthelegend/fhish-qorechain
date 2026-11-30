@@ -1,8 +1,9 @@
 import { defineConfig } from "vite";
+import mdx from "@mdx-js/rollup";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [{ ...mdx(), enforce: "pre" }, react()],
   server: { port: 5190, strictPort: true },
   preview: { port: 5190, strictPort: true },
   optimizeDeps: { exclude: ["tfhe"] },

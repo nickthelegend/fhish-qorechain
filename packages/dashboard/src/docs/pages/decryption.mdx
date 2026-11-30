@@ -1,0 +1,17 @@
+## Three shares across three nodes
+
+Setup splits the TFHE secret into three additive shares. Each node holds a different pair. Any two nodes cover all three shares, and one node lacks a share. Nodes compute partial decryptions with smudging noise. The recipient combines each distinct share once.
+
+## Deliver a result with QoreSeal
+
+Grant the recipient permission on the result. Register their ML-KEM-1024 and X25519 public keys with an ML-DSA-87 binding. After finality, requestUserDecryption checks the handle ACL. Each node seals its partials to that recipient and signs the envelope. The client verifies committee identity and signature, opens each envelope with request, handle and recipient as associated data, checks that the ciphertext bodies agree, then combines locally.
+
+## Authorize one private delivery
+
+A contract with handle access can call requestUserDecryptionFor(handle, reader) for a reader with a registered seal key. The oracle commits to the handle, reader and KEM key hash. Once two distinct nodes have signed envelopes for the request, confirmDelivery can record their signer bitmap on chain. This receipt proves the nodes signed the envelopes. The private value stays with the recipient.
+
+## Publish an outcome
+
+Make only the intended final handle publicly decryptable and request a callback. Two nodes sign the plaintext and digest. The oracle checks the batch proof and quorum before invoking the callback. Anyone can then see that value.
+
+[Read the settlement checks](#settlement)

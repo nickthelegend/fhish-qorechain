@@ -1,0 +1,17 @@
+import runner from "../../../../../examples/private-payroll/run.mjs?raw"
+
+## Disclosure and permissions
+
+Pay a team in one transaction and give the auditor a signed record of an individual payment without publishing salaries.
+
+Deploy PrivatePayroll with the salary token. The employer authorizes that contract to pull the batch from their wallet. Choose a unique bytes32 run ID per employer. Each salary has its own wallet- and payroll-bound input attestation.
+
+## Run the example
+
+From the checkout, open `examples/private-payroll`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="private-payroll/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/private-payroll/"]} />

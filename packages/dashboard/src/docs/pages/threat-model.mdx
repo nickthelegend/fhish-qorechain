@@ -1,0 +1,15 @@
+## Confidentiality
+
+The dealer sees the full TFHE secret at setup. Two colluding committee nodes can reconstruct it. The demo runs three keys under one operator. The implementation lacks a lattice proof of plaintext knowledge for inputs, and the chosen partial-decryption smudging parameters have no formal proof here.
+
+## Correctness and availability
+
+Correctness depends on a watcher checking before the challenge window expires and an honest quorum ruling. A Merkle proof establishes what was committed. Missing inputs can stop evaluation. Losing the coprocessor or a quorum delays openings. FFT noise can differ across builds, especially for boolean results.
+
+## Visible metadata
+
+Addresses, contract calls, operation order, handles, batch ranges and public callbacks are observable. Wraps and withdrawals reveal public amounts. Large PQ signatures increase gas and calldata. The local demonstration exercises a single-machine deployment.
+
+## Full assessment
+
+<Files paths={["docs/THREAT_MODEL.md"]} />

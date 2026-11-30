@@ -1,0 +1,15 @@
+import runner from "../../../../../examples/salary-band/run.mjs?raw"
+
+## Disclosure and permissions
+
+Set inclusive low and high bounds for the salary check. The applicant submits an encrypted salary and the oracle publishes a single bit for membership in the band. Repeated checks against different bounds can disclose more about the salary.
+
+## Run the example
+
+From the checkout, open `examples/salary-band`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="salary-band/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/salary-band/"]} />

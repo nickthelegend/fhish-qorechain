@@ -1,0 +1,67 @@
+## Entry points
+
+Import from `@fhish/sdk`. Browser bundlers select TFHE WASM. Node 22+ selects node-tfhe. The explicit subpaths are `@fhish/sdk/browser` and `@fhish/sdk/node`. The Solidity package exports `networks.diana` and `networks.devchain` with the executor, committee, settlement, oracle and registry addresses.
+
+## Connect and encrypt
+
+`viemClients` builds a public client and a wallet client. In a browser, pass the wallet address and EIP-1193 provider. `fetchPublicKey` reads the trusted relayer’s compact public key. `encrypt` accepts a boolean or a bigint from zero through 2⁶⁴ − 1. `attestInput` binds the list to the wallet and destination. Check `verifyInput` before sending the handle and proof. Use `mined` to wait for a successful receipt.
+
+[Complete browser example](#quickstart/encrypt-in-the-browser)
+
+## Register a recipient
+
+Run this once per key binding. Pass the real public key and digest-signing function for the wallet’s registered ML-DSA-87 identity. Persist the seal keypair securely in the wallet before broadcasting the registration.
+
+```js
+import { generateSealKeys, registerSealKey } from "@fhish/sdk";
+import { networks } from "@fhish/solidity";
+
+export async function bindRecipient({ pub, wallet, publicKey, sign, storeKeys }) {
+  const sealKeys = generateSealKeys();
+  await storeKeys(sealKeys);
+  await registerSealKey({ pub, wallet, deployment: networks.diana, sealKeys, publicKey, sign });
+  return sealKeys;
+}
+```
+
+## Settlement and delivery
+
+`waitForResult` polls for a claim, then verifies its Merkle proof against final settlement. `userDecrypt` requests a private opening from the oracle. For an existing app-authorized request, pass the mined request receipt to `openDelivery`. Both paths validate the signature and recipient binding of each reply. Two distinct valid nodes are required.
+
+A delivery contains the recovered bigint, request ID, final digest, transaction hash, responding nodes and signed envelope metadata. Treat `value` as private application data.
+
+## Type signatures
+
+The browser and Node entry points share these TypeScript declarations.
+
+```typescript
+import type { Account, Address, EIP1193Provider, Hex, PublicClient, WalletClient, TransactionReceipt } from "viem";
+import type { SealKeyPair } from "@qorechain/qoreseal";
+export { generateSealKeys } from "@qorechain/qoreseal";
+export interface Deployment {executor:Address; oracle:Address; settlement:Address; committee:Address; sealKeys:Address}
+export interface Input {user:Address; app:Address; ty:0|5}
+export interface Attestation {handle:Hex; proof:Hex; ctDigest:Hex; bytes:number; expandMs:number}
+export interface Claim {seq:number; batchId:number; postedDigest:Hex; proof:Hex[]}
+export interface Reader {pub:PublicClient; deployment:Deployment; relayer:string; handle:Hex; timeoutMs?:number}
+export interface Recipient extends Reader {wallet:WalletClient; nodeUrls:string[]; sealKeys:SealKeyPair}
+export interface Delivery {requestId:bigint; value:bigint; digest:Hex; nodes:number[]; tx:Hex; envelopes:{node:number; envelopeHash:Hex; publicKey:Hex; signature:Hex}[]}
+export function viemClients(options:{chainId?:9800|98000; rpcUrl?:string; account:Account|Address; provider?:EIP1193Provider}):{pub:PublicClient; wallet:WalletClient};
+export function fetchPublicKey(relayer:string):Promise<Uint8Array>;
+export function encrypt(publicKey:Uint8Array,value:bigint|boolean):Promise<Hex>;
+export function attestInput(relayer:string,input:Input & {list:Hex}):Promise<Attestation>;
+export function verifyInput(pub:PublicClient,executor:Address,input:Input,attestation:Attestation):Promise<boolean>;
+export function mined(pub:PublicClient,hash:Hex):Promise<TransactionReceipt>;
+export function waitForResult(options:Reader):Promise<Claim>;
+export function registerSealKey(options:{pub:PublicClient; wallet:WalletClient; deployment:Deployment; sealKeys:SealKeyPair; publicKey:Uint8Array; sign:(digest:Uint8Array)=>Uint8Array|Promise<Uint8Array>}):Promise<TransactionReceipt>;
+export function openDelivery(options:Recipient & {receipt:TransactionReceipt}):Promise<Delivery>;
+export function userDecrypt(options:Recipient):Promise<Delivery>;
+```
+
+## Foundry example runner
+
+The Node-only `@fhish/sdk/foundry` entry builds a session from funded viem wallets and registered recipient keys. Use `exampleSession` when you already have clients and deployment settings. Standalone projects call `runExample(import.meta.url, networks, run)` to resolve their Foundry artifacts, connect actors and run the application checks. [See the credit score runner](#score/run-the-example)
+
+```typescript
+export function exampleSession(options:{pub:PublicClient; users:{wallet:WalletClient;sealKeys:SealKeyPair}[]; deployment:Network;relayer:string;nodeUrls:string[];out?:string}):Promise<Example>;
+export function runExample(url:string,networks:Record<string,Network>,scenario:(example:Example)=>Promise<unknown>):Promise<void>;
+```

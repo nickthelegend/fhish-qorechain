@@ -26,6 +26,20 @@ for (const net of ["local", "diana"]) {
     pub[net] = { keySetId: p.keySetId, nodes: p.nodes.map((n) => ({ index: n.index, mldsaKeyHash: n.mldsaKeyHash })), coprocessor: { mldsaKeyHash: p.coprocessor.mldsaKeyHash } };
   }
 }
+// Use the compiler's external ABI for the application, protocol and token references.
+const library = path.join(root, "packages/solidity");
+const interfaces = {};
+for (const entry of fs.readdirSync(library, {recursive: true, withFileTypes: true})) {
+  if (!entry.isFile() || !entry.name.endsWith(".sol")) continue;
+  const sourcePath = path.join(entry.parentPath, entry.name);
+  if (path.relative(library, sourcePath).startsWith("testing/")) continue;
+  const source = fs.readFileSync(sourcePath, "utf8");
+  for (const [, name] of source.matchAll(/^\s*(?:abstract +)?(?:contract|interface) (\w+)/gm)) {
+    const artifact = path.join(root, "packages/contracts/out", entry.name, name + ".json");
+    const abi = JSON.parse(fs.readFileSync(artifact, "utf8")).abi;
+    interfaces[name] = abi.filter(item => item.type === "function");
+  }
+}
 if (process.argv.includes("--check")) {
   console.log(JSON.stringify({ abis: Object.keys(abis).length, deployments: Object.keys(deployments) }));
   process.exit(0);
@@ -34,3 +48,4 @@ fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "abi.json"), JSON.stringify(abis));
 fs.writeFileSync(path.join(out, "deployments.json"), JSON.stringify({ deployments, public: pub }));
 console.log(JSON.stringify({ abis: Object.keys(abis).length, deployments: Object.keys(deployments) }));
+fs.writeFileSync(path.join(out, "interfaces.json"), JSON.stringify(interfaces));

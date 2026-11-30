@@ -1,0 +1,15 @@
+import runner from "../../../../../examples/private-inheritance/run.mjs?raw"
+
+## Disclosure and permissions
+
+The owner funds a bequest once with confidential tokens and names an heir and an unlock block. The named heir can claim once at maturity. The amount stays encrypted, while the beneficiary, block deadline and claim are public.
+
+## Run the example
+
+From the checkout, open `examples/private-inheritance`. Install the two Fhish packages (use the packed tarballs before registry publication), configure the funded wallets and service URLs described in the example README, then run `forge test` and `npm start`. The runner deploys the application and checks its results.
+
+<Code label="private-inheritance/run.mjs">{runner.trim()}</Code>
+
+## Example files
+
+<Files paths={["examples/private-inheritance/"]} />
