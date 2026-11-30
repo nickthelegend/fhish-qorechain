@@ -93,7 +93,7 @@
       "Both Foundry and Hardhat compiled the public Solidity import.",
       "Vite production build completed.",
       "Chromium verified the setup-required UI at widths 375 and 1440, its cross-origin isolation, and TFHE WASM encryption.",
-      "Strict TypeScript consumer imports typechecked with skipLibCheck.",
+      "Strict TypeScript consumer compilation passed, including dependency declarations (no skipLibCheck).",
       "3 scaffold checks passed for new, existing empty and occupied destinations."
     ]
   },
@@ -318,5 +318,170 @@
         "0xea814d6bf23f4f2146fa1632f6b17cabf21234fefbc3830fe9317178462d330e"
       ]
     }
+  },
+  "devchainExamples": {
+    "chainId": 98000,
+    "results": {
+      "agent-mandate": {
+        "value": {
+          "paid": "3",
+          "remaining": "5"
+        },
+        "transactions": [
+          "0xf43483f15f8e29812d80cab71f3a081bab5676f540d78119a069000f977da6f5",
+          "0x2314bd173febc1446b456edc59a6ad9cb93274c9c8490509b3c0a3f8d4871615",
+          "0x8ed3723028d06107cd005b5d66b784d252e8b52bb3cfbacbbbaba6c4a1d8fc48",
+          "0x4d804dbb1f13bef74d13b8055f4214f557abb854e1fde4d58169bd18e381343a",
+          "0x3f3df2e4614389609e0144ab631f094f8cedb25b52c530afd6c5541df09ed46f",
+          "0xe627f53fc3eb0db7d83254056d596fcca01b0ae6debe0a1705e5dbe87a567e2d",
+          "0x4eabee341b0a580ee69a1ee6dc89d5a2054eceaa01ce7f1b8eaa2eca3dc71f67"
+        ]
+      },
+      "confidential-swap": {
+        "value": {
+          "base": "7",
+          "quote": "3"
+        },
+        "transactions": [
+          "0x62391043b7add18b56918286d599ac500397c36ba8e4d0948a52c990f2f0dd2e",
+          "0xd8961c6b474d3fad7bfaa42f645605e0d0c319088e5ab86fb18c1d79e07e0409",
+          "0x539f8fa72f0dcb788173a7f704ddf558fe12080572e44ce2595e53b490ecd3f5",
+          "0xef80f9d09937a71cbdf26ddb4e8c6664d2409e22a3b2d91d523e92a333e9d891",
+          "0x539a295f737306e95c07f270656e5efd0422dcf8e3b9121503fc764c95d48cfe",
+          "0x33087dd6529affc5dd3e4af5ca073c761bdbedf27d96b4d578453aad2bbff8bb",
+          "0x648bf8f979089aa8efde752a3c28998c657e88ba44d7e4e60c0d6ddb4bc84d3f",
+          "0xb356d6b413282f0495925aed533959be6dd83c8101aaacd66f107e3d5ac0e63c",
+          "0x7590d5a9e3f8f685658def28049102a09740de528da8cde1e7942ff84583d91f"
+        ]
+      },
+      "confidential-token": {
+        "value": {
+          "issuerUnits": "14",
+          "recipientUnits": "6",
+          "allowance": "1",
+          "wrapped": "5"
+        },
+        "transactions": [
+          "0x57b85a1033e041e7b1f7a53ebb06818346fc8542bf8d873a509e123300c46cd5",
+          "0x66dba3acec21152c0347142f57e8bbab087b7bfa034b743880688e074c544595",
+          "0x621c955aa8545ed07c84d382cd71f86d6b7372e56627da45306e49da8fa2fa30",
+          "0xbd8c4d178fc6c2c63d083c5f70ef8e439252e485c8bed502de9570c9d826291a",
+          "0x19e8601a8aaae888dac2c5b1837665a92fda711d0dcdaa6d2892840bcc266b69",
+          "0x894d00cccddec6d1f765a69a77f088d2622eba9685f7b9c46d2a75b511ea2af6",
+          "0x0135619f2a2b592530b8619665d8606ebdd6acebe63dabd87c1677735263ece8",
+          "0x6324ab909c26db10c26bdbbefaca513e1d8f13681e7fbe33552c064297b87dfb",
+          "0x0eb6444b25e420e18542c60220ce39dfdec542141d1dc02951199245ba3544fe"
+        ]
+      },
+      "credit-score": {
+        "value": {
+          "request": "0",
+          "approved": true,
+          "score": "23"
+        },
+        "transactions": [
+          "0xb72086e66ae8cab55a8ff4438261415ed2b1b5abcdb1282db271e5495c41af27",
+          "0x21c5877361ece5a87909de4c19f066b263bbcbeef98fd577ce45647e8c5ef773"
+        ]
+      },
+      "encrypted-voting": {
+        "value": {
+          "yesVotes": "1"
+        },
+        "transactions": [
+          "0x318ab0361ec623a251ce51ecea0a4b2adbfe5993642e6b1716296c5edd5bd9fe",
+          "0xe5c42bc3bb5c9ab9d7443c90011577b197189162b13403df8b1bc9ba7ca723f5",
+          "0x5eb1a573f37d95bcc5b4d3fcd1e122b779b6724b13f560f550683d53cb4432eb"
+        ]
+      },
+      "private-airdrop": {
+        "value": {
+          "claimed": "11"
+        },
+        "transactions": [
+          "0xf3593243f08a0d0fb1f7fcbcfc767c73c8cb33141b53b73b044b62d54e425d86",
+          "0x374b3357d9722fd620c845bbf7ff98c6a6c9a3088b4571a70cbdb07af0a78c7d",
+          "0x545e2d574353f9afd77ca7f57f529c9d4f7cfbaf957510167fac1ed289616c92",
+          "0xc3596b9b015fdc09366dc05570fe73e390cc2488ebf68a088e2e8b5a19f8c409",
+          "0x5d9a38c33c32b3bfe668e56bb7a08dfc0a186c0fbee055faf93e92e2dc3f219a",
+          "0x2f8ac5377183d468b7976907f4e31782512710df7a32ac07aed4e0658aaa0411"
+        ]
+      },
+      "private-inheritance": {
+        "value": {
+          "inherited": "12"
+        },
+        "transactions": [
+          "0x22655adac9d85cf99795675d709e2bff14166e803b2199f7c747004e1ea21c38",
+          "0xca6a8aeb054d481be9aaf2699293bb2ef743312c002aa19afdf25e8f1cf2a239",
+          "0x3c9b9a2b0c42b2b68187a43fc500f217a05e5aff854bc3242e99b03e0842e5f2",
+          "0xc5db39565ec0b2488f360e7e78024f9dcf222c38c7ab0114688ce596762a8954",
+          "0x3662794114bc6799e0f8d32fc5a275aa77c67079f55fb5c54ddbf14099f84f61",
+          "0x34ca1cb773406ffa4b06978e41a026689f92a29c189d63bf30a449db2f5212fd"
+        ]
+      },
+      "private-lending": {
+        "value": {
+          "collateral": "10",
+          "debt": "4"
+        },
+        "transactions": [
+          "0x4a55be72895e4ade09c815c122b97ea3789e83125786c6e1aaeab19e5258ea0c",
+          "0x4daec408b21d077b499d787ecca9866fc5b924bf85fd95e55af17d0042ad584e",
+          "0x21a9c55b6f8461c3c75f93e9f474055cbe3670bcdb52c28312f031fdac737788",
+          "0x14595cacbc5b86b8160be86d52d09938516f2e27e05004a4ac97cfea3afadf73",
+          "0x7a9e582e590dacc44bb11b2902bae9f4beaf041c474283a8e8023c0e74f3a4f8",
+          "0xe9568b60c34e6c4263810e943179de22d9a29f873cab82ab62ae953c78e81c80",
+          "0x55cf1ff3caef84110800de043ecd3a1d8127f1863e19253248403e8b0f506b2b",
+          "0xa6ca706955f0d37c649ab68263d1004dd5daf79e80278c473c2cfe4484507a29",
+          "0x1169451ba6b98e93d0271f3246b74881c8e4a161e1b17e419e8b6ecf870eab5d"
+        ]
+      },
+      "private-payroll": {
+        "value": {
+          "salary": "9",
+          "run": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "transactions": [
+          "0x49325c11276c16d7e0da9a8e2b5fe13839855b8aadbdd93cd54fa1584c7e98ae",
+          "0xed05dd5a920a897f1a33ee99d188820c579cabc6fbf1e4a7cbf5410675a77e57",
+          "0xb05d7557668471aff5fa9a65dc6c4ce5db8fa741381d7a05fa92af443ec5a7ca",
+          "0xa5471c72c986775f850ba4f17ba14bb4ccb658103cb07a90e5d258c067e3ec3d",
+          "0x42765f41df5a1f2dbe093d9725e590268d2f68ea05bf81ea0541b003bb5b9401"
+        ]
+      },
+      "salary-band": {
+        "value": {
+          "atUpperBound": true,
+          "belowLowerBound": false
+        },
+        "transactions": [
+          "0xceb3a4c1a3881780e3dbe7ef41d60c9748bbda130049af9416464148c5d21aa4",
+          "0x2352c14ae5cb91b25f762826f119666e10ce4846834b2fa68c7890746d5e0cd4",
+          "0x643a28b6435965f1063adfe8efb5defe770bd505eb1847bc8c1fa99f64483bb8"
+        ]
+      },
+      "sealed-bid-auction": {
+        "value": {
+          "winningBid": "7",
+          "lot": "1"
+        },
+        "transactions": [
+          "0xd7e0c9731c16ffdaa19bb765d9ccbc70daed6b144df96f74401fa96d10b2ff3c",
+          "0x094c9e673e3b94f8ad65f3bcb2c09095e56a439b2ff5b6164909c83127f6108f",
+          "0x03141e3d3372f682dbef152489862ea24aa8dd91d133d0d6a4e2aa6c6e478ea6",
+          "0x682f83e9a81a7241f7efd6080da4ba682386a6aa11a9f826f40575976e0647f0",
+          "0x8cbf2b666aff90c308e09bb526d20b3565b0bd12584ea4fc3e4f8e69bea411b7",
+          "0x687142e6ac36bc0177e6b7efab3d60f416943b1fb69c9a798b2da27275ea3069",
+          "0x85cc764765c65a120c85c9f94711aea78a4ff9b08e3e66b0258b19778941d3db",
+          "0x6ec164781048de246f315a3d40245477d403bb3f127161bce12959756f76f12b",
+          "0xa1096292f92e614ab616df971e4c8d8558788ed7f8d7d3735bc55f0d10192d94",
+          "0xb937406541ac67bb7fbfd7e603cec500589c2e25d4369a2bc4d7969354ddfed1",
+          "0x9c740cfcdfb10dcc388f18e8ca23783372fdee2afe4bc194ceaa2d1b8421b9e9",
+          "0x1aa449b80ff079da25e25553bea9fc32298e07cb2ac1cb5933cb88379807c6a7"
+        ]
+      }
+    },
+    "failures": []
   }
 }
