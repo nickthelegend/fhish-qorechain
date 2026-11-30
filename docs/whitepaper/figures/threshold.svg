@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" role="img" aria-labelledby="title desc">
+  <title id="title">Any two nodes cover the three additive shares</title>
+  <desc id="desc">Node zero holds shares one and two. Node one holds shares zero and two. Node two holds shares zero and one. In the example, the first two nodes send sealed partials to the reader. The reader checks the duplicate share two and combines one partial for each distinct share.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#168272"/></marker>
+    <style>text{font-family:Arial,sans-serif;fill:#103d3c}.lane{font-size:12px;letter-spacing:1.3px;font-weight:bold}.name{font-size:18px;font-weight:bold}.sub{font-size:15px}.arrow{stroke:#168272;stroke-width:1.8;fill:none;marker-end:url(#arr)}</style>
+  </defs>
+  <rect width="760" height="256" fill="#eef5f2" rx="14"/>
+  <text class="lane" x="24" y="30">KEY MATERIAL AT EACH NODE</text><text class="lane" x="466" y="30">ONE AUTHORIZED PRIVATE READ</text>
+  <g fill="#fff" stroke="#aac9c2" stroke-width="1.4">
+    <rect x="20" y="46" width="225" height="53" rx="7"/><rect x="20" y="110" width="225" height="53" rx="7"/>
+    <rect x="20" y="174" width="225" height="53" rx="7"/><rect x="457" y="65" width="281" height="128" rx="9"/>
+  </g>
+  <text class="name" x="34" y="78">Node 0</text><text class="sub" x="120" y="78">shares 1 + 2</text>
+  <text class="name" x="34" y="142">Node 1</text><text class="sub" x="120" y="142">shares 0 + 2</text>
+  <text class="name" x="34" y="206">Node 2</text><text class="sub" x="120" y="206">shares 0 + 1</text>
+  <path class="arrow" d="M245 74H348V96H452"/><path class="arrow" d="M245 138H452"/>
+  <text class="sub" x="257" y="64">sealed partials</text><text class="sub" x="257" y="128">sealed partials</text>
+  <text class="name" x="475" y="96">Reader's wallet</text>
+  <text class="sub" x="475" y="123">Verify signatures and open replies.</text>
+  <text class="sub" x="475" y="147">Check the overlap at share 2.</text>
+  <text class="sub" x="475" y="171">Use shares 0, 1 and 2 once each.</text>
+  <text class="sub" x="258" y="207">Can substitute for either responder.</text>
+</svg>

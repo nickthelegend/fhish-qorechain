@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" role="img" aria-labelledby="title desc">
+  <title id="title">From an encrypted input to a settled ciphertext claim</title>
+  <desc id="desc">The wallet uploads a compact ciphertext to the coprocessor, then submits the attested handle to the EVM app. The executor emits an operation. The coprocessor evaluates it with the public server key and posts a signed batch. A watchtower replays the chain log and can challenge the batch.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#127367"/></marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#103d3c}.lane{font-size:12px;font-weight:bold;letter-spacing:1.4px}.name{font-size:19px;font-weight:bold}.sub{font-size:15px}.edge{font-size:13px;fill:#205953}.box{fill:#fff;stroke:#aac9c2;stroke-width:1.4}.arrow{stroke:#127367;stroke-width:1.7;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="760" height="362" rx="14" fill="#eef5f2"/>
+  <text class="lane" x="24" y="31">WALLET</text><text class="lane" x="291" y="31">OFF CHAIN</text><text class="lane" x="548" y="31">QORECHAIN EVM</text>
+  <g>
+    <rect class="box" x="20" y="51" width="199" height="70" rx="8"/>
+    <text class="name" x="34" y="80">Encrypt input</text><text class="sub" x="34" y="103">Compact public key</text>
+    <rect class="box" x="282" y="51" width="204" height="70" rx="8"/>
+    <text class="name" x="297" y="80">Expand &amp; attest</text><text class="sub" x="297" y="103">Store ciphertext bytes</text>
+    <rect class="box" x="541" y="51" width="199" height="70" rx="8"/>
+    <text class="name" x="555" y="80">App &amp; executor</text><text class="sub" x="555" y="103">Check input and ACL</text>
+    <rect class="box" x="282" y="171" width="204" height="70" rx="8"/>
+    <text class="name" x="297" y="200">Evaluate TFHE</text><text class="sub" x="297" y="223">Public server key</text>
+    <rect class="box" x="541" y="171" width="199" height="70" rx="8"/>
+    <text class="name" x="555" y="200">Settlement</text><text class="sub" x="555" y="223">Check leaves and root</text>
+    <rect class="box" x="282" y="277" width="204" height="65" rx="8"/>
+    <text class="name" x="297" y="304">Watchtower</text><text class="sub" x="297" y="326">Independent replay</text>
+  </g>
+  <path class="arrow" d="M219 86H278"/><path class="arrow" d="M486 86H537"/>
+  <text class="edge" x="228" y="75">list</text><text class="edge" x="492" y="75">via tx</text>
+  <path class="arrow" d="M640 121V145H384V167"/><text class="edge" x="435" y="138">operation log</text>
+  <path class="arrow" d="M486 207H537"/><text class="edge" x="497" y="196">post</text>
+  <path class="arrow" d="M640 241V306H490"/><text class="edge" x="548" y="297">batch leaves</text>
+  <path class="arrow" d="M486 329H711V245" stroke-dasharray="5 4"/><text class="edge" x="545" y="348">bonded challenge</text>
+</svg>
