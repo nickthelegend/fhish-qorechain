@@ -9,8 +9,9 @@ import {FhishCommittee} from "./FhishCommittee.sol";
 ///
 /// A batch covers the operations `fromSeq..toSeq` recorded by the executor. It commits to the executor's operation
 /// hash chain at `toSeq` (so the batch is about exactly those operations) and to a Merkle root of
-/// `(seq, result handle, sha3-256 digest of the result ciphertext)` leaves. The coprocessor signs it with its
-/// ML-DSA-87 key and the chain checks the signature with the pqcVerify precompile.
+/// `(seq, result handle, sha3-256 digest of the result ciphertext)` leaves, which the contract computes from the
+/// leaves posted in calldata (so they are always available on chain). The coprocessor signs it with its ML-DSA-87
+/// key and the chain checks the signature with the pqcVerify precompile.
 ///
 /// TFHE evaluation is deterministic with the public server key, so a watchtower re-runs every operation and compares
 /// digests. If one differs it challenges with a bond, freezing the batch. The committee (k of n) re-runs the disputed
@@ -61,6 +62,7 @@ contract FhishSettlement {
     event BatchPosted(
         uint256 indexed batchId, uint64 fromSeq, uint64 toSeq, bytes32 opsAcc, bytes32 resultsRoot, uint64 finalAt
     );
+    event BatchLeaves(uint256 indexed batchId, bytes32[] results, bytes32[] digests);
     event BatchChallenged(uint256 indexed batchId, uint256 indexed challengeId, uint64 seq, address challenger);
     event FraudProven(uint256 indexed batchId, uint256 indexed challengeId, bytes32 correctDigest, uint256 payout);
     event ChallengeRejected(uint256 indexed batchId, uint256 indexed challengeId);
@@ -68,6 +70,7 @@ contract FhishSettlement {
 
     error OnlyCoprocessor();
     error EmptyOrUnknownRange(uint64 fromSeq, uint64 toSeq);
+    error LeafCountMismatch(uint256 want, uint256 results, uint256 digests);
     error BadCoprocessorKey();
     error BadBatchSignature();
     error NoBond();
@@ -120,15 +123,28 @@ contract FhishSettlement {
     }
 
     /// Post results for every operation from `nextSeq` to `toSeq`, signed with the coprocessor's ML-DSA-87 key.
-    function postBatch(uint64 toSeq, bytes32 resultsRoot, bytes calldata pubkey, bytes calldata signature)
-        external
-        onlyCoprocessor
-        returns (uint256 batchId)
-    {
+    /// The leaves go on chain as calldata and in `BatchLeaves`, so a watchtower never depends on the coprocessor to
+    /// learn what was claimed; the contract checks each result was produced at its seq and computes the root itself.
+    function postBatch(
+        uint64 toSeq,
+        bytes32[] calldata results,
+        bytes32[] calldata digests,
+        bytes calldata pubkey,
+        bytes calldata signature
+    ) external onlyCoprocessor returns (uint256 batchId) {
         if (coprocessorBond == 0) revert NoBond();
         uint64 fromSeq = nextSeq;
         if (toSeq < fromSeq || toSeq > executor.seq()) revert EmptyOrUnknownRange(fromSeq, toSeq);
+        uint256 n = toSeq - fromSeq + 1;
+        if (results.length != n || digests.length != n) revert LeafCountMismatch(n, results.length, digests.length);
         if (keccak256(pubkey) != executor.coprocessorKeyHash()) revert BadCoprocessorKey();
+        bytes32[] memory level = new bytes32[](n);
+        for (uint256 i = 0; i < n; i++) {
+            uint64 s_ = fromSeq + uint64(i);
+            if (executor.producedBy(results[i]) != s_) revert NotProducedAt(results[i], s_);
+            level[i] = leaf(s_, results[i], digests[i]);
+        }
+        bytes32 resultsRoot = _root(level);
         bytes32 opsAcc = executor.accAt(toSeq);
         batchId = batches.length;
         if (!PQC.verifyDigest(pubkey, signature, batchDigest(batchId, fromSeq, toSeq, opsAcc, resultsRoot))) {
@@ -138,6 +154,24 @@ contract FhishSettlement {
         batches.push(Batch(fromSeq, toSeq, opsAcc, resultsRoot, uint64(block.number), finalAt, Status.Pending));
         nextSeq = toSeq + 1;
         emit BatchPosted(batchId, fromSeq, toSeq, opsAcc, resultsRoot, finalAt);
+        emit BatchLeaves(batchId, results, digests);
+    }
+
+    /// Sorted-pair Merkle root, odd node promoted (in place).
+    function _root(bytes32[] memory level) internal pure returns (bytes32) {
+        uint256 n = level.length;
+        while (n > 1) {
+            uint256 m = 0;
+            for (uint256 i = 0; i < n; i += 2) {
+                level[m++] = i + 1 < n ? _pair(level[i], level[i + 1]) : level[i];
+            }
+            n = m;
+        }
+        return level[0];
+    }
+
+    function _pair(bytes32 a, bytes32 b) internal pure returns (bytes32) {
+        return a < b ? keccak256(abi.encode(a, b)) : keccak256(abi.encode(b, a));
     }
 
     // ------------------------------------------------------------------ results
@@ -150,7 +184,7 @@ contract FhishSettlement {
     function _verify(bytes32[] calldata proof, bytes32 root, bytes32 node) internal pure returns (bool) {
         for (uint256 i = 0; i < proof.length; i++) {
             bytes32 p = proof[i];
-            node = node < p ? keccak256(abi.encode(node, p)) : keccak256(abi.encode(p, node));
+            node = _pair(node, p);
         }
         return node == root;
     }

@@ -97,10 +97,20 @@ abstract contract FhishBase is Test {
         uint64 toSeq = ops[to - 1].seq;
         batchId = settlement.batchCount();
         bytes32 d = settlement.batchDigest(batchId, ops[from].seq, toSeq, executor.accAt(toSeq), root);
+        (bytes32[] memory results, bytes32[] memory digests) = _arrays(from, to);
         bytes memory sig = Pqc.sign(COPROCESSOR_SEED, d);
         vm.prank(coprocessor);
-        settlement.postBatch(toSeq, root, coprocessorPk, sig);
+        settlement.postBatch(toSeq, results, digests, coprocessorPk, sig);
         posted = to;
+    }
+
+    function _arrays(uint256 from, uint256 to) internal view returns (bytes32[] memory results, bytes32[] memory digests) {
+        results = new bytes32[](to - from);
+        digests = new bytes32[](to - from);
+        for (uint256 i = from; i < to; i++) {
+            results[i - from] = ops[i].result;
+            digests[i - from] = ops[i].digest;
+        }
     }
 
     function _proof(uint256 opIndex, uint256 from, uint256 to) internal view returns (bytes32[] memory) {

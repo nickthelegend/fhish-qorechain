@@ -42,24 +42,33 @@ contract SettlementTest is FhishBase {
         bytes memory sig = Pqc.sign(COPROCESSOR_SEED, bytes32(0));
         vm.prank(coprocessor);
         vm.expectRevert(abi.encodeWithSelector(FhishSettlement.EmptyOrUnknownRange.selector, 7, 9));
-        settlement.postBatch(9, bytes32(0), coprocessorPk, sig);
+        settlement.postBatch(9, new bytes32[](3), new bytes32[](3), coprocessorPk, sig);
     }
 
-    function test_postBatchRejectsStrangersWrongKeysAndBadSignatures() public {
+    function test_postBatchRejectsStrangersWrongKeysBadSignaturesAndBadLeaves() public {
         _someOps(1);
         _collect();
         uint64 toSeq = executor.seq();
         bytes32 root = Merkle.root(_leaves(0, ops.length));
         bytes32 d = settlement.batchDigest(0, 1, toSeq, executor.accAt(toSeq), root);
         bytes memory sig = Pqc.sign(COPROCESSOR_SEED, d);
+        (bytes32[] memory results, bytes32[] memory digests) = _arrays(0, ops.length);
         vm.expectRevert(FhishSettlement.OnlyCoprocessor.selector);
-        settlement.postBatch(toSeq, root, coprocessorPk, sig);
+        settlement.postBatch(toSeq, results, digests, coprocessorPk, sig);
         vm.startPrank(coprocessor);
         vm.expectRevert(FhishSettlement.BadCoprocessorKey.selector);
-        settlement.postBatch(toSeq, root, Pqc.pk(5), Pqc.sign(5, d));
-        vm.expectRevert(FhishSettlement.BadBatchSignature.selector);
-        settlement.postBatch(toSeq, keccak256("another root"), coprocessorPk, sig);
-        settlement.postBatch(toSeq, root, coprocessorPk, sig);
+        settlement.postBatch(toSeq, results, digests, Pqc.pk(5), Pqc.sign(5, d));
+        bytes32[] memory otherDigests = new bytes32[](digests.length);
+        otherDigests[0] = keccak256("another digest");
+        vm.expectRevert(FhishSettlement.BadBatchSignature.selector); // the signed root no longer matches the leaves
+        settlement.postBatch(toSeq, results, otherDigests, coprocessorPk, sig);
+        bytes32[] memory swapped = new bytes32[](results.length);
+        (swapped[0], swapped[1]) = (results[1], results[0]);
+        vm.expectRevert(abi.encodeWithSelector(FhishSettlement.NotProducedAt.selector, results[1], uint64(1)));
+        settlement.postBatch(toSeq, swapped, digests, coprocessorPk, sig);
+        vm.expectRevert(abi.encodeWithSelector(FhishSettlement.LeafCountMismatch.selector, 2, 1, 2));
+        settlement.postBatch(toSeq, new bytes32[](1), digests, coprocessorPk, sig);
+        settlement.postBatch(toSeq, results, digests, coprocessorPk, sig);
         vm.stopPrank();
     }
 
@@ -167,6 +176,6 @@ contract SettlementTest is FhishBase {
         executor.trivialEncrypt(1, 5);
         vm.prank(coprocessor);
         vm.expectRevert(FhishSettlement.NoBond.selector);
-        fresh.postBatch(1, bytes32(0), coprocessorPk, new bytes(4627));
+        fresh.postBatch(1, new bytes32[](1), new bytes32[](1), coprocessorPk, new bytes(4627));
     }
 }
