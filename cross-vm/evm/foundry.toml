@@ -6,3 +6,4 @@ solc_version = "0.8.28"
 evm_version = "cancun"
 optimizer = true
 via_ir = true
+code_size_limit = 100000

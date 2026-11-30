@@ -5,20 +5,20 @@ use cosmwasm_std::{
 use cw_storage_plus::Item;
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct InstantiateMsg {
     /// The qor1 encoding of the calling EVM gate's 20 bytes.
     pub gate: String,
     pub recipient: String,
     pub amount: Coin,
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum ExecuteMsg {
     Fund {},
     Release {},
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum QueryMsg {
     Grant {},
