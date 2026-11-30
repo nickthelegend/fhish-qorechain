@@ -1,0 +1,20 @@
+{
+  "name": "@fhish/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Read-only MCP server for Fhish: status, FHE ops, settlement batches with proofs, decryption receipts, watchtower scans",
+  "bin": {
+    "fhish-mcp": "src/server.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fhish/node": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "viem": "2.37.9",
+    "zod": "4.6.7"
+  }
+}
