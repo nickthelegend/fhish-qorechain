@@ -1,1 +1,10 @@
-{"name":"fhish-crossvm-gate","private":true,"dependencies":{"@fhish/solidity":"0.1.0"}}
+{
+  "name": "fhish-crossvm-gate",
+  "private": true,
+  "dependencies": {
+    "@fhish/solidity": "0.1.0",
+    "@fhish/sdk": "0.1.0",
+    "viem": "2.37.9"
+  },
+  "type": "module"
+}
