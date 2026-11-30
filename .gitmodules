@@ -1,3 +1,4 @@
 [submodule "vendor/fhish-core"]
 	path = vendor/fhish-core
 	url = https://github.com/nickthelegend/kakushi
+	shallow = true

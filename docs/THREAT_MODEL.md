@@ -1,0 +1,68 @@
+# Fhish threat model
+
+Fhish lets contracts on QoreChain compute on encrypted data. This page lists what it protects, from whom, how,
+and where the protection stops. A limit we know about is stated as a limit, not left out.
+
+## Assets
+
+| Asset | Where it lives | Who may learn it |
+|---|---|---|
+| Encrypted values (balances, amounts) | TFHE ciphertexts in the coprocessor store; handles on chain | The accounts the contract allows (ACL), via user decryption |
+| The TFHE secret key | Never assembled. Three additive shares; each decryption node holds two | Nobody |
+| Correctness of results | Batches (digests) on chain, ciphertexts in the store | Everyone can check |
+| Funds wrapped in cQOR | The ConfidentialQOR contract | Paid out only against a 2-of-3 signed, settlement-proven decryption |
+
+## Actors and what they can do
+
+| Actor | Trust | Can | Cannot |
+|---|---|---|---|
+| User | none | Encrypt locally, submit inputs, request their own decryptions | Use another user's attested input (the handle binds user and app); read others' values |
+| App contract | none | Compute on handles it is allowed on | Touch a handle another contract owns (ACL) |
+| Coprocessor | bonded, untrusted for correctness | Evaluate ops, attest inputs, post batches | Get a wrong result settled: the watchtower re-runs it, the committee rules, and its bond is slashed. Decrypt anything (it has no key share) |
+| Decryption node (1 of 3) | honest-majority set | Compute partials for its two shares, sign | Decrypt alone (it lacks one share); settle a payout or a verdict alone (2 signatures needed) |
+| Watchtower | none, anyone | Re-run every op, challenge with a bond | Freeze finality for free (a rejected challenge forfeits the bond to the coprocessor) |
+| Quantum adversary (CRQC) | — | Break ECDSA, RSA, pairings | Break the lattice layers (LWE/TFHE, ML-DSA-87, ML-KEM-1024) as far as current knowledge goes |
+
+## Threats and defences
+
+| # | Threat | Defence | Where |
+|---|---|---|---|
+| T1 | A quantum attacker forges a batch, a decryption or a verdict | Every attestation is ML-DSA-87 (FIPS 204), checked on chain by QoreChain's pqcVerify precompile; keys are pinned by keccak256 hash | `PQC.sol`, `FhishSettlement.postBatch`, `FhishCommittee.verifyQuorum` |
+| T2 | A quantum attacker records sealed decryption results and opens them later | Partials for a user are sealed with ML-KEM-1024 + X25519 (QoreSeal hybrid), so breaking X25519 alone is not enough | `kms-node.mjs` `userDecrypt` |
+| T3 | Harvest-now-decrypt-later on the encrypted state | Ciphertexts are TFHE (LWE, 128-bit parameter set of tfhe-rs 1.8.2, failure probability 2^-128) | `packages/engine` |
+| T4 | The coprocessor posts a wrong result | The op hash chain binds a batch to the ops; leaves go on chain; the watchtower re-runs deterministically and challenges; the committee re-runs and compares the ciphertexts with FHE eq, threshold-decrypting one bit; fraud invalidates that batch and every later one, rewinds, and pays the bond to the challenger | `FhishSettlement.challenge/resolve`, `watchtower.mjs`, `kms-node.mjs` |
+| T5 | The coprocessor withholds data | Leaves are calldata and events, so claims are always on chain. A posted ciphertext the committee cannot fetch is ruled fraud. Missing input ciphertexts stop evaluation, and nothing finalises | `FhishSettlement`, `kms-node.mjs` |
+| T6 | A noise-only difference in a re-run punishes an honest coprocessor | Digests match on the same engine build. If they differ, euint64 results are compared by FHE eq and decided on the decrypted bit, not on bytes | `kms-node.mjs` `handleChallenge` |
+| T7 | One decryption node is malicious or breached | It holds two of three shares: the missing share is uniformly random, so its view is independent of the key. It cannot sign a payout or a verdict alone | `engine/src/lib.rs` `deal_shares`, `FhishCommittee` |
+| T8 | Partial decryptions leak key shares over time | Each partial carries uniform smudging noise in ±2^48 (Δ = 2^59 for these parameters), and nodes give partials only for ciphertexts they can justify themselves: an on-chain public request, or the eq ciphertext of a challenge they recomputed | `engine` `partial`, `kms-node.mjs` `mayServe` |
+| T9 | A payout on an unsettled or forged ciphertext | `fulfill` requires a Merkle proof of the digest in a final, unchallenged batch, and 2 distinct node signatures over (request, handle, digest, value). Requests are single-use | `FhishDecryptionOracle.fulfill` |
+| T10 | Replay of an attested input by another user or in another app | The input handle hashes (digest, user, app, chain, executor), and the attestation signs it | `FhishExecutor.verifyInput` |
+| T11 | Decryption of someone else's value | Public decryption only for handles the requesting contract is allowed on and made public. User decryption only for handles the user is allowed on, sealed to their registered key; the user verifies node signatures | `FhishDecryptionOracle`, `client.mjs` |
+| T12 | A seal key registered for someone else | Binding signed by the account's ML-DSA-87 key, and on QoreChain that key must be the account's registered key with proof of possession (pqcKeyStatus) | `SealKeyRegistry` |
+| T13 | An inactive precompile silently "succeeds" | Calls require a full 32-byte answer and revert with `PqcPrecompileNotActive` otherwise | `PQC.sol` |
+| T14 | Insufficient-balance leaks in transfers | `moved = select(amount <= balance, amount, 0)`: nobody, including the contract, learns whether the transfer moved anything | `ConfidentialQOR` |
+| T15 | The classical EVM key of an account is stolen (Q-Day) | QoreChain's EVM window: every EVM sender needs a registered ML-DSA-87 key and a window opened by a hybrid-signed native tx; deploy with an unscoped window, then use scoped ones | `docs/DEPLOY.md` |
+
+## Known limits, said plainly
+
+1. **Trusted dealer.** The key ceremony (`setup.mjs`) generates the TFHE key on one machine, splits it, seals each
+   node's shares to that node's ML-KEM key and deletes the plaintext. Distributed key generation for TFHE is future
+   work. Until then the dealer machine must be trusted during setup.
+2. **No zero-knowledge proof of plaintext knowledge for inputs.** tfhe-rs offers one, but on pairings (not
+   post-quantum). Without it, someone who copies a ciphertext from the store and re-randomises it can submit it as
+   their own input. Mitigation today: inputs are bound to user and app, and decryption only answers handles the
+   requester is allowed on. A lattice-based proof of knowledge is the post-quantum fix; it is not built.
+3. **Honest majority of the committee.** Two colluding nodes can decrypt anything and sign anything. The committee is
+   3 keys run by one operator in this build; production needs independent operators, ideally with attested hardware.
+4. **Determinism across machines.** TFHE uses floating-point FFTs; the same engine build gives identical bytes on the
+   same CPU family. The FHE-eq ruling covers euint64 differences, but an ebool result that differs only in noise
+   would be ruled fraud. Pin the engine build (the README gives the version and the key-set id).
+5. **Smudging is argued, not proven.** 2^48 noise is far below Δ/2 (2^58) and far above the ciphertext noise at rest,
+   but there is no formal proof for this parameter set.
+6. **Liveness.** The coprocessor and two nodes must be online for results to settle and for decryptions to happen.
+   Nothing is lost while they are down; things just wait.
+7. **Batch and decryption calldata is large.** An ML-DSA-87 signature is 4,627 bytes and a public key is 2,592 bytes,
+   so settling one decryption costs about 0.5–0.7 M gas. Measured gas is in TESTING.md.
+8. **The local devchain is not QoreChain.** It has the two PQC precompiles (real ML-DSA-87 via the official library)
+   but no native lane, no EVM window and no consensus. The same signatures are checked against the live testnet
+   precompile in `packages/devchain/test` (FHISH_LIVE=1).
