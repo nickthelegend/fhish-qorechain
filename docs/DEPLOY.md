@@ -25,6 +25,26 @@ The dashboard is then at http://localhost:5190. Stop everything with `scripts/do
 **Status: BLOCKED on test QOR.** The faucet (dashboard.qorechain.io, 100 QOR/day) needs Nick's sign-in. Nothing
 else is missing: the contracts, the relayer and the scripts are the ones the local run uses.
 
+### Fund these addresses (generated Nov 30; keys in `.env`, gitignored, mode 600, never printed)
+
+| Role | qor1 address | Same account on the EVM lane | QOR |
+|---|---|---|---|
+| deployer | `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz` | `0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE` | 5 |
+| coprocessor | `qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk` | `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699` | 3 |
+| node0 | `qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd` | `0x24658EE3521371945B11B8eFa8e49e1D9bC49736` | 1 |
+| node1 | `qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy` | `0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1` | 1 |
+| node2 | `qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5` | `0x88b794Dafbb6F97b5090305fbD71EC06297a11aF` | 1 |
+| user_alice | `qor1t7a60uyzneu2x8clu62jgn0wl7ulq9vmlngcpy` | `0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B` | 3 |
+| user_bob | `qor1zfg5fjwzycx8d5jc9defe397d3ytf9qgeqy7v7` | `0x125144C9C2260C76D2582b729cC4be6c48B49408` | 3 |
+| watcher | `qor15z4adul2f2lg87qq9gshh0p7wenxd78f527lzz` | `0xA0Abd6f3Ea4ABE83F8002A217bbC3E766666f8e9` | 1 |
+| agent | `qor16ev75warzzrr5g7f0vm0tf4fxpjc56ra8urdyn` | `0xd659ea3ba310863A23c97B36F5A6a930658a687D` | 1 |
+| lender | `qor1z2ntg76f9xv2cwsk2muv9e762dfgsg0zh04wwt` | `0x12A6B47B492998Ac3A1656F8c2E7da53528821E2` | 1 |
+| **Total** | | | **20** |
+
+The faucet gives 100 QOR a day: claim to Nick's QoreX wallet, then send these amounts from QoreX. Each address is one
+key on both lanes. Every one of them must then register its ML-DSA-87 key and open an EVM window (step 3 below)
+before it can send an EVM transaction.
+
 ### What it costs
 
 | Item | QOR | Notes |

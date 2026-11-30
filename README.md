@@ -20,8 +20,8 @@ Category: **Protocol Builders.** Fhish is a confidential-compute rollup that set
 > - the contracts pass 35 Foundry tests;
 > - our signatures verify on the **live** qorechain-diana precompile.
 >
-> **The testnet deploy is BLOCKED on test QOR:** the faucet needs Nick's sign-in, so there is no `qor1` address with
-> funds yet (docs/DEPLOY.md).
+> **The testnet deploy is BLOCKED on test QOR:** the faucet needs Nick's sign-in. The accounts already exist; fund the
+> deployer `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz` and the nine others listed in docs/DEPLOY.md (20 QOR in all).
 
 ## The six Protocol Builders requirements
 
