@@ -485,13 +485,20 @@
       "block": 11050492,
       "gasUsed": "50000",
       "nativeHash": "48433BEF234EAAB7502872C49823AD40631CA32EA16876C12313D16C7C758038",
-      "explorer": "https://explore.qore.network/tx/48433BEF234EAAB7502872C49823AD40631CA32EA16876C12313D16C7C758038"
+      "explorer": "https://explore.qore.network/tx/48433BEF234EAAB7502872C49823AD40631CA32EA16876C12313D16C7C758038",
+      "sender": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "target": "0x10837dfd3151b25235c249f87e1ccefdb9f66877",
+      "effectiveGasPriceWei": "112500000000"
     },
     "postBond": {
       "hash": "0xcac341035e24aab8412ffe9bf315a469c05524831e21afea04f9462dd9a6c4fa",
       "nativeHash": "798EE30C774FDC0F925240286DFE7196A3FD8EB725801A9BC38F3096435AAEE5",
       "block": 11050490,
-      "explorer": "https://explore.qore.network/tx/798EE30C774FDC0F925240286DFE7196A3FD8EB725801A9BC38F3096435AAEE5"
+      "explorer": "https://explore.qore.network/tx/798EE30C774FDC0F925240286DFE7196A3FD8EB725801A9BC38F3096435AAEE5",
+      "sender": "0xe4684b2b81e73c4505f0375f10b6a514e9fdf699",
+      "target": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "gasUsed": "44712",
+      "effectiveGasPriceWei": "112500000000"
     }
   },
   "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",

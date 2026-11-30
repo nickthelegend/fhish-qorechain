@@ -1,7 +1,7 @@
 {
   "network": "qorechain-diana",
   "chainId": 9800,
-  "result": "in_progress",
+  "result": "partial",
   "initialDeployerBalanceUqor": "100000000",
   "nativeTransactions": [
     {
@@ -864,6 +864,119 @@
         ],
         "digest": "0xecab578734bfe60616bb0d99fe17017731f7c5a3e2e8df579841205bd3b5f2c0"
       }
+    },
+    {
+      "step": "Agent mandate",
+      "verifiedAt": "2026-11-30T22:03:36.144Z",
+      "funding": "0x836a03c453dc06ea45c89453e0e944de7e1a9758a028a460b0f3aee720121b52",
+      "configuration": "0x9e6938c7ff424d9c2d10a3f04f1f50f0eb2e425340113f0e09b4a181ea166cb3",
+      "payeeLimits": [
+        "0x020198a1039a37ae0ef4a13c070714378265414c20279068c5b92c12da4f3199",
+        "0xefa039f96ad2e40ab277b51b8dafe2f8384bec0524dde4947546a8841515dfcf"
+      ],
+      "pays": [
+        "0x0487775e544e614f4b3342138ab5ceb928ef019b9cf23a9e45d630a95057259a",
+        "0xe89f9e1a7b9f6d250c459925be0ba62ca6312d7c01f2617206dcd718a0a0642c",
+        "0xa4c0b35c61a9699a2a28e8fa2ce48d3bf884616722f826153dc2e52db32bf3a9",
+        "0xfcbe6646b7d5ade11c61e607c6dd5f7c70b77c83e4a1f9ff92520466a05f24b7",
+        "0x6af2f9a91b22f47c845854971c08cfd0ad604d301b4be710b4e250b67ba1c19d",
+        "0x14433584bd81d59dfcd24985861954f3215b943512afebc6b3b9afbfd691e92b"
+      ],
+      "agentRead": {
+        "hash": "0x66df5caa660975fdb2f058d6482a0f774a1249b5663209d687810bbf618d5fa8",
+        "block": 11051671,
+        "status": "reverted",
+        "reason": "NotAllowed"
+      },
+      "remaining": {
+        "handle": "0x20a9041fab0e6b299c8b8c178b13fb57456be265d88dbdb30007c456d0c20501",
+        "value": "0",
+        "request": "0x2e448a4b49ef521676e50a4e0dda21eca0d394ce55e0d1867eae75d57b98eeca",
+        "nodes": [
+          0,
+          1,
+          2
+        ],
+        "digest": "0x453e3b39d5f600f0c2a70366badddf5cbd337181d431cbb30cbcc73dd91a0eb1"
+      },
+      "payeeBalance": {
+        "handle": "0xb75c2f24b26d4e8ae1c2b73d4d930fba0eb1465008d9ad4200b70c39a2bc0501",
+        "value": "246",
+        "request": "0x9b828d4333d66ed150c5f734b88909a19a83ac6019efae4692c64e315bbb96fd",
+        "nodes": [
+          0,
+          1,
+          2
+        ],
+        "digest": "0xdef055dabb9d4caa22b9d68c6f7902cc80f9c480c4c613a290d82c0741d54924"
+      }
+    },
+    {
+      "step": "Lending: encrypted collateral gates borrowing and withdrawals, then a price change permits liquidation",
+      "verifiedAt": "2026-11-30T22:05:57.972Z",
+      "healthBefore": [
+        {
+          "value": "16",
+          "handle": "0x2e1f8092999b6f0fb138e749492b5abef395405565d08af66c285c52f4360501",
+          "tx": "0xac502a625aaebaaabd762313cde208b358bff35fdc6effbf194a39336b256d74",
+          "nodes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "value": "12",
+          "handle": "0xacd7347e33b805aa740cc086fe0dec2bec5b05135c428906b3d0a83f0cd80501",
+          "tx": "0xc7cf59bae1a832f07f3811f040632ef45360b09639c3809dcc2b133f0f18c7ec",
+          "nodes": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "liquidation": "0xad896021fcdbb02fc98793696e7149eeadecf6432047854078e30dcaa6c2aac4",
+      "collateral": {
+        "value": "0",
+        "handle": "0x4c87be5c6a93d6a38e1178d114c6bd3941319bef8c8a8e36ec3681f1f91e0501",
+        "tx": "0xbf5d2df6864df0820982b5b81e02ddfb52692ee92d6bcfdd6d1da60dd2d8d548",
+        "nodes": [
+          0,
+          1,
+          2
+        ]
+      },
+      "debt": {
+        "value": "0",
+        "handle": "0xc55372a063f91a42724aafb13a81622ffe6ee0ddb3813ea374803ff0e0790501",
+        "tx": "0xac832c14b3608df1f654239c7aef3c76ab7544fe7317c800c8dd0d4d669e60a5",
+        "nodes": [
+          0,
+          1,
+          2
+        ]
+      },
+      "lenderCollateral": {
+        "value": "1014",
+        "handle": "0xd6dc7dfb3c90d5a84e6d5295377f884fecaf3fe38185a117e374245faed80501",
+        "tx": "0x64ca322a211c092f45228b3225d744a6847a86879d5a3203e5a08e7e8ca7368f",
+        "nodes": [
+          0,
+          1,
+          2
+        ]
+      },
+      "borrowerCash": {
+        "value": "226",
+        "handle": "0x62786fee4036ba78b4e1287b6757d9f01884c0631218f851648bad52cbed0501",
+        "tx": "0x19fbc1582b2c96867fa34e3e7b5bba8203b0bd91dc59a5aca51c508510cd5f4e",
+        "nodes": [
+          0,
+          1,
+          2
+        ]
+      }
     }
   ],
   "keyRegistration": {
@@ -885,7 +998,43 @@
       "0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1",
       "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF"
     ],
-    "threshold": 2
+    "threshold": 2,
+    "lifecycle": "Stopped after verification under the shared resource rules. Restoring the retained operator state is documented in docs/DEPLOY.md.",
+    "lastHealth": {
+      "observedAt": "2026-11-30T22:06:09.209Z",
+      "coprocessor": {
+        "address": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+        "operations": 601,
+        "batches": 32
+      },
+      "nodes": [
+        {
+          "index": 0,
+          "address": "0x24658EE3521371945B11B8eFa8e49e1D9bC49736",
+          "shareIndices": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": 1,
+          "address": "0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1",
+          "shareIndices": [
+            0,
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "address": "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF",
+          "shareIndices": [
+            0,
+            1
+          ]
+        }
+      ],
+      "threshold": 2
+    }
   },
   "bridge": {
     "status": "blocked",
@@ -2602,6 +2751,66 @@
       "status": "success",
       "gasUsed": "62548",
       "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x2e448a4b49ef521676e50a4e0dda21eca0d394ce55e0d1867eae75d57b98eeca",
+      "block": 11051771,
+      "status": "success",
+      "gasUsed": "62536",
+      "feeWei": "7035300000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0xbf5d2df6864df0820982b5b81e02ddfb52692ee92d6bcfdd6d1da60dd2d8d548",
+      "block": 11051771,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x9b828d4333d66ed150c5f734b88909a19a83ac6019efae4692c64e315bbb96fd",
+      "block": 11051777,
+      "status": "success",
+      "gasUsed": "62536",
+      "feeWei": "7035300000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0xac832c14b3608df1f654239c7aef3c76ab7544fe7317c800c8dd0d4d669e60a5",
+      "block": 11051861,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x64ca322a211c092f45228b3225d744a6847a86879d5a3203e5a08e7e8ca7368f",
+      "block": 11051865,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x19fbc1582b2c96867fa34e3e7b5bba8203b0bd91dc59a5aca51c508510cd5f4e",
+      "block": 11051873,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
     }
   ],
   "runNotes": [
@@ -2626,6 +2835,25 @@
       "resolution": "Used a 500000 gas limit. The transaction then committed with the expected contract revert before the poll closed.",
       "sources": [
         "https://docs.qorechain.io/developer-guide/evm-development.md",
+        "https://docs.qorechain.io/appendix/faq.md"
+      ]
+    },
+    {
+      "stage": "Integration timing",
+      "observed": "The local suite deploys applications during its scenarios and mines synthetic blocks. The Diana auction and poll have immutable real deadlines.",
+      "resolution": "Deployed every instance first, entered both bids and all ballots before block 11051207, and waited for actual block heights. The initial Cash balance handles were captured at block 11050864 before the two 40-unit bid deposits. Payroll recipient balances include those deposits."
+    },
+    {
+      "stage": "Source revision",
+      "observed": "Another run committed a ConfidentialQOR supply-cap change after this deployment.",
+      "resolution": "The manifest pins source commit 7776f2400ab530d029a706fd7a9a927c173329ba and includes the full runtime hash and constructor arguments of every instance. Commit 68bef23 is newer than the deployed token."
+    },
+    {
+      "stage": "Lending verification",
+      "observed": "Concurrent decryption requests from Bob caused Diana to reject one broadcast with replacement transaction underpriced.",
+      "resolution": "After the concurrent request settled, reused the recorded loan and liquidation receipts and serialized the remaining decryption requests. All three nodes confirmed zero remaining debt and collateral. The pre-airdrop cash handle gave Bob 226 units after the loan.",
+      "sources": [
+        "https://docs.qorechain.io/api-reference/json-rpc-eth_-namespace.md",
         "https://docs.qorechain.io/appendix/faq.md"
       ]
     }
@@ -2905,7 +3133,13 @@
       "nativeHash": "77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1",
       "block": 11050763,
       "explorer": "https://explore.qore.network/tx/77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1"
-    }
+    },
+    "committeeIndices": [
+      0,
+      1
+    ],
+    "challengerPayoutWei": "1500000000000000000",
+    "correctDigest": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41"
   },
   "expectedContractRefusals": {
     "duplicateVote": {
@@ -2944,5 +3178,136 @@
       "status": "reverted",
       "reason": "NotAllowed"
     }
+  },
+  "balanceSnapshot": {
+    "block": 11051898,
+    "unit": "wei",
+    "roles": {
+      "deployer": "54920703325000000000",
+      "coprocessor": "2169598887500000000",
+      "node0": "620736687500000000",
+      "node1": "679684525000000000",
+      "node2": "681843275000000000",
+      "user_alice": "8943738487500000000",
+      "user_bob": "4393327762500000000",
+      "watcher": "1894939912500000000",
+      "agent": "1657059862500000000",
+      "lender": "915011000000000000"
+    }
+  },
+  "fees": {
+    "nativeUqor": "1045296",
+    "evmWei": "14078056275000000000",
+    "evmReceiptCount": 198,
+    "nativeReceiptCount": 37,
+    "receiptSources": [
+      "nativeTransactions",
+      "evmTransactions",
+      "deployments/diana.json#txs"
+    ],
+    "accounting": "EVM fees count unique transaction hashes across the run and deployment ledgers, including six expected contract reverts. Funding transfers, deposits, bonds and payouts are excluded from fees."
+  },
+  "finalChainState": {
+    "block": 11051906,
+    "encryptedOperationsRecorded": 601,
+    "nextSettlementSequence": 602,
+    "batchesPosted": 32,
+    "coprocessorBondWei": "1000000000000000000"
+  },
+  "nativeVerification": {
+    "committed": 37,
+    "bootstrapWithPossessionProof": 10,
+    "hybridWithVerifiedEvent": 27,
+    "checked": "Compared all transaction hashes, block heights, gas, fees and bank recipients against the Diana REST receipts."
+  },
+  "coverage": {
+    "passed": [
+      "Pay",
+      "Mandate",
+      "Score",
+      "Fraud challenge",
+      "Confidential token",
+      "Payroll",
+      "Native converter",
+      "Salary band and credit",
+      "Secret Tally",
+      "Auction",
+      "OTC",
+      "Lending",
+      "Airdrop",
+      "Agent mandate"
+    ],
+    "blocked": [
+      "Cross-chain bridge round trip"
+    ],
+    "reason": "BridgeEndpoint requires peerChain != block.chainid. The scenario peer is 98001. This run is authorized only for transactions on Diana (9800). Both endpoint types and the wrapper are deployed on Diana. No peer has been bound."
+  },
+  "finishedAt": "2026-11-30T22:06:41.757Z",
+  "nonceAudit": {
+    "startBlock": 11050307,
+    "endBlock": 11051898,
+    "accounts": {
+      "deployer": {
+        "openingNonce": 0,
+        "closingNonce": 16,
+        "native": 8,
+        "evm": 8
+      },
+      "coprocessor": {
+        "openingNonce": 0,
+        "closingNonce": 37,
+        "native": 3,
+        "evm": 34
+      },
+      "node0": {
+        "openingNonce": 0,
+        "closingNonce": 7,
+        "native": 3,
+        "evm": 4
+      },
+      "node1": {
+        "openingNonce": 0,
+        "closingNonce": 6,
+        "native": 3,
+        "evm": 3
+      },
+      "node2": {
+        "openingNonce": 0,
+        "closingNonce": 6,
+        "native": 3,
+        "evm": 3
+      },
+      "user_alice": {
+        "openingNonce": 0,
+        "closingNonce": 72,
+        "native": 5,
+        "evm": 67
+      },
+      "user_bob": {
+        "openingNonce": 0,
+        "closingNonce": 55,
+        "native": 3,
+        "evm": 52
+      },
+      "watcher": {
+        "openingNonce": 0,
+        "closingNonce": 4,
+        "native": 3,
+        "evm": 1
+      },
+      "agent": {
+        "openingNonce": 0,
+        "closingNonce": 29,
+        "native": 3,
+        "evm": 26
+      },
+      "lender": {
+        "openingNonce": 0,
+        "closingNonce": 3,
+        "native": 3,
+        "evm": 0
+      }
+    },
+    "method": "At these two pinned block heights, the change in each signer’s shared native/EVM nonce equals its count of recorded broadcasts with committed receipts. All EVM nonces were checked against their transactions and were unique per signer."
   }
 }

@@ -85,6 +85,8 @@ The source tree in the manifest is the one used to check the compiler artifacts 
 
 Diana refused the first duplicate-ballot test at admission with `insufficient gas for floor data gas cost: gas 180000, minimum needed 313510`. The encrypted ballot carries a large proof. A 500,000 gas limit admitted the retry, which then reverted at the ballot contract as expected before voting closed. The first attempt produced no committed receipt. [Gas limits](https://docs.qorechain.io/developer-guide/evm-development.md) · [Network FAQ](https://docs.qorechain.io/appendix/faq.md)
 
+During lending verification, two scenarios submitted decryption requests from Bob at the same time. Diana rejected one broadcast with `replacement transaction underpriced`. Once the other request settled, the operator resumed from the recorded hashes and submitted the outstanding requests in order. All three nodes confirmed zero collateral and zero debt after the original liquidation. [Transaction nonce reference](https://docs.qorechain.io/api-reference/json-rpc-eth_-namespace.md) · [Lending evidence](proof/diana-e2e.json)
+
 ## Prior read-only checks
 
 - `pqcVerify` on qorechain-diana accepts the exact ML-DSA-87 signatures Fhish produces and rejects a tampered

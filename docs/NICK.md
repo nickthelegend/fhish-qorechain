@@ -1,6 +1,8 @@
 # Submission handoff
 
-The deployer received 100 test QOR. Its hybrid-signed bank transaction funded all nine other accounts at Diana block 11,050,314. [Funding transaction](https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620) · [Live run evidence](proof/diana-e2e.json)
+Fhish has 22 live contract instances on Diana. Fourteen scenarios passed, including a fraud challenge that invalidated three batches and paid the challenger 1.5 QOR. The bridge round trip still needs a second live network. [Committee ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Live run evidence](proof/diana-e2e.json)
+
+The deployer received 100 test QOR and funded the nine other roles at Diana block 11,050,314. All ten accounts registered their signing and encryption keys. [Funding transaction](https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620)
 
 Nick and Manikanta each need a registered fest profile. The Build Before Q-Day project page freezes on December 2, 2026 at 23:59 UTC. The entry needs a public MIT repository and a recorded film of at most three minutes. [Project form](../HACKATHON_SUBMISSION_FORM.md) · [Film plan](FILM.md)
 
