@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { keccak256, toHex } from "viem";
 import {
-  Engine, OPS, abi, engineRequestFor, clients, getLogsChunked, hx, leaf, loadDeployment, log, merkleProof, merkleRoot, mldsaKeys, raw,
+  Engine, OPS, abi, chainIndex, engineRequestFor, clients, getLogsChunked, hx, leaf, loadDeployment, log, merkleProof, merkleRoot, mldsaKeys, raw,
   readJsonBody, readSecret, send, signDigest, ROOT,
 } from "./lib.mjs";
 
@@ -40,6 +40,21 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     : { fromBlock: dep.deployedAt, ops: [], handles: {}, batches: [] };
   const save = () => fs.writeFileSync(stateFile + ".tmp", JSON.stringify(s)) || fs.renameSync(stateFile + ".tmp", stateFile);
   const stats = { evaluated: 0, inputs: 0, batches: 0, evalMs: 0, errors: 0 };
+
+  // The chain may have accepted a batch just before the process lost its receipt or checkpoint.
+  // Rebuild its proof-serving state from the signed leaves rather than resubmitting the range.
+  async function recoverPostedBatches() {
+    const count = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "batchCount" }));
+    if (s.batches.length === count && s.batches.filter(Boolean).length === count) return;
+    const { batches } = await chainIndex(pub, dep);
+    for (const b of batches) {
+      if (s.batches[b.id]) continue;
+      const receipt = await pub.getTransactionReceipt({ hash: b.tx });
+      s.batches[b.id] = { id: b.id, fromSeq: b.fromSeq, toSeq: b.toSeq, root: b.root, leaves: b.leaves,
+        tx: b.tx, block: b.block, gasUsed: receipt.gasUsed.toString(), invalid: b.status === "Invalid" };
+    }
+    save();
+  }
 
   async function evaluate(ev) {
     const { seq, op, a, b, c, result } = ev.args;
@@ -99,6 +114,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
 
   let lastPost = 0;
   async function maybePost() {
+    await recoverPostedBatches();
     const nextSeq = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "nextSeq" }));
     const todo = s.ops.filter((o) => o.seq >= nextSeq);
     if (!todo.length || Date.now() - lastPost < batchEveryMs) return;
