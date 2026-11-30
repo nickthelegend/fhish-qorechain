@@ -764,6 +764,51 @@
       "publicYesCount": "2",
       "signerBitmap": "3",
       "receiptHash": "0x198879d7a0b00c7fa2779adb89418079c4591edc263da13506a2897c471e2111"
+    },
+    {
+      "step": "Auction: the committee opens only the winning bidder index, the seller receives payment and the losing deposit returns in full",
+      "verifiedAt": "2026-11-30T21:52:35.434Z",
+      "bids": [
+        "0x831fb5dd2bca07152cfef6f9c0bf20d51f26a02ebfdf4c4ccb122c2677709ceb",
+        "0xd6c9618a8f2fb0771793cab59566ece075b6dbd1dc87462870b20fcc65bcd663"
+      ],
+      "winnerAddress": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "winner": {
+        "id": "8",
+        "value": "1",
+        "receiptHash": "0x8175a45e5342eb5ad85a51907dda0237b049cb318181e2ef29680acac915b4e5",
+        "signers": "5",
+        "tx": "0xa4d906c4a490bc075a6a5b5fae735ee963ed1bbc7912cf802b93fe84c73c8508"
+      },
+      "winnerLotBalance": {
+        "value": "35",
+        "handle": "0xb4117eaf13a79ca6a7766c4a7f8bcff7b79ec9c46c5408f20ff413b112c60501",
+        "tx": "0x7f4aa47fb34d30ba098b5ed4e2a90d1bcd92a14852da68b91d8d5316b8dcdb2f",
+        "nodes": [
+          0,
+          1,
+          2
+        ]
+      },
+      "refundBalance": {
+        "value": "116",
+        "handle": "0xb107768bea577b113cc3630f09befd237da1e40e9e6bd3501328789d0eb60501",
+        "tx": "0xf5a2e596d0bca5463df62f26a308eafa822b6d499ed2e8d82b91e694f8d9e44e",
+        "nodes": [
+          1,
+          2
+        ]
+      },
+      "seller": {
+        "value": "1975",
+        "handle": "0x58dd94f0ca6035e8212bf7800b0ac3b34ff80b0841d250ab0e2d80cce4790501",
+        "tx": "0x4c44619f8f10dc11a1896665496f67c02edc8945905348507a5248c138caae64",
+        "nodes": [
+          0,
+          1,
+          2
+        ]
+      }
     }
   ],
   "keyRegistration": {
@@ -1916,6 +1961,56 @@
       "status": "success",
       "gasUsed": "383886",
       "feeWei": "43187175000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x7f4aa47fb34d30ba098b5ed4e2a90d1bcd92a14852da68b91d8d5316b8dcdb2f",
+      "block": 11051315,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0xd659ea3ba310863A23c97B36F5A6a930658a687D",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0xf5a2e596d0bca5463df62f26a308eafa822b6d499ed2e8d82b91e694f8d9e44e",
+      "block": 11051321,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "requestUserDecryption",
+      "hash": "0x4c44619f8f10dc11a1896665496f67c02edc8945905348507a5248c138caae64",
+      "block": 11051326,
+      "status": "success",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x4328d6ef2306f838849685035facb97461c76c28",
+      "method": "setOperator",
+      "hash": "0x73bf7ee75be88018564248a9edecff4be4b1fbe93aa5c9420001d946f3043601",
+      "block": 11051331,
+      "status": "success",
+      "gasUsed": "46578",
+      "feeWei": "5240025000000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x4b87f9ff67bce2f47c30298006b8cfaf95838e96",
+      "method": "approve",
+      "hash": "0x708bc75f91215c98144ab5540687896c431f3742432556953f25a70db7bfb812",
+      "block": 11051334,
+      "status": "success",
+      "gasUsed": "395277",
+      "feeWei": "44468662500000000"
     }
   ],
   "runNotes": [

@@ -66,6 +66,17 @@ The initial bank transaction sent 15 QOR to the nine roles. The deployer later s
 
 The public QoreChain Core release assets inspected for this run did not include a Darwin ARM64 binary. The operator used the protobuf message encoders from the integrity-checked TypeScript SDK 0.14.0 package, the existing QoreSign 0.1.0 install and the existing QoreSeal 0.1.0 install. Native messages were simulated before signing the final fee, broadcast and checked on-chain. The Ethereum private keys stayed on the signing host. [Core releases](https://github.com/qorechain/qorechain-core/releases) · [SDK FAQ](https://docs.qorechain.io/sdk/faq.md)
 
+### Restarting the services on the operator Mac
+
+The operator workspace retains the original ceremony, ciphertext store and local Diana service launcher under the gitignored `.data/diana/` directory. The launcher reads the existing account keys inside Node and binds the coprocessor on 8820 and the three nodes on 8821–8823. Run it from the repository root. Stop it with Ctrl-C. Before a new signing session, read the window expiry and remaining value for each service account.
+
+```bash
+FHISH_HOST=127.0.0.1 RAYON_NUM_THREADS=2 \
+  node --import ./.data/diana/ops/runtime.mjs .data/diana/ops/service.mjs
+```
+
+With the services running, `curl -fsS http://127.0.0.1:8820/status` returns the deployed executor and settlement. The corresponding node status URLs return their index, network and committee identity. Restoring service on another host requires the original private ceremony material and persistent ciphertexts.
+
 ### Source revision and bridge peer
 
 The source tree in the manifest is the one used to check the compiler artifacts before creation, at commit `7776f24`. During the live run, commit `68bef23` added a supply-cap check to ConfidentialQOR. The token address in this deployment identifies the earlier bytecode. The native bridge escrow, destination receipt token and ERC-20 wrapper are deployed, and the converter binding succeeded. Both endpoints require a different peer chain ID. The committed local example uses peer 98001. A real round trip requires a live peer there and transactions on both chains. [Bridge design](use-cases/bridge.md)
