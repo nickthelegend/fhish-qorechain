@@ -51,46 +51,49 @@ try {
     assert.match(log.join(" "), /ML-KEM-1024 envelope/);
   }
 
-  await route("");
-  await page.getByLabel("Inspect batch fingerprint").waitFor();
-  await capture("landing");
-  await page.setViewportSize({ width: 1440, height: 810 });
-  await page.screenshot({ path: fileURLToPath(new URL("featured.jpg", shots)), quality: 94 });
+  if (!process.argv.includes("--docs-only")) {
+    await route("");
+    await page.getByLabel("Inspect batch fingerprint").waitFor();
+    await capture("landing");
+    await page.setViewportSize({ width: 1440, height: 810 });
+    await page.screenshot({ path: fileURLToPath(new URL("featured.jpg", shots)), quality: 94 });
 
-  await route("pay");
-  // The Docker scenario ends with Alice holding 5 cQOR.
-  await button("Encrypt & send").click();
-  await page.getByText(/pqcVerify accepted/).waitFor();
-  await settleAndReveal("4.5 QOR");
-  await capture("pay");
+    await route("pay");
+    // The Docker scenario ends with Alice holding 5 cQOR.
+    await button("Encrypt & send").click();
+    await page.getByText(/pqcVerify accepted/).waitFor();
+    await settleAndReveal("4.5 QOR");
+    await capture("pay");
 
-  await route("mandate");
-  await button("Try to read the limit").click();
-  await page.getByText(/NotAllowed/).waitFor();
-  await settleAndReveal("0.1 QOR");
-  await capture("mandate");
+    await route("mandate");
+    await button("Try to read the limit").click();
+    await page.getByText(/NotAllowed/).waitFor();
+    await settleAndReveal("0.1 QOR");
+    await capture("mandate");
 
-  await route("score");
-  await button("Encrypt & apply").click();
-  await page.getByText(/submitted ·/).waitFor();
-  await settleAndReveal("840 points");
-  await page.locator(".card").first().getByText("approved", { exact: true }).waitFor();
-  await capture("score");
+    await route("score");
+    await button("Encrypt & apply").click();
+    await page.getByText(/submitted ·/).waitFor();
+    await settleAndReveal("840 points");
+    await page.locator(".card").first().getByText("approved", { exact: true }).waitFor();
+    await capture("score");
 
-  await route("verify");
-  const select = page.getByLabel("Choose a posted result");
-  const option = select.locator('optgroup[label*="final"] option').first();
-  await option.waitFor({ state: "attached" });
-  await select.selectOption(await option.getAttribute("value"));
-  await button("Verify").click();
-  await page.getByText(/verifyResult → true/).waitFor();
-  await page.getByText("fraud: bond slashed", { exact: true }).waitFor();
-  await page.locator(".receipt summary").first().click();
-  await capture("verify");
+    await route("verify");
+    const select = page.getByLabel("Choose a posted result");
+    const option = select.locator('optgroup[label*="final"] option').first();
+    await option.waitFor({ state: "attached" });
+    await select.selectOption(await option.getAttribute("value"));
+    await button("Verify").click();
+    await page.getByText(/verifyResult → true/).waitFor();
+    await page.getByText("fraud: bond slashed", { exact: true }).waitFor();
+    await page.locator(".receipt summary").first().click();
+    await capture("verify");
 
-  await route("overview");
-  await page.getByRole("heading", { name: "Live operations" }).waitFor();
-  await capture("overview");
+    await route("overview");
+    await page.getByRole("heading", { name: "Live operations" }).waitFor();
+    await capture("overview");
+  }
+
   await page.goto(origin + "/docs");
   await page.getByRole("heading", { name: "Developer overview" }).waitFor();
   await capture("docs");

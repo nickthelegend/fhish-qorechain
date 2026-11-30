@@ -14,6 +14,7 @@
 .doc-hero { position:relative; display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(100px,25%); gap:16px; padding:clamp(24px,3.8vw,56px); background:radial-gradient(ellipse at right,#155451,#092b30 68%); color:var(--foam); border-radius:22px }
 .doc-group { color:#9fdbc9; margin-bottom:14px }
 .doc-hero h1 { font-size:clamp(40px,4.6vw,76px); letter-spacing:-.055em; line-height:1.02; overflow-wrap:break-word }
+.doc-hero h1:focus,.doc-body section:focus { outline:none }
 .doc-hero em { color:var(--biolum) }.doc-hero p { color:#c1d9ce; margin-top:18px; max-width:46ch; font-size:18px }
 .doc-hero img { width:100%; height:170px; object-fit:contain }
 .doc-body { max-width:78ch; margin:32px auto 0 }
