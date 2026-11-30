@@ -152,13 +152,14 @@ scripts/privacy/locked.sh node --import ./scripts/privacy/observe.mjs scripts/pr
 scripts/privacy/locked.sh node scripts/privacy/diana.mjs
 ```
 
-With the original Diana gateway and KMS services online, the following commands capture an authorized committee read and **send one testnet self-transfer** from the funded Bob account. The checkpoint records its transaction hash so a retry can resume. The attachment step verifies the request bitmap, the transfer, the storage word, the finalized Merkle proofs and the ML-DSA signatures against the live chain.
+With the original Diana gateway and KMS services online, the following commands capture an authorized committee read and **send one testnet self-transfer and one private-read request** from the funded Bob account. The checkpoint records its transaction hash so a retry can resume. The attachment step verifies the request bitmap, the transfer, the storage word, the finalized Merkle proofs and the ML-DSA signatures against the live chain.
 
 ```bash
 mkdir -p scripts/privacy/.work
 node scripts/privacy/current-service.mjs scripts/privacy/.work/current.json
 node scripts/privacy/live-payment.mjs scripts/privacy/.work/payment.json
-node scripts/privacy/attach.mjs scripts/privacy/.work/current.json scripts/privacy/.work/payment.json
+node scripts/privacy/open-payment.mjs scripts/privacy/.work/payment.json scripts/privacy/.work/output.json
+node scripts/privacy/attach.mjs scripts/privacy/.work/current.json scripts/privacy/.work/payment.json scripts/privacy/.work/output.json
 node scripts/privacy/check.mjs
 ```
 
