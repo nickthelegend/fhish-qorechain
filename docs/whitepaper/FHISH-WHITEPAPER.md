@@ -93,6 +93,8 @@ For block *k*, a partial for share *j* is *⟨aₖ,sⱼ⟩ + eⱼₖ*. The combi
 
 QoreSeal's hybrid mode combines ML-KEM-1024 with X25519 and protects the payload with AES-256-GCM. The Fhish registry checks an ML-DSA-87 signature binding the recipient keys to the account. On Diana it also checks that the signing key matches the chain's proven registration. Theft of the reader's long-lived private keys can compromise archived envelopes addressed to that reader. [Registry] · [QoreSeal] · [Manifest]
 
+**A release on Diana.** In the Pay scenario, Alice and Bob opened their balances with nodes 0 and 1. The test harness recorded 3,500,000 and 1,500,000 confidential units in its report. Bob then requested a withdrawal. At block 11,050,668 the public oracle settled 1,000,000 units with signer bitmap 3, identifying the same two nodes. Anyone can inspect that withdrawal on chain. The two private balances are available to readers of the test report because the participants disclosed them for verification. [Diana proof]
+
 ## EVM, Cosmos and cross-VM integration
 
 **EVM execution on Diana.** Applications inherit `FhishApp` or configure the executor for `FHE.sol`. On EVM chain ID 9800, the PQC verification precompile at `0x0A01` checks ML-DSA-87, and `0x0A02` supplies account key and possession status. The wrapper checks return sizes because an inactive precompile can return success with empty data. For ordinary EVM senders, the native account opens a hybrid-authorized transaction window bounded by block height, transaction count and spend. Diana deployment used unscoped windows for contract creation and target-scoped windows for routine calls. An already-open window still confers the EVM authority within its limits. QoreChain's published mainnet precompile status must be checked independently. [PQC wrapper] · [Precompiles] · [Windows] · [Deployment]
@@ -164,9 +166,13 @@ ML-DSA-87 has a 2,592-byte public key and a 4,627-byte signature. QoreChain pric
 
 **Sealed auctions and OTC trades.** Bidders post a common deposit and submit encrypted prices. At close, the auction releases the winning bidder index, pays the seller the winning price in confidential tokens and returns the losing deposits. The winning identity and its implied ordering become public. In an OTC order the maker names a taker, escrows the base asset and gives the taker access to inspect the terms. Encrypted equality conditions the base leg on an exact quote payment. Both legs execute in one EVM transaction. A failed fill leaves escrow available for retry. [Auction] · [Swap]
 
-**Lending and credit decisions.** The lending pool applies a public collateral requirement to encrypted collateral and debt. An excessive borrowing request pays zero. A price-parameter change can make a position liquidatable. The lender controls the requirement and bears any shortfall. EncryptedScore instead evaluates a public weighted model on private features. The applicant can open the score, while the public learns the decision. SalaryBandScore adds inclusive earnings-band checks. The model checks submitted data and requires a separate source to establish its provenance. [Lending] · [Score]
+### Credit, voting and conditional transfers
+
+**Lending and credit decisions.** The lending pool applies a public collateral requirement to encrypted collateral and debt. An excessive borrowing request pays zero. A price-parameter change can make a position liquidatable. The lender controls the requirement and bears any shortfall. EncryptedScore instead evaluates a public weighted model on private features. The applicant can open the score, while the public learns the decision. SalaryBandScore adds inclusive earnings-band checks. In the Diana demonstration, the lender saw an approval for Alice while her wallet opened a score of 840. The model checks submitted data and requires a separate source to establish its provenance. [Lending] · [Score] · [Diana proof]
 
 **Voting.** Secret Tally accepts a Boolean ballot before the closing block, prevents repeat voting by an address and accumulates an encrypted yes count. Anyone can request publication of the final count after close. Participation is observable, and one-address-one-ballot assumes an external eligibility policy when a poll needs one-person-one-vote. [Voting]
+
+**Inheritance.** In the standalone bequest example, the owner escrows encrypted token units for a named heir. Only that heir may claim once the public unlock block is reached. The amount stays encrypted through transfer. The owner, heir, deadline and claim status are public. This example has its own contract and tests outside the Diana scenario ledger. [Inheritance]
 
 **Cross-chain conversion.** A source escrow locks QOR and a separately keyed ML-DSA witness attests a finalized outbound event. The destination checks both domains, endpoints, recipient, units and nonce, then routes issued receipts through a confidential wrapper. Returning funds requires a settled unwrap, burn and witnessed release. The witness's view of source finality is an additional trust assumption. Boundary amounts and addresses are public. The local proof follows the full round trip. Diana deployed both endpoint types and the wrapper, but the studied run lacked a bound peer on the other chain. [Bridge guide] · [Bridge run] · [Diana proof]
 
@@ -175,7 +181,7 @@ ML-DSA-87 has a 2,592-byte public key and a 4,627-byte signature. QoreChain pric
 | System | Where applications compute | How a reader or contract obtains assurance |
 | --- | --- | --- |
 | Fhish on QoreChain | Solidity records a typed expression. A tfhe-rs coprocessor evaluates it and publishes signed leaves. | The host chain checks ML-DSA attestations, batch inclusion and a replay challenge ruled on by a committee. Replicated shares support private delivery through QoreSeal. A dealer initialized the demonstrated committee. [Settlement] · [Node] |
-| Zama fhEVM | Host contracts emit symbolic operations. Coprocessors evaluate FHE and coordinate through a Gateway. The protocol includes proofs of knowledge for user inputs. | Zama describes a threshold MPC key management service for distributed key generation and decryption. Its input proof and its key ceremony address different questions from Fhish's evaluator signature and dealer ceremony. [Zama paper] · [Zama KMS] |
+| Zama fhEVM | Host contracts emit symbolic operations. Coprocessors evaluate FHE and coordinate through a Gateway. The protocol includes proofs of knowledge for user inputs. | Zama describes a threshold MPC key management service for distributed key generation and decryption. Its input proof and its key ceremony address different questions from Fhish's evaluator signature and dealer ceremony. [Zama coprocessor] · [Zama KMS] |
 | Fhenix CoFHE | EVM contracts emit tasks into a pipeline for input validation, queued FHE execution and publication. | Fhenix's launch disclosure describes a tfhe-rs engine it operates, partner-held key shares and TEE-gated access. It describes independent threshold parties, distributed key generation and staked execution as later stages. [CoFHE architecture] · [CoFHE launch model] |
 | Inco Lightning | Inco describes a private rollup that uses a trusted execution environment (TEE) to provide confidential computation to applications on existing chains. | Hardware isolation and attestation are part of its compute trust boundary. In Fhish the evaluator operates on ciphertexts using a public server key, while decryption authority resides with the committee. [Inco Lightning] · [Inco trust model] |
 | Octra | Octra exposes encrypted state on its own network. Applications use AppliedML. Its HFHE design lets an evaluator compute with public material and return an encrypted result. | Octra describes client-held keys and network execution receipts. That places application deployment and verification in a different setting from an EVM contract settling an external operator's signed batch on Diana. [Octra network] · [Octra docs] |
@@ -211,7 +217,7 @@ The repository paths in this edition identify the source or run used for each cl
 - **National Institute of Standards and Technology.** *Module-Lattice-Based Key-Encapsulation Mechanism Standard* and *Module-Lattice-Based Digital Signature Standard*. NIST also describes the archival threat in *What Is Post-Quantum Cryptography?* [FIPS 203] · [FIPS 204] · [NIST on quantum risk]
 - **QoreChain.** EVM precompiles, authorization windows, native hybrid signing and QoreSeal delivery. [Precompiles] · [Windows] · [Native signing] · [QoreSeal]
 - **QoreChain.** Native development and cross-VM interoperability, including the caller-identity and authorization rules. [Native development] · [Cross-VM guide] · [Cross-VM reference]
-- **Zama.** fhEVM protocol whitepaper and threshold key management documentation. [Zama paper] · [Zama KMS]
+- **Zama.** fhEVM coprocessor architecture and threshold key management documentation. [Zama coprocessor] · [Zama KMS]
 - **Fhenix.** CoFHE architecture and the disclosed mainnet launch trust model. [CoFHE architecture] · [CoFHE launch model]
 - **Inco.** Lightning architecture and its published TEE trust assumptions. [Inco Lightning] · [Inco trust model]
 - **Octra Labs.** Network architecture, HFHE and AppliedML documentation. [Octra network] · [Octra docs]
@@ -252,6 +258,7 @@ Copyright (c) 2026 Nivesh Gajengi. MIT license.
 [Lending]: ../use-cases/lending.md
 [Score]: ../use-cases/score.md
 [Voting]: ../use-cases/voting.md
+[Inheritance]: ../../examples/private-inheritance/src/PrivateInheritance.sol
 [Bridge guide]: ../use-cases/bridge.md
 [Bridge run]: ../proof/use-cases-local.json
 [Extended Docker run]: ../proof/use-cases-docker.json
@@ -274,7 +281,7 @@ Copyright (c) 2026 Nivesh Gajengi. MIT license.
 [Native development]: https://docs.qorechain.io/developer-guide/cosmwasm-development.md
 [Cross-VM guide]: https://docs.qorechain.io/developer-guide/cross-vm-interoperability.md
 [Cross-VM reference]: https://docs.qorechain.io/developer-guide/cross-vm-reference.md
-[Zama paper]: https://raw.githubusercontent.com/zama-ai/fhevm/main/fhevm-whitepaper.pdf
+[Zama coprocessor]: https://docs.zama.org/protocol/protocol/overview/coprocessor.md
 [Zama KMS]: https://docs.zama.org/protocol/protocol/overview/kms
 [CoFHE architecture]: https://www.fhenix.io/blog/cofhe-architecture
 [CoFHE launch model]: https://www.fhenix.io/litepaper/appendix-a
