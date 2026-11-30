@@ -38,6 +38,21 @@ await owner.token(native).unwrap(3n);
 await owner.token(native).collect(alice);
 ```
 
+For an ERC-20 with six decimals and a converter unit of one, this deposits one underlying token. The approval is a public transaction on the underlying ERC-20. Subsequent transfers use encrypted amounts on the converter.
+
+```js
+import { erc20Abi } from "viem";
+
+const raw = 1_000_000n;
+const approval = await wallet.writeContract({
+  address: underlying, abi: erc20Abi, functionName: "approve", args: [converter, raw],
+});
+const receipt = await pub.waitForTransactionReceipt({ hash: approval });
+if (receipt.status !== "success") throw new Error("Underlying approval reverted");
+await owner.token(converter).wrap(alice, raw);
+await owner.token(converter).send(bob, 250_000n);
+```
+
 ## Authorize a reader
 
 The issuer rotates the auditor to a registered account. That account can also register a fresh seal key for future requests. Each permitted request names a reader and the hash of its current seal key. Two KMS nodes seal their shares for the request. The SDK verifies their signatures, combines the shares locally and submits the signed envelope hashes for an on-chain delivery receipt. Rotation and grant revocation take effect for new requests. A reader can still open previously authorized deliveries. Balances and transfer amounts are scoped separately. The auditor may request any recorded movement. A holder's viewer may request only that holder's balance.
