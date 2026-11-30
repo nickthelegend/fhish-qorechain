@@ -164,3 +164,19 @@ node scripts/privacy/check.mjs
 ```
 
 The default operator endpoints are loopback ports 8820 through 8823. Set `FHISH_PRIVACY_DIANA_RELAYER` and the comma-separated `FHISH_PRIVACY_DIANA_NODES` when using another operator endpoint. The checker verifies evidence integrity, including adverse findings. [Privacy audit](docs/PRIVACY.md) · [Devchain evidence](docs/proof/privacy-audit-devchain.json) · [Diana evidence](docs/proof/privacy-audit-diana.json)
+
+## Packed consumer and cross-VM release checks
+
+The three 0.1.0 archives contain 58 files. A clean npm install outside the checkout resolved all three packages. Every installed Fhish file matched its tarball and the copies used for deployment. The typed consumer compiled with TypeScript 7.0.2. Three starter checks covered a new directory, an existing empty directory and preservation of an occupied directory.
+
+| Check | Observed result |
+| --- | --- |
+| Contract import | Foundry and Hardhat 2.23.0 each compiled the five Solidity files for the generated Double contract with solc 0.8.28. |
+| Browser starter | Vite 7.1.12 produced the browser and WASM bundles. Chromium 158 checked the setup-required state at 375 px and 1440 px and encrypted a uint64 in a cross-origin-isolated page. |
+| Devchain 98000 | The browser encrypted 21. The deployed consumer computed an encrypted double, verified final Merkle inclusion, and opened 42 with three authenticated QoreSeal envelopes for request 1. |
+| Diana 9800 | The npm consumer encrypted 21 with Node TFHE WASM and opened 42 with three authenticated envelopes for request 37. The transcript includes the successful deployment, compute, batch and decryption-request receipts. |
+| Diana applications | Three standalone scripts passed. Credit score opened 23 and approved the applicant. Salary band accepted 60 and rejected 39. Encrypted voting published one yes vote. |
+| Native payout | Two Rust integration tests passed, covering exact funding, bank balance rollback, caller authorization and one-time recipient payment. wasmvm 2.3.5 accepted the checked 167,306-byte Wasm module. |
+| EVM approval gate | Two Foundry tests passed. On Diana the gate crossed 0x0901 and wrote Native receipt 84 at EVM block 11,054,883. The gate’s runtime and oracle receipt hashes are recorded. |
+
+The custom payout on Diana is **BLOCKED pending governance**. A live simulation returned the allowlist refusal for the predicted address. The prepared five-message proposal stores the verified Wasm, instantiates without an admin and pins that target. The deployed gate’s receipt-book call is independently queryable on Diana. [Consumer transcript](docs/proof/consumer-install.json) · [Cross-VM receipts](cross-vm/diana.json) · [Governance proposal](cross-vm/proposal.json)
