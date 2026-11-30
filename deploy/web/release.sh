@@ -15,6 +15,7 @@ for optional in cross-vm docs/whitepaper; do
   if git cat-file -e "$revision:$optional" 2>/dev/null; then inputs+=("$optional"); fi
 done
 git archive "$revision" -- "${inputs[@]}" | tar -xf - -C "$src"
+ln -s "$repo/node_modules" "$src/node_modules"
 ln -s "$repo/packages/dashboard/node_modules" "$src/packages/dashboard/node_modules"
 ln -s "$repo/packages/node/node_modules" "$src/packages/node/node_modules"
 ln -s "$repo/packages/contracts/out" "$src/packages/contracts/out"

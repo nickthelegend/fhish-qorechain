@@ -6,4 +6,4 @@ ssh_args=(-i "$HOME/.ssh/hackathon_vps" -o BatchMode=yes -o StrictHostKeyCheckin
 ssh "${ssh_args[@]}" "$remote" 'install -d -m 700 /opt/hk/fhish'
 rsync -az -e "ssh -i $HOME/.ssh/hackathon_vps -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
   deploy/vps/{compose.yml,gateway.mjs} deployments/diana.json docs/proof/diana-e2e.json "$remote:/opt/hk/fhish/"
-ssh "${ssh_args[@]}" "$remote" 'cd /opt/hk/fhish && flock /opt/hk/.build.lock docker compose -f compose.yml up -d --pull never --wait --wait-timeout 90'
+ssh "${ssh_args[@]}" "$remote" 'cd /opt/hk/fhish && flock /opt/hk/.build.lock docker compose -f compose.yml up -d --pull never --force-recreate --wait --wait-timeout 90 gateway'
