@@ -1,0 +1,47 @@
+# Use cases
+
+A payroll clerk can pay a team, a bidder can compete for a lot, and a borrower can pledge collateral while keeping their amounts encrypted. Fhish records TFHE operations on QoreChain. The Node SDK encrypts inputs locally and verifies ML-DSA-87 attestations and ML-KEM-1024 sealed replies.
+
+## Guides
+
+| Application | What becomes public |
+| --- | --- |
+| [Confidential token](token.md) | Participants, registration, grants, requests, deposits and completed withdrawal amounts |
+| [Sealed-bid auction](auction.md) | Bidders, common deposit, deadline and winning bidder |
+| [Private payroll](payroll.md) | Employer, employees, run ID and payslip handles |
+| [Confidential OTC swap](swap.md) | Maker, taker and token pair |
+| [Private lending](lending.md) | Participants, collateral requirement and calls to liquidate |
+| [Encrypted voting](voting.md) | Voter addresses, deadline and final yes count |
+| [Salary band and credit check](score.md) | Model parameters, applicant addresses and decision bits |
+| [Private airdrop](airdrop.md) | Recipient list and which addresses claimed |
+| [Agent spend mandate](mandate.md) | Agent, approved payees and payment attempts |
+| [Two-chain bridge](bridge.md) | Source deposits, destination issuance and redemptions |
+
+## Connect a wallet
+
+From a checkout with Foundry artifacts built, import the SDK from the repository root. Supply your own wallet client, deployment manifest, local seal keys, relayer URL and committee URLs. The manifest identifies the oracle and seal registry. Obtain the expected committee key hashes from your trusted deployment. Register the wallet's seal key once. On Diana, register its ML-DSA key on the chain first.
+
+```js
+import { useCases } from "./packages/node/src/usecases/index.mjs";
+
+const sdk = useCases({
+  network, pub, wallet, dep, relayer, nodeUrls, committeeKeyHashes, sealKeys,
+});
+await sdk.register(mldsa);
+const token = sdk.token(tokenAddress);
+await token.send(recipient, 250_000n);
+```
+
+Each guide shows calls by the wallet that needs to sign them. Token amounts are integers in confidential base units. An application that pulls funds needs an encrypted allowance or an unexpired operator permission from the holder. Supply a configured token address when deploying each application. The scenarios deploy separate instances so their reserves and permissions are independently inspectable.
+
+## Run all scenarios
+
+The full harness deploys each application, checks exact threshold-decrypted values and verifies settlement receipts. It uses a second local EVM for the bridge. Docker startup resets the local demo stack. Run in a disposable checkout with the existing dependencies, engine binary and relayer image available.
+
+```sh
+FHISH_ENABLE_DRILL=1 scripts/docker-up.sh
+FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs
+scripts/docker-up.sh down
+```
+
+[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/docker-e2e.json) · [Testing](../../TESTING.md)
