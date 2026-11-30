@@ -32,14 +32,14 @@ const descriptor = { keySetId: d.keySetId, nodes: hashes.map((mldsaKeyHash, inde
   coprocessor: {mldsaKeyHash: d.coprocessorKeyHash} };
 fs.writeFileSync(path.join(root, ".data/diana/keys/public.json"), JSON.stringify(descriptor));
 JS
-api=https://fhish-api.201-18-198-162.sslip.io
+api=/api/fhish
 (
   cd "$src/packages/dashboard"
   node scripts/gen.mjs
   env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
     VITE_FHISH_NETWORK=diana VITE_FHISH_RPC=https://evm-testnet.qore.host \
     VITE_FHISH_RELAYER="$api" VITE_FHISH_NODE0="$api/node0" VITE_FHISH_NODE1="$api/node1" VITE_FHISH_NODE2="$api/node2" \
-    ./node_modules/.bin/vite build --outDir "$site/.vercel/output/static"
+    ./node_modules/.bin/vite build --configLoader runner --outDir "$site/.vercel/output/static"
 )
 test -s "$site/.vercel/output/static/index.html"
 test -s "$site/.vercel/output/static/docs/index.html"

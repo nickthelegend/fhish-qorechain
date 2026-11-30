@@ -3,6 +3,7 @@
   "routes": [
     { "src": "^/docs$", "status": 308, "headers": { "Location": "/docs/" } },
     { "src": "^/docs/$", "dest": "/docs/index.html" },
+    { "src": "^/api/fhish/(.*)$", "dest": "https://fhish-api.201-18-198-162.sslip.io/$1" },
     { "handle": "filesystem" }
   ]
 }
