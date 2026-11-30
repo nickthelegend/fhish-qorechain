@@ -32,7 +32,7 @@ function Decision({ data, error, retry }) {
   else if (data) verdict = !app ? "No application" : !app.decided ? "Awaiting decision" : app.approved ? "Approved" : "Declined";
   return <section className="decision" aria-label="Live encrypted credit decision">
     <header><span className="micro">Encrypted credit check</span><button aria-label="Inspect next application" title="Inspect next application" onClick={()=>setSelected((selected + 1) % evidence.applications.length)}>#{record.id.padStart(2,"0")} ⇄</button></header>
-    <div className="decision-body"><div><small>Public verdict</small><strong role="status">{verdict}</strong></div><span className={"decision-light " + (app?.decided ? "settled" : "")} aria-hidden="true">{app?.decided ? (app.approved ? "✓" : "−") : "·"}</span></div>
+    <div className="decision-body"><div><small>{data ? "Score ≥ " + data.threshold.toLocaleString("en-US") : "Public verdict"}</small><strong role="status">{verdict}</strong></div><span className={"decision-light " + (app?.decided ? "settled" : "")} aria-hidden="true">{app?.decided ? (app.approved ? "✓" : "−") : "·"}</span></div>
     <div className="decision-line"><span>Encrypted score</span><code title={app?.handle}>{app ? app.handle.slice(0,8) + "…" + app.handle.slice(-6) : "—"}</code></div>
     <footer>{error && <button onClick={retry}>Retry read</button>}<a href={explorerTx(record.decision.native)}>View verdict transaction ↗</a></footer>
   </section>;

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-// The sculpture follows the pointer and rises with the page. The batch controls
+// The sculpture follows the pointer and rises with the page. The verdict controls
 // stay in the document plane so their hit targets never move.
 export default function HeroScene({ children }) {
   const scene = useRef(null);

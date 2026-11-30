@@ -6,7 +6,7 @@ import evidence from "./evidence.json";
 const client = createPublicClient({ transport: http(import.meta.env.VITE_DIANA_READ_RPC || "https://evm-testnet.qore.host", {retryCount: 0, timeout: 8000}), cacheTime: 0 });
 const abi = parseAbi([
   "function seq() view returns (uint64)", "function batchCount() view returns (uint256)",
-  "function requestCount() view returns (uint256)",
+  "function requestCount() view returns (uint256)", "function threshold() view returns (uint64)",
   "function applications(uint256) view returns (address,bytes32,bytes32,bool,bool)",
 ]);
 
@@ -14,12 +14,12 @@ async function readDiana() {
   const [network, head] = await Promise.all([client.getChainId(), client.getBlockNumber()]);
   if (network !== chainId) throw Error("The RPC is connected to a different chain.");
   const read = (address, functionName, args) => client.readContract({address, abi, functionName, args, blockNumber:head});
-  const [operations, batches, requests, ...applications] = await Promise.all([
-    read(executor, "seq"), read(settlement, "batchCount"), read(oracle, "requestCount"),
+  const [operations, batches, requests, threshold, ...applications] = await Promise.all([
+    read(executor, "seq"), read(settlement, "batchCount"), read(oracle, "requestCount"), read(score, "threshold"),
     ...evidence.applications.map(a => read(score, "applications", [BigInt(a.id)])),
   ]);
   const decisions = applications.map(([applicant, handle, , decided, approved]) => applicant === zeroAddress ? null : {handle, decided, approved});
-  return {head, operations, batches, requests, decisions};
+  return {head, operations, batches, requests, threshold, decisions};
 }
 
 export function useDiana() {
