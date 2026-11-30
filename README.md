@@ -65,16 +65,29 @@ Select **Testnet** in the explorer. The 22 instances below run on EVM chain 9800
 | Evidence | What it exercises |
 |---|---|
 | [In-process run](docs/proof/local-e2e.json) and [Docker run](docs/proof/docker-e2e.json) | Encrypted payments, spending limits, scoring, withdrawal and a bonded fraud challenge. Docker also checks a challenge caused by differing engine builds. |
-| [Test inventory and measured costs](TESTING.md) | 35 contract tests, seven engine tests, independent-process replay, WASM compatibility, devchain and MCP tests. |
+| [Test inventory and measured costs](TESTING.md) | [46 passing contract tests](docs/proof/use-cases-suites.json), seven engine tests, independent-process replay, WASM compatibility, devchain and MCP tests. |
 | `FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs` | Send two read-only calls to Diana. A valid signature passes and a changed message fails. |
 
-## One product, three uses
+## Dashboard applications
 
 - **Pay:** wrap QOR into cQOR and send encrypted amounts. An over-balance transfer moves nothing, and nobody learns that.
 - **Mandate:** an AI agent pays from a budget it **cannot read**. Over-limit payments silently move nothing, so a
   prompt-injected agent learns nothing by probing. The agent can't even ask for a decryption (`NotAllowed`).
 - **Score:** a lender's public, quantized linear model runs on the applicant's encrypted features. The lender learns
   only approve or decline; the applicant alone decrypts the score.
+
+## Confidential token and use cases
+
+The [Use cases guide](docs/use-cases/README.md) includes runnable Node SDK examples and names what each application makes public. Open the [developer docs](http://localhost:5190/docs/#use-cases) while the dashboard is running.
+
+| Build | Guides |
+| --- | --- |
+| Issue, convert and move private assets | [Confidential token](docs/use-cases/token.md) · [Two-chain bridge](docs/use-cases/bridge.md) |
+| Settle trades and loans | [Sealed-bid auction](docs/use-cases/auction.md) · [Bilateral OTC swap](docs/use-cases/swap.md) · [Private lending](docs/use-cases/lending.md) |
+| Pay and delegate | [Payroll](docs/use-cases/payroll.md) · [Airdrop and claim](docs/use-cases/airdrop.md) · [Agent spend mandate](docs/use-cases/mandate.md) |
+| Make decisions on encrypted inputs | [Voting with Secret Tally](docs/use-cases/voting.md) · [Salary band and credit check](docs/use-cases/score.md) |
+
+The [executable scenarios](packages/node/src/usecases/scenarios.mjs) check balances, permissions and settlement. The [Docker run](docs/proof/use-cases-docker.json) records the transactions. Its [independent watchtower replay](docs/proof/use-cases-replay.json) checked all 616 operations across 26 valid batches.
 
 ## Architecture
 
