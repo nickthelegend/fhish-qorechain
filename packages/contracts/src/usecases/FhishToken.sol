@@ -6,6 +6,8 @@ import {FhishApp} from "../FhishApp.sol";
 import {FhishExecutor} from "../FhishExecutor.sol";
 import {FhishDecryptionOracle} from "../FhishDecryptionOracle.sol";
 
+import {IFhishConfidentialToken} from "./IFhishConfidentialToken.sol";
+
 interface IBackingAsset {
     function balanceOf(address) external view returns (uint256);
     function transferFrom(address, address, uint256) external returns (bool);
@@ -13,8 +15,12 @@ interface IBackingAsset {
 }
 
 /// ERC-7984-style balances and operators with Fhish attestations and encrypted allowances.
-contract FhishToken is FhishApp {
-    enum Mode { Standalone, ERC20, Native }
+contract FhishToken is FhishApp, IFhishConfidentialToken {
+    enum Mode {
+        Standalone,
+        ERC20,
+        Native
+    }
     Mode public immutable mode;
     address public immutable issuer;
     address public immutable asset;
@@ -34,19 +40,23 @@ contract FhishToken is FhishApp {
     uint64 public reserved;
     bool private entered;
 
-    event ConfidentialTransfer(address indexed from, address indexed to, bytes32 indexed amount);
-    event OperatorSet(address indexed holder, address indexed operator, uint48 until);
-    event Approval(address indexed holder, address indexed spender, bytes32 allowance);
-    event AuditorSet(address indexed auditor);
-    event ViewGrant(address indexed holder, address indexed viewer, bool enabled);
-    event ViewRequested(uint256 indexed requestId, address indexed subject, address indexed reader, bytes32 handle);
     event WithdrawalRequested(uint256 indexed id, address indexed account, bytes32 amount);
     event WithdrawalReady(uint256 indexed id, address indexed account, uint64 units);
 
-    constructor(FhishExecutor ex, FhishDecryptionOracle or_, Mode mode_, address asset_, uint256 unit_,
-        uint8 decimals_, string memory name_, string memory symbol_) FhishApp(ex, or_)
-    {
-        require(address(or_.executor()) == address(ex) && unit_ != 0 && unit_ <= type(uint256).max / type(uint64).max, "configuration");
+    constructor(
+        FhishExecutor ex,
+        FhishDecryptionOracle or_,
+        Mode mode_,
+        address asset_,
+        uint256 unit_,
+        uint8 decimals_,
+        string memory name_,
+        string memory symbol_
+    ) FhishApp(ex, or_) {
+        require(
+            address(or_.executor()) == address(ex) && unit_ != 0 && unit_ <= type(uint256).max / type(uint64).max,
+            "configuration"
+        );
         require(mode_ == Mode.ERC20 ? asset_.code.length != 0 : asset_ == address(0), "backing");
         mode = mode_;
         asset = asset_;
@@ -58,6 +68,10 @@ contract FhishToken is FhishApp {
         confidentialTotalSupply = FHE.asEuint64(0);
     }
 
+    function supportsInterface(bytes4 id) external pure returns (bool) {
+        return id == type(IFhishConfidentialToken).interfaceId || id == 0x01ffc9a7;
+    }
+
     modifier guarded() {
         require(!entered, "reentry");
         entered = true;
@@ -66,7 +80,10 @@ contract FhishToken is FhishApp {
     }
 
     function _registered(address account) internal view {
-        require(account != address(0) && (account.code.length != 0 || oracle.sealKeys().kemKeyHash(account) != 0), "register seal key");
+        require(
+            account != address(0) && (account.code.length != 0 || oracle.sealKeys().kemKeyHash(account) != 0),
+            "register seal key"
+        );
     }
 
     function _orZero(euint64 value) private returns (euint64) {
@@ -101,7 +118,10 @@ contract FhishToken is FhishApp {
         return _move(msg.sender, to, amount);
     }
 
-    function confidentialTransferFrom(address from, address to, externalEuint64 amount, bytes calldata proof) external returns (euint64) {
+    function confidentialTransferFrom(address from, address to, externalEuint64 amount, bytes calldata proof)
+        external
+        returns (euint64)
+    {
         return _move(from, to, FHE.fromExternal(amount, proof));
     }
 
@@ -212,7 +232,7 @@ contract FhishToken is FhishApp {
         reserved -= units;
         uint256 rawAmount = uint256(units) * unit;
         if (mode == Mode.Native) {
-            (bool ok,) = to.call{value:rawAmount}("");
+            (bool ok,) = to.call{value: rawAmount}("");
             require(ok, "native payout");
         } else {
             uint256 beforeBalance = IBackingAsset(asset).balanceOf(address(this));

@@ -9,10 +9,16 @@ contract PrivateAirdrop is TokenApp {
     address public immutable sponsor;
     mapping(address => euint64) public allocation;
     mapping(address => bool) public claimed;
-    constructor(FhishToken payment) TokenApp(payment) { sponsor = msg.sender; }
+
+    constructor(FhishToken payment) TokenApp(payment) {
+        sponsor = msg.sender;
+    }
 
     function allocate(address recipient, Input calldata amount) external {
-        require(msg.sender == sponsor && recipient != address(0) && !FHE.isInitialized(allocation[recipient]), "invalid allocation");
+        require(
+            msg.sender == sponsor && recipient != address(0) && !FHE.isInitialized(allocation[recipient]),
+            "invalid allocation"
+        );
         allocation[recipient] = FHE.allow(_pull(token, sponsor, address(this), _input(amount)), recipient);
     }
 

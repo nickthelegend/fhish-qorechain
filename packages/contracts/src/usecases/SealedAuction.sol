@@ -40,7 +40,10 @@ contract SealedAuction is TokenApp {
     }
 
     function bid(Input calldata sealedBid) external {
-        require(FHE.isInitialized(lot) && msg.sender != seller && number[msg.sender] == 0 && block.number < endBlock, "cannot bid");
+        require(
+            FHE.isInitialized(lot) && msg.sender != seller && number[msg.sender] == 0 && block.number < endBlock,
+            "cannot bid"
+        );
         uint64 id = ++count;
         number[msg.sender] = id;
         bidder[id] = msg.sender;
@@ -60,7 +63,10 @@ contract SealedAuction is TokenApp {
         return oracle.requestDecryption(FHE.toBytes32(leader), this.onWinner.selector);
     }
 
-    function onWinner(uint256, uint64 id) external onlyOracle { winner = bidder[id]; decided = true; }
+    function onWinner(uint256, uint64 id) external onlyOracle {
+        winner = bidder[id];
+        decided = true;
+    }
 
     function settleBid(address account) external {
         euint64 paid = escrow[account];

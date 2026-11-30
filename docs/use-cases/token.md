@@ -43,6 +43,6 @@ await owner.token(cash).grantView(carol, false);
 
 ## Interface
 
-The transfer overloads accept either an app-bound input plus proof or a handle already authorized for both the caller and token. The API extends encrypted transfers with encrypted allowances. Callback transfers and the full ERC-165 interface are outside this implementation.
+The transfer overloads accept either an app-bound input plus proof or a handle already authorized for both the caller and token. The API extends encrypted transfers with encrypted allowances. ERC-165 identifies IFhishConfidentialToken. Applications that need the draft’s callback-transfer interface must handle that feature separately.
 
-[FhishToken source](../../packages/contracts/src/usecases/FhishToken.sol) · [ERC-7984 draft](https://eips.ethereum.org/EIPS/eip-7984)
+[Solidity interface](../../packages/contracts/src/usecases/IFhishConfidentialToken.sol) · [FhishToken source](../../packages/contracts/src/usecases/FhishToken.sol) · [ERC-7984 draft](https://eips.ethereum.org/EIPS/eip-7984)

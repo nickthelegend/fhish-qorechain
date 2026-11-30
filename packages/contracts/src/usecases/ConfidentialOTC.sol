@@ -7,11 +7,20 @@ import {TokenApp} from "./TokenApp.sol";
 
 contract ConfidentialOTC is TokenApp {
     FhishToken public immutable quote;
-    struct Order { address maker; address taker; euint64 sell; euint64 ask; }
+
+    struct Order {
+        address maker;
+        address taker;
+        euint64 sell;
+        euint64 ask;
+    }
     Order[] public orders;
     event Offered(uint256 indexed id, address indexed maker, address indexed taker);
 
-    constructor(FhishToken base, FhishToken quote_) TokenApp(base) { _pair(quote_); quote = quote_; }
+    constructor(FhishToken base, FhishToken quote_) TokenApp(base) {
+        _pair(quote_);
+        quote = quote_;
+    }
 
     function offer(address taker, Input calldata sell, Input calldata ask) external returns (uint256 id) {
         require(taker != address(0) && taker != msg.sender, "taker");

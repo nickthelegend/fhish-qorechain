@@ -54,7 +54,7 @@ contract PaymentsTest is UseCaseBase {
         TokenApp.Input memory salary = input(address(score), alice, "salary");
         vm.prank(alice);
         uint256 id = score.checkBand(salary.handle, salary.proof);
-        (,bytes32 h, bytes32 bit,,) = score.applications(id);
+        (, bytes32 h, bytes32 bit,,) = score.applications(id);
         assertTrue(executor.publicDecryptable(bit));
         assertFalse(executor.publicDecryptable(h));
         assertFalse(executor.isAllowed(h, bob));
@@ -63,10 +63,12 @@ contract PaymentsTest is UseCaseBase {
 
 contract MarketsTest is UseCaseBase {
     FhishToken goods;
+
     function setUp() public override {
         super.setUp();
         goods = new FhishToken(executor, oracle, FhishToken.Mode.Standalone, address(0), 1, 0, "Lot", "L");
     }
+
     function testAuctionClosesOnlyOnceAndBidsStayPrivate() public {
         SealedAuction a = new SealedAuction(cash, goods, 20, block.number + 5);
         goods.setOperator(address(a), type(uint48).max);
@@ -90,10 +92,13 @@ contract MarketsTest is UseCaseBase {
         vm.expectRevert("no settled bid");
         a.settleBid(bob);
     }
+
     function testTakerAndLenderAuthorization() public {
         ConfidentialOTC market = new ConfidentialOTC(cash, goods);
         cash.setOperator(address(market), type(uint48).max);
-        uint256 id = market.offer(bob, input(address(market), address(this), "sell"), input(address(market), address(this), "ask"));
+        uint256 id = market.offer(
+            bob, input(address(market), address(this), "sell"), input(address(market), address(this), "ask")
+        );
         vm.expectRevert("named taker only");
         market.fill(id);
         market.cancel(id);

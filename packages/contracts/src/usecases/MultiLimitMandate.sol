@@ -19,7 +19,10 @@ contract MultiLimitMandate is TokenApp {
         agent = agent_;
     }
 
-    modifier onlyOwner() { require(msg.sender == owner, "owner only"); _; }
+    modifier onlyOwner() {
+        require(msg.sender == owner, "owner only");
+        _;
+    }
 
     function configure(Input calldata total, Input calldata perTx) external onlyOwner {
         remaining = FHE.allow(_input(total), owner);
@@ -32,7 +35,10 @@ contract MultiLimitMandate is TokenApp {
     }
 
     function pay(address to, Input calldata amount) external {
-        require(msg.sender == agent && FHE.isInitialized(remaining) && FHE.isInitialized(payeeRemaining[to]), "agent or mandate");
+        require(
+            msg.sender == agent && FHE.isInitialized(remaining) && FHE.isInitialized(payeeRemaining[to]),
+            "agent or mandate"
+        );
         euint64 want = _input(amount);
         euint64 zero = _zero();
         want = FHE.select(FHE.le(want, perPayment), want, zero);
@@ -43,5 +49,7 @@ contract MultiLimitMandate is TokenApp {
         payeeRemaining[to] = FHE.allow(FHE.sub(payeeRemaining[to], paid), owner);
     }
 
-    function reclaim(Input calldata amount) external onlyOwner { _send(token, owner, _input(amount)); }
+    function reclaim(Input calldata amount) external onlyOwner {
+        _send(token, owner, _input(amount));
+    }
 }

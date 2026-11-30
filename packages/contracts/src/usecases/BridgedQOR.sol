@@ -23,7 +23,11 @@ contract BridgedQOR is BridgeEndpoint {
     }
 
     function bindConverter(FhishToken converter) external {
-        require(msg.sender == governor && address(wrapper) == address(0) && converter.asset() == address(this) && converter.unit() == 1, "invalid converter");
+        require(
+            msg.sender == governor && address(wrapper) == address(0) && converter.asset() == address(this)
+                && converter.unit() == 1,
+            "invalid converter"
+        );
         wrapper = converter;
     }
 
@@ -31,17 +35,24 @@ contract BridgedQOR is BridgeEndpoint {
         _approve(msg.sender, spender, amount);
         return true;
     }
+
     function _approve(address holder, address spender, uint256 amount) private {
         allowance[holder][spender] = amount;
         emit Approval(holder, spender, amount);
     }
-    function transfer(address to, uint256 amount) external returns (bool) { _transfer(msg.sender, to, amount); return true; }
+
+    function transfer(address to, uint256 amount) external returns (bool) {
+        _transfer(msg.sender, to, amount);
+        return true;
+    }
+
     function transferFrom(address from, address to, uint256 amount) external returns (bool) {
         uint256 limit = allowance[from][msg.sender];
         if (limit != type(uint256).max) _approve(from, msg.sender, limit - amount);
         _transfer(from, to, amount);
         return true;
     }
+
     function _transfer(address from, address to, uint256 amount) private {
         require(to != address(0), "zero recipient");
         balanceOf[from] -= amount;

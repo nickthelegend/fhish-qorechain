@@ -9,8 +9,17 @@ import {EncryptedScore} from "../examples/EncryptedScore.sol";
 contract SalaryBandScore is EncryptedScore {
     uint64 public immutable lower;
     uint64 public immutable upper;
-    constructor(FhishExecutor ex, FhishDecryptionOracle or_, address reviewer, uint64[] memory w,
-        uint64 b, uint64 cutoff, uint64 low, uint64 high) EncryptedScore(ex, or_, reviewer, w, b, cutoff) {
+
+    constructor(
+        FhishExecutor ex,
+        FhishDecryptionOracle or_,
+        address reviewer,
+        uint64[] memory w,
+        uint64 b,
+        uint64 cutoff,
+        uint64 low,
+        uint64 high
+    ) EncryptedScore(ex, or_, reviewer, w, b, cutoff) {
         require(low <= high, "invalid band");
         lower = low;
         upper = high;

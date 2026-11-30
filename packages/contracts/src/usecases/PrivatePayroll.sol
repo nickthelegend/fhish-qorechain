@@ -12,7 +12,10 @@ contract PrivatePayroll is TokenApp {
     constructor(FhishToken payment) TokenApp(payment) {}
 
     function pay(bytes32 run, address[] calldata employees, Input[] calldata salaries) external {
-        require(!processed[msg.sender][run] && employees.length > 0 && employees.length == salaries.length, "invalid pay run");
+        require(
+            !processed[msg.sender][run] && employees.length > 0 && employees.length == salaries.length,
+            "invalid pay run"
+        );
         processed[msg.sender][run] = true;
         for (uint256 i; i < employees.length; ++i) {
             euint64 paid = _pull(token, msg.sender, employees[i], _input(salaries[i]));

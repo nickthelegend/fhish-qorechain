@@ -7,12 +7,19 @@ import {FhishExecutor} from "../FhishExecutor.sol";
 import {FhishToken} from "./FhishToken.sol";
 
 abstract contract TokenApp is FhishApp {
-    struct Input { externalEuint64 handle; bytes proof; }
+    struct Input {
+        externalEuint64 handle;
+        bytes proof;
+    }
     FhishToken public immutable token;
 
-    constructor(FhishToken token_) FhishApp(FhishExecutor(token_.fhishExecutor()), token_.oracle()) { token = token_; }
+    constructor(FhishToken token_) FhishApp(FhishExecutor(token_.fhishExecutor()), token_.oracle()) {
+        token = token_;
+    }
 
-    function _input(Input calldata i) internal returns (euint64) { return FHE.fromExternal(i.handle, i.proof); }
+    function _input(Input calldata i) internal returns (euint64) {
+        return FHE.fromExternal(i.handle, i.proof);
+    }
 
     function _pull(FhishToken asset, address from, address to, euint64 amount) internal returns (euint64) {
         FHE.allow(amount, address(asset));
@@ -25,8 +32,12 @@ abstract contract TokenApp is FhishApp {
     }
 
     function _pair(FhishToken other) internal view {
-        require(address(token) != address(other) && address(token.oracle()) == address(other.oracle()), "incompatible pair");
+        require(
+            address(token) != address(other) && address(token.oracle()) == address(other.oracle()), "incompatible pair"
+        );
     }
 
-    function _zero() internal returns (euint64) { return FHE.asEuint64(0); }
+    function _zero() internal returns (euint64) {
+        return FHE.asEuint64(0);
+    }
 }

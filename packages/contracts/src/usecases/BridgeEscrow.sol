@@ -13,13 +13,15 @@ contract BridgeEscrow is BridgeEndpoint {
         _out(recipient, uint64(msg.value / UNIT));
     }
 
-    function _deliver(address recipient, uint64 units) internal override { released[recipient] += uint256(units) * UNIT; }
+    function _deliver(address recipient, uint64 units) internal override {
+        released[recipient] += uint256(units) * UNIT;
+    }
 
     function collect(address payable to) external {
         uint256 value = released[msg.sender];
         require(value != 0 && to != address(0), "empty release");
         delete released[msg.sender];
-        (bool ok,) = to.call{value:value}("");
+        (bool ok,) = to.call{value: value}("");
         require(ok, "release failed");
     }
 }

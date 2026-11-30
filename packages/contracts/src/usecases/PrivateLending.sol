@@ -11,7 +11,11 @@ contract PrivateLending is TokenApp {
     FhishToken public immutable loan;
     address public immutable lender;
     uint16 public requirement;
-    struct Position { euint64 collateral; euint64 debt; }
+
+    struct Position {
+        euint64 collateral;
+        euint64 debt;
+    }
     mapping(address => Position) public positions;
     event Health(address indexed borrower, bytes32 collateral, bytes32 requiredCollateral);
     event RequirementSet(uint16 collateralPerDebt);
@@ -31,7 +35,10 @@ contract PrivateLending is TokenApp {
 
     function _position(address borrower) private returns (Position storage p) {
         p = positions[borrower];
-        if (!FHE.isInitialized(p.debt)) { p.debt = _zero(); p.collateral = _zero(); }
+        if (!FHE.isInitialized(p.debt)) {
+            p.debt = _zero();
+            p.collateral = _zero();
+        }
     }
 
     function deposit(Input calldata amount) external {

@@ -11,7 +11,13 @@ abstract contract BridgeEndpoint {
     address public peer;
     uint256 public nextNonce;
     mapping(uint256 => bool) public consumed;
-    event Outbound(uint256 indexed nonce, uint256 indexed destinationChain, address indexed destination, address recipient, uint64 units);
+    event Outbound(
+        uint256 indexed nonce,
+        uint256 indexed destinationChain,
+        address indexed destination,
+        address recipient,
+        uint64 units
+    );
     event Delivered(uint256 indexed nonce, address indexed recipient, uint64 units);
 
     constructor(uint256 chain, bytes32 keyHash) {
@@ -32,12 +38,23 @@ abstract contract BridgeEndpoint {
     }
 
     function messageDigest(uint256 nonce, address recipient, uint64 units) public view returns (bytes32) {
-        return keccak256(abi.encode("FHISH_BRIDGE_V1", peerChain, peer, block.chainid, address(this), nonce, recipient, units));
+        return keccak256(
+            abi.encode("FHISH_BRIDGE_V1", peerChain, peer, block.chainid, address(this), nonce, recipient, units)
+        );
     }
 
-    function deliver(uint256 nonce, address recipient, uint64 units, bytes calldata key, bytes calldata signature) external {
-        require(nonce != 0 && !consumed[nonce] && peer != address(0) && recipient != address(0) && units > 0, "invalid delivery");
-        require(keccak256(key) == witnessKeyHash && PQC.verifyDigest(key, signature, messageDigest(nonce, recipient, units)), "bad witness");
+    function deliver(uint256 nonce, address recipient, uint64 units, bytes calldata key, bytes calldata signature)
+        external
+    {
+        require(
+            nonce != 0 && !consumed[nonce] && peer != address(0) && recipient != address(0) && units > 0,
+            "invalid delivery"
+        );
+        require(
+            keccak256(key) == witnessKeyHash
+                && PQC.verifyDigest(key, signature, messageDigest(nonce, recipient, units)),
+            "bad witness"
+        );
         consumed[nonce] = true;
         _deliver(recipient, units);
         emit Delivered(nonce, recipient, units);
