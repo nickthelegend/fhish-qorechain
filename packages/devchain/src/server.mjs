@@ -90,7 +90,14 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
   const receipts = new Map(); // txHash -> receipt
   const txs = new Map(); // txHash -> tx json
   const logs = []; // all logs, in order
-  let mining = Promise.resolve();
+  // Calls and estimates checkpoint this same VM and revert their simulated writes. Serialize all
+  // RPC operations so a simulation cannot observe or roll back another request's mined state.
+  let rpcQueue = Promise.resolve();
+  function onChain(fn) {
+    const result = rpcQueue.then(fn);
+    rpcQueue = result.then(() => {}, () => {});
+    return result;
+  }
 
   const head = () => blocks[blocks.length - 1];
   const header = (number, timestamp) => ({ number, timestamp, gasLimit: BLOCK_GAS_LIMIT, baseFeePerGas: BASE_FEE, coinbase: "0x0000000000000000000000000000000000000000" });
@@ -101,56 +108,52 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
     const tx = createTxFromRLP(hexToBytes(raw), { common });
     if (!tx.isSigned() || !tx.verifySignature()) throw new Error("invalid signature");
     const hash = bytesToHex(tx.hash());
-    const run = async () => {
-      const number = head().number + 1n;
-      const timestamp = BigInt(Math.max(Math.floor(Date.now() / 1000), Number(head().timestamp) + 1));
-      const block = blockFor(number, timestamp);
-      const res = await runTx(vm, { tx, block, skipBlockGasLimitValidation: false });
-      const blockHash = keccak256(toHex(`fhish-block-${number}-${hash}`));
-      const from = tx.getSenderAddress().toString();
-      const rlogs = (res.execResult.logs ?? []).map((l, i) => ({
-        address: bytesToHex(l[0]),
-        topics: l[1].map((t) => bytesToHex(t)),
-        data: bytesToHex(l[2]),
-        blockNumber: q(number),
-        blockHash,
-        transactionHash: hash,
-        transactionIndex: "0x0",
-        logIndex: q(logs.length + i),
-        removed: false,
-      }));
-      const ok = !res.execResult.exceptionError;
-      if (ok) logs.push(...rlogs);
-      const receipt = {
-        transactionHash: hash,
-        transactionIndex: "0x0",
-        blockHash,
-        blockNumber: q(number),
-        from,
-        to: tx.to ? tx.to.toString() : null,
-        cumulativeGasUsed: q(res.totalGasSpent),
-        gasUsed: q(res.totalGasSpent),
-        effectiveGasPrice: q(BASE_FEE + (tx.maxPriorityFeePerGas ?? 0n) > (tx.maxFeePerGas ?? tx.gasPrice) ? (tx.maxFeePerGas ?? tx.gasPrice) : BASE_FEE + (tx.maxPriorityFeePerGas ?? 0n)),
-        contractAddress: res.createdAddress ? res.createdAddress.toString() : null,
-        logs: ok ? rlogs : [],
-        logsBloom: "0x" + "00".repeat(256),
-        status: ok ? "0x1" : "0x0",
-        type: q(tx.type),
-        revertReason: ok ? undefined : bytesToHex(res.execResult.returnValue),
-      };
-      receipts.set(hash, receipt);
-      txs.set(hash, {
-        hash, from, to: receipt.to, nonce: q(tx.nonce), gas: q(tx.gasLimit), value: q(tx.value), input: bytesToHex(tx.data),
-        blockHash, blockNumber: q(number), transactionIndex: "0x0", type: q(tx.type), chainId: q(chainId),
-        gasPrice: q(tx.maxFeePerGas ?? tx.gasPrice), maxFeePerGas: tx.maxFeePerGas != null ? q(tx.maxFeePerGas) : undefined,
-        maxPriorityFeePerGas: tx.maxPriorityFeePerGas != null ? q(tx.maxPriorityFeePerGas) : undefined,
-        v: q(tx.v ?? 0n), r: q(tx.r ?? 0n), s: q(tx.s ?? 0n),
-      });
-      blocks.push({ number, hash: blockHash, timestamp, txs: [hash] });
-      log(`block ${number} ${receipt.status === "0x1" ? "ok " : "REVERT"} gas ${res.totalGasSpent} ${hash.slice(0, 12)}`);
+    const number = head().number + 1n;
+    const timestamp = BigInt(Math.max(Math.floor(Date.now() / 1000), Number(head().timestamp) + 1));
+    const block = blockFor(number, timestamp);
+    const res = await runTx(vm, { tx, block, skipBlockGasLimitValidation: false });
+    const blockHash = keccak256(toHex(`fhish-block-${number}-${hash}`));
+    const from = tx.getSenderAddress().toString();
+    const rlogs = (res.execResult.logs ?? []).map((l, i) => ({
+      address: bytesToHex(l[0]),
+      topics: l[1].map((t) => bytesToHex(t)),
+      data: bytesToHex(l[2]),
+      blockNumber: q(number),
+      blockHash,
+      transactionHash: hash,
+      transactionIndex: "0x0",
+      logIndex: q(logs.length + i),
+      removed: false,
+    }));
+    const ok = !res.execResult.exceptionError;
+    if (ok) logs.push(...rlogs);
+    const receipt = {
+      transactionHash: hash,
+      transactionIndex: "0x0",
+      blockHash,
+      blockNumber: q(number),
+      from,
+      to: tx.to ? tx.to.toString() : null,
+      cumulativeGasUsed: q(res.totalGasSpent),
+      gasUsed: q(res.totalGasSpent),
+      effectiveGasPrice: q(BASE_FEE + (tx.maxPriorityFeePerGas ?? 0n) > (tx.maxFeePerGas ?? tx.gasPrice) ? (tx.maxFeePerGas ?? tx.gasPrice) : BASE_FEE + (tx.maxPriorityFeePerGas ?? 0n)),
+      contractAddress: res.createdAddress ? res.createdAddress.toString() : null,
+      logs: ok ? rlogs : [],
+      logsBloom: "0x" + "00".repeat(256),
+      status: ok ? "0x1" : "0x0",
+      type: q(tx.type),
+      revertReason: ok ? undefined : bytesToHex(res.execResult.returnValue),
     };
-    mining = mining.then(run, run);
-    await mining;
+    receipts.set(hash, receipt);
+    txs.set(hash, {
+      hash, from, to: receipt.to, nonce: q(tx.nonce), gas: q(tx.gasLimit), value: q(tx.value), input: bytesToHex(tx.data),
+      blockHash, blockNumber: q(number), transactionIndex: "0x0", type: q(tx.type), chainId: q(chainId),
+      gasPrice: q(tx.maxFeePerGas ?? tx.gasPrice), maxFeePerGas: tx.maxFeePerGas != null ? q(tx.maxFeePerGas) : undefined,
+      maxPriorityFeePerGas: tx.maxPriorityFeePerGas != null ? q(tx.maxPriorityFeePerGas) : undefined,
+      v: q(tx.v ?? 0n), r: q(tx.r ?? 0n), s: q(tx.s ?? 0n),
+    });
+    blocks.push({ number, hash: blockHash, timestamp, txs: [hash] });
+    log(`block ${number} ${receipt.status === "0x1" ? "ok " : "REVERT"} gas ${res.totalGasSpent} ${hash.slice(0, 12)}`);
     return hash;
   }
 
@@ -247,14 +250,10 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
     // Mine n empty blocks (like anvil_mine) so a challenge window can pass in a local run.
     qore_devMine: async ([n]) => {
       const count = Number(BigInt(n ?? 1));
-      const run = async () => {
-        for (let i = 0; i < count; i++) {
-          const number = head().number + 1n;
-          blocks.push({ number, hash: keccak256(toHex(`fhish-empty-${number}`)), timestamp: head().timestamp + 1n, txs: [] });
-        }
-      };
-      mining = mining.then(run, run);
-      await mining;
+      for (let i = 0; i < count; i++) {
+        const number = head().number + 1n;
+        blocks.push({ number, hash: keccak256(toHex(`fhish-empty-${number}`)), timestamp: head().timestamp + 1n, txs: [] });
+      }
       return q(head().number);
     },
     qore_devStats: () => ({ blocks: blocks.length, txs: receipts.size, logs: logs.length, pqcVerifyCalls: stats.pqcVerify, pqcVerifyTrue: stats.pqcVerifyTrue, pqcKeys: pqcKeys.size }),
@@ -271,7 +270,7 @@ export async function startDevchain({ port = 8645, chainId = 98000, log = () => 
       const fn = methods[r.method];
       if (!fn) return { jsonrpc: "2.0", id: r.id, error: { code: -32601, message: `method ${r.method} not supported by fhish-devchain` } };
       try {
-        return { jsonrpc: "2.0", id: r.id, result: await fn(r.params ?? []) };
+        return { jsonrpc: "2.0", id: r.id, result: await onChain(() => fn(r.params ?? [])) };
       } catch (e) {
         return { jsonrpc: "2.0", id: r.id, error: { code: e.code ?? -32000, message: e.message, data: e.data } };
       }
