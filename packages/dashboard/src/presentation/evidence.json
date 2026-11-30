@@ -1,0 +1,51 @@
+{
+  "applications": [
+    {
+      "id": "1",
+      "applied": {
+        "evm": "0x0a82c06047358ac6eda268987c76391f6d0516fba267babb99e3ff086d4562e8",
+        "native": "8F008FA00BE8CAD582E5AE0D27A3FA841E7A1B945DC76CEB3A3673A7F129BA49",
+        "block": 11050587
+      },
+      "decision": {
+        "evm": "0xf33cacc5672cb47a430f226497ad1251f590eeae45f82659f1c19acfc132f646",
+        "native": "0EA8B9F06D3FA35903B8E8B522115141CF360E17C78557D65E5380DF82D4BADF",
+        "block": 11050709
+      }
+    },
+    {
+      "id": "2",
+      "applied": {
+        "evm": "0xdbd0510808b0c3c1ab3ef200afba6cdb1d10169a0b5eb2a5493d0acd45c860a3",
+        "native": "80FD9426C22484AE6270DB6740E7F534FCC5AE68911A45A377DD5F2559AEE901",
+        "block": 11050595
+      },
+      "decision": {
+        "evm": "0x72ba3a3562e3a157eea3c5b38803101c46d1fe4c4fe1efd4563ea0f9cdb730c5",
+        "native": "91D8372F702FB4EB8DD2FAE41F09AAE5B299D08DBEA8B0FD241B50A07DFAA40D",
+        "block": 11050693
+      }
+    }
+  ],
+  "batch": {
+    "evm": "0xb656fca2cc71a4fc0bf5e4427be543e8b8f2d09418ac413837340fd7ffca51d5",
+    "native": "A235CBD564B64A0F0981FEC16C7F70DB90E69EE0F3CE9D69B69E23222866029D",
+    "block": 11050493
+  },
+  "withdrawal": {
+    "evm": "0xa1703f0fe51b7d6489afd886725d5baffc0857c48092418f1f2b4f9571588542",
+    "native": "2F1CA74BB24B43F188E4F61D6DD7EA67E755477DF0C8BB0854DF566833C67871",
+    "block": 11050565
+  },
+  "receipt": {
+    "evm": "0x79dbe2ba6818a3a810228e47c58d38f6ab425442a8c1b24f9887db5fd380a080",
+    "native": "4EB02A4EC342D990DC9558612889CBEFAA976C86790A635D5AC6B28E52510A39",
+    "block": 11050668
+  },
+  "delivery": {
+    "evm": "0x0d048265811e1dc288fd4ace523ad49c8f6b9aa49faaec28b1ef0df904ef9274",
+    "native": "9541BF0F7487273936A02B73CA477D4F03BF8F76EC00AE8417CB4EB552C6C6A6",
+    "block": 11050653
+  },
+  "ruling": "63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B"
+}

@@ -1,11 +1,27 @@
-import { StrictMode } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import Landing from "./Landing.jsx";
 import "./styles.css";
 
-// Static hosts can serve the root fallback for a directory without its slash.
-if (location.pathname === "/docs") {
-  location.replace("/docs/" + location.search + location.hash);
-} else {
-  const { default: App } = await import("./App.jsx");
-  createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);
+const Console = lazy(() => import("./App.jsx"));
+const tabs = ["Overview", "Pay", "Mandate", "Score", "Verify"];
+
+function Router() {
+  const [hash, setHash] = useState(location.hash);
+  const tab = tabs.find(name => hash === "#/" + name.toLowerCase());
+  useEffect(() => {
+    const route = () => setHash(location.hash);
+    window.addEventListener("hashchange", route);
+    return () => window.removeEventListener("hashchange", route);
+  }, []);
+  useEffect(() => {
+    document.title = (tab ?? "Compute on sealed data") + " · Fhish on QoreChain";
+    const target = !tab && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [hash, tab]);
+  return tab ? <Suspense fallback={<main className="wrap" role="status">Opening console…</main>}><Console tab={tab}/></Suspense> : <Landing/>;
 }
+
+if (location.pathname === "/docs") location.replace("/docs/" + location.search + location.hash);
+else createRoot(document.getElementById("root")).render(<Router/>);

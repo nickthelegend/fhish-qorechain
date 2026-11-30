@@ -35,8 +35,7 @@ export default function HeroScene({ children }) {
     };
   }, []);
   return <div className="hero-scene" ref={scene}>
-    <div className="current-lines" aria-hidden="true"/>
-    <img className="hero-fish" src="/art/crystal-fish.webp" alt="A fish sculpted from interwoven crystal" fetchPriority="high"/>
+    <img className="vault-render" src="/art/hero.webp" alt="A sealed optical glass vault enclosing a luminous computation lattice" fetchPriority="high"/>
     {children}
   </div>;
 }

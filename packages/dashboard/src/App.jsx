@@ -1,5 +1,5 @@
 import Fingerprint from "./Fingerprint.jsx";
-import Landing, { Brand, networkName } from "./Landing.jsx";
+import Brand from "./presentation/Brand.jsx";
 import { createContext, useContext, useCallback, useEffect, useMemo, useState } from "react";
 import { decodeEventLog, formatEther, parseEther } from "viem";
 import {
@@ -127,7 +127,7 @@ function Overview({ index, health, rc, ch }) {
             <thead><tr><th>Seq</th><th>Op</th><th>Result</th><th>Caller</th><th>Settlement</th></tr></thead>
             <tbody>
               {!index && <tr><td colSpan={5} className="empty">Reading the chain…</td></tr>}
-              {index && !index.ops.length && <tr><td colSpan={5} className="empty"><Empty art="box-2">No encrypted operations yet. Wrap some QOR in Pay to start.</Empty></td></tr>}
+              {index && !index.ops.length && <tr><td colSpan={5} className="empty"><Empty art="vault">No encrypted operations yet. Wrap some QOR in Pay to start.</Empty></td></tr>}
               {index && [...index.ops].reverse().slice(0, 14).map((o) => (
                 <tr key={o.seq}>
                   <td className="mono">{o.seq}</td>
@@ -447,7 +447,7 @@ function Score({ wallet }) {
           <table >
             <thead><tr><th>Applicant</th><th>Decision</th><th>Request</th></tr></thead>
             <tbody>
-              {!decisions?.length && <tr><td colSpan={3} className="empty">{decisions ? <Empty art="shield-4">No decisions yet.</Empty> : "Reading decisions…"}</td></tr>}
+              {!decisions?.length && <tr><td colSpan={3} className="empty">{decisions ? <Empty art="keyhole">No decisions yet.</Empty> : "Reading decisions…"}</td></tr>}
               {decisions?.map((d) => (
                 <tr key={d.requestId}><td className="mono">{label(d.applicant)}</td><td><span className={`tag ${d.approved ? "ok" : "no"}`}>{d.approved ? "approved" : "declined"}</span></td><td className="mono">#{d.requestId.toString()}</td></tr>
               ))}
@@ -497,7 +497,7 @@ function Verify({ index, rc, ch }) {
           <table>
             <thead><tr><th>Batch</th><th>Ops</th><th>Results root</th><th>Status</th><th>Tx</th></tr></thead>
             <tbody>
-              {!index?.batches.length && <tr><td colSpan={5} className="empty"><Empty art="sphere-3">No batches yet.</Empty></td></tr>}
+              {!index?.batches.length && <tr><td colSpan={5} className="empty"><Empty art="wafers">No batches yet.</Empty></td></tr>}
               {index && [...index.batches].reverse().map((b) => (
                 <tr key={b.id}>
                   <td className="mono">#{b.id}</td>
@@ -518,7 +518,7 @@ function Verify({ index, rc, ch }) {
             <table >
               <thead><tr><th>#</th><th>Batch · op</th><th>Ruling</th></tr></thead>
               <tbody>
-                {!ch?.length && <tr><td colSpan={3} className="empty"><Empty art="tower-1">No challenges.</Empty></td></tr>}
+                {!ch?.length && <tr><td colSpan={3} className="empty"><Empty art="tower">No challenges.</Empty></td></tr>}
                 {ch?.map((c) => (
                   <tr key={c.id}><td className="mono">{c.id}</td><td className="mono">{c.batchId} · {c.seq}</td><td>{!c.resolved ? <span className="tag pending">committee re-running</span> : c.fraud ? <span className="tag no">fraud: bond slashed</span> : <span className="tag ok">rejected</span>}</td></tr>
                 ))}
@@ -532,7 +532,7 @@ function Verify({ index, rc, ch }) {
             <table >
               <thead><tr><th>Request</th><th>Value</th><th>Signers</th><th>Proof</th></tr></thead>
               <tbody>
-                {!rc?.length && <tr><td colSpan={3} className="empty"><Empty art="seal-4">No public decryptions yet.</Empty></td></tr>}
+                {!rc?.length && <tr><td colSpan={3} className="empty"><Empty art="stamp">No public decryptions yet.</Empty></td></tr>}
                 {rc?.map((r) => (
                   <tr key={r.id.toString()}><td className="mono">#{r.id.toString()}</td><td><span className="tag amber">{r.plaintext.toString()}</span></td><td className="mono">{[0, 1, 2].filter((j) => (r.signers >> BigInt(j)) & 1n).map((j) => `node ${j}`).join(" + ")}</td><td><details className="receipt"><summary>Receipt</summary><div>Batch #{r.batchId.toString()}</div><div>Digest <code>{r.ctDigest}</code></div><div>Receipt <code>{r.receiptHash}</code></div></details></td></tr>
                 ))}
@@ -555,36 +555,24 @@ const views = {
   Verify: ["Watchtower & batches", "Inspect signed batches, verify a result and follow a challenge to its ruling.", "settlement"],
 };
 
-export default function App() {
-  const [hash, setHash] = useState(window.location.hash);
-  const tab = TABS.find(t => hash === `#/${t.toLowerCase()}`);
+export default function App({ tab }) {
+  const networkName = NETWORK === "local" ? "Local devchain" : "Diana testnet";
   const data = useIndex();
   const { index, rc, ch, health, error } = data;
   const [who, setWho] = useState(DEV_ACCOUNTS[0]?.name);
   const [injected, setInjected] = useState(null);
   const connect = useAction();
   const mine = useAction();
-  useEffect(() => {
-    const change = () => setHash(window.location.hash);
-    window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
-  }, []);
-  useEffect(() => {
-    document.title = `${tab ?? "Encrypted compute"} · Fhish on QoreChain`;
-    if (hash === "#proof" || hash === "#protocol") document.getElementById(hash.slice(1))?.scrollIntoView();
-    else window.scrollTo(0, 0);
-  }, [hash, tab]);
   const wallet = useMemo(() => {
     const local = DEV_ACCOUNTS.find(x => x.name === who);
     return injected ?? (local && walletFor(local.account));
   }, [injected, who]);
-  if (!tab) return <Landing {...data} error={error ?? (!dep ? "Setup required" : null)} />;
   const [title, description, contract] = views[tab];
   const online = health?.coprocessor && health.nodes.filter(Boolean).length >= 2;
   const pending = index?.batches.filter(b => b.status === "Pending" && !b.final) ?? [];
   const needsWallet = tab === "Score" || tab === "Pay";
   return <div className="console">
-    <header className="mast wrap"><Brand /><div className="network"><i className={'dot '+(online ? 'on' : '')}/>{networkName}{index && ` / #${index.head}`}</div>
+    <header className="mast wrap"><Brand context="on QoreChain" /><div className="network"><i className={'dot '+(online ? 'on' : '')}/>{networkName}{index && ` / #${index.head}`}</div>
       {DEV_ACCOUNTS.length ? <label className="account">Account <select aria-label="Account" value={who} onChange={e=>setWho(e.target.value)}>{DEV_ACCOUNTS.map(a=><option key={a.name}>{a.name}</option>)}</select></label> :
         <button className="btn ghost" onClick={()=>connect.run(async()=>setInjected(await injectedWallet()))}>{injected ? short(injected.account.address) : "Connect wallet"}</button>}
     </header>
@@ -592,7 +580,7 @@ export default function App() {
     <main className="wrap workspace">
       <header className="view-title"><div><h1>{title.substring(0, title.lastIndexOf(" ") + 1)}<em>{title.split(" ").at(-1)}</em></h1><p>{description}</p></div>{dep && <div className="contract-id"><span>{contract} contract</span><code title={dep[contract]}>{short(dep[contract],8)}</code></div>}</header>
       <Steps steps={connect.steps}/>
-      {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/#quickstart">local quickstart</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
+      {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/#relayer">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
           {needsWallet && !wallet && <div className="setup">Connect your wallet to open {tab}.</div>}
