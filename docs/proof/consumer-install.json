@@ -1,0 +1,61 @@
+{
+  "source": "Fresh package consumer on the SSD outside the repository",
+  "packageManager": "10.29.2",
+  "commands": [
+    "npm pack --pack-destination dist-packages (once in each package, destination resolved from repo root)",
+    "pnpm add --offline --store-dir <SSD-store> <three tarballs> viem@2.37.9 vite@7.1.12 @qorechain/pqc@0.2.3 @qorechain/qoreseal@0.1.0",
+    "pnpm exec create-fhish-app starter",
+    "forge build --offline",
+    "node run.mjs <network>"
+  ],
+  "packages": {
+    "create-fhish-app-0.1.0.tgz": {
+      "bytes": 4563,
+      "sha256": "caef85ca775b9e677736c2c9a8bf42e257ab3f927bad0a25bc3ad30ef37b5e4e"
+    },
+    "fhish-sdk-0.1.0.tgz": {
+      "bytes": 8947,
+      "sha256": "84e6bbe539c7130f630b8cb47a96d3b811c79a0cb897853d5fa3e66e1709e796"
+    },
+    "fhish-solidity-0.1.0.tgz": {
+      "bytes": 23932,
+      "sha256": "b54a057e1d9a48e5accee37e33913945ffd2b7c54b1100a49fa1c6bb8c9b2a3b"
+    }
+  },
+  "contractSource": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\nimport {FHE, euint64, externalEuint64} from \"@fhish/solidity/FHE.sol\";\nimport {FhishConfig} from \"@fhish/solidity/FhishConfig.sol\";\n\ncontract Double {\n    mapping(address => euint64) public result;\n    constructor() { FhishConfig.configure(FhishConfig.current()); }\n\n    function compute(externalEuint64 input, bytes calldata proof) external {\n        result[msg.sender] = FHE.allow(FHE.mul(FHE.fromExternal(input, proof), 2), msg.sender);\n    }\n}\n",
+  "networks": {
+    "diana": {
+      "network": "diana",
+      "chainId": 9800,
+      "user": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+      "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
+      "oracle": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "sealRegistration": "0x7e94d0f23d1a149d7a3f4c0f40ec231c86fdb4644ab5178c15359ea64a8ec673",
+      "contract": "0x7b414bc2fdd16ce3fb2df53ff10d7536a3a4f528",
+      "deployment": "0xd7551a4f0756df709c5ba8e572a8aab8c81c4bd7b7b98d8dcc0d52fba06f44b4",
+      "deploymentBlock": 11053428,
+      "input": {
+        "value": "21",
+        "ciphertextBytes": 16883,
+        "ctDigest": "0x3e9e75aa67f75f6df435c9d790ab662b5e7151a93db766e587478dde1f39937b",
+        "handle": "0x00cd7949a0b6cfd243c06d8f6a65ea2ad4ec50175b9629c7c077c79f936d0501",
+        "proofHash": "0x2d323ffa32fc07bcb9e0c8fd92b75679d05949e50892594a9f21195eb8197c7f",
+        "verified": true
+      },
+      "compute": "0xa987c0b5bd3f6ca96da31f2c544d51d5f714b6dad9fbeab43d00a71577491fa0",
+      "result": "0x4bfee130568eed6edaf57640681ed932c580f53c72c990a146886bef403e0501",
+      "decrypt": "0xac08f711ec4cb8eaac146f110f6a8c70cf49f003a22e52e200c6202535cc95e7",
+      "requestId": "34",
+      "value": "42",
+      "nodes": [
+        0,
+        1,
+        2
+      ],
+      "settledDigest": "0x27ba2d1076f04f8ce3dcab9ee1fb35de8b439a2e4c6464074aabe8ca9361199a",
+      "verifiedAt": "2026-11-30T22:45:21.250Z",
+      "encryptionRuntime": "node-tfhe 1.8.2",
+      "batchTransaction": "0x3e3aae3dbb487331004999c01fd20fb25310c019bb63dac5ab9e67ca3cadf5e1"
+    }
+  }
+}
