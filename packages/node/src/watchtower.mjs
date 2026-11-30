@@ -8,12 +8,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { Engine, ROOT, abi, chainIndex, claimFor, clients, engineRequestFor, fetchCiphertext, hx, loadDeployment, log, operandHandles } from "./lib.mjs";
 
-export async function scan({ network = "local", coprocessorUrl = "http://127.0.0.1:8701", challenge = false, privateKey, engine: shared } = {}) {
-  const dep = loadDeployment(network);
+export async function scan({ network = "local", coprocessorUrl = "http://127.0.0.1:8701", challenge = false, privateKey, engine: shared, deployment, dataDir } = {}) {
+  const dep = deployment ?? loadDeployment(network);
+  const dir = dataDir ?? path.join(ROOT, ".data", network);
   const { pub, wallet } = clients(network, privateKey);
-  const store = path.join(ROOT, ".data", network, "watchtower", "ct");
+  const store = path.join(dir, "watchtower", "ct");
   fs.mkdirSync(store, { recursive: true });
-  const engine = shared ?? new Engine({ keys: path.join(ROOT, ".data", network, "keys", "tfhe"), store, name: "watchtower-engine" });
+  const engine = shared ?? new Engine({ keys: path.join(dir, "keys", "tfhe"), store, name: "watchtower-engine" });
   if (!shared) await engine.start();
   const st = abi("FhishSettlement");
   const report = { network, at: new Date().toISOString(), batches: 0, opsChecked: 0, ok: 0, mismatches: [], challenges: [], unavailable: [] };

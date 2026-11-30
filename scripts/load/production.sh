@@ -21,12 +21,12 @@ trap release EXIT
 case "${1:-all}" in
   foundry) node packages/node/test/production/forge.mjs ;;
   engine) node --test packages/node/test/production/engine.test.mjs ;;
-  services|apps|gas)
+  services|apps|gas|watchtower)
     (cd packages/contracts && forge build --offline src/ test/production/LoadOps.sol)
     node --test --test-name-pattern="^${1}$" packages/node/test/production/stack.test.mjs ;;
   all)
     node packages/node/test/production/forge.mjs
     (cd packages/contracts && forge build --offline src/ test/production/LoadOps.sol)
     node --test --test-concurrency=1 packages/node/test/production/*.test.mjs ;;
-  *) echo "usage: $0 [all|foundry|engine|services|apps|gas]" >&2; exit 2 ;;
+  *) echo "usage: $0 [all|foundry|engine|services|apps|gas|watchtower]" >&2; exit 2 ;;
 esac

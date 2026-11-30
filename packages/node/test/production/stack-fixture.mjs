@@ -66,7 +66,7 @@ export async function stack(t, { nodes = true } = {}) {
   const url = role => "http://127.0.0.1:" + ports[role];
   const relayer = url("coprocessor");
   const nodeUrls = roles.slice(1).map(url);
-  async function start(role) {
+  async function start(role, { corruptSeq = null } = {}) {
     const slot = reservations[roles.indexOf(role)];
     if (slot.listening) await new Promise(resolve => slot.close(resolve));
     const p = fork(new URL("./service-worker.mjs", import.meta.url), [], {
@@ -83,7 +83,7 @@ export async function stack(t, { nodes = true } = {}) {
       });
     });
     const index = roles.indexOf(role) - 1;
-    p.send({ role, deployment: dep, network: "local", dataDir: dir, port: ports[role], index,
+    p.send({ role, corruptSeq, deployment: dep, network: "local", dataDir: dir, port: ports[role], index,
       peers: nodeUrls.filter((_, i) => i !== index), coprocessorUrl: relayer, batchEveryMs: 0, pollMs: 900 });
     await ready;
   }

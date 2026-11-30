@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { envelopeFromText, open as openSeal } from "@qorechain/qoreseal";
+import { decodeFunctionData, parseAbi, decodeAbiParameters } from "viem";
+import { scan } from "../../src/watchtower.mjs";
 import { abi, chainIndex, leaf, merkleRoot, verifyProof } from "../../src/lib.mjs";
 import { openDelivery } from "../../src/client.mjs";
 import { events } from "../../src/usecases/index.mjs";
@@ -186,4 +188,66 @@ test("gas", async t => {
   t.diagnostic(JSON.stringify({ calibrationGas: [Number(one), Number(sample)], leaves: n, gasUsed: Number(gas),
     blockGasLimit: Number(cap), utilizationPercent: Number(gas * 10000n / cap) / 100 }));
   assert.ok(gas * 100n >= cap * 90n, "settled batch must consume at least 90% of block gas");
+});
+
+test("watchtower", async t => {
+  const s = await stack(t);
+  const a = s.users.alice.account;
+  const executor = s.sdk.alice.contract("FhishExecutor", s.dep.executor);
+  const settlement = s.sdk.alice.contract("FhishSettlement", s.dep.settlement);
+  const signedInputs = [];
+  for (const value of [17, 12]) {
+    const input = await s.sdk.alice.input(a.address, value);
+    const rc = await executor.write("verifyInput", [input.handle, a.address, input.proof]);
+    signedInputs.push({ ...input, result: events(rc, "FhishExecutor", s.dep.executor, "FheOp")[0].result });
+  }
+  await s.settled();
+  const seq = Number(await s.seq()) + 1;
+  await s.crash("coprocessor");
+  // Use the project's built-in correctness drill in this disposable deployment.
+  await s.start("coprocessor", { corruptSeq: seq });
+  await executor.write("max", signedInputs.map(i => i.result));
+  await waitFor("disputed result posted", async () => Number(await s.next()) > seq);
+  const scanFixture = { network: "local", deployment: s.dep, dataDir: s.dir, coprocessorUrl: s.relayer };
+  const watcher = s.dep.roles.watcher;
+  const before = await s.pub.getBalance({ address: watcher });
+  const bond = await settlement.read("coprocessorBond");
+  const report = await scan({ ...scanFixture, challenge: true, privateKey: s.keys.watcher });
+  assert.deepEqual(report.unavailable, []);
+  assert.deepEqual(report.mismatches.map(m => m.seq), [seq]);
+  assert.deepEqual(report.challenges.map(c => c.status), ["success"]);
+  const [challenge] = report.challenges;
+  const ruling = await waitFor("committee ruling", async () => {
+    const c = await settlement.read("challenges", [0n]);
+    return c[6] && c;
+  });
+  assert.equal(ruling[7], true);
+  const rc = await s.pub.getTransactionReceipt({ hash: challenge.tx });
+  assert.equal(await s.pub.getBalance({ address: watcher }) - before, bond - rc.gasUsed * rc.effectiveGasPrice);
+  assert.equal((await settlement.read("batches", [BigInt(challenge.batch)]))[6], 3);
+  await s.settled();
+  const rescanned = await scan(scanFixture);
+  assert.deepEqual(rescanned.mismatches, []);
+  assert.deepEqual(rescanned.unavailable, []);
+  assert.equal(rescanned.ok, seq);
+
+  // Verify domain separation through the devchain precompile against the actual mined signature.
+  const index = await chainIndex(s.pub, s.dep);
+  const batch = index.batches.at(-1);
+  const tx = await s.pub.getTransaction({ hash: batch.tx });
+  const { args: [, results, digests, publicKey, signature] } = decodeFunctionData({ abi: abi("FhishSettlement"), data: tx.input });
+  const acc = await executor.read("accAt", [BigInt(batch.toSeq)]);
+  const message = (id, root) => settlement.read("batchDigest", [BigInt(id), BigInt(batch.fromSeq), BigInt(batch.toSeq), acc, root]);
+  const pqc = parseAbi(["function pqcVerify(bytes,bytes,bytes) view returns (bool)"]);
+  const verifies = (key, sig, digest) => s.pub.readContract({ address: "0x0000000000000000000000000000000000000a01",
+    abi: pqc, functionName: "pqcVerify", args: [key, sig, digest] });
+  assert.equal(await verifies(publicKey, signature, await message(batch.id, batch.root)), true);
+  assert.equal(await verifies(publicKey, signature, await message(batch.id + 1, batch.root)), false);
+  const input = signedInputs[0];
+  const [digest, pk, sig] = decodeAbiParameters([{type:"bytes32"},{type:"bytes"},{type:"bytes"}], input.proof);
+  const inputMessage = user => executor.read("inputAttestationDigest", [input.handle, digest, user, a.address]);
+  assert.equal(await verifies(pk, sig, await inputMessage(a.address)), true);
+  assert.equal(await verifies(pk, sig, await inputMessage(s.users.bob.account.address)), false);
+  assert.equal(results.length, digests.length);
+  t.diagnostic(JSON.stringify({ challengedSeq: seq, rechecked: rescanned.ok, slashedWei: String(bond) }));
 });
