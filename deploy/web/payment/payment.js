@@ -7,10 +7,11 @@ el("check").addEventListener("click", async () => {
   try {
     const response = await fetch("/api/fhish/payment", {cache: "no-store", signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw Error();
-    const {chainId, block, encryptedInput, transfer, privateReadRequest, publicSettlement} = await response.json();
+    const {chainId, block, encryptedInput, transfer, transferReplay, privateReadRequest, publicSettlement} = await response.json();
     if (chainId !== 9800) throw Error();
     put("seq", encryptedInput.sequence);
     put("digest", encryptedInput.digest);
+    put("replay", transferReplay.state === "accepted" ? "Signed input accepted at block " + transferReplay.atBlock.toLocaleString() : "Historical execution unavailable");
     put("recipient", transfer.recipient);
     put("transfer", transfer.block.toLocaleString());
     put("handle", privateReadRequest.handle);

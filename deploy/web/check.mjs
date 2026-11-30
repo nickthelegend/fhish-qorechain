@@ -18,6 +18,7 @@ try {
     await page.getByRole("status").filter({ hasText: "Receipts verified on Diana" }).waitFor();
     assert.equal(await page.locator("#amount").innerText(), "1 QOR");
     assert.equal(await page.locator("#signers").innerText(), "Node 0 and Node 1");
+    assert.match(await page.locator("#replay").innerText(), /Signed input accepted at block/);
     assert.equal(await page.locator("#seq").innerText(), "26");
     assert.match(await page.locator("#digest").innerText(), /^0x[0-9a-f]{64}$/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

@@ -43,11 +43,12 @@ async function event(hash, target, emitter, topic) {
 
 async function payment() {
   const { token, oracle, roles } = deployment;
-  const [chain, sent, opened, withdrawal] = await Promise.all([
+  const [chain, sent, opened, withdrawal, transaction] = await Promise.all([
     network(),
     event(pay.transfer, token, token, "0xa061fba70430e74d1d2a04dff914cab7a7505b510e0f6c9272a1f677de5f1c2e"),
     event(pay.bob.tx, oracle, oracle, "0x13be95411be58e326842702bb18db3c0c8f362e2d27161b92cade37a7852ee16"),
     event(pay.withdrawal.settled, oracle, oracle, "0x3088ca041a0ed8d6e410e48a44c8ec2f58423bd27df480db15ace2c27ee5343a"),
+    read("eth_getTransactionByHash", [pay.transfer]),
   ]);
   const address = (topic) => "0x" + topic.slice(-40);
   const bob = roles.bob.toLowerCase();
@@ -62,7 +63,14 @@ async function payment() {
       BigInt("0x" + words[0]).toString() !== pay.withdrawal.units || BigInt("0x" + words[3]).toString() !== pay.withdrawal.signerBitmap) {
     throw new Error("Payment events disagree with the deployment record");
   }
-  return { ...chain, encryptedInput: { sequence: Number(input.topics[1]), handle: input.topics[2], digest: "0x" + input.data.slice(66, 130) },
+  if (transaction.hash !== pay.transfer || transaction.to?.toLowerCase() !== token ||
+      transaction.from?.toLowerCase() !== roles.alice.toLowerCase() || Number(transaction.blockNumber) !== sent.block) {
+    throw new Error("Unexpected transfer calldata");
+  }
+  const before = sent.block - 1;
+  const simulation = await read("eth_call", [{ from: transaction.from, to: token, data: transaction.input }, "0x" + before.toString(16)])
+    .then(result => result === "0x" ? "accepted" : "unavailable", () => "unavailable");
+  return { ...chain, transferReplay: { state: simulation, atBlock: before }, encryptedInput: { sequence: Number(input.topics[1]), handle: input.topics[2], digest: "0x" + input.data.slice(66, 130) },
     transfer: { transaction: sent.transaction, block: sent.block, recipient: bob },
     privateReadRequest: { transaction: opened.transaction, block: opened.block, handle: opened.log.topics[2] },
     publicSettlement: { transaction: withdrawal.transaction, block: withdrawal.block, amountBaseUnits: pay.withdrawal.units,
