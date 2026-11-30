@@ -78,3 +78,5 @@ A follow-up asked to build on the published Fhish core as a credited submodule, 
 the browser, and fold in Mandate and Score.
 
 For the presentation pass, Codex rebuilt the dashboard and judge guide, derived the batch fingerprint from the on-chain root and captured the live Docker product with Playwright. The submitted cover uses browser pixels from that run.
+
+The dashboard uses original ImageGen renders for the protocol objects, logo and app icon. The prompt set and selected candidates are documented in [ART.md](docs/ART.md). Batch fingerprints continue to be drawn from on-chain roots.

@@ -20,6 +20,10 @@ function Tx({ hash }) {
   return EXPLORER ? <a href={`${EXPLORER}/tx/${hash}`} target="_blank" rel="noreferrer" className="mono">{short(hash)}</a> : <span className="mono" title={hash}>{short(hash)}</span>;
 }
 
+function Empty({ art, children }) {
+  return <div className="empty-illustration"><img alt="" src={`/art/${art}.webp`}/><p>{children}</p></div>;
+}
+
 function Steps({ steps }) {
   if (!steps.length) return null;
   return (
@@ -123,7 +127,7 @@ function Overview({ index, health, rc, ch }) {
             <thead><tr><th>Seq</th><th>Op</th><th>Result</th><th>Caller</th><th>Settlement</th></tr></thead>
             <tbody>
               {!index && <tr><td colSpan={5} className="empty">Reading the chain…</td></tr>}
-              {index && !index.ops.length && <tr><td colSpan={5} className="empty">No encrypted operations yet. Wrap some QOR in Pay to start.</td></tr>}
+              {index && !index.ops.length && <tr><td colSpan={5} className="empty"><Empty art="box-2">No encrypted operations yet. Wrap some QOR in Pay to start.</Empty></td></tr>}
               {index && [...index.ops].reverse().slice(0, 14).map((o) => (
                 <tr key={o.seq}>
                   <td className="mono">{o.seq}</td>
@@ -209,7 +213,7 @@ function Reveal({ wallet, handle, unit = "QOR", scale = fmtQor }) {
   const op = index?.ops.find(o => o.result === handle);
   const batch = op && index.batches.findLast(b => b.status !== "Invalid" && op.seq >= b.fromSeq && op.seq <= b.toSeq);
   if (handle == null) return <div className="note">Reading the encrypted handle…</div>;
-  if (/^0x0+$/.test(handle)) return <div className="note">Nothing encrypted here yet.</div>;
+  if (/^0x0+$/.test(handle)) return <Empty art="envelope">Nothing encrypted here yet.</Empty>;
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -443,7 +447,7 @@ function Score({ wallet }) {
           <table >
             <thead><tr><th>Applicant</th><th>Decision</th><th>Request</th></tr></thead>
             <tbody>
-              {!decisions?.length && <tr><td colSpan={3} className="empty">{decisions ? "No decisions yet." : "Reading decisions…"}</td></tr>}
+              {!decisions?.length && <tr><td colSpan={3} className="empty">{decisions ? <Empty art="shield-4">No decisions yet.</Empty> : "Reading decisions…"}</td></tr>}
               {decisions?.map((d) => (
                 <tr key={d.requestId}><td className="mono">{label(d.applicant)}</td><td><span className={`tag ${d.approved ? "ok" : "no"}`}>{d.approved ? "approved" : "declined"}</span></td><td className="mono">#{d.requestId.toString()}</td></tr>
               ))}
@@ -493,7 +497,7 @@ function Verify({ index, rc, ch }) {
           <table>
             <thead><tr><th>Batch</th><th>Ops</th><th>Results root</th><th>Status</th><th>Tx</th></tr></thead>
             <tbody>
-              {!index?.batches.length && <tr><td colSpan={5} className="empty">No batches yet.</td></tr>}
+              {!index?.batches.length && <tr><td colSpan={5} className="empty"><Empty art="sphere-3">No batches yet.</Empty></td></tr>}
               {index && [...index.batches].reverse().map((b) => (
                 <tr key={b.id}>
                   <td className="mono">#{b.id}</td>
@@ -514,7 +518,7 @@ function Verify({ index, rc, ch }) {
             <table >
               <thead><tr><th>#</th><th>Batch · op</th><th>Ruling</th></tr></thead>
               <tbody>
-                {!ch?.length && <tr><td colSpan={3} className="empty">No challenges.</td></tr>}
+                {!ch?.length && <tr><td colSpan={3} className="empty"><Empty art="tower-1">No challenges.</Empty></td></tr>}
                 {ch?.map((c) => (
                   <tr key={c.id}><td className="mono">{c.id}</td><td className="mono">{c.batchId} · {c.seq}</td><td>{!c.resolved ? <span className="tag pending">committee re-running</span> : c.fraud ? <span className="tag no">fraud: bond slashed</span> : <span className="tag ok">rejected</span>}</td></tr>
                 ))}
@@ -528,7 +532,7 @@ function Verify({ index, rc, ch }) {
             <table >
               <thead><tr><th>Request</th><th>Value</th><th>Signers</th><th>Proof</th></tr></thead>
               <tbody>
-                {!rc?.length && <tr><td colSpan={3} className="empty">No public decryptions yet.</td></tr>}
+                {!rc?.length && <tr><td colSpan={3} className="empty"><Empty art="seal-4">No public decryptions yet.</Empty></td></tr>}
                 {rc?.map((r) => (
                   <tr key={r.id.toString()}><td className="mono">#{r.id.toString()}</td><td><span className="tag amber">{r.plaintext.toString()}</span></td><td className="mono">{[0, 1, 2].filter((j) => (r.signers >> BigInt(j)) & 1n).map((j) => `node ${j}`).join(" + ")}</td><td><details className="receipt"><summary>Receipt</summary><div>Batch #{r.batchId.toString()}</div><div>Digest <code>{r.ctDigest}</code></div><div>Receipt <code>{r.receiptHash}</code></div></details></td></tr>
                 ))}
@@ -586,9 +590,9 @@ export default function App() {
     </header>
     <div className="tab-bar"><nav className="tabs wrap" aria-label="Application views">{TABS.map(t=><a key={t} aria-current={t === tab ? "page" : undefined} href={`#/${t.toLowerCase()}`}>{t}</a>)}</nav></div>
     <main className="wrap workspace">
-      <header className="view-title"><div><h1>{title}</h1><p>{description}</p></div>{dep && <div className="contract-id"><span>{contract} contract</span><code title={dep[contract]}>{short(dep[contract],8)}</code></div>}</header>
+      <header className="view-title"><div><h1>{title.substring(0, title.lastIndexOf(" ") + 1)}<em>{title.split(" ").at(-1)}</em></h1><p>{description}</p></div>{dep && <div className="contract-id"><span>{contract} contract</span><code title={dep[contract]}>{short(dep[contract],8)}</code></div>}</header>
       <Steps steps={connect.steps}/>
-      {!dep || error ? <div className="setup" role="alert"><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Start the local stack with <code>scripts/docker-up.sh</code>, then build and preview the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
+      {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/#quickstart">local quickstart</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
           {needsWallet && !wallet && <div className="setup">Connect your wallet to open {tab}.</div>}
@@ -605,6 +609,6 @@ export default function App() {
             step(blocks ? `Mined ${blocks} local blocks` : "All posted windows have elapsed");
           })}>Advance challenge window</button><Steps steps={mine.steps}/></aside>}
         </IndexContext.Provider>}
-    </main><footer className="foot wrap"><span>Fhish on QoreChain</span><span>{NETWORK === "local" ? "Local demo accounts · Browser-held seal keys" : "Diana testnet"}</span><a href="#/">Protocol home ↗</a></footer>
+    </main><footer className="foot wrap"><span>Fhish on QoreChain</span><span>{NETWORK === "local" ? "Local demo accounts · Browser-held seal keys" : "Diana testnet"}</span><a href="/docs/">Developer docs ↗</a><a href="#/">Protocol home ↗</a></footer>
   </div>;
 }
