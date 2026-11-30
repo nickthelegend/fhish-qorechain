@@ -10,12 +10,12 @@ Diana uses EVM chain ID 9800. The gate calls executeCrossVMCall on 0x00000000000
 (cd native && cargo test --locked)
 (cd native && RUSTFLAGS="-C target-cpu=mvp -C target-feature=-reference-types,-multivalue,-bulk-memory" cargo build --locked --lib --release --target wasm32-unknown-unknown)
 mkdir -p artifacts
-wasm-opt -Oz --strip-debug native/target/wasm32-unknown-unknown/release/fhish_conditional_payout.wasm -o artifacts/fhish_conditional_payout.wasm
-(cd evm && forge build)
+wasm-opt -Oz --enable-bulk-memory --llvm-memory-copy-fill-lowering --strip-debug native/target/wasm32-unknown-unknown/release/fhish_conditional_payout.wasm -o artifacts/fhish_conditional_payout.wasm
+(cd evm && npm install && forge test)
 python3 proposal.py
 ```
 
-The last command predicts the immutable Native address from the compiled code, governance module account and salt. Deploy DecisionGate with the verified model address, oracle request ID, applicant EVM address and that predicted Native address. For a fixed grant the sponsor must establish eligibility of the underlying application data independently. This example's encrypted features are self-reported. Use verified credentials for a production grant.
+Before npm publication, install the packed @fhish/solidity and @fhish/sdk tarballs in the EVM project. The last command predicts the immutable Native address from the compiled code, governance module account and salt. Deploy DecisionGate with the verified model address, oracle request ID, applicant EVM address and that predicted Native address. For a fixed grant the sponsor must establish eligibility of the underlying application data independently. This example's encrypted features are self-reported. Use verified credentials for a production grant.
 
 ## Governance and release
 

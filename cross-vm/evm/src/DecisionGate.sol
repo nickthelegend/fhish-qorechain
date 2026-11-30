@@ -16,7 +16,7 @@ interface ICrossVM {
 
 /// One grant, bound at creation to one threshold-approved application and its intended applicant.
 contract DecisionGate {
-    ICrossVM constant BRIDGE = ICrossVM(address(0x0901));
+    address constant BRIDGE = address(0x0901);
     string constant RECEIPTS = "qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8";
     IScore public immutable model;
     uint256 public immutable application;
@@ -25,6 +25,8 @@ contract DecisionGate {
     bool public released;
     bool public recorded;
     event Crossed(bool payout, bytes reply);
+    error BridgeUnavailable();
+    error BridgeRefused(bytes reason);
 
     constructor(IScore model_, uint256 id, address applicant, string memory nativeTarget) {
         require(
@@ -45,15 +47,21 @@ contract DecisionGate {
     function release() external approved {
         require(!released, "already released");
         released = true;
-        emit Crossed(true, BRIDGE.executeCrossVMCall(1, target, bytes('{"release":{}}')));
+        emit Crossed(true, callNative(target, bytes('{"release":{}}')));
     }
 
     /// Independent public receipt of the same check. This can run on Diana before payout governance.
     function record() external approved {
         require(!recorded, "already recorded");
         recorded = true;
-        emit Crossed(
-            false, BRIDGE.executeCrossVMCall(1, RECEIPTS, bytes('{"record":{"note":"Fhish threshold approval"}}'))
-        );
+        emit Crossed(false, callNative(RECEIPTS, bytes('{"record":{"note":"Fhish threshold approval"}}')));
+    }
+
+    function callNative(string memory destination, bytes memory payload) private returns (bytes memory reply) {
+        // Preserve the precompile's wire response, including a raw Native reply.
+        bool ok;
+        (ok, reply) = BRIDGE.call(abi.encodeCall(ICrossVM.executeCrossVMCall, (1, destination, payload)));
+        if (!ok) revert BridgeRefused(reply);
+        if (reply.length == 0) revert BridgeUnavailable();
     }
 }

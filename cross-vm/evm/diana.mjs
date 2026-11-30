@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-import {parseAbi, keccak256} from "viem";
+import {parseAbi, keccak256, decodeErrorResult} from "viem";
 import {privateKeyToAccount} from "viem/accounts";
 import {viemClients, mined} from "@fhish/sdk";
 import {networks} from "@fhish/solidity";
@@ -17,6 +17,24 @@ const read = async url => {
 const query = async msg => (await read(rest+"/cosmwasm/wasm/v1/contract/"+receiptBook+"/smart/"+encodeURIComponent(Buffer.from(JSON.stringify(msg)).toString("base64")))).data;
 const proofFile = "../diana.json";
 const save = p => fs.writeFileSync(proofFile,JSON.stringify(p,(_,v)=>typeof v==="bigint"?String(v):v,2)+"\n");
+function refusal(error, abi) {
+  const messages = [];
+  for (let e = error; e; e = e.cause) {
+    if (e.shortMessage) messages.push(e.shortMessage);
+    if (e.details) messages.push(e.details);
+    if (e.reason) messages.push(e.reason);
+    let decoded = e.data;
+    if (typeof decoded === "string" && decoded.startsWith("0x")) {
+      try {decoded = decodeErrorResult({abi,data:decoded});} catch {continue;}
+    }
+    if (decoded?.errorName === "BridgeRefused" && decoded.args?.length) {
+      const [reason] = decoded.args;
+      try {messages.push(decodeErrorResult({abi:[],data:reason}).args.join(" "));}
+      catch {messages.push(Buffer.from(reason.slice(2),"hex").toString("utf8"));}
+    }
+  }
+  return [...new Set(messages)].join(" ").replace(/0x[a-f\d]{128,}/gi,"[bytes]");
+}
 async function main() {
   const phase=process.argv[2];
   const account=privateKeyToAccount(process.env.FHISH_DEPLOYER_KEY);
@@ -66,7 +84,7 @@ async function main() {
   assert.ok(!params.bridge_allowed_targets.includes("cosmwasm:"+p.target));
   try { await pub.simulateContract({...gate,account,functionName:"release"}); throw Error("Unexpected release success"); }
   catch(e) {
-    const message=(e.shortMessage??"")+" "+(e.details??"")+" "+(e.cause?.details??"");
+    const message=refusal(e,abi);
     assert.match(message,/allowlist/i);
     p.payoutSimulation=message.trim().slice(0,650);
   }
