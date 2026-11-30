@@ -14,7 +14,16 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin + "/payment/", { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Check receipts on Diana" }).click();
+    const check = page.getByRole("button", { name: "Check receipts on Diana" });
+    if (width === 375) {
+      const rpc = "https://evm-testnet.qore.host/**";
+      await page.route(rpc, route => route.abort("internetdisconnected"));
+      await check.click();
+      await page.getByRole("status").filter({hasText: "Diana receipts are unavailable"}).waitFor();
+      assert.equal(await page.locator("#results").isVisible(), false);
+      await page.unroute(rpc);
+    }
+    await check.click();
     await page.getByRole("status").filter({ hasText: "Receipts verified on Diana" }).waitFor();
     assert.equal(await page.locator("#amount").innerText(), "1 QOR");
     assert.equal(await page.locator("#signers").innerText(), "Node 0 and Node 1");
