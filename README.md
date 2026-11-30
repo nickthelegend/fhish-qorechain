@@ -2,7 +2,7 @@
 
 Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets contracts compute on what’s inside, post-quantum end to end.
 
-Read the [developer docs](http://localhost:5190/docs/) in the dashboard preview. Start with the [five-minute payment](http://localhost:5190/docs/#quickstart), browse the [FHE.sol reference](http://localhost:5190/docs/#fhe), or build [Secret Tally](packages/contracts/src/examples/SecretTally.sol). [Run the preview](#run-it).
+Read the [developer docs](https://fhish-qorechain.vercel.app/docs/). Start with the [Quickstart](https://fhish-qorechain.vercel.app/docs/#quickstart), browse the [FHE.sol reference](https://fhish-qorechain.vercel.app/docs/#fhe), or build [Secret Tally](packages/contracts/src/examples/SecretTally.sol). [Run the preview](#run-it).
 
 ## The six Protocol Builders requirements
 
