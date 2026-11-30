@@ -32,6 +32,8 @@ const token = sdk.token(tokenAddress);
 await token.send(recipient, 250_000n);
 ```
 
+Private reads need a final settlement batch. The local devchain mines on demand. Use the dashboard’s Advance challenge window control after the batch posts. On a live chain, the SDK waits for the finality window to pass.
+
 Each guide shows calls by the wallet that needs to sign them. Token amounts are integers in confidential base units. An application that pulls funds needs an encrypted allowance or an unexpired operator permission from the holder. Supply a configured token address when deploying each application. The scenarios deploy separate instances so their reserves and permissions are independently inspectable.
 
 ## Run all scenarios
@@ -42,7 +44,9 @@ The full harness deploys each application, checks exact threshold-decrypted valu
 export FHISH_DOCKER_PROJECT=fhish-cases
 FHISH_REUSE_RELAYER=1 FHISH_ENABLE_DRILL=1 scripts/docker-up.sh
 FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs
+docker compose -p "$FHISH_DOCKER_PROJECT" --profile watch run --rm watchtower \
+  node packages/node/bin/fhish-watch.mjs scan --network local --coprocessor http://coprocessor:8701
 scripts/docker-up.sh down
 ```
 
-[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/use-cases-docker.json) · [In-process proof](../proof/use-cases-local.json) · [Testing](../../TESTING.md)
+[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/use-cases-docker.json) · [In-process proof](../proof/use-cases-local.json) · [Full watchtower replay](../proof/use-cases-replay.json) · [Testing](../../TESTING.md)

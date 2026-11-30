@@ -1,0 +1,13 @@
+{
+  "network": "local",
+  "at": "2026-11-30T21:16:24.783Z",
+  "batches": 26,
+  "opsChecked": 616,
+  "ok": 616,
+  "mismatches": [],
+  "challenges": [],
+  "unavailable": [],
+  "image": "sha256:b1b3b19f3691c8e580b3858c15309a0386f617f5c88142beef603bb5b1714907",
+  "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "e2eFinishedAt": "2026-11-30T21:16:22.632Z"
+}
