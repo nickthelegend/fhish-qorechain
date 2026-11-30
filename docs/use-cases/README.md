@@ -55,4 +55,4 @@ docker compose -p "$FHISH_DOCKER_PROJECT" --profile watch run --rm watchtower \
 scripts/docker-up.sh down
 ```
 
-[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/use-cases-docker.json) · [In-process proof](../proof/use-cases-local.json) · [Full watchtower replay](../proof/use-cases-replay.json) · [Testing](../../TESTING.md)
+[Executable scenarios](../../packages/node/src/usecases/scenarios.mjs) · [Docker proof](../proof/use-cases-docker.json) · [In-process proof](../proof/use-cases-local.json) · [Full watchtower replay](../proof/use-cases-replay.json) · [Suite results](../proof/use-cases-suites.json) · [Testing](../../TESTING.md)
