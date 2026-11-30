@@ -48,7 +48,8 @@
       375,
       1440
     ],
-    "newGuidesOpened": 10
+    "newGuidesOpened": 10,
+    "guideVerification": "Isolated build of the initial guide integration"
   },
   "e2e": {
     "inProcess": "use-cases-local.json",
@@ -134,7 +135,16 @@
           }
         ]
       }
+    },
+    "combinedRecheck": {
+      "runner": "Concurrent production test run in the shared checkout",
+      "command": "scripts/load/production.sh all",
+      "foundryPassed": 4,
+      "nodePassed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "report": "../../TESTING.md",
+      "logSha256": "e14a05cc19bf7cb9f64b8e089ccf520ee1fbca5ddbe118058f535764d72b14df"
     }
-  },
-  "docsRevision": "7c5f8be913da659ec0e63396015073fab53ef067"
+  }
 }
