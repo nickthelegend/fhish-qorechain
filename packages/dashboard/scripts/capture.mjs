@@ -91,7 +91,7 @@ try {
   await route("overview");
   await page.getByRole("heading", { name: "Live operations" }).waitFor();
   await capture("overview");
-  await page.goto(origin + "/docs/");
+  await page.goto(origin + "/docs");
   await page.getByRole("heading", { name: "Developer overview" }).waitFor();
   await capture("docs");
   await page.getByRole("searchbox").fill("allowThis");
