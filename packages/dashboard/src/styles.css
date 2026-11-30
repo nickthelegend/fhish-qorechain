@@ -39,54 +39,12 @@ code { overflow-wrap:anywhere }
 .dot { display:inline-block; width:7px; height:7px; border-radius:100%; background:var(--silt); flex:none }
 .dot.on { background:var(--sea) }
 .dot.off { background:var(--reef) }
-.stage { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:center; gap:5%; padding-block:62px 70px }
-.pitch h1 { font-size:clamp(42px,5.45vw,84px); line-height:1.06; letter-spacing:-.045em }
 h1 em,h2 em { font:italic 400 1.08em/.93 var(--serif); letter-spacing:-.025em }
-.pitch em { color:var(--biolum) }
-.pitch p { color:#bdd3d0; font-size:clamp(17px,1.5vw,21px); line-height:1.52; max-width:48ch; margin:23px 0 30px }
-.pitch .network { margin-top:27px }
 .network span { color:#587b7c }
-.text-link { font-weight:500; text-underline-offset:4px }
-.batch-print { position:relative; background:radial-gradient(ellipse at 46% 39%,#113a3e 0%,#09272c 48%,#081f24 84%); border:1px solid #345054; border-radius:16px; padding:23px 26px 8px; min-width:0; overflow:hidden }
-.batch-print figcaption,.print-legend,.print-tools { display:flex; justify-content:space-between; align-items:center; gap:8px }
-.batch-print figcaption { font-family:var(--mono); font-size:12px; color:#c5d7d3 }
-.batch-print figcaption span:last-child { color:var(--biolum) }
-.batch-print canvas,.no-print { display:block; width:100%; height:clamp(225px,21.5vw,345px); }
-.no-print { display:grid; place-items:center; text-align:center; color:var(--tide) }
-.print-legend,.print-tools { font-size:11px; color:var(--tide) }
-.print-legend code { color:var(--foam) }
-.byte-strip { display:grid; grid-template-columns:repeat(32,1fr); gap:3px; margin:10px 0 5px }
-.byte-strip i { height:6px; background:var(--biolum) }
-.print-tools select { min-height:44px; padding:6px; background:transparent; border:0; color:var(--foam); font-family:var(--mono); font-size:12px }
-.paper,.workspace { color:var(--ink); color-scheme:light }
-.paper { background:var(--paper); padding:76px 0 }
-.spread { display:grid; grid-template-columns:1fr 1.2fr; gap:9% }
-.landing h2 { font-size:clamp(29px,3.4vw,52px); line-height:1.12 }
-.spread>div>p { max-width:36ch; color:var(--muted); margin-top:18px; font-size:18px }
-.requirements>div { display:grid; grid-template-columns:1fr 1.7fr 44px; gap:16px; align-items:baseline; border-top:1px solid var(--line); padding:16px 0 }
-.requirements h3 { font-family:var(--sans); font-weight:600; font-size:18px; letter-spacing:-.02em }
-.requirements p { font-size:15px; color:var(--muted) }
-.requirements a,.requirements button { align-self:center; display:grid; place-items:center; width:44px; height:44px; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:50%; font-size:18px }
-.trust { padding:20px; background:#dbe7df; border-radius:12px }
-.trust p { margin:8px 0 }
-.requirements .trust a { display:inline-flex; width:auto; height:auto; border:0; border-radius:0; font-size:15px }
-.proof { padding-block:68px }
-.section-intro,.view-title { justify-content:space-between; gap:20px }
-.readouts { margin:30px 0 10px; display:grid; grid-template-columns:repeat(4,1fr); border-block:1px solid var(--kelp) }
-.readouts>div { padding:24px 0 }
-.readouts strong,.readouts span { display:block }
-.readouts strong { font:500 42px/1.25 var(--mono); color:var(--biolum) }
-.readouts span,.proof>p { color:var(--tide) }
-.proof>p { margin-bottom:28px; font:12px var(--mono) }
+.workspace { color:var(--ink); color-scheme:light }
+.view-title { justify-content:space-between; gap:20px }
 details summary { min-height:44px; padding-block:12px; font-weight:600 }
-.proof details { padding:6px 0; border-bottom:1px solid var(--kelp) }
-.proof details p { color:var(--tide); max-width:75ch; margin:4px 0 12px }
-.proof details a { display:inline-flex; align-items:center; min-height:44px; color:var(--biolum) }
-.cta { background:var(--biolum); color:var(--ink); padding:54px 0 24px }
-.cta>.wrap:first-child { display:flex; align-items:center; justify-content:space-between; gap:16px }
-.cta .btn { background:var(--abyss); color:var(--foam) }
-.credits { padding-top:36px; font-size:12px }
-.console { background:linear-gradient(var(--abyss) 0 134px,var(--paper) 134px); min-height:100vh }
+.console { --abyss:#0e1812; --trench:#1d3023; --kelp:#384e3e; --paper:#eff2eb; --ink:#17261c; --muted:#495e50; --biolum:#acf6cb; --line:#cbd6ca; background:linear-gradient(var(--abyss) 0 134px,var(--paper) 134px); min-height:100vh }
 .console .mast { min-height:76px }
 .account { gap:9px; color:var(--tide); font-size:13px }
 .account select { min-height:44px; padding:0 12px; background:var(--trench); border:1px solid var(--kelp); border-radius:8px; color:var(--foam) }
@@ -161,12 +119,7 @@ td.mono,.op { font:13px var(--mono) }
 .foot { color:var(--muted); justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid var(--line); padding-block:18px; font-size:13px }
 @media (max-width:900px) {
   .wrap { width:calc(100% - 48px) }
-  .stage { gap:24px }
   .actions { gap:10px; flex-wrap:wrap }
-  .spread { grid-template-columns:.8fr 1.2fr; gap:5% }
-  .requirements>div { grid-template-columns:1fr 44px; gap:6px }
-  .requirements p { grid-column:1 }
-  .requirements a,.requirements button { grid-column:2; grid-row:1 / 3 }
   .g3 { grid-template-columns:1fr }
   .pipe { grid-template-columns:repeat(3,1fr) }
 }
@@ -177,19 +130,9 @@ td.mono,.op { font:13px var(--mono) }
   .mast nav a:not(.btn) { display:none }
   .brand { gap:6px }.brand b { font-size:21px }.brand img { width:34px;height:34px }
   .brand span { font-size:12px; padding-left:9px }
-  .stage,.spread { grid-template-columns:1fr }
-  .stage { padding:37px 0 28px; gap:26px }
-  .pitch h1 { font-size:clamp(37px,9vw,63px); }
-  .pitch p { margin:15px 0; font-size:16px }
   .actions { gap:5px 12px }
   .actions a { font-size:14px }.actions .btn { padding-inline:13px }
-  .pitch .network { margin-top:12px }
-  .batch-print { padding:16px 16px 2px }
-  .batch-print canvas,.no-print { height:205px }
-  .paper,.proof { padding-block:40px }.spread { gap:24px }
-  .section-intro,.cta>.wrap:first-child,.view-title { align-items:flex-start; flex-direction:column; gap:10px }
-  .readouts { grid-template-columns:1fr 1fr }.readouts>div { padding:12px }
-  .cta { padding-top:35px }
+  .view-title { align-items:flex-start; flex-direction:column; gap:10px }
   .console .brand span { display:none }
   .console .network { font-size:10px; gap:5px }.account { font-size:0;gap:0 }.account select { font-size:14px;padding-inline:5px }
   .console .mast { min-height:65px }
