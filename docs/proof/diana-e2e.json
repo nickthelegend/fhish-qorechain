@@ -744,6 +744,26 @@
         "receiptHash": "0x07a2f100f2a0d80878b7be25957482cd85172960d4ea724cf6ac26e7b171cdeb",
         "settledAt": 11051069
       }
+    },
+    {
+      "step": "Secret Tally",
+      "verifiedAt": "2026-11-30T21:49:59.091Z",
+      "ballots": [
+        "0x2cd355fcf40acc9b52a245c47706513d33c3e1de37e30fe9bb13b66cae7c64e2",
+        "0xcca079f04dd2b62ba00f51bbc353d34591ddbfb1eb928ad46cd36573471df1fb",
+        "0x625a0effaaad9d26539e281331cb77391840574e4857b3e0f46b7cd93a01bdf2"
+      ],
+      "duplicateBallot": {
+        "hash": "0xd71faff64b3c6e79024183c86b43cdba78fa38f649112e11d34857d00be3ec27",
+        "block": 11051019,
+        "status": "reverted",
+        "reason": "voting closed or already voted"
+      },
+      "deadline": 11051207,
+      "close": "0x649bcf43d803358d3f62747cf95b25088990703cfa36257d24be289a7d2feb4c",
+      "publicYesCount": "2",
+      "signerBitmap": "3",
+      "receiptHash": "0x198879d7a0b00c7fa2779adb89418079c4591edc263da13506a2897c471e2111"
     }
   ],
   "keyRegistration": {
@@ -769,7 +789,16 @@
   },
   "bridge": {
     "status": "blocked",
-    "reason": "BridgeEndpoint requires peerChain != block.chainid. The scenario peer is 98001. This run is authorized only for transactions on Diana (9800). Both endpoint types and the wrapper are deployed on Diana. No peer has been bound."
+    "reason": "BridgeEndpoint requires peerChain != block.chainid. The scenario peer is 98001. This run is authorized only for transactions on Diana (9800). Both endpoint types and the wrapper are deployed on Diana. No peer has been bound.",
+    "readback": {
+      "block": 11051257,
+      "configuredPeerChainId": 98001,
+      "escrowPeer": "0x0000000000000000000000000000000000000000",
+      "receiptTokenPeer": "0x0000000000000000000000000000000000000000",
+      "wrapper": "0x27ccEE85ABC03c6f4ed2935746DAF6273ba9757B",
+      "wrapperAsset": "0x10837dfd3151B25235C249f87E1cCEfDB9F66877",
+      "bindingTransaction": "0xbe15308b8769629e5ba1fe61378d82d028f64b07e93ab901710193a433afc132"
+    }
   },
   "evmTransactions": [
     {
@@ -1797,6 +1826,96 @@
       "status": "success",
       "gasUsed": "705073",
       "feeWei": "79320712500000000"
+    },
+    {
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0xc317d94acfa7de15d1be467edc7e5e76950d43f1",
+      "method": "close",
+      "hash": "0x649bcf43d803358d3f62747cf95b25088990703cfa36257d24be289a7d2feb4c",
+      "block": 11051210,
+      "status": "success",
+      "gasUsed": "137002",
+      "feeWei": "15412725000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+      "method": "close",
+      "hash": "0xa4d906c4a490bc075a6a5b5fae735ee963ed1bbc7912cf802b93fe84c73c8508",
+      "block": 11051210,
+      "status": "success",
+      "gasUsed": "120092",
+      "feeWei": "13510350000000000"
+    },
+    {
+      "from": "0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "fulfill",
+      "hash": "0x80c9dd2724c3ac542badee49e7bb57380c831d1aa2d1c151c854e88d2df360fc",
+      "block": 11051220,
+      "status": "success",
+      "gasUsed": "683553",
+      "feeWei": "76899712500000000"
+    },
+    {
+      "from": "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "method": "fulfill",
+      "hash": "0x377e55416718a82a20e364b5eabb5447d255603bad80a67057f2f975376eeb07",
+      "block": 11051227,
+      "status": "success",
+      "gasUsed": "685218",
+      "feeWei": "77087025000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+      "method": "settleBid",
+      "hash": "0x6dae318912ed10431803ec16ab3c723129a9b996f6fc0753a99886e093089e7b",
+      "block": 11051231,
+      "status": "success",
+      "gasUsed": "1222092",
+      "feeWei": "137485350000000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+      "method": "settleBid",
+      "hash": "0x4d2f975793bd846c37fb024ce4ca09d3b63906f57edb507167ed64526fce22a8",
+      "block": 11051233,
+      "status": "success",
+      "gasUsed": "582721",
+      "feeWei": "65556112500000000"
+    },
+    {
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+      "method": "collectLot",
+      "hash": "0xa78ba161214fb0e535ecae4032b50858d070d25ecbabf7f812f4f3d815965b6d",
+      "block": 11051235,
+      "status": "success",
+      "gasUsed": "587000",
+      "feeWei": "66037500000000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x858af1ae1247e6f2e202115be3e788835802e887da4013b6dabd515c810bf523",
+      "block": 11051241,
+      "status": "success",
+      "gasUsed": "453501",
+      "feeWei": "51018862500000000"
+    },
+    {
+      "from": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "method": "postBatch",
+      "hash": "0x810d5da1eb3c1432792a2ffe118177d3097b40cf4fb98dc130a3bea835323cc1",
+      "block": 11051252,
+      "status": "success",
+      "gasUsed": "383886",
+      "feeWei": "43187175000000000"
     }
   ],
   "runNotes": [
