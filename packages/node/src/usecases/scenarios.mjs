@@ -55,6 +55,7 @@ export async function runUseCases({ network, dep, users, keys, pub, nodeUrls, co
   const cashA = A.token(cash), cashB = B.token(cash), goodsA = A.token(goods);
 
   async function tokenScenario() {
+    await checks.token?.({ cash, cashA, bob });
     await cashA.mint(alice, 2000); await cashA.mint(bob, 200); await cashA.mint(carol, 100);
     await goodsA.mint(alice, 1000); await goodsA.mint(bob, 30);
     await cashA.send(bob, 11); await cashA.approve(bob, 7);

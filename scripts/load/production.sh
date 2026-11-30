@@ -19,6 +19,7 @@ release() {
 }
 trap release EXIT
 case "${1:-all}" in
+  vector-create|vector-check) node scripts/load/determinism.mjs "$1" "${2:?supply the public vector path}" ;;
   foundry) node packages/node/test/production/forge.mjs ;;
   engine) node --test packages/node/test/production/engine.test.mjs ;;
   services|apps|gas|watchtower)

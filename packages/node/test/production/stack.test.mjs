@@ -148,6 +148,17 @@ test("apps", async t => {
     abi: abi(name), address, account: s.users.alice.account, functionName, args,
   }), reason);
   await runUseCases({ ...s, step, includeBridge: false, checks: {
+    token: async ({ cashA, bob }) => {
+      const owner = s.users.alice.account.address;
+      const until = (await s.pub.getBlock()).timestamp + 20n;
+      await cashA.operator(bob, until);
+      assert.equal(await cashA.read("isOperator", [owner, bob]), true);
+      const remaining = until - (await s.pub.getBlock()).timestamp;
+      await s.mine(Number(remaining - 1n));
+      // eth_call on this devchain runs in the next block, exactly at the exclusive deadline.
+      assert.equal((await s.pub.getBlock()).timestamp + 1n, until);
+      assert.equal(await cashA.read("isOperator", [owner, bob]), false);
+    },
     payroll: ({ payroll }) => simulate("PrivatePayroll", payroll, "pay", ["0x" + "00".repeat(32), [], []], /invalid pay run/),
     auction: ({ auction }) => simulate("SealedAuction", auction, "close", [], /cannot close/),
   } });
