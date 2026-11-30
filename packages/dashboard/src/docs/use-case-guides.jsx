@@ -5,7 +5,7 @@ import React from "react";
 const files = import.meta.glob("../../../../docs/use-cases/*.md", { eager: true, query: "?raw", import: "default" });
 const sources = import.meta.glob([
   "../../../contracts/src/usecases/*.sol", "../../../contracts/src/examples/*.sol",
-  "../../../node/src/usecases/scenarios.mjs", "../../../../docs/proof/use-cases-*.json", "../../../../TESTING.md", "../../../../deployments/diana.json",
+  "../../../node/src/usecases/scenarios.mjs", "../../../../docs/proof/use-cases-*.json", "../../../../docs/proof/diana-e2e.json", "../../../../TESTING.md", "../../../../deployments/diana.json",
 ], { eager: true, query: "?url&no-inline", import: "default" });
 
 const art = {
