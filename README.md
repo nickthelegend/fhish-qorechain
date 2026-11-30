@@ -29,7 +29,7 @@ Read the [developer docs](http://localhost:5190/docs/) in the dashboard preview.
 
 ## Diana deployment
 
-Select **Testnet** in the explorer. The 22 instances below run on EVM chain 9800. Each creation receipt also has an EVM hash and runtime bytecode hash in the [deployment manifest](deployments/diana.json). [End-to-end evidence](docs/proof/diana-e2e.json)
+Select **Testnet** in the explorer. The 22 instances below run on EVM chain 9800 from contract source revision `7776f24`. The bridge awaits a second live network. Each creation receipt also has an EVM hash and runtime bytecode hash in the [deployment manifest](deployments/diana.json). [End-to-end evidence](docs/proof/diana-e2e.json)
 
 | Contract instance | Diana address | Creation block |
 |---|---|---:|

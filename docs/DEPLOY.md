@@ -44,7 +44,7 @@ The deployer column shows its working allowance. The other nine rows total 15 QO
 
 ### What the live run used
 
-The initial bank transaction sent 15 QOR to the nine roles. The deployer later sent Alice another 12 QOR for application creation, fees and the Pay, Mandate and dispute transactions. It sent the coprocessor another 3 QOR for batch fees and the replacement bond. Every transfer is itemized in the proof. [Native transaction ledger](proof/diana-e2e.json)
+The initial bank transaction sent 15 QOR to the nine roles. The deployer later sent Alice another 12 QOR for application creation, fees and the Pay, Mandate and dispute transactions. It sent the coprocessor another 3 QOR for batch fees and the replacement bond. A second application-fee transfer sent 7 QOR to Alice, 4 to Bob and 3 to the agent. Every transfer is itemized in the proof. [Native transaction ledger](proof/diana-e2e.json)
 
 | Item | Live configuration |
 |---|---|
@@ -66,7 +66,15 @@ The initial bank transaction sent 15 QOR to the nine roles. The deployer later s
 
 The public QoreChain Core release assets inspected for this run did not include a Darwin ARM64 binary. The operator used the protobuf message encoders from the integrity-checked TypeScript SDK 0.14.0 package, the existing QoreSign 0.1.0 install and the existing QoreSeal 0.1.0 install. Native messages were simulated before signing the final fee, broadcast and checked on-chain. The Ethereum private keys stayed on the signing host. [Core releases](https://github.com/qorechain/qorechain-core/releases) · [SDK FAQ](https://docs.qorechain.io/sdk/faq.md)
 
-## What was checked live already
+### Source revision and bridge peer
+
+The source tree in the manifest is the one used to check the compiler artifacts before creation, at commit `7776f24`. During the live run, commit `68bef23` added a supply-cap check to ConfidentialQOR. The token address in this deployment identifies the earlier bytecode. The native bridge escrow, destination receipt token and ERC-20 wrapper are deployed, and the converter binding succeeded. Both endpoints require a different peer chain ID. The committed local example uses peer 98001. A real round trip requires a live peer there and transactions on both chains. [Bridge design](use-cases/bridge.md)
+
+### Live transaction troubleshooting
+
+Diana refused the first duplicate-ballot test at admission with `insufficient gas for floor data gas cost: gas 180000, minimum needed 313510`. The encrypted ballot carries a large proof. A 500,000 gas limit admitted the retry, which then reverted at the ballot contract as expected before voting closed. The first attempt produced no committed receipt. [Gas limits](https://docs.qorechain.io/developer-guide/evm-development.md) · [Network FAQ](https://docs.qorechain.io/appendix/faq.md)
+
+## Prior read-only checks
 
 - `pqcVerify` on qorechain-diana accepts the exact ML-DSA-87 signatures Fhish produces and rejects a tampered
   message (`FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs`, an `eth_call`: no funds needed).
