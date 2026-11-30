@@ -1,0 +1,32 @@
+{
+  "chainId": 9800,
+  "model": "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+  "applicant": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+  "application": "1",
+  "decision": "0xe07bd59e88f66a01128c989b00be409e5fac0ae7344581a37fba657c28d00001",
+  "oracleReceiptHash": "0x5dc169f63d75828b4e061a6a16c4b5f915dd4dd955ca1e400cd2aaff32a8e3ad",
+  "signerBitmap": "6",
+  "target": "qor12mwzruxq09yx3elxz32nxy0fx58ase2psnumsfccsjxgkpaq0gysk4uhp6",
+  "gate": "0x9d2e1bcd53fb49316a822aa960eaca73c463f972",
+  "deployment": "0xbb68d9ca0fd0ea52899064573f217b241443cb822340ad6a55c5e6e023b55760",
+  "deploymentBlock": "11054878",
+  "runtimeHash": "0x3e3305d49a291389e9d7c72c42b32764d74cd5e087020e8692cf040c24fd30f4",
+  "before": {
+    "count": 83
+  },
+  "recordTx": "0xb2b4e860a1f4646bbac5547e984d86674893f1a11b692409cf6194468fc73933",
+  "recordBlock": 11054883,
+  "after": {
+    "count": 84
+  },
+  "nativeReceipt": {
+    "id": 84,
+    "sender": "qor1n5hphn2nldynz65z925kp6k2w0zx87tj8eqcsr",
+    "note": "Fhish threshold approval",
+    "height": 11054883
+  },
+  "receiptBook": "qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8",
+  "payoutSimulation": "The contract function \"release\" reverted. cross-VM bridge call refused: target cosmwasm:qor12mwzruxq09yx3elxz32nxy0fx58ase2psnumsfccsjxgkpaq0gysk4uhp6 is not allowlisted",
+  "payoutStatus": "BLOCKED by Diana governance for code upload and the pinned Native target",
+  "checkedAt": "2026-11-30T23:19:01.491Z"
+}
