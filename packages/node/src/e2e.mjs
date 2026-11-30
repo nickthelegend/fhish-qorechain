@@ -21,6 +21,21 @@ import { startNode } from "./kms-node.mjs";
 import { scan } from "./watchtower.mjs";
 import { encryptWasm, fetchPublicKey, submitInput, registerSealKey, userDecrypt } from "./client.mjs";
 import * as wasm from "node-tfhe";
+import { execFileSync } from "node:child_process";
+
+/** Run the watchtower from the pinned relayer image (same engine build as the coprocessor). */
+function dockerScan({ challenge, watcherKey }) {
+  const args = ["compose", "-p", "fhish-qore", "--profile", "watch", "run", "--rm", "-e", "FHISH_WATCHER_KEY", "watchtower",
+    "node", "packages/node/bin/fhish-watch.mjs", "scan", "--network", "local", "--coprocessor", "http://coprocessor:8701", ...(challenge ? ["--challenge"] : [])];
+  let out;
+  try {
+    out = execFileSync("docker", args, { cwd: ROOT, encoding: "utf8", env: { ...process.env, FHISH_WATCHER_KEY: watcherKey ?? "" }, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+  } catch (e) {
+    out = e.stdout; // exit 3 = mismatches found
+  }
+  const lines = out.split("\n");
+  return JSON.parse(lines.slice(lines.indexOf("{")).join("\n"));
+}
 
 // FHISH_E2E_EXTERNAL=1: the devchain and the relayer (coprocessor + 3 nodes) already run, e.g. in Docker.
 const EXTERNAL = process.env.FHISH_E2E_EXTERNAL === "1";
@@ -241,8 +256,8 @@ try {
   });
   const watcher = keys.watcher;
   const watcherBefore = await pub.getBalance({ address: clients(network, watcher).account.address });
-  const r1 = await scan({ network, challenge: true, privateKey: watcher, coprocessorUrl: RELAYER });
-  step("watchtower re-runs every op with its own engine and challenges", { opsChecked: r1.opsChecked, ok: r1.ok, mismatches: r1.mismatches, challenges: r1.challenges });
+  const r1 = EXTERNAL ? dockerScan({ challenge: true, watcherKey: watcher }) : await scan({ network, challenge: true, privateKey: watcher, coprocessorUrl: RELAYER });
+  step(EXTERNAL ? "watchtower (pinned relayer image) re-runs every op and challenges" : "watchtower re-runs every op with its own engine and challenges", { opsChecked: r1.opsChecked, ok: r1.ok, mismatches: r1.mismatches, challenges: r1.challenges });
   if (!r1.challenges.length) throw new Error("the watchtower did not challenge the corrupted batch");
   const st = abi("FhishSettlement");
   const resolved = await waitFor("committee verdict", async () => {
@@ -255,12 +270,41 @@ try {
   await settled();
   const idx = await chainIndex(pub, dep);
   step("honest results re-posted after the rewind", { batches: idx.batches.map((x) => ({ id: x.id, from: x.fromSeq, to: x.toSeq, status: x.status })) });
-  const r2 = await scan({ network, challenge: false, coprocessorUrl: RELAYER });
+  const r2 = EXTERNAL ? dockerScan({ challenge: false }) : await scan({ network, challenge: false, coprocessorUrl: RELAYER });
   step("watchtower re-scan of live batches", { opsChecked: r2.opsChecked, ok: r2.ok, mismatches: r2.mismatches.length });
   if (r2.mismatches.length) throw new Error("live batches still disagree with the re-run");
   a = await balance(users.alice);
   step("alice's balance after the drill", { value: a.value.toString() });
   if (a.value !== 4_500_000n) throw new Error(`alice ${a.value}, want 4500000`);
+  if (EXTERNAL) {
+    // A watchtower on a different engine build (macOS host vs the Linux image) sees noise-bit differences. The
+    // committee must not punish those: it compares the ciphertexts with FHE eq and decrypts one bit.
+    rc = await send(A, "wrap", [], parseEther("0.5"));
+    await waitFor("a pending batch", async () => {
+      const seq = await pub.readContract({ address: dep.executor, abi: abi("FhishExecutor"), functionName: "seq" });
+      const next = await pub.readContract({ address: dep.settlement, abi: abi("FhishSettlement"), functionName: "nextSeq" });
+      return next > seq;
+    });
+    const before2 = await pub.getBalance({ address: clients(network, watcher).account.address });
+    const r3 = await scan({ network, challenge: true, privateKey: watcher, coprocessorUrl: RELAYER });
+    const cross = { opsChecked: r3.opsChecked, ok: r3.ok, mismatches: r3.mismatches.length, challenges: r3.challenges.length };
+    if (r3.challenges.length) {
+      const cid = BigInt((await pub.readContract({ address: dep.settlement, abi: abi("FhishSettlement"), functionName: "challengeCount" })) - 1n);
+      const ruled = await waitFor("committee ruling on the cross-build challenge", async () => {
+        const c = await pub.readContract({ address: dep.settlement, abi: abi("FhishSettlement"), functionName: "challenges", args: [cid] });
+        return c[6] ? c : null;
+      }, 300_000);
+      const after2 = await pub.getBalance({ address: clients(network, watcher).account.address });
+      cross.ruling = ruled[7] ? "fraud" : "not fraud";
+      cross.watcherLostWei = (before2 - after2).toString();
+      if (ruled[7]) throw new Error("the committee punished a noise-only difference");
+    }
+    step("a watchtower on a different engine build (macOS) challenges a noise-bit difference; the committee re-runs on the pinned build, rules no fraud, and the challenger loses the bond", cross);
+    await settled();
+    a = await balance(users.alice);
+    step("alice's balance after the extra wrap", { value: a.value.toString() });
+    if (a.value !== 5_000_000n) throw new Error(`alice ${a.value}, want 5000000`);
+  }
   proof.deployment = { executor: dep.executor, committee: dep.committee, settlement: dep.settlement, oracle: dep.oracle, sealKeys: dep.sealKeys, token: dep.token, mandate: dep.mandate, score: dep.score };
 
   proof.devchain = await pub.request({ method: "qore_devStats" });

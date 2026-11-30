@@ -1,0 +1,329 @@
+{
+ "what": "Fhish end-to-end run against the Docker relayer",
+ "mode": "docker",
+ "startedAt": "2026-11-30T15:19:04.872Z",
+ "steps": [
+  {
+   "step": "relayer is up in Docker",
+   "sec": 0.1,
+   "coprocessor": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "nodes": [
+    {
+     "node": 0,
+     "shares": [
+      1,
+      2
+     ]
+    },
+    {
+     "node": 1,
+     "shares": [
+      0,
+      2
+     ]
+    },
+    {
+     "node": 2,
+     "shares": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "step": "network public key fetched from the relayer for client-side WASM encryption",
+   "sec": 0.1,
+   "bytes": 33034
+  },
+  {
+   "step": "alice registered a QoreSeal key bound to her ML-DSA-87 key",
+   "sec": 0.2,
+   "tx": "0xa1ab7e6b13470b47a50b81406136cf80909f9c3941151af10e315a1c5f3f3539",
+   "gas": "365906"
+  },
+  {
+   "step": "bob registered a QoreSeal key bound to his ML-DSA-87 key",
+   "sec": 0.3,
+   "tx": "0xc5c6b8f02e7e6d07ca55af46d61e4a9fb8a220416a3add87341fa46502067ca6",
+   "gas": "365990"
+  },
+  {
+   "step": "alice wraps 5 QOR",
+   "sec": 0.3,
+   "tx": "0xf48ae62f746c703f2737a883e8f94e0b891a3c242d95fe3fa9d57f65b3fc2999",
+   "gas": "344701"
+  },
+  {
+   "step": "alice decrypts her balance (sealed to her ML-KEM key, 2 nodes)",
+   "sec": 1.5,
+   "value": "5000000",
+   "nodes": [
+    0,
+    1
+   ]
+  },
+  {
+   "step": "alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation",
+   "sec": 1.5,
+   "ciphertextBytes": 16883,
+   "encryptMs": 5,
+   "handle": "0xe06c20f3e72b22d61001e30e3017c4582f0a60d35bdcf28f65ba1aa501a40501",
+   "expandMs": 1
+  },
+  {
+   "step": "alice sends the encrypted amount to bob",
+   "sec": 1.6,
+   "tx": "0xe499b2c997d7b3ef621c39b0a823aa81b313a1aaa1be6db53150fe3014051726",
+   "gas": "847860"
+  },
+  {
+   "step": "alice tries to send 9 QOR she does not have",
+   "sec": 1.6,
+   "tx": "0xf3a3fb9b5a29c89385db5fda4e16211cb236b61502b6fe0e246c941d08d892af",
+   "gas": "761884"
+  },
+  {
+   "step": "balances after both transfers (each decrypted by its owner only)",
+   "sec": 7,
+   "alice": "3500000",
+   "bob": "1500000"
+  },
+  {
+   "step": "bob asks to unwrap 1 QOR",
+   "sec": 7,
+   "tx": "0xa9b0fed84d0a70de6b915dcf4c273c6ec8c72e89952afe3bebdfd4dcad1ea250",
+   "request": "0"
+  },
+  {
+   "step": "unwrap settled on chain: 2 ML-DSA-87 node signatures over a settlement-proven digest",
+   "sec": 11.7,
+   "plaintext": "1000000",
+   "ctDigest": "0xffa433e8116d8d999d789bfb65d161e4c45fada17893770551cde6df4449eec2",
+   "batchId": 2,
+   "signers": "11",
+   "receiptHash": "0x9c16f57ee238a5c859be96dad1b932a34b0733bc0308d953da6977826753ba7e",
+   "qorReceivedWei": "1000000000000000000"
+  },
+  {
+   "step": "mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent",
+   "sec": 11.8,
+   "tx": "0xa07e9970d7eb292f5ee601a789d7111f5a0c120e2c8072c3fb1979c7d6c01d0a"
+  },
+  {
+   "step": "mandate: the agent pays bob 0.4, then tries 0.8 (over what is left), then 0.5 QOR; every call succeeds",
+   "sec": 12,
+   "pays": [
+    {
+     "asked": "400000",
+     "tx": "0xd76b283f2c29c015d388e249f9fefe712795e5bb68712117473dd069985a160a",
+     "gas": "1152728"
+    },
+    {
+     "asked": "800000",
+     "tx": "0x347f8502fd2b4f1d0ae07854990c85a5c2de8fa833e876e55c674cf641759721",
+     "gas": "1152908"
+    },
+    {
+     "asked": "500000",
+     "tx": "0x4c438ba0c6964f2638d88b3a8bc72eaf695b76d0bb2288092e9f0745753d0fdf",
+     "gas": "1152704"
+    }
+   ]
+  },
+  {
+   "step": "mandate: alice decrypts what is left; the agent cannot even ask",
+   "sec": 23.4,
+   "remaining": "100000",
+   "bobBalance": "1400000",
+   "agentRequestRefused": "NotAllowed"
+  },
+  {
+   "step": "score: alice and bob submit three encrypted features each",
+   "sec": 23.6,
+   "decisions": {
+    "alice": {
+     "tx": "0x4993e07cc84d285af1aa483d3b0a64f0d85f69446a12b2ed15a93f036976cc5a",
+     "gas": "1750195"
+    },
+    "bob": {
+     "tx": "0x28f07015aa9fa9330e9605c3a50c58685f20f48e8cc62b5c87d46b1e949e9b03",
+     "gas": "1750027"
+    }
+   }
+  },
+  {
+   "step": "score: the decisions settle on chain; only alice can decrypt her score",
+   "sec": 34.5,
+   "aliceApproved": true,
+   "bobApproved": false,
+   "aliceScore": "840"
+  },
+  {
+   "step": "fraud drill: the coprocessor is told to post a wrong digest for the next wrap",
+   "sec": 34.6,
+   "corruptSeq": 81,
+   "tx": "0x2da6d0b7e32fe83a7a91d3e4487d4c686b09764d547d1235c568455820474731"
+  },
+  {
+   "step": "watchtower (pinned relayer image) re-runs every op and challenges",
+   "sec": 61.5,
+   "opsChecked": 81,
+   "ok": 80,
+   "mismatches": [
+    {
+     "batch": 5,
+     "seq": 81,
+     "op": "add",
+     "result": "0x5bd0cb9c98a10981fb17947b88d1838d15e1d8421be7d3f9ee15e80673120501",
+     "posted": "0xce0145e87c246cd0d7a7a3c2bf595718776488aa7fc61475f497a92dcfda0b5b",
+     "recomputed": "0x5ed7bb44b6ed07ced48c3c86c14eb8b571cac5c7b0093c382c883dc86b0c43d0",
+     "status": "Pending",
+     "final": false
+    }
+   ],
+   "challenges": [
+    {
+     "batch": 5,
+     "seq": 81,
+     "tx": "0xcaf57f5733b236007ad939877dc72721a207a2d1b9dccd5dbf947b65399688d2",
+     "status": "success"
+    }
+   ]
+  },
+  {
+   "step": "committee ruled fraud (FHE eq of posted vs recomputed, threshold-decrypted to one bit)",
+   "sec": 68.2,
+   "fraud": true,
+   "watcherGainWei": "1999819697000000000"
+  },
+  {
+   "step": "honest results re-posted after the rewind",
+   "sec": 68.8,
+   "batches": [
+    {
+     "id": 0,
+     "from": 1,
+     "to": 3,
+     "status": "Pending"
+    },
+    {
+     "id": 1,
+     "from": 4,
+     "to": 16,
+     "status": "Pending"
+    },
+    {
+     "id": 2,
+     "from": 17,
+     "to": 21,
+     "status": "Pending"
+    },
+    {
+     "id": 3,
+     "from": 22,
+     "to": 55,
+     "status": "Pending"
+    },
+    {
+     "id": 4,
+     "from": 56,
+     "to": 79,
+     "status": "Pending"
+    },
+    {
+     "id": 5,
+     "from": 80,
+     "to": 81,
+     "status": "Invalid"
+    },
+    {
+     "id": 6,
+     "from": 80,
+     "to": 81,
+     "status": "Pending"
+    }
+   ]
+  },
+  {
+   "step": "watchtower re-scan of live batches",
+   "sec": 94.8,
+   "opsChecked": 81,
+   "ok": 81,
+   "mismatches": 0
+  },
+  {
+   "step": "alice's balance after the drill",
+   "sec": 94.9,
+   "value": "4500000"
+  },
+  {
+   "step": "a watchtower on a different engine build (macOS) challenges a noise-bit difference; the committee re-runs on the pinned build, rules no fraud, and the challenger loses the bond",
+   "sec": 114,
+   "opsChecked": 83,
+   "ok": 35,
+   "mismatches": 48,
+   "challenges": 1,
+   "ruling": "not fraud",
+   "watcherLostWei": "500163195000000000"
+  },
+  {
+   "step": "alice's balance after the extra wrap",
+   "sec": 114.1,
+   "value": "5000000"
+  },
+  {
+   "step": "done",
+   "sec": 114.2
+  }
+ ],
+ "deployment": {
+  "executor": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "committee": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "settlement": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+  "oracle": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+  "sealKeys": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+  "token": "0x5fc8d32690cc91d4c39d9d3abcbd16989f875707",
+  "mandate": "0x0165878a594ca255338adfa4d48449f69242eb8f",
+  "score": "0xa513e6e4b8f2a923d98304ec87f64353c4d5c853"
+ },
+ "devchain": {
+  "blocks": 91,
+  "txs": 48,
+  "logs": 197,
+  "pqcVerifyCalls": 32,
+  "pqcVerifyTrue": 32,
+  "pqcKeys": 2
+ },
+ "coprocessor": {
+  "evaluated": 83,
+  "inputs": 12,
+  "batches": 8,
+  "evalMs": 24923,
+  "errors": 0
+ },
+ "nodes": [
+  {
+   "decrypted": 3,
+   "verdicts": 2,
+   "userDecrypts": 8,
+   "relayed": 2
+  },
+  {
+   "decrypted": 3,
+   "verdicts": 2,
+   "userDecrypts": 8,
+   "relayed": 2
+  },
+  {
+   "decrypted": 3,
+   "verdicts": 2,
+   "userDecrypts": 0,
+   "relayed": 1
+  }
+ ],
+ "result": "pass",
+ "finishedAt": "2026-11-30T15:20:59.023Z",
+ "seconds": 114.2
+}
