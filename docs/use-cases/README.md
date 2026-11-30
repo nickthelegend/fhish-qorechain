@@ -22,7 +22,7 @@ A payroll clerk can pay a team, a bidder can compete for a lot, and a borrower c
 From a checkout with Foundry artifacts built, import the SDK from the repository root. Supply your own wallet client, deployment manifest, local seal keys, relayer URL and committee URLs. The manifest identifies the oracle and seal registry. Obtain the expected committee key hashes from your trusted deployment. Register the wallet's seal key once. On Diana, register its ML-DSA key on the chain first.
 
 ```js
-import { useCases } from "./packages/node/src/usecases/index.mjs";
+import { events, useCases } from "./packages/node/src/usecases/index.mjs";
 
 const sdk = useCases({
   network, pub, wallet, dep, relayer, nodeUrls, committeeKeyHashes, sealKeys,

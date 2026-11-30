@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import {FHE, euint64} from "../FHE.sol";
+import {FHE, euint64, ebool} from "../FHE.sol";
 import {FhishToken} from "./FhishToken.sol";
 import {TokenApp} from "./TokenApp.sol";
 
@@ -85,8 +85,9 @@ contract PrivateLending is TokenApp {
         Position storage p = _position(borrower);
         euint64 zero = _zero();
         euint64 required = FHE.mul(p.debt, requirement);
-        euint64 seized = FHE.select(FHE.le(required, p.collateral), zero, p.collateral);
-        p.debt = FHE.allow(FHE.select(FHE.le(required, p.collateral), p.debt, zero), borrower);
+        ebool healthy = FHE.le(required, p.collateral);
+        euint64 seized = FHE.select(healthy, zero, p.collateral);
+        p.debt = FHE.allow(FHE.select(healthy, p.debt, zero), borrower);
         p.collateral = FHE.allow(FHE.sub(p.collateral, seized), borrower);
         _send(token, lender, seized);
     }
