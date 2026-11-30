@@ -4,9 +4,8 @@ import { wasmTypes } from "@cosmjs/cosmwasm-stargate";
 import { StargateClient } from "@cosmjs/stargate";
 import {
   EthNativeSigner,
-  createSubscriptionClient,
+  buildTxQuery,
   qorechainRegistryTypes,
-  subscribeTx,
 } from "@qorechain/sdk";
 
 const registry = new Registry([...qorechainRegistryTypes, ...wasmTypes]);
@@ -79,19 +78,46 @@ export async function connectNative({
     return signer.signAndBroadcast(transport, { ...common, fee: fee(gas) });
   }
   async function subscribe(source, wake, onError) {
-    const ws = await createSubscriptionClient(
-      rpc.replace(/^http/, "ws").replace(/\/$/, ""),
-    );
-    const cancel = subscribeTx(
-      ws,
-      "wasm-fhish.op._contract_address='" + source + "'",
-      wake,
-      onError,
-    );
-    return () => {
-      cancel();
-      ws.disconnect();
+    const url = rpc.replace(/^http/, "ws").replace(/\/$/, "") + "/websocket";
+    const ws = new WebSocket(url);
+    const query = buildTxQuery({ "wasm-fhish.op._contract_address": source });
+    let listening = false;
+    let closed = false;
+    const cancel = () => {
+      closed = true;
+      ws.close();
     };
+    await new Promise((resolve, reject) => {
+      const fail = (err) => {
+        if (closed) return;
+        clearTimeout(timeout);
+        cancel();
+        if (listening) onError(err);
+        else reject(err);
+      };
+      const timeout = setTimeout(() => fail(new Error("CometBFT subscribe timeout")), 15000);
+      ws.onopen = () => ws.send(JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "subscribe", params: { query },
+      }));
+      ws.onerror = () => fail(new Error("CometBFT WebSocket error"));
+      ws.onclose = () => fail(new Error("CometBFT WebSocket closed"));
+      ws.onmessage = ({ data }) => {
+        try {
+          const message = JSON.parse(data);
+          if (message.error) throw new Error(message.error.data ?? message.error.message);
+          if (!listening) {
+            if (message.id !== 1 || !message.result) return;
+            clearTimeout(timeout);
+            listening = true;
+            resolve();
+          }
+          if (message.result?.query === query && message.result?.data) wake(message.result);
+        } catch (err) {
+          fail(err);
+        }
+      };
+    });
+    return cancel;
   }
   function execute(contract, msg, funds = []) {
     return transact([

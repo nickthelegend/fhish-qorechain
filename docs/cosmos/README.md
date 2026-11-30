@@ -59,6 +59,6 @@ The separate EVM-to-Native bridge example uses an approved EVM score to release 
 
 ## Verification and deployment
 
-The same encrypted 1.5 QOR payment left Alice with 3.5 QOR and Bob with 1.5 QOR on both the local Solidity token and the cw-multi-test token. The Cosmos oracle then released a separate 1 QOR withdrawal after its second matching vote. [Payment evidence](payment.json)
+The same encrypted 1.5 QOR payment left Alice with 3.5 QOR and Bob with 1.5 QOR on the local Solidity token, the cw-multi-test token and a private QoreChain v3.2.10 validator. The validator charged 1,391,915 SDK gas to settle the payment's seven results in a hybrid-signed transaction. The Cosmos oracle released a separate 1 QOR withdrawal after its second matching vote. [Payment comparison](payment.json) · [Validator receipts](qore-local.json) · [Gas measurements](TESTING.md#cost-of-in-contract-verification)
 
 **Diana code upload is BLOCKED pending governance.** The chain has disabled ordinary code uploads and the code inventory contained no matching Wasm checksum at the recorded height. The deployment guide includes the exact proposal, its embedded release bytes, and the commands to instantiate all three roles once the code ID exists. [Diana proposal](DEPLOY.md)

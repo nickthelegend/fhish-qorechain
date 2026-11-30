@@ -13,6 +13,30 @@ Both sides received the same compact ciphertext. Its SHA-256 was `f7ed6e441786f9
 
 **Diana code upload is BLOCKED pending governance.** The proposal embeds the same Wasm release that these instructions use. [Governance proposal and chain parameters](DEPLOY.md)
 
+## Private QoreChain validator
+
+The official v3.2.10 final-r2 Linux release produced blocks on a fresh `qorechain-devnet` genesis. It accepted all 13 transactions, including the upload of the committed Wasm. The CometBFT subscription observed three token transactions. The payment batch settled handles 4 through 10. The test fetched that transaction from the block, decoded the 64-byte classical signature and verified the 4,627-byte ML-DSA-87 v2 signature against the broadcaster's registered key. The test committee decrypted the same balances from the commitments on the validator. After the withdrawal the bank reserve held 4,000,000 uqor. [Transaction hashes, heights and receipts](qore-local.json)
+
+| Operation | SDK gas used by the full transaction |
+| --- | ---: |
+| Upload the release | 14,545,545 |
+| Wrap 5 QOR | 779,688 |
+| Settle the three wrap results | 1,352,957 |
+| Request the encrypted payment | 1,492,769 |
+| Settle the seven payment results | 1,391,915 |
+| Request the withdrawal | 1,463,484 |
+| Settle the withdrawal batch | 1,372,659 |
+| First committee vote | 1,379,821 |
+| Second committee vote and bank payout | 1,450,754 |
+
+The gas figures include the hybrid transaction envelope, contract execution and state access. The local network enabled calibrated Wasm gas and congestion pricing. Simulate against the target chain when setting the fee. [QoreChain gas register](https://github.com/qorechain/qorechain-core/blob/main/app/wasm_gas_register.go)
+
+### Cost of in-contract verification
+
+The upstream wasmvm v2.3.5 meter ran the release against three instantiated contract roles with real TFHE commitments and fresh ML-DSA keys. It measured **2,871,527,707 internal Wasm gas** for the successful three-result settlement and **2,854,640,849** for the same batch with a corrupted signature. These figures include parsing and settlement logic and exclude external host gas. At the uncongested conversion of 5,000 VM gas per SDK gas, the successful internal execution contributes approximately 574,306 SDK gas. Fresh signatures can change the instruction count slightly.
+
+The native PQC module authenticates the transaction sender. Its published interfaces expose no detached verification method that a contract can call to authenticate a separate coprocessor or committee member. In-contract verification therefore preserves those independent identities and fits the measured transaction budget. [PQC module interfaces](https://github.com/qorechain/qorechain-core/tree/main/proto/qorechain/pqc/v1)
+
 ## Reproduce
 
 Install the workspace dependencies and prepare the existing local Fhish TFHE keys, committee shares, engine binary and Foundry contract artifacts. The existing local setup writes private material under `.data/local`. Keep that directory outside version control. [Engine and local setup](../../TESTING.md)
@@ -36,6 +60,8 @@ export QORECHAIND=/absolute/path/to/qorechaind
 export LD_LIBRARY_PATH=/absolute/path/to/release/lib
 node cosmos/scripts/qore-e2e.mjs
 ```
+
+To reproduce the standalone Wasm measurement, run `bash cosmos/scripts/meter/run.sh` with Go, a C compiler and the same Fhish engine and keys. It runs the contract inside the upstream VM's in-memory host. Every cross-contract smart query executes the release Wasm. The script removes its temporary VM checkout and fixture on exit.
 
 Both tests accept `FHISH_NATIVE_LIST`, the path to the same compact input hex file encoding 1,500,000 under the local network's public key. Generate it once to compare the input hash across all three runtimes. With the variable unset, each test encrypts the amount itself.
 
