@@ -7,7 +7,19 @@ import { evmToQor } from "@qorechain/sdk";
 export function loadAccount({ classicalKeyFile, pqcSeedFile }) {
   const privateKey = "0x" + readSecret(classicalKeyFile).replace(/^0x/, "");
   const evm = privateKeyToAccount(privateKey);
-  const publicKey = "0x" + ECDH.convertKey(evm.publicKey.slice(2), "secp256k1", "hex", "hex", "compressed");
-  return { cosmos: evmToQor(evm.address), privateKey, publicKey,
-    pqc: mldsaKeys(readSecret(pqcSeedFile)) };
+  const publicKey =
+    "0x" +
+    ECDH.convertKey(
+      evm.publicKey.slice(2),
+      "secp256k1",
+      "hex",
+      "hex",
+      "compressed",
+    );
+  return {
+    cosmos: evmToQor(evm.address),
+    privateKey,
+    publicKey,
+    pqc: mldsaKeys(readSecret(pqcSeedFile)),
+  };
 }

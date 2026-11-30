@@ -3,56 +3,114 @@ import { Registry } from "@cosmjs/proto-signing";
 import { wasmTypes } from "@cosmjs/cosmwasm-stargate";
 import { StargateClient } from "@cosmjs/stargate";
 import {
-  EthNativeSigner, createSubscriptionClient, qorechainRegistryTypes, subscribeTx,
+  EthNativeSigner,
+  createSubscriptionClient,
+  qorechainRegistryTypes,
+  subscribeTx,
 } from "@qorechain/sdk";
 
 const registry = new Registry([...qorechainRegistryTypes, ...wasmTypes]);
 
 async function json(url, options) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(30000), ...options });
+  const r = await fetch(url, {
+    signal: AbortSignal.timeout(30000),
+    ...options,
+  });
   const body = await r.json();
-  if (!r.ok || body.code) throw new Error(body.message ?? ('HTTP ' + r.status));
+  if (!r.ok || body.code) throw new Error(body.message ?? "HTTP " + r.status);
   return body;
 }
 
-export async function connectNative({ rest, rpc, chainId, account, signBytesVersion = "auto" }) {
+export async function connectNative({
+  rest,
+  rpc,
+  chainId,
+  account,
+  signBytesVersion = "auto",
+}) {
   rest = rest.replace(/\/$/, "");
   const transport = await StargateClient.connect(rpc);
-  if (await transport.getChainId() !== chainId) {
+  if ((await transport.getChainId()) !== chainId) {
     transport.disconnect();
     throw new Error("CometBFT chain ID mismatch");
   }
-  const signer = new EthNativeSigner(account, { registry, rest, signBytesVersion });
+  const signer = new EthNativeSigner(account, {
+    registry,
+    rest,
+    signBytesVersion,
+  });
   const query = async (address, msg) => {
-    const data = encodeURIComponent(Buffer.from(JSON.stringify(msg)).toString("base64"));
-    return (await json(rest + '/cosmwasm/wasm/v1/contract/' + address + '/smart/' + data)).data;
+    const data = encodeURIComponent(
+      Buffer.from(JSON.stringify(msg)).toString("base64"),
+    );
+    return (
+      await json(
+        rest + "/cosmwasm/wasm/v1/contract/" + address + "/smart/" + data,
+      )
+    ).data;
   };
   async function transact(messages) {
-    const res = await json(rest + '/cosmos/auth/v1beta1/accounts/' + account.cosmos);
+    const res = await json(
+      rest + "/cosmos/auth/v1beta1/accounts/" + account.cosmos,
+    );
     const base = res.account.base_account ?? res.account;
     const common = {
-      messages, chainId, accountNumber: BigInt(base.account_number), sequence: BigInt(base.sequence),
+      messages,
+      chainId,
+      accountNumber: BigInt(base.account_number),
+      sequence: BigInt(base.sequence),
       signBytesVersion: await signer.resolveSignBytesVersion(chainId),
     };
-    const fee = gas => ({ gas: String(gas), amount: [{ denom: "uqor", amount: String(Math.ceil(gas * 0.15)) }] });
+    const fee = (gas) => ({
+      gas: String(gas),
+      amount: [{ denom: "uqor", amount: String(Math.ceil(gas * 0.15)) }],
+    });
     const trial = signer.sign({ ...common, fee: fee(50000000) });
     const sim = await json(rest + "/cosmos/tx/v1beta1/simulate", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ tx_bytes: Buffer.from(trial.txRawBytes).toString("base64") }),
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        tx_bytes: Buffer.from(trial.txRawBytes).toString("base64"),
+      }),
     });
     const gas = Math.ceil(Number(sim.gas_info.gas_used) * 1.3);
-    if (!Number.isSafeInteger(gas) || gas < 1 || gas > 50000000) throw new Error("Simulation exceeds the Cosmos gas limit");
+    if (!Number.isSafeInteger(gas) || gas < 1 || gas > 50000000)
+      throw new Error("Simulation exceeds the Cosmos gas limit");
     return signer.signAndBroadcast(transport, { ...common, fee: fee(gas) });
   }
   async function subscribe(source, wake, onError) {
-    const ws = await createSubscriptionClient(rpc.replace(/^http/, "ws").replace(/\/$/, ""));
-    const cancel = subscribeTx(ws, "wasm-fhish.op._contract_address='" + source + "'", wake, onError);
-    return () => { cancel(); ws.disconnect(); };
+    const ws = await createSubscriptionClient(
+      rpc.replace(/^http/, "ws").replace(/\/$/, ""),
+    );
+    const cancel = subscribeTx(
+      ws,
+      "wasm-fhish.op._contract_address='" + source + "'",
+      wake,
+      onError,
+    );
+    return () => {
+      cancel();
+      ws.disconnect();
+    };
   }
   function execute(contract, msg, funds = []) {
-    return transact([{ typeUrl: "/cosmwasm.wasm.v1.MsgExecuteContract", value: {
-      sender: account.cosmos, contract, msg: Buffer.from(JSON.stringify(msg)), funds,
-    } }]);
+    return transact([
+      {
+        typeUrl: "/cosmwasm.wasm.v1.MsgExecuteContract",
+        value: {
+          sender: account.cosmos,
+          contract,
+          msg: Buffer.from(JSON.stringify(msg)),
+          funds,
+        },
+      },
+    ]);
   }
-  return { query, transact, execute, subscribe, close: () => transport.disconnect() };
+  return {
+    query,
+    transact,
+    execute,
+    subscribe,
+    close: () => transport.disconnect(),
+  };
 }
