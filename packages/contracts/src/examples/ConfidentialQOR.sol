@@ -59,7 +59,10 @@ contract ConfidentialQOR is FhishApp {
     }
 
     function wrap() external payable {
-        if (msg.value == 0 || msg.value % UNIT != 0 || msg.value / UNIT > type(uint64).max) revert BadAmount();
+        // All wrapped units must fit into one encrypted balance after transfers consolidate them.
+        if (msg.value == 0 || msg.value % UNIT != 0 || msg.value > uint256(type(uint64).max) * UNIT - wrappedWei) {
+            revert BadAmount();
+        }
         uint64 units = uint64(msg.value / UNIT);
         wrappedWei += msg.value;
         euint64 b = FHE.add(_balance(msg.sender), FHE.asEuint64(units));
