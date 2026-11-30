@@ -7,8 +7,9 @@ From the project root, these commands use the shared machine lock, the existing 
 ```sh
 scripts/privacy/locked.sh deploy/vps/release.sh
 scripts/privacy/locked.sh deploy/web/release.sh
-scripts/privacy/locked.sh node deploy/web/check.mjs
 ```
+
+The web release checks the production alias in Chromium at 375 and 1440 pixels after Vercel publishes it. To repeat that check independently, run `scripts/privacy/locked.sh node deploy/web/check.mjs`.
 
 ## Worker provisioning
 

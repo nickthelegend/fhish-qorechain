@@ -51,3 +51,4 @@ cd "$site"
 export VERCEL_TELEMETRY_DISABLED=1
 vercel link --yes --project fhish-qorechain
 vercel deploy --prod --prebuilt --yes --meta "fhishRevision=$revision"
+node "$repo/deploy/web/check.mjs"
