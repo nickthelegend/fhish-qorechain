@@ -67,16 +67,17 @@ export async function registerSealKey({pub, wallet, deployment, sealKeys, public
   return mined(pub, await wallet.writeContract({address,abi:registryAbi,functionName:"register",args:[kem,x,toHex(publicKey),toHex(signature)]}));
 }
 
-export async function openDelivery({pub, wallet, deployment, relayer, nodeUrls, sealKeys, handle, receipt, timeoutMs}) {
+export async function openDelivery({pub, wallet, deployment, relayer, nodeUrls, sealKeys, handle, receipt, timeoutMs = 240_000}) {
   const user = wallet.account.address.toLowerCase();
   const [request] = parseEventLogs({abi:oracleAbi,logs:receipt.logs}).filter(e =>
     e.address.toLowerCase() === deployment.oracle.toLowerCase() && e.args.user.toLowerCase() === user && e.args.handle === handle);
   if (!request || request.args.kemKeyHash !== keccak256(toHex(sealKeys.mlkemPublicKey))) throw new Error("Missing matching sealed delivery request");
   const id = request.args.id;
+  const deadline = Date.now() + timeoutMs;
   const claim = await waitForResult({pub,deployment,relayer,handle,timeoutMs});
   const chainId = await pub.getChainId();
   if (!names[chainId]) throw new Error("Unknown QoreSeal chain domain");
-  const replies = await Promise.allSettled(nodeUrls.map(async url => {
+  async function verifiedReply(url) {
     const r = await (await response(url + "/user-decrypt",{id:String(id)})).json();
     const envelope = envelopeFromText(r.envelope);
     const keyHash = await pub.readContract({address:deployment.committee,abi:committeeAbi,functionName:"nodeKeyHash",args:[BigInt(r.node)]});
@@ -87,9 +88,29 @@ export async function openDelivery({pub, wallet, deployment, relayer, nodeUrls, 
     const answer = JSON.parse(new TextDecoder().decode(opened));
     if (answer.v !== 1 || answer.node !== r.node || answer.handle !== handle || answer.requestId !== String(id) || answer.digest !== claim.postedDigest) throw new Error("Envelope does not match the final claim");
     return {answer, signature:{node:r.node,envelopeHash,publicKey:r.mldsaPublicKey,signature:r.signature}};
-  }));
-  const valid = replies.filter(r => r.status === "fulfilled").map(r => r.value);
-  if (valid.length < 2) throw new Error("Insufficient verified replies: " + replies.filter(r => r.status === "rejected").map(r => r.reason.message).join(", "));
+  }
+  // RPC finality and a committee node's indexed head can differ by a block.
+  // Reuse this mined request and any verified reply while the other nodes catch up.
+  const byNode = new Map(), errors = new Map();
+  let pending = [...new Set(nodeUrls)];
+  while (pending.length) {
+    const replies = await Promise.allSettled(pending.map(verifiedReply));
+    const retry = [];
+    for (const [i,reply] of replies.entries()) {
+      if (reply.status === "fulfilled") {
+        byNode.set(reply.value.answer.node,reply.value);
+      } else {
+        const message = String(reply.reason?.message ?? reply.reason);
+        errors.set(pending[i],message);
+        if (/ciphertext is not settled yet|no on-chain user decryption request/.test(message)) retry.push(pending[i]);
+      }
+    }
+    if (byNode.size >= 2 || !retry.length || Date.now() >= deadline) break;
+    await new Promise(resolve => setTimeout(resolve,Math.min(1000,deadline-Date.now())));
+    pending = retry;
+  }
+  const valid = [...byNode.values()];
+  if (valid.length < 2) throw new Error("Insufficient verified replies: " + [...errors.values()].join(", "));
   const answers = valid.map(r => r.answer), first = answers[0];
   if (answers.some(a => a.ty !== first.ty || JSON.stringify(a.encoding) !== JSON.stringify(first.encoding) || JSON.stringify(a.bodies) !== JSON.stringify(first.bodies))) throw new Error("Committee disagrees on ciphertext");
   return {requestId:id,value:combinePartials(first,mergePartials(answers)),digest:first.digest,nodes:answers.map(a => a.node),
