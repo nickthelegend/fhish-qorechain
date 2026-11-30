@@ -1,0 +1,58 @@
+# Combine with compose.yml after provisioning the existing Diana ceremony on this host.
+x-worker: &worker
+  image: ${FHISH_RELAYER_IMAGE:-fhish-relayer:local}
+  pull_policy: never
+  command: ["node", "deploy/vps/worker.mjs"]
+  restart: unless-stopped
+  cap_drop: [ALL]
+  networks: [relayer]
+  cpus: 0.8
+  mem_limit: 384m
+  logging:
+    options: { max-size: "3m", max-file: "2" }
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/status').then(async r=>process.exit(r.ok&&(await r.json()).network==='diana'?0:1)).catch(()=>process.exit(1))"]
+    interval: 60s
+    timeout: 8s
+    retries: 3
+    start_period: 60s
+
+x-env: &worker-env
+  FHISH_HOST: 0.0.0.0
+  FHISH_RPC: https://evm-testnet.qore.host
+  RAYON_NUM_THREADS: "1"
+
+services:
+  coprocessor:
+    <<: *worker
+    mem_limit: 900m
+    env_file: .env.coprocessor
+    environment: { <<: *worker-env, FHISH_ROLE: coprocessor, PORT: "8701" }
+    volumes:
+      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
+      - ./diana.json:/repo/deployments/diana.json:ro
+      - ./state/coprocessor:/repo/.data/diana
+  node0:
+    <<: *worker
+    env_file: .env.node0
+    environment: { <<: *worker-env, FHISH_ROLE: node0, PORT: "8710" }
+    volumes:
+      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
+      - ./diana.json:/repo/deployments/diana.json:ro
+      - ./state/node0:/repo/.data/diana
+  node1:
+    <<: *worker
+    env_file: .env.node1
+    environment: { <<: *worker-env, FHISH_ROLE: node1, PORT: "8711" }
+    volumes:
+      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
+      - ./diana.json:/repo/deployments/diana.json:ro
+      - ./state/node1:/repo/.data/diana
+  node2:
+    <<: *worker
+    env_file: .env.node2
+    environment: { <<: *worker-env, FHISH_ROLE: node2, PORT: "8712" }
+    volumes:
+      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
+      - ./diana.json:/repo/deployments/diana.json:ro
+      - ./state/node2:/repo/.data/diana
