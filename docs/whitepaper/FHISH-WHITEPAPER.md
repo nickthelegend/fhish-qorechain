@@ -85,6 +85,8 @@ The 2-of-3 scheme starts with a dealer who extracts the LWE secret *s* for ciphe
 
 For block *k*, a partial for share *j* is *⟨aₖ,sⱼ⟩ + eⱼₖ*. The combiner subtracts one partial per share from the ciphertext body *bₖ*, rounds to the nearest encoding interval Δ, then recomposes the integer from the radix digits. The implementation samples each extra noise term uniformly within ±2⁴⁸, with Δ = 2⁵⁹ for these parameters. Independent observations of a replicated share may differ by up to 2⁴⁹ on the torus. A pair of responders cross-checks one overlapping share. With all three responders every share has a duplicate. This checks consistency within a tolerance. A signature alone cannot establish the correctness of a singly observed partial. The repeated-release privacy of this smudging scheme remains an open analysis. [Engine] · [Shared encoding] · [Testing]
 
+In the engine boundary tests, each node pair opened all 16 test results, for 48 comparisons. The test also detected six mismatched replicated partials. These were engine-generated partials from different ciphertexts. A separately operated malicious node was outside that experiment. [Testing]
+
 ### Public receipts and private reads
 
 **Public receipt.** An authorized app flags a selected output for publication and requests a callback. Nodes fetch its final ciphertext, combine partials and sign the request ID, handle, digest and plaintext in the oracle's chain-and-contract domain. The oracle verifies a final Merkle path and distinct committee signers, marks the request used, stores the value and signer bitmap, then attempts the callback. It records callback success separately. A public receipt can authorize an unwrap or publish a decision bit. [Oracle] · [Node]
@@ -154,6 +156,8 @@ The local deployment and application values come from the in-process trace and t
 
 ML-DSA-87 has a 2,592-byte public key and a 4,627-byte signature. QoreChain prices verification at 25,000 gas plus 8 gas per byte of ABI call input. A batch amortizes one signature across its leaves, but calldata, event data and per-leaf checks still grow with batch size. A public release carries multiple signatures and an inclusion path. In the local payment trace, Alice's encrypted transfer used 847,800 gas. On Diana the recorded challenge and ruling consumed 180,303 and 533,290 gas respectively. [FIPS 204] · [Precompiles] · [Local proof] · [Diana proof]
 
+**Local settlement capacity.** A later stress run mined a 3,809-leaf batch using 29,516,224 of 30,000,000 gas (98.38%). A 4,354-leaf submission settled in two contiguous batches of 2,177. The fixture used repeated TFHE Boolean constants to isolate settlement gas from private arithmetic throughput. [Testing]
+
 **Extent of the live run.** At block 11,051,906 the executor had recorded 601 operations, the settlement cursor was 602 and the batch log contained 32 postings including replacements. The live proof records 22 verified contract instances. The proof reconciles 198 unique EVM receipts and 37 native receipts including setup, deployments and expected refusals. It marks 14 scenarios passed and the cross-chain round trip blocked. The manifest gives source commit `7776f24` for the deployment build. The later supply-cap change to the example payment token is outside that deployed bytecode. [Manifest] · [Diana proof] · [Deployment]
 
 ## Applications
@@ -196,7 +200,7 @@ The Fhish figures above apply to the named local workloads and Diana receipts. C
 
 **Build a malicious-secure MPC KMS.** Independent operators, a reviewed protocol for partial decryption and a proven bound on repeated releases would strengthen the current committee. Refreshing shares, replacing failed parties and recovering historical ciphertexts need explicit protocols. Signing an envelope identifies its sender. Stronger protection requires verifying each contribution and defining how peers proceed when a participant equivocates or stops responding. [Node] · [Shared encoding] · [Testing]
 
-**Make availability and finality measurable.** Watchers need retrievable inputs and a reproducible build before the challenge window closes. Independent ciphertext replication, evaluation vectors verified on separate physical hosts, and tests for delayed ancestor disputes would make those assumptions testable. The published supplemental stress suite records a failed single-batch gas target after the relayer split the workload. The measured batch ranges support gas budgeting for those runs. Maximum capacity and sustained multi-operator throughput remain open measurements. [Suite record] · [Testing] · [Docker proof]
+**Make availability and finality measurable.** Watchers need retrievable inputs and a reproducible build before the challenge window closes. Independent ciphertext replication, evaluation vectors verified on separate physical hosts, and tests for delayed ancestor disputes would make those assumptions testable. An earlier capacity test missed its single-batch target after the relayer split the workload. The later test adjusted its batch size using mined receipts and reached the near-limit result reported above. Sustained multi-operator throughput remains an open measurement. [Suite record] · [Testing] · [Docker proof]
 
 ## References
 
