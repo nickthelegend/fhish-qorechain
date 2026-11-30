@@ -12,6 +12,29 @@ export const wasm = requireNode("node-tfhe");
 export const json = (x) => JSON.stringify(x, (_, v) => typeof v === "bigint" ? String(v) : v);
 export const hash = (b) => createHash("sha256").update(b).digest("hex");
 export const read = (f) => JSON.parse(fs.readFileSync(f));
+// Install a complete report in one rename. The independent live observations keep their
+// original timestamps when the historical Diana corpus is measured again.
+export function writeReport(file, report) {
+  if (report.network === "qorechain-diana" && fs.existsSync(file)) {
+    const previous = read(file);
+    if (
+      previous.network === report.network && previous.executor === report.executor &&
+      previous.activeCommittee?.executor === report.executor &&
+      previous.minedSelfTransfer?.executor === report.executor
+    ) {
+      for (const key of ["activeCommittee", "minedSelfTransfer", "activeEvidenceVerifiedAt"]) {
+        report[key] ??= previous[key];
+      }
+    }
+  }
+  const tmp = file + "." + process.pid + ".tmp";
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(JSON.parse(json(report)), null, 2) + "\n", { flag: "wx" });
+    fs.renameSync(tmp, file);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
 export const quantity = (n) => "0x" + BigInt(n).toString(16);
 export const flip = (h) => h.slice(0, -2) + (parseInt(h.slice(-2), 16) ^ 1).toString(16).padStart(2, "0");
 

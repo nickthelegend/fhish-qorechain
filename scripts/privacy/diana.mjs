@@ -11,7 +11,7 @@ import { archivedCalls } from "./archived.mjs";
 import { replay } from "./replay.mjs";
 import { scanFile, scanner, scanPublicMaterial, scanTree } from "./scan.mjs";
 import { custody, encryption } from "./probes.mjs";
-import { batch, json, quantity, read, ROOT, rpcCall, viem } from "./common.mjs";
+import { batch, quantity, read, ROOT, rpcCall, viem, writeReport } from "./common.mjs";
 
 const dep = read(path.join(ROOT, "deployments/diana.json"));
 const prior = read(path.join(ROOT, "docs/proof/diana-e2e.json"));
@@ -97,10 +97,7 @@ try {
   ];
   Object.assign(result, findings(result));
   result.finishedAt = new Date().toISOString();
-  fs.writeFileSync(
-    path.join(ROOT, "docs/proof/privacy-audit-diana.json"),
-    JSON.stringify(JSON.parse(json(result)), null, 2) + "\n",
-  );
+  writeReport(path.join(ROOT, "docs/proof/privacy-audit-diana.json"), result);
   console.log("Wrote Diana report");
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

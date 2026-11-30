@@ -3,13 +3,15 @@ import { quantity, viem } from "./common.mjs";
 import { abi } from "../../packages/node/src/lib.mjs";
 import { contracts } from "./common.mjs";
 
-// Execute the mined application calls against Diana's own pre-transaction state.
+// Execute the mined application calls against the Diana parent block. Earlier transactions in the same block may already have changed state when the call mined.
 // Preserve sender, value and calldata. Contract creation and consensus admission are outside eth_call.
 export async function archivedCalls(rpc, dep, data) {
   const map = contracts(dep), rows = [];
+  let callsAfterIndexZero = 0;
   for (const [i, t] of data.txs.entries()) {
     const name = map[t.to?.toLowerCase()];
     if (!name || t.input === "0x") continue;
+    if (BigInt(t.transactionIndex) > 0n) callsAfterIndexZero++;
     const fn = viem.decodeFunctionData({ abi: abi(name), data: t.input }).functionName;
     const at = quantity(BigInt(t.blockNumber) - 1n), mined = BigInt(data.rcs[i].status) !== 0n;
     const request = {
@@ -47,6 +49,7 @@ export async function archivedCalls(rpc, dep, data) {
   }
   return {
     transactions: rows.length,
+    callsAfterIndexZero,
     matching: rows.filter((r) => r.minedSuccess === r.replaySuccess).length,
     mismatches: rows.filter((r) => r.minedSuccess !== r.replaySuccess),
     methods: [...new Set(rows.map((r) => r.contract + "." + r.method))].sort(),

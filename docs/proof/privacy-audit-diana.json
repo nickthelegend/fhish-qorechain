@@ -80,7 +80,8 @@
       "SpendMandate.pay",
       "SpendMandate.setLimit"
     ],
-    "witness": "0x1620a9f338d47b12fb7c3419bd33f1ba84568ed69489b584c1a933878891d266"
+    "witness": "0x1620a9f338d47b12fb7c3419bd33f1ba84568ed69489b584c1a933878891d266",
+    "callsAfterIndexZero": 16
   },
   "custody": {
     "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",

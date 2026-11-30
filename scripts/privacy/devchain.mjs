@@ -11,7 +11,7 @@ import { openDelivery } from "../../packages/node/src/client.mjs";
 import { useCases } from "../../packages/node/src/usecases/index.mjs";
 import { scan as watch } from "../../packages/node/src/watchtower.mjs";
 import { abi, clients, NETWORKS } from "../../packages/node/src/lib.mjs";
-import { json, markers as m, read, ROOT, rpcCall, viem } from "./common.mjs";
+import { json, markers as m, read, ROOT, rpcCall, viem, writeReport } from "./common.mjs";
 import { scanner, scanPublicMaterial, scanTree } from "./scan.mjs";
 import { auditChain, collect } from "./chain.mjs";
 import { thresholdEvidence } from "./threshold.mjs";
@@ -238,10 +238,7 @@ try {
   report.scan = s.result();
   Object.assign(report, findings(report));
   report.finishedAt = new Date().toISOString();
-  fs.writeFileSync(
-    path.join(ROOT, "docs/proof/privacy-audit-devchain.json"),
-    JSON.stringify(JSON.parse(json(report)), null, 2) + "\n",
-  );
+  writeReport(path.join(ROOT, "docs/proof/privacy-audit-devchain.json"), report);
 } finally {
   for (const fn of cleanup.reverse()) await fn();
   fs.rmSync(capture, { recursive: true, force: true });
