@@ -32,11 +32,11 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(origin + "/docs/#quickstart", { waitUntil: "domcontentloaded" });
     await page.locator("h1").first().waitFor();
-    assert.doesNotMatch(await page.locator("h1").first().innerText(), /not found/i);
+    assert.equal(await page.locator("h1").first().innerText(), "Quickstart");
     console.log(width, "Docs:", await page.locator("h1").first().innerText());
     if (width === 1440) {
       await page.goto(origin + "/#/verify", { waitUntil: "domcontentloaded" });
-      const options = page.locator("#batch-result optgroup option");
+      const options = page.locator('#batch-result optgroup[label$=" · final"] option');
       await options.first().waitFor({ state: "attached" });
       await page.locator("#batch-result").selectOption(await options.first().getAttribute("value"));
       await page.getByRole("button", { name: "Verify", exact: true }).click();
