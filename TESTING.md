@@ -6,7 +6,11 @@ No test mocks a chain, a key or a cipher:
 - Engine tests use real tfhe-rs keys.
 - Every service test runs real processes.
 
-## Counts (Nov 30 2026)
+## Verification on December 1, 2026 (IST)
+
+All 49 local tests passed. Diana accepted the valid signature and rejected the changed message. The engine selftest passed 72 threshold checks. Both e2e runs and the browser capture passed. The Docker run took 114 seconds, evaluated 83 operations, posted nine batches and recorded 33 successful precompile checks. Its pinned watchtower replayed all 81 operations in the fraud drill with zero mismatches after repair. The extra two operations belong to the cross-build challenge. [Docker evidence](docs/proof/docker-e2e.json) · [In-process evidence](docs/proof/local-e2e.json)
+
+## Test inventory
 
 | Suite | Tests | Command | What it covers |
 |---|---|---|---|
@@ -16,14 +20,14 @@ No test mocks a chain, a key or a cipher:
 | Node services | **3** | `cd packages/node && node --test test/*.test.mjs` | Two engine processes give identical bytes (5 ops plus select and ebool eq); WASM-encrypted inputs expand, compute and decrypt; wrong-type inputs refused |
 | Devchain | **3 + 1 live** | `cd packages/devchain && node --test test/*.test.mjs` (`FHISH_LIVE=1` adds the live one) | pqcVerify accepts and rejects; pqcKeyStatus needs a proof of possession; a mined transfer. **Live:** qorechain-diana's precompile accepts the same signature and rejects a tampered one |
 | MCP | **1** | `cd packages/mcp && node --test test/*.test.mjs` | A real MCP client lists the 7 read-only tools; schema-checked input |
-| End to end, in process | 1 scenario, 23 checked steps | `node packages/node/src/e2e.mjs` | Below |
+| End to end, in process | 1 scenario | `node packages/node/src/e2e.mjs` | Below |
 | End to end, Docker relayer | 1 scenario + 1 step | `FHISH_ENABLE_DRILL=1 scripts/docker-up.sh && FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs` | The same scenario against the containerised coprocessor and nodes, with the watchtower run from the same pinned image ([docs/proof/docker-e2e.json](docs/proof/docker-e2e.json), 114 s). The extra step: a watchtower on another engine build (macOS) challenges a noise-bit difference; the committee re-runs on the pinned build, rules no fraud, and the challenger loses its 0.5 QOR bond |
 
-**Total: 49 automated tests + 1 live chain test + 2 end-to-end scenarios.**
+**49 local tests, one live signature test, two end-to-end scenarios and a browser verification run.**
 
 ## The end-to-end scenario ([docs/proof/local-e2e.json](docs/proof/local-e2e.json))
 
-54.5 s on an M-series laptop: 81 FHE operations, 12 attested inputs, 7 ML-DSA-87 signed batches, 29 on-chain
+53.8 s on an M-series laptop: 81 FHE operations, 12 attested inputs, 7 ML-DSA-87 signed batches, 29 on-chain
 `pqcVerify` calls (all true), 3 settled 2-of-3 decryptions, 1 fraud proof.
 
 | Step | Checked result |
@@ -62,16 +66,34 @@ One `pqcVerify` call costs 25,000 + 8 per input byte, as on QoreChain. The input
 | 6 ops on euint64 (add, sub, le, select, max, eq) | ≈ 1.7 s |
 | Expand one input | 2–7 ms |
 | Browser-WASM encryption of one u64 | 5 ms (16,883-byte list) |
-| Coprocessor evaluation, whole e2e | 81 ops in 12.9 s |
+| Coprocessor evaluation, whole e2e | 81 ops in 12.6 s |
+
+## Browser verification and image capture
+
+With a fresh Docker deployment, run the external e2e and start the dashboard preview as described in the [README](README.md#run-it). In another terminal run the capture command. Playwright needs Chromium. If an existing Chromium binary is available, set `FHISH_CHROMIUM` to its executable path.
+
+```bash
+pnpm --filter @fhish/dashboard exec playwright install chromium --only-shell
+pnpm --filter @fhish/dashboard capture
+```
+
+The capture makes a real local payment and submits a scoring application. Start with a fresh completed Docker scenario for each capture. It checks each of these outcomes before saving the corresponding screen.
+
+| View | Browser check |
+|---|---|
+| Landing | Read an actual batch root and render its fingerprint. |
+| Pay | Alice sends 0.5 QOR. The tab verifies the signatures on two ML-KEM-1024 envelopes and combines the balance to 4.5 QOR. |
+| Mandate | The agent’s read returns `NotAllowed`. The owner opens the remaining 0.1 QOR. |
+| Score | A new application with encrypted features 120, 90 and 40 settles. The applicant opens 840 points and the lender sees approved. |
+| Verify | Select a real result, verify its Merkle inclusion on chain, find the successful fraud ruling and open an oracle receipt. |
+| Overview | Read operations, batches and committee status. |
+
+A separate browser pass also exercised wrapping, a settled 0.25 QOR withdrawal, switching accounts, and funding a 1 QOR mandate whose owner decrypted 0.6 QOR after a 0.4 payment. With the stack stopped, Pay showed setup instructions and the landing cleared its batch fingerprint.
+
+The script checks for horizontal page overflow at 375 and 1440 px and fails on uncaught browser exceptions. The 1440 × 810 featured image is an unmodified viewport capture. [Screenshots](docs/shots) · [Browser verification script](packages/dashboard/scripts/capture.mjs)
 
 ## What is not tested here
 
 - The live testnet deploy. It is BLOCKED until Nick signs in to the faucet and distributes 20 test QOR to the [ten role accounts](docs/DEPLOY.md). The only live-chain check is the read-only
   `pqcVerify` call above.
 - The EVM window flow itself. The devchain has no native lane; the window commands are in docs/DEPLOY.md.
-- An automated browser test of the dashboard. It was driven by hand against the Docker relayer (Nov 30):
-  - *Reveal to me* bound a fresh browser ML-DSA-87 key and QoreSeal key, got sealed partials from nodes 0 and 1,
-    verified both signatures, opened them with ML-KEM-1024 and combined them in the tab: 5 QOR.
-  - *Encrypt & send* encrypted 0.5 QOR with tfhe WASM in the tab (16,883 bytes, 5 ms) and it was mined in block 93.
-  - No console errors, and no horizontal overflow at 375 px.
-  - Screenshots are in docs/proof/screens.

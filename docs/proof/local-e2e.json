@@ -1,7 +1,7 @@
 {
  "what": "Fhish local end-to-end run",
  "mode": "in-process",
- "startedAt": "2026-11-30T14:51:26.299Z",
+ "startedAt": "2026-11-30T20:02:16.465Z",
  "steps": [
   {
    "step": "devchain up",
@@ -37,34 +37,34 @@
   },
   {
    "step": "coprocessor and 3 decryption nodes up (in-process)",
-   "sec": 0.5
+   "sec": 1.2
   },
   {
    "step": "network public key fetched from the relayer for client-side WASM encryption",
-   "sec": 0.5,
+   "sec": 1.2,
    "bytes": 33034
   },
   {
    "step": "alice registered a QoreSeal key bound to her ML-DSA-87 key",
-   "sec": 0.5,
-   "tx": "0x21d12c8346e8eb459b42054b87b363b8400c9461b6ff3ec445b45162768e70a1",
-   "gas": "365954"
+   "sec": 1.2,
+   "tx": "0xf976859639eb125d03451bd29f51f70d90cb5a5b972aa6c3701513c76811e1a4",
+   "gas": "366122"
   },
   {
    "step": "bob registered a QoreSeal key bound to his ML-DSA-87 key",
-   "sec": 0.6,
-   "tx": "0xa3275d1f779844499423d916ca236f8e6b6b3f4ff42008eed55ef7528b0f1d28",
-   "gas": "366038"
+   "sec": 1.3,
+   "tx": "0xdbcda98831960fee412664003a2784c86a9c0972e7607a6250023ef1f7e209d8",
+   "gas": "365930"
   },
   {
    "step": "alice wraps 5 QOR",
-   "sec": 0.6,
+   "sec": 1.3,
    "tx": "0xf48ae62f746c703f2737a883e8f94e0b891a3c242d95fe3fa9d57f65b3fc2999",
    "gas": "344701"
   },
   {
    "step": "alice decrypts her balance (sealed to her ML-KEM key, 2 nodes)",
-   "sec": 1.8,
+   "sec": 2.5,
    "value": "5000000",
    "nodes": [
     0,
@@ -73,96 +73,96 @@
   },
   {
    "step": "alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation",
-   "sec": 1.8,
+   "sec": 2.5,
    "ciphertextBytes": 16883,
    "encryptMs": 5,
-   "handle": "0xc4e7fd551ab3f54ab73f9fd74ead84311423f5adad69915793f324d410840501",
-   "expandMs": 7
+   "handle": "0xab1f50b175f0a429a5b3d23c7cce86a9b099d71908fbcbb945cc78e0e9050501",
+   "expandMs": 2
   },
   {
    "step": "alice sends the encrypted amount to bob",
-   "sec": 1.8,
-   "tx": "0xf7b5d4e543b0067d3e3dd2998d7d08dbbdaaa5db1161068862bbc8f9cb834d2e",
-   "gas": "848052"
+   "sec": 2.5,
+   "tx": "0x02da03c623f7d73dfd3a923fb2e83449f42917c0dcf7d93965ab7dfa441ba451",
+   "gas": "847800"
   },
   {
    "step": "alice tries to send 9 QOR she does not have",
-   "sec": 1.9,
-   "tx": "0x388393aac9f6ab4b667e08d15ccbf67392d554a2259c62b13ec4e6a13e72e949",
-   "gas": "762160"
+   "sec": 2.6,
+   "tx": "0xd63af2713ef8423c98db49eed91c056388e3f4f02368cb37b77970056951efe7",
+   "gas": "762268"
   },
   {
    "step": "balances after both transfers (each decrypted by its owner only)",
-   "sec": 5.2,
+   "sec": 5.9,
    "alice": "3500000",
    "bob": "1500000"
   },
   {
    "step": "bob asks to unwrap 1 QOR",
-   "sec": 5.3,
+   "sec": 5.9,
    "tx": "0xa9b0fed84d0a70de6b915dcf4c273c6ec8c72e89952afe3bebdfd4dcad1ea250",
    "request": "0"
   },
   {
    "step": "unwrap settled on chain: 2 ML-DSA-87 node signatures over a settlement-proven digest",
-   "sec": 8.8,
+   "sec": 8.5,
    "plaintext": "1000000",
-   "ctDigest": "0x1251e9b9d112d019e28ee23ef4126789800c76edf19a7689fa964233fc0edbba",
+   "ctDigest": "0x09fcf41ebb810dfd4598e2654dc71283d4b8dbe61eed35567d080316754f772d",
    "batchId": 2,
    "signers": "11",
-   "receiptHash": "0x5392c4d296d627c1bdea8155c80863a730a4389aecffdd1dd162b416d3160265",
+   "receiptHash": "0xcbdf2ab3e5b7852fb828531163a429fb560fb52267379cebd6293f372aebf961",
    "qorReceivedWei": "1000000000000000000"
   },
   {
    "step": "mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent",
-   "sec": 9,
-   "tx": "0x0a998fd9d00801b74b41fe56c6ed8b1ef719db2f601f629ac0564338cb1acfa2"
+   "sec": 8.6,
+   "tx": "0xedebe63000e5d471200e642bc24fc86734843baa6f92a058e2e2088cfef056c2"
   },
   {
    "step": "mandate: the agent pays bob 0.4, then tries 0.8 (over what is left), then 0.5 QOR; every call succeeds",
-   "sec": 9.1,
+   "sec": 8.7,
    "pays": [
     {
      "asked": "400000",
-     "tx": "0xa468ad0adc68837121d4f5735c7f760962d2087bf3cd753354700a2a6a17d1c3",
-     "gas": "1152656"
+     "tx": "0x591164c7e46867c5e9eda715592d38c510024475aafa5156d09680267f7b3bbd",
+     "gas": "1152740"
     },
     {
      "asked": "800000",
-     "tx": "0x0846367f1566a9f50b15e650868996c1ab859f675ff1901a89c29300a869a718",
-     "gas": "1152944"
+     "tx": "0x47256be3e3fd3051ca538c6ae87c415e82f9a75179c89697c1ab89c2bc8081f2",
+     "gas": "1152644"
     },
     {
      "asked": "500000",
-     "tx": "0xf7860b2b0eb3833e1c8055837963c8d88eca622375c9888804655f7e6e4ffd7f",
-     "gas": "1152824"
+     "tx": "0x17f80871758a2d1774938338ef4c9faaf75f8ebe89854a366761bb5a3e217875",
+     "gas": "1152848"
     }
    ]
   },
   {
    "step": "mandate: alice decrypts what is left; the agent cannot even ask",
-   "sec": 15.7,
+   "sec": 15.2,
    "remaining": "100000",
    "bobBalance": "1400000",
    "agentRequestRefused": "NotAllowed"
   },
   {
    "step": "score: alice and bob submit three encrypted features each",
-   "sec": 15.9,
+   "sec": 15.4,
    "decisions": {
     "alice": {
-     "tx": "0xdf4d5ee178bd379b8dd5d356fc1a26ab3f2f7d12ffcf17fe90a04532f5da00bc",
-     "gas": "1749907"
+     "tx": "0x99274ee2eb939caaaa833c8f554e7f8012e0a2465f0750b5f2172bd2300fdcf5",
+     "gas": "1750207"
     },
     "bob": {
-     "tx": "0x450cc4f533a883c37a898f4daac6af5fc1eccd550283cec172002b2d9cc9ecf7",
-     "gas": "1750339"
+     "tx": "0x36235da2b3bf2fc9e2d579a42a03f577ff7eb442b7cf11fb1ebf1ef4182f5407",
+     "gas": "1750207"
     }
    }
   },
   {
    "step": "score: the decisions settle on chain; only alice can decrypt her score",
-   "sec": 22.8,
+   "sec": 22.7,
    "aliceApproved": true,
    "bobApproved": false,
    "aliceScore": "840"
@@ -183,9 +183,9 @@
      "batch": 5,
      "seq": 81,
      "op": "add",
-     "result": "0x38eba60992e956123b9df25ae2aa9d026668e5d5b35fdee71b78c103749c0501",
-     "posted": "0x66d902c3e0d07b2af8da6e1ed7a73e98548090db4ac3ed1b8efe80f5ec546b96",
-     "recomputed": "0xdbdd9db1f66f775da5658d4bdb01a2d53e7fb7effac2abfd0a7e4f1d65522826",
+     "result": "0x959e1c55db8f0550549578beb8930fdfbfc6b0ffd36f8fbfd414b74d6ed10501",
+     "posted": "0x5800a8343629552e233c855f4b9d18c49dadf07b9f95507c1167fef527c75b0c",
+     "recomputed": "0x046885568c5076c57d023fb09f8b6ec0a38cda7026565af0ae4cb74ec3870425",
      "status": "Pending",
      "final": false
     }
@@ -194,20 +194,20 @@
     {
      "batch": 5,
      "seq": 81,
-     "tx": "0x9d672b6985f9735abd1998a05da874b9b28288af9e54090c59fec7d18b011ba5",
+     "tx": "0xda8466e7807287ed31667c4e0cf7a7fecf235ebfe772b0da426422dbd584fe14",
      "status": "success"
     }
    ]
   },
   {
    "step": "committee ruled fraud (FHE eq of posted vs recomputed, threshold-decrypted to one bit)",
-   "sec": 40.7,
+   "sec": 40.1,
    "fraud": true,
-   "watcherGainWei": "1999819697000000000"
+   "watcherGainWei": "1999819709000000000"
   },
   {
    "step": "honest results re-posted after the rewind",
-   "sec": 41.2,
+   "sec": 40.7,
    "batches": [
     {
      "id": 0,
@@ -255,19 +255,19 @@
   },
   {
    "step": "watchtower re-scan of live batches",
-   "sec": 54.4,
+   "sec": 53.7,
    "opsChecked": 81,
    "ok": 81,
    "mismatches": 0
   },
   {
    "step": "alice's balance after the drill",
-   "sec": 54.5,
+   "sec": 53.8,
    "value": "4500000"
   },
   {
    "step": "done",
-   "sec": 54.5
+   "sec": 53.8
   }
  ],
  "deployment": {
@@ -292,7 +292,7 @@
   "evaluated": 81,
   "inputs": 12,
   "batches": 7,
-  "evalMs": 12862,
+  "evalMs": 12602,
   "errors": 0
  },
  "nodes": [
@@ -316,6 +316,6 @@
   }
  ],
  "result": "pass",
- "finishedAt": "2026-11-30T14:52:20.810Z",
- "seconds": 54.5
+ "finishedAt": "2026-11-30T20:03:10.252Z",
+ "seconds": 53.8
 }
