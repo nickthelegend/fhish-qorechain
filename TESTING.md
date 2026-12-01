@@ -30,6 +30,12 @@ fhish-engine check-input-proof --public-key public_key.bin --crs crs.bin \
   --list docs/proof/input-verifier-diana.json.proven.bin --metadata "$metadata" --ty 5
 ```
 
+## Sponsored refill worker · December 1, 2026
+
+**BLOCKED on live verification.** The activation command timed out waiting for the SSH banner at `201.18.198.162:22`. The demo health endpoint timed out during TLS. Diana’s native REST endpoint answered for `qorechain-diana`. The deployment needs VPS provider-console recovery before it can generate the server wallet, fund it and record the first refill hash. [Activation and chain verification](docs/DEPLOY.md#sponsored-demo-refill-on-the-vps)
+
+`node --test deploy/demo/refill.test.mjs` passed all four checks on Node 24 and 26. They cover the full judging budget, authenticated wallet sealing, SQLite journal replay and daily account identity. The account test also checks missing and stale health. Compose configuration validation confirmed the signer envelope and read-only wrapping key are scoped to the refill worker. With its peers offline, the local gateway returned HTTP 503 and `refill.state=unavailable`.
+
 ## Sponsored payments without a wallet · December 1, 2026
 
 Two signed-out Chromium 158 contexts opened the production Pay page with no wallet provider. Each tab chose a fresh amount, encrypted it, checked the Diana transfer receipt and verified its balance handle against a final settlement batch. Each opened signed replies from nodes 0, 1 and 2 and recovered the expected remaining balance. The test checked the 44 px start control, the QoreX option and horizontal overflow at both widths. [Public receipts and ciphertext digests](docs/proof/demo-sessions-diana.json) · [Run the browser check](deploy/demo/README.md#signed-out-browser-check)

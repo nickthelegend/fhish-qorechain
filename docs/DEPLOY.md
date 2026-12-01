@@ -24,6 +24,34 @@ The dashboard is then at http://localhost:5190. Stop everything with `scripts/do
 
 The deployer received 100 test QOR. The nine role transfers below committed together at block 11,050,314. Check the receipt before funding an existing deployment again. [Funding transaction](https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620) · [Run evidence](proof/diana-e2e.json)
 
+### Sponsored demo refill on the VPS
+
+**BLOCKED on December 1.** SSH timed out before the VPS presented its banner, and the public demo health endpoint timed out during TLS. Activation stopped before key generation or funding. Restore the VPS through the provider console, then run the activation command below. A confirmed refill hash and block height are the acceptance criteria.
+
+The existing demo Compose project in `/opt/hk/fhish/demo` has a `refill` worker alongside `sessions`. The worker checks every five minutes. Before December 6 it can prepare one account for verification. From December 6 through 15, 2026 it can add one single-use account per UTC day. Unclaimed accounts carry over. After December 15 it can finish an interrupted reservation and stops opening new ones.
+
+| Diana test QOR | Limit |
+|---|---:|
+| One deployer transfer to the refill wallet | 5.925 |
+| Fee limit for that transfer | 0.075 |
+| **Total deployer debit** | **6.000** |
+| Hot-wallet registration, once | 0.100 |
+| Per refill, up to 11 times | 0.375 for the demo account + 0.100 for settlement + at most 0.050 in bank fees |
+
+The grant fills the fresh account up to 0.375 native test QOR. The account then registers its hybrid signing key, opens its scoped window, and wraps 0.01 QOR for Pay. The rest covers its transactions. The existing session service returns residual funds to the coprocessor after payment.
+
+**Activate once from the project checkout on the deployer’s Mac.** The command requires the existing demo SQLite pool, the installed `fhish-diana:local` image and the existing trusted Traefik addresses. It stages the release over pinned SSH and generates both refill signing secrets on the VPS. Their AES-256-GCM envelope is stored in the demo project’s `.env` (0600). The separate wrapping key is mounted read-only into the refill container (0400). Only the public wallet address returns to the signing workstation.
+
+```sh
+scripts/privacy/locked.sh deploy/demo/activate-refill.sh
+```
+
+The deployer checks its indexed bank transfers, signs the single grant locally and records its signed bytes before broadcast. The script starts the Compose services and checks the public status against the confirmed Diana bank transaction, including its sender, both recipients, amounts, fee and height. Once activated, the server signs every daily refill independently.
+
+**Check a running deployment** from the repository root with `node deploy/demo/verify-refill.mjs`. The gateway’s `refill` field reports the worker state, UTC heartbeat, wallet address, balance in micro-QOR, last confirmed refill and available account count. A heartbeat older than 30 minutes reports `stale`. A balance below the maximum cost of the remaining judging days reports `low_reserve`. An interrupted refill reports its failing stage. [Public status](https://fhish-api.201-18-198-162.sslip.io/status) · [Demo service health](https://fhish-demo.201-18-198-162.sslip.io/health)
+
+**Recover an interrupted run** by preserving the Mac’s `.data/demo-funding/refill-bootstrap.sqlite` and the VPS’s `demo/.env`, `demo/refill-secrets/`, `demo/refill-state/` and `demo/state/`. Re-run the same activation command for a deployment interruption. For a worker restart use `docker compose restart refill` from `/opt/hk/fhish/demo`. The worker reconciles the recorded signed bytes with Diana and resumes account preparation. If an existing funding memo is found without the original bootstrap journal, recover that journal before retrying.
+
 ### Fund these addresses (generated Nov 30; keys in `.env`, gitignored, mode 600, never printed)
 
 | Role | qor1 address | Same account on the EVM lane | QOR |

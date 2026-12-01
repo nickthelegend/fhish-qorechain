@@ -2,9 +2,9 @@
 
 Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed batches verified by QoreChain’s `pqcVerify`.
 
-**[Try it without a wallet on Diana →](https://fhish-qorechain.vercel.app/#/pay)** Start a demo session, enter an amount and select **Encrypt & send**. Follow your transaction into a finalized batch, then open your remaining balance in the same tab. The demo sponsors 0.01 wrapped test QOR per session. To use your own funds, select **Connect QoreX** on Diana (chain 9800) and wrap test QOR. [Wallet setup](docs/DEPLOY.md) · [Check an existing receipt](https://fhish-qorechain.vercel.app/payment/)
+**[Try it without a wallet on Diana →](https://fhish-qorechain.vercel.app/#/pay)** Start a demo session, enter an amount and select **Encrypt & send**. Follow your transaction into a finalized batch, then open your remaining balance in the same tab. The demo sponsors 0.01 wrapped test QOR per session. The December 6–15 refill is configured for one new account per UTC day. To use your own funds, select **Connect QoreX** on Diana (chain 9800) and wrap test QOR. [Wallet setup](docs/DEPLOY.md) · [Check an existing receipt](https://fhish-qorechain.vercel.app/payment/)
 
-**Service status, December 1 at 17:33 UTC.** The verifier VPS is timing out, which blocks new payments. The accepted browser proof and both reverted Diana transactions are available for review. [Public transcript](https://fhish-qorechain.vercel.app/proof/input-verifier-diana.json) · [Diana receipts](TESTING.md#live-browser-input-proofs-on-diana)
+**BLOCKED, December 1.** The VPS is timing out on SSH and HTTPS. Fresh hosted payments and activation of the capped refill wallet require provider-console recovery. The first VPS refill still awaits a Diana receipt. The accepted browser proof and both reverted Diana transactions are available for review. [Refill deployment](docs/DEPLOY.md#sponsored-demo-refill-on-the-vps) · [Public transcript](https://fhish-qorechain.vercel.app/proof/input-verifier-diana.json) · [Diana receipts](TESTING.md#live-browser-input-proofs-on-diana)
 
 > **How Fhish runs**
 >
