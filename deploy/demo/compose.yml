@@ -9,6 +9,8 @@ services:
     cap_drop: [ALL]
     restart: unless-stopped
     mem_limit: 192m
+    environment:
+      TRAEFIK_IPS: ${TRAEFIK_IPS:?Set the trusted coolify-proxy addresses}
     networks: [coolify]
     volumes:
       - ./code:/repo/deploy/demo:ro

@@ -229,8 +229,13 @@ export async function revealInBrowser(wallet, handle, onStep = () => {}) {
   const { seal } = await ensureSealKey(wallet, onStep);
   onStep("request a user decryption on chain (the contract checks you may read this value)");
   const rc = await send(wallet, dep.oracle, A.FhishDecryptionOracle, "requestUserDecryption", [handle]);
+  return openSealedReceipt(me, handle, seal, rc, onStep);
+}
+
+export async function openSealedReceipt(me, handle, seal, rc, onStep = () => {}) {
   const ev = A.FhishDecryptionOracle.find((x) => x.type === "event" && x.name === "UserDecryptionRequested");
-  const id = rc.logs.map((l) => { try { return decodeEventLog({ abi: [ev], ...l }); } catch { return null; } }).find(Boolean).args.id;
+  const id = rc.logs.map((l) => { try { return decodeEventLog({ abi: [ev], ...l }); } catch { return null; } }).find(e => e?.args.user.toLowerCase() === me.toLowerCase() && e.args.handle === handle)?.args.id;
+  if (id == null) throw new Error("Missing private read event for this account and handle.");
   const answers = [];
   for (const [i, url] of NODES.entries()) {
     onStep(`Request #${id} · contacting node ${i} for a sealed partial…`);

@@ -8,7 +8,7 @@ const { day, addresses } = JSON.parse(readFileSync(0,"utf8"));
 assert.equal(day,new Date().toISOString().slice(0,10));
 assert.equal(addresses.length,slots);
 assert.equal(new Set(addresses.map(a=>a.toLowerCase())).size,slots);
-const dest = addresses.map(evmToQor);
+const dest = addresses.map(address => evmToQor(address));
 const dep = JSON.parse(readFileSync("deployments/diana.json"));
 const actor = identity(accountKeys("diana").deployer, Buffer.from(readSecret(".data/diana/keys/accounts/deployer.mldsa.seed"),"hex"));
 assert.equal(actor.account.address.toLowerCase(), dep.deployer.toLowerCase());

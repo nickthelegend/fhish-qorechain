@@ -1,3 +1,4 @@
+import DemoPay from "./DemoPay.jsx";
 import Fingerprint from "./Fingerprint.jsx";
 import QorexConnect from "./lib/QorexConnect.jsx";
 import Brand from "./presentation/Brand.jsx";
@@ -586,12 +587,13 @@ export default function App({ tab }) {
     <div className="tab-bar"><nav className="tabs wrap" aria-label="Application views">{TABS.map(t=><a key={t} aria-current={t === tab ? "page" : undefined} href={`#/${t.toLowerCase()}`}>{t}</a>)}</nav></div>
     <main className="wrap workspace">
       <header className="view-title"><div><h1>{title.substring(0, title.lastIndexOf(" ") + 1)}<em>{title.split(" ").at(-1)}</em></h1><p>{description}</p></div>{dep && <div className="contract-id"><span>{contract} contract</span><code title={dep[contract]}>{short(dep[contract],8)}</code></div>}</header>
+      {tab === "Pay" && NETWORK === "diana" && dep && !wallet && <DemoPay/>}
       <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>
       <Steps steps={connect.steps}/>
       {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/#relayer">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
-          {needsWallet && !wallet && <div className="setup">Connect your wallet to open {tab}.</div>}
+          {needsWallet && !wallet && !(tab === "Pay" && NETWORK === "diana") && <div className="setup">Connect your wallet to open {tab}.</div>}
           {tab === "Overview" && <Overview {...data}/>}
           {tab === "Pay" && wallet && <Pay key={wallet.account.address} wallet={wallet} accounts={DEV_ACCOUNTS}/>}
           {tab === "Mandate" && <Mandate accounts={DEV_ACCOUNTS}/>}

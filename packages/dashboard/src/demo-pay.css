@@ -1,0 +1,15 @@
+.demo-pay.card { margin: 0 0 20px; border-top: 3px solid var(--tide); }
+.demo-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.demo-intro h2 { font:500 clamp(1.6rem, 3vw, 2.2rem)/1.15 var(--display); margin:0 0 8px; }
+.demo-intro p { margin:0; max-width:56ch; }
+.demo-pay button,.demo-pay input,.demo-pay summary { min-height:44px; }
+.demo-pay input { max-width:14rem; min-width:0; }
+.demo-pay form label { display:block; margin-bottom:8px; }
+.demo-account { padding-top:16px; border-top:1px solid var(--line); }
+.demo-progress { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:0; margin:24px 0 10px; list-style:none; }
+.demo-progress li { border-left:2px solid var(--line); padding-left:12px; display:grid; gap:4px; }
+.demo-progress li[data-active=true] { border-color:var(--tide); }
+.demo-progress span, .demo-pay code { overflow-wrap:anywhere; }
+.demo-pay summary { display:flex; align-items:center; cursor:pointer; text-decoration:underline; }
+.demo-result { display:grid; gap:4px; }.demo-result strong { font:500 2.3rem/1.2 var(--display); }
+@media(max-width:600px) { .demo-intro { align-items:stretch; flex-direction:column; gap:14px; }.demo-progress { grid-template-columns:1fr; }.demo-pay .row { flex-wrap:wrap; } }

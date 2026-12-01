@@ -1,0 +1,101 @@
+// MIT · Copyright (c) 2026 Nivesh Gajengi
+import http from "node:http";
+import { createHash } from "node:crypto";
+import { isIP } from "node:net";
+import { db, manifest } from "./pool.mjs";
+import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
+  slots, rest, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
+import { submitOnce } from "./transactions.mjs";
+
+const deployment = manifest(), origin = "https://fhish-qorechain.vercel.app";
+const proxy = new Set((process.env.TRAEFIK_IPS ?? "").split(","));
+const registry = parseAbi(["function bindingDigest(address,bytes32,bytes32) view returns (bytes32)", "function register(bytes,bytes32,bytes,bytes)"]);
+const oracle = parseAbi(["function requestUserDecryption(bytes32) returns (uint256)"]);
+const hour = 3600000, busy = new Set();
+const digest = text => createHash("sha256").update(text).digest("hex");
+const fail = (status, message) => { throw Object.assign(new Error(message), {status}); };
+const lookup = lease => db.prepare("SELECT * FROM accounts WHERE lease=?").get(lease);
+function reserve(lease, ip, keys) {
+  if (!/^0x[0-9a-f]{3136}$/.test(keys.kem) || !/^0x[0-9a-f]{64}$/.test(keys.xkey)) fail(400,"Invalid recipient public key.");
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const now = Date.now(), dayStart = Date.parse(new Date(now).toISOString().slice(0,10)+"T00:00:00Z");
+    if (lookup(lease)) {
+      const prev=lookup(lease);
+      if (prev.kem!==keys.kem || prev.xkey!==keys.xkey) fail(409,"Session already bound to another recipient.");
+    } else {
+      if (db.prepare("SELECT count(*) AS n FROM accounts WHERE ip=? AND issued>?").get(ip,now-hour).n >= 3)
+        fail(429,"Three sessions have started from this IP in the last hour. Try again later.");
+      if (db.prepare("SELECT count(*) AS n FROM accounts WHERE issued>=?").get(dayStart).n >= slots)
+        fail(429,"Today's sponsored sessions have been claimed. The UTC daily limit has been reached.");
+      const free = db.prepare("SELECT address FROM accounts WHERE ready=1 AND lease IS NULL ORDER BY day,slot LIMIT 1").get();
+      if (!free) fail(503,"Setup required · The funded account pool is empty.");
+      db.prepare("UPDATE accounts SET lease=?,ip=?,issued=?,kem=?,xkey=? WHERE address=?").run(lease,ip,now,keys.kem,keys.xkey,free.address);
+    }
+    db.exec("COMMIT");
+  } catch(e) { db.exec("ROLLBACK"); throw e; }
+}
+async function action(route, lease, row, body) {
+  const a = identity(row.signer,row.pq), me = a.account.address;
+  if (route === "/session") {
+    const targets = [deployment.token,deployment.sealKeys,deployment.oracle].map(a=>a.toLowerCase());
+    const good = w => w.live && w.remainingBlocks > 240n && w.remainingTxs >= 3n && w.allowedTargets.length===3 && targets.every(t=>w.allowedTargets.includes(t));
+    if (!db.prepare("SELECT 1 FROM transactions WHERE address=? AND action='bind'").get(me)) {
+      if (!good(await fetchEvmWindow({rest,address:a.cosmos}))) {
+        await nativeTx(a,[openEvmWindowMsg({sender:a.cosmos,blocks:17280,maxTxs:3,maxValue:375000,allowedTargets:targets})]);
+        if (!good(await fetchEvmWindow({rest,address:a.cosmos}))) throw Error("Scoped window not ready");
+      }
+      const binding = await a.pub.readContract({address:deployment.sealKeys,abi:registry,functionName:"bindingDigest",args:[me,keccak256(row.kem),row.xkey]});
+      const sig = toHex(mldsa87.sign(a.pqc.secretKey,hexToBytes(binding)));
+      await submitOnce(a,"bind",{address:deployment.sealKeys,abi:registry,functionName:"register",args:[row.kem,row.xkey,toHex(a.pqc.publicKey),sig]});
+    } else {
+      await submitOnce(a,"bind"); // Reconcile a response lost after signing.
+    }
+    return {address:me, recipient:deployment.deployer, token:deployment.token, chainId:9800, wrapUnits};
+  }
+  if (!db.prepare("SELECT 1 FROM transactions WHERE address=? AND action='bind'").get(me)) fail(409,"Finish opening the session first.");
+  if (route === "/pay") {
+    if (!/^0x[0-9a-f]{64}$/i.test(body.handle) || !/^0x(?:[0-9a-f]{2}){1,16000}$/i.test(body.proof)) fail(400,"Invalid encrypted input.");
+    const receipt = await submitOnce(a,"pay",{address:deployment.token,abi:tokenAbi,functionName:"confidentialTransfer",args:[deployment.deployer,body.handle,body.proof]});
+    return {hash:receipt.transactionHash};
+  }
+  const pay = db.prepare("SELECT hash FROM transactions WHERE address=? AND action='pay'").get(me);
+  if (!pay) fail(409,"Make a payment first.");
+  const rc = await a.pub.getTransactionReceipt({hash:pay.hash});
+  const evt = rc.logs.filter(l=>l.address.toLowerCase()===deployment.token.toLowerCase()).map(l=>{try{return decodeEventLog({abi:tokenAbi,...l});}catch{return null;}}).find(e=>e?.eventName==="ConfidentialTransfer" && e.args.from===me);
+  if (!evt) fail(409,"Waiting for a mined payment.");
+  const read = await submitOnce(a,"read",{address:deployment.oracle,abi:oracle,functionName:"requestUserDecryption",args:[evt.args.fromBalance]});
+  return {hash:read.transactionHash};
+}
+http.createServer(async (req,res)=>{
+  res.setHeader("Cache-Control","no-store");
+  const reply = (status,data) => { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(data)); };
+  try {
+    if (req.url==="/health" && req.method==="GET") return reply(200,{network:"diana",ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n});
+    if (req.headers.origin!==origin) fail(403,"Unknown origin.");
+    res.setHeader("Access-Control-Allow-Origin",origin);
+    res.setHeader("Access-Control-Allow-Headers","authorization, content-type");
+    res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");
+    if (req.method==="OPTIONS") return reply(204,null);
+    if (req.method!=="POST" || !["/session","/pay","/read"].includes(req.url)) fail(404,"Unknown operation.");
+    const peer = req.socket.remoteAddress.replace(/^::ffff:/,""), ip=req.headers["x-real-ip"];
+    if (!proxy.has(peer) || !isIP(String(ip))) fail(503,"Setup required · Cannot verify the client address.");
+    const token = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization??"")?.[1];
+    if (!token) fail(401,"Missing session credential.");
+    const lease = digest(token);
+    let size=0; const chunks=[];
+    for await (const chunk of req) {size+=chunk.length; if(size>40000) fail(413,"Session payload too large.");chunks.push(chunk);}
+    let body; try { body=JSON.parse(Buffer.concat(chunks)); } catch {fail(400,"Expected JSON.");}
+    if (!body || typeof body!=="object" || Array.isArray(body)) fail(400,"Expected an object.");
+    if (req.url==="/session") reserve(lease,digest(String(ip)),body);
+    const row = lookup(lease);
+    if (!row || Date.now()-row.issued>2*hour) fail(401,"Session expired. Start a new demo.");
+    if (busy.has(lease)) fail(409,"The previous transaction is still pending. Retry shortly.");
+    busy.add(lease);
+    try { reply(200,await action(req.url,lease,row,body)); }
+    finally { busy.delete(lease); }
+  } catch (e) {
+    if (!e.status) console.error("Demo chain action failed",req.url,e.name,(e.shortMessage??e.message).split("\n")[0].slice(0,160));
+    reply(e.status??503,{error:e.status?e.message:"Diana could not confirm this action. Retry this session."});
+  }
+}).listen(8080,"0.0.0.0");

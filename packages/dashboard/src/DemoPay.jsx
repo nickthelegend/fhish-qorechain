@@ -1,0 +1,86 @@
+import { useRef, useState } from "react";
+import { decodeEventLog, toHex } from "viem";
+import { generateSealKeys } from "@qorechain/qoreseal";
+import { A, dep, encryptAndAttest, fmtQor, openSealedReceipt, pub, RELAYER, short } from "./lib/fhish.js";
+import "./demo-pay.css";
+
+const api = "https://fhish-demo.201-18-198-162.sslip.io";
+const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+async function request(session,path,data) {
+  const response = await fetch(api+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.token},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)});
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || "Demo service unavailable.");
+  return result;
+}
+async function finalClaim(handle,update) {
+  const until = Date.now()+8*60*1000;
+  while (Date.now()<until) {
+    const r = await fetch(RELAYER+"/handle/"+handle,{signal:AbortSignal.timeout(12000)});
+    const claim = r.ok && await r.json();
+    if (claim?.postedDigest) {
+      update("batch","Batch "+claim.batchId+" posted · waiting for finality");
+      const args=[BigInt(claim.batchId),BigInt(claim.seq),handle,claim.postedDigest,claim.proof];
+      if (await pub.readContract({address:dep.settlement,abi:A.FhishSettlement,functionName:"verifyResult",args})) return claim;
+    }
+    await wait(3500);
+  }
+  throw Error("The batch is still pending. Resume to check finality again.");
+}
+export default function DemoPay() {
+  const state = useRef(null), running = useRef(false);
+  const [session,setSession]=useState(null), [amount,setAmount]=useState("");
+  const [busy,setBusy]=useState(""), [error,setError]=useState(""), [progress,setProgress]=useState({});
+  const update=(key,text)=>setProgress(p=>({...p,[key]:text}));
+  async function run(label,fn) {
+    if (running.current) return;
+    running.current=true; setBusy(label); setError("");
+    try {await fn();} catch(e) {setError(e.shortMessage || e.message);}
+    finally {running.current=false;setBusy("");}
+  }
+  async function start() {
+    state.current ??= {token:toHex(crypto.getRandomValues(new Uint8Array(32))).slice(2),seal:generateSealKeys()};
+    const s=state.current;
+    const info=await request(s,"/session",{kem:toHex(s.seal.mlkemPublicKey),xkey:toHex(s.seal.x25519PublicKey)});
+    if (info.chainId!==9800 || info.token.toLowerCase()!==dep.token.toLowerCase()) throw Error("Demo account belongs to another deployment.");
+    Object.assign(s,info);setSession(s);
+  }
+  async function pay() {
+    const s=state.current;
+    if (!/^0(?:\.\d{1,6})?$/.test(amount)) throw Error("Enter a positive amount up to 0.01 QOR, with up to six decimal places.");
+    const units=BigInt((amount.split(".")[1]??"").padEnd(6,"0"));
+    if (units<1n || units>BigInt(s.wrapUnits)) throw Error("Enter an amount from 0.000001 to 0.01 QOR.");
+    s.input ??= await encryptAndAttest(units,s.address,dep.token,msg=>update("encryption",msg));
+    update("encryption","Encrypted in this browser · "+short(s.input.ctDigest));
+    update("payment","Submitting the encrypted transfer to Diana…");
+    s.payment ??= await request(s,"/pay",{handle:s.input.handle,proof:s.input.proof});
+    const receipt=await pub.getTransactionReceipt({hash:s.payment.hash});
+    const transfer=receipt.logs.filter(l=>l.address.toLowerCase()===dep.token.toLowerCase()).map(l=>{try{return decodeEventLog({abi:A.ConfidentialQOR,...l});}catch{return null;}}).find(e=>e?.eventName==="ConfidentialTransfer");
+    if (receipt.status!=="success" || transfer?.args.from.toLowerCase()!==s.address.toLowerCase() || transfer.args.to.toLowerCase()!==s.recipient.toLowerCase()) throw Error("Payment receipt does not match this demo.");
+    update("payment","Diana block "+receipt.blockNumber+" · "+short(receipt.transactionHash));
+    const handle=transfer.args.fromBalance;
+    update("batch","Waiting for the coprocessor to settle your balance…");
+    s.claim ??= await finalClaim(handle,update);
+    update("batch","Batch "+s.claim.batchId+" · final Merkle proof verified");
+    update("read","Requesting your sealed balance…");
+    s.read ??= await request(s,"/read",{});
+    const readReceipt=await pub.getTransactionReceipt({hash:s.read.hash});
+    const result=await openSealedReceipt(s.address,handle,s.seal,readReceipt,msg=>update("read",msg));
+    if (result.digest!==s.claim.postedDigest || result.value!==BigInt(s.wrapUnits)-units) throw Error("Opened balance differs from the finalized payment.");
+    update("read","Opened in this tab with nodes "+result.nodes.join(", "));
+    update("opened",fmtQor(result.value)+" QOR");
+  }
+  return <section className="demo-pay card" aria-labelledby="demo-heading">
+    <div className="demo-intro"><div><h2 id="demo-heading">Try it without a wallet</h2>
+      <p>Send part of a sponsored 0.01 test QOR balance and open what’s left. Your browser holds the key to the sealed replies.</p></div>
+      {!session && <button className="btn" disabled={!!busy} onClick={()=>run("Preparing account…",start)}>{busy || "Start demo session"}</button>}
+    </div>
+    {session && <><p className="demo-account">Diana account <code title={session.address}>{short(session.address,8)}</code> · Keep this tab open.</p>
+      <form onSubmit={e=>{e.preventDefault();run("Payment in progress…",pay);}}><label htmlFor="demo-amount">Amount to send in QOR</label>
+      <div className="row"><input id="demo-amount" inputMode="decimal" placeholder="0.001" autoComplete="off" value={amount} disabled={!!busy||!!session.input} onChange={e=>setAmount(e.target.value)}/>
+      <button className="btn" disabled={!!busy||!!progress.opened}>{busy || (progress.opened?"Payment complete":session.input?"Resume payment":"Encrypt & send")}</button></div></form>
+      <ol className="demo-progress" aria-live="polite">{[["encryption","Encryption"],["payment","Diana transaction"],["batch","Settlement"],["read","Sealed decryption"]].map(([key,label])=><li key={key} data-active={!!progress[key]}><strong>{label}</strong><span>{progress[key]||"Waiting"}</span></li>)}</ol>
+      {session.payment && <details><summary>Transaction evidence</summary><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
+      {progress.opened && <p className="demo-result">Your remaining balance <strong>{progress.opened}</strong></p>}</>}
+    {error && <p className="setup" role="alert">{error}</p>}
+  </section>;
+}
