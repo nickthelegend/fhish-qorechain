@@ -1,0 +1,7 @@
+.cx-feature { background:#f4f5ef;padding-bottom:clamp(38px,5vw,76px);color:#172b1d }
+.cx-feature a { display:grid;grid-template-columns:minmax(100px,22%) 1fr;align-items:center;gap:clamp(20px,4vw,66px);padding:clamp(21px,3vw,48px);background:#dbe9d8;border:1px solid #c1d2be;border-radius:16px }
+.cx-feature img { width:100%;max-height:180px;object-fit:contain }.v-site .cx-feature h2 { font-size:clamp(32px,3.7vw,57px) }
+.cx-feature p { max-width:58ch;color:#405344;margin-block:12px;line-height:1.55 }
+.cx-feature span { display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px }
+.cx-feature a:hover span { text-decoration:underline;text-underline-offset:.25em }
+@media(max-width:640px) { .cx-feature a { grid-template-columns:1fr;gap:8px }.cx-feature img { height:84px;width:102px } }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ProtocolCard from "./cosmos/ProtocolCard.jsx";
 import HeroScene from "./HeroScene.jsx";
 import Brand from "./presentation/Brand.jsx";
 import { Code } from "./presentation/Code.jsx";
@@ -71,6 +72,7 @@ export default function Landing() {
     </div><HeroScene><Decision {...live}/></HeroScene></section>
     <section className="v-stats" aria-label="Live Diana network statistics"><div className="v-wrap stats-inner"><div className="stats-label"><span className="overline">Network activity</span><small>{error ? "RPC unavailable" : data ? "Live · Diana" : "Reading Diana…"}</small></div>{[["head","Block height"],["operations","Encrypted operations"],["batches","Posted batches"],["requests","Public decryption requests"]].map(([key,label])=><div key={key}><strong>{data?.[key]?.toLocaleString("en-US") ?? "—"}</strong><small>{label}</small></div>)}</div></section>
     <section id="protocol" className="v-section v-paper"><div className="v-wrap"><div className="overline">How it works</div><h2>From input to <em>answer.</em></h2><ol className="step-grid">{steps.map(([art,title,body],i)=><li key={art} onPointerMove={tiltObject}><div className="object-stage"><img src={"/art/"+art+".webp"} loading="lazy" alt=""/></div><h3><span>0{i+1}</span>{title}</h3><p>{body}</p></li>)}</ol></div></section>
+    <ProtocolCard/>
     <CaseGallery/>
     <section id="proof" className="v-section proof-ledger"><div className="v-wrap"><div className="overline">Protocol Builders</div><div className="v-title-row"><h2>Follow the <em>evidence.</em></h2><a className="v-link" href={run}>Diana run log ↗</a></div><div className="proof-grid">{proofs.map(([art,title,body,href])=><a key={art} href={href}><img src={"/art/"+art+".webp"} loading="lazy" alt=""/><div><h3>{title}</h3><p>{body}</p></div><span>↗</span></a>)}</div></div></section>
     <section className="v-section v-paper"><div className="v-wrap build-layout"><div><div className="overline">Solidity quickstart</div><h2>Double a <em>secret.</em></h2><p>Accept an encrypted integer, multiply it by two and let its sender open the result.</p><a className="v-link" href="/docs/#quickstart">Deploy this contract →</a></div><div><Code label="Shell">npm install @fhish/solidity</Code><Code label="Double.sol">{contract.trim().split("\n").slice(1).join("\n")}</Code></div></div></section>

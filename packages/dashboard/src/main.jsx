@@ -4,7 +4,7 @@ import Landing from "./Landing.jsx";
 import "./styles.css";
 
 const Console = lazy(() => import("./App.jsx"));
-const tabs = ["Overview", "Pay", "Mandate", "Score", "Verify"];
+import { CosmosRoute, tabs } from "./cosmos/routes.jsx";
 
 function Router() {
   const [hash, setHash] = useState(location.hash);
@@ -20,6 +20,7 @@ function Router() {
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [hash, tab]);
+  if (tab === "Cosmos") return <CosmosRoute/>;
   return tab ? <Suspense fallback={<main className="wrap" role="status">Opening console…</main>}><Console tab={tab}/></Suspense> : <Landing/>;
 }
 

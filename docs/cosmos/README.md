@@ -2,6 +2,12 @@
 
 Alice can pay Bob in wrapped QOR while keeping the transfer amount and their running balances encrypted. The public chain records who called the token, who receives a payment, and how many units enter or leave the reserve. One encrypted unit represents one unit of the configured bank denomination. On Diana, one million `uqor` equals one QOR.
 
+## One protocol, two VMs
+
+A sender can encrypt a payment once under a Fhish TFHE public key. A Solidity token and a CosmWasm token using that key set can both process the ciphertext. Their contracts record typed operations. The EVM and Cosmos adapters feed those operations to the same tfhe-rs coprocessor with the same server key. Each settlement contract checks ML-DSA-87 batches signed by the configured coprocessor. The signed bytes bind the batch to its own VM and deployment. [EVM coprocessor](../../packages/node/src/coprocessor.mjs) · [Cosmos adapter](../../packages/node/src/cosmos.mjs) · [Native signing format](../../cosmos/src/signing.rs)
+
+In the recorded comparison, Alice wrapped 5 QOR and sent Bob an encrypted 1.5 QOR. The local EVM, cw-multi-test and private QoreChain validator used the same compact input and key set. Two members opened balances of **3.5 QOR for Alice** and **1.5 QOR for Bob** in each run. On public Diana, receipt 84 separately shows an EVM decision reaching a native receipt book. Explore the live registries, hybrid transactions and proposal in the Cosmos tab. [Payment comparison](payment.json) · [Private validator](qore-local.json) · [Diana receipt 84](https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8/smart/eyJyZWNlaXB0Ijp7ImlkIjo4NH19)
+
 ## Follow a payment
 
 1. Alice attaches native coins to `{"wrap":{}}`. The token checks the denomination, increases its reserve and credits her encrypted balance. Deposits and aggregate outstanding claims must fit in a `u64`.

@@ -1,0 +1,77 @@
+.cx { background:#102017; --cx-muted:#526758; --cx-line:#c7d3c7; --cx-paper:#f2f4ed }
+.cx a,.cx button,.cx select { min-height:44px }
+.cx .mast,.cx .tab-bar { background:var(--abyss) }
+.cx .mast { background:transparent }
+.cx .network,.cx .tabs { color:#c5d8ca }
+.cx-meta,.cx dt,.cx-column-labels,.cx-digest { font:500 11px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase }
+.cx-meta { color:#91ae99 }
+.cx-hero { background:#102017;color:#f4f9f3 }
+.cx-hero-inner { display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:clamp(24px,7vw,110px);padding-block:clamp(38px,5vw,76px) }
+.cx-hero h1,.cx-archive h2 { font-size:clamp(56px,6.6vw,96px);line-height:1.03;font-weight:470;letter-spacing:-.055em;margin:13px 0 17px }
+.cx-hero h1 em,.cx-archive h2 em { color:#acf6cb }
+.cx-hero p,.cx-archive p { max-width:48ch;line-height:1.55;color:#c2d3c4;font-size:17px }
+.cx-refresh { display:inline-flex;gap:20px;align-items:center;margin-top:16px;padding:0 1px;background:transparent;border:0;color:#c5f0d0;font:550 14px var(--sans) }
+.cx-refresh span { font-size:20px }
+.cx-receipt { padding:0 24px;background:#d7e9d5;color:#152d1e;border-radius:12px;box-shadow:0 9px 25px #05130b55 }
+.cx-receipt header,.cx-receipt footer { display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px }
+.cx-receipt header { border-bottom:1px solid #aec7af }
+.cx-receipt .cx-meta { color:#47634d }
+.cx-receipt a,.cx-section-heading>a,.cx-links a,.cx-pagination>a,.cx-archive table a { display:inline-flex;align-items:center;gap:.35em;font-size:14px;font-weight:550 }
+.cx-receipt-body { position:relative;isolation:isolate;min-height:147px;display:flex;justify-content:center;align-items:flex-start;flex-direction:column;padding-block:14px }
+.cx-receipt-body img { position:absolute;right:0;top:6%;width:41%;height:88%;object-fit:contain;opacity:.83;z-index:-1 }
+.cx-receipt-no { font:500 clamp(52px,5vw,80px)/1.06 var(--mono);letter-spacing:-.09em }
+.cx-receipt h2 { font-size:19px;font-weight:520;max-width:65% }
+.cx-receipt footer { border-top:1px solid #aec7af }.cx-receipt footer b { font-family:var(--mono);font-weight:500 }
+.cx-paper { background:var(--cx-paper);color:#192b1e;color-scheme:light }
+.cx-section { padding-block:clamp(34px,4vw,60px);border-bottom:1px solid var(--cx-line) }
+.cx-section:last-child { border:0 }
+.cx-section-heading { display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:9px }
+.cx-section-heading h2 { font:500 clamp(30px,3vw,46px)/1.08 var(--sans);letter-spacing:-.045em;margin:5px 0 0 }
+.cx-section .cx-meta,.cx-section>p,.cx-section dt,.cx-column-labels { color:var(--cx-muted) }
+.cx-section>p { max-width:70ch;line-height:1.6 }
+.cx-facts { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:27px 0 8px;padding-block:19px;border-block:1px solid var(--cx-line) }
+.cx-facts dd { margin:6px 0 0;font-size:clamp(18px,2vw,29px);font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums }
+.cx-links { display:flex;flex-wrap:wrap;gap:0 25px }
+.cx-key-table,.cx-tx-list { margin-top:24px }
+.cx-key-row { display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;gap:14px;border-bottom:1px solid var(--cx-line);padding:6px 0 }
+.cx-key-row>a,.cx-tx-list a { display:flex;align-items:center;gap:.4em }
+.cx-key-row>a { justify-self:start;font-size:14px }
+.cx-key-row b,.cx-tx-list b { font-weight:550 }
+.cx-key-row small,.cx-tx-list small { display:block;color:var(--cx-muted);font:11px/1.5 var(--mono) }
+.cx-select { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--cx-muted) }
+.cx-select select,.cx-pagination button { border:1px solid #98ac9b;color:#1a3723;background:#fbfcf8;border-radius:7px;padding:0 10px }
+.cx-tx-list { list-style:none;padding:0;margin-bottom:0 }
+.cx-tx-list li { border-top:1px solid var(--cx-line) }
+.cx-tx-list a { gap:10px;padding:10px 0 }
+.cx-tx-list code { margin-left:auto;font-size:12px }
+.cx-pagination,.cx-pagination>div { display:flex;align-items:center;gap:10px }
+.cx-pagination { justify-content:space-between;flex-wrap:wrap;margin-top:13px }
+.cx-pagination>div>span { font:12px var(--mono) }
+.cx-pagination button { min-width:44px;font-size:19px }
+.cx-archive { background:#1b3022;color:#edf6e9;padding:54px 0 }
+.cx-archive h2 { font-size:clamp(39px,4vw,60px) }
+.cx-archive table { border-collapse:collapse;width:100%;margin:22px 0;color:#eef6eb;font-variant-numeric:tabular-nums }
+.cx-archive th,.cx-archive td { padding:5px 0;text-align:right;border-bottom:1px solid #455e49;font-weight:500;width:22% }
+.cx-archive th:first-child { text-align:left;width:56% }
+.cx-archive thead th { color:#bdcfbf;font:12px var(--mono);padding-bottom:10px }
+.cx-archive p.cx-verdict { color:#cbf3d1;font-weight:550;max-width:75ch }
+.cx-archive p.cx-digest { max-width:100%;font-size:11px;margin:12px 0;color:#b3c8b5 }.cx-digest code { text-transform:none;letter-spacing:0 }
+.cx .foot { color:#b7cbbd;border-color:#526954 }
+@media(max-width:760px) {
+ .cx-hero-inner { grid-template-columns:1fr;gap:18px;padding-block:29px }
+ .cx-refresh { margin-top:3px }
+ .cx-hero p,.cx-archive p { font-size:15px }
+ .cx-hero h1 { margin:7px 0 10px }
+ .cx-receipt { padding-inline:15px }.cx-receipt-body { min-height:116px }.cx-receipt footer,.cx-receipt a { font-size:12px }
+ .cx .tabs { gap:3px;justify-content:space-between }.cx .tabs a { padding-inline:2px }
+ .cx .network { font-size:10px;gap:5px }
+ .cx-section-heading { align-items:start;flex-wrap:wrap;gap:3px 16px }
+ .cx-section-heading h2 { font-size:32px }
+ .cx-facts { grid-template-columns:1fr;gap:0;margin:14px 0 5px;padding:3px 0 }
+ .cx-facts>div { display:flex;justify-content:space-between;gap:8px;padding:8px 0;align-items:center }
+ .cx-facts dd { margin:0;font-size:17px }
+ .cx-key-row { grid-template-columns:1fr 1fr 1fr;gap:5px }
+ .cx-key-row>a { font-size:12px }.cx-key-row small { font-size:9px }.cx-column-labels { font-size:10px;letter-spacing:0 }
+ .cx-key-row>div { min-width:0 }.cx-key-row>div small { overflow:hidden;text-overflow:ellipsis }
+ .cx-archive { padding-block:36px }.cx-archive table a,.cx-archive td {font-size:13px}
+}

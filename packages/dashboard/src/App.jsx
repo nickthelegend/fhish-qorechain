@@ -7,7 +7,7 @@ import {
   fmtQor, injectedWallet, pub, receipts, relayerStatus, revealInBrowser, send, short, walletFor,
 } from "./lib/fhish.js";
 
-const TABS = ["Overview", "Pay", "Mandate", "Score", "Verify"];
+import { tabs as TABS } from "./cosmos/routes.jsx";
 
 // ------------------------------------------------------------------ small pieces
 
