@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { chainId, executor, score, settlement, oracle } from "../../../../deployments/diana.json";
 import evidence from "./evidence.json";
 
+export const operatorNotice = "Testnet demo: one operator runs all three decryption nodes and the coprocessor.";
+
 const client = createPublicClient({ transport: http(import.meta.env.VITE_DIANA_READ_RPC || "https://evm-testnet.qore.host", {retryCount: 0, timeout: 8000}), cacheTime: 0 });
 const abi = parseAbi([
   "function seq() view returns (uint64)", "function batchCount() view returns (uint256)",

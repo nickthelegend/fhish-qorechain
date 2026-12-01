@@ -38,14 +38,14 @@ try {
     await page.goto(origin + "/docs/", {waitUntil:"domcontentloaded"});
     await page.getByRole("heading", {level:1, name:"Introduction",exact:true}).waitFor();
     if (width === 375) await page.getByRole("button", {name:"Browse & search docs"}).click();
-    for (const item of await page.locator(".topics a").evaluateAll(items => items.map(a => [a.hash.slice(1), a.textContent]))) {
+    for (const item of await page.locator(".topics a").evaluateAll(items => items.map(a => [a.pathname.split("/")[2] || "overview", a.textContent]))) {
       routes.set(...item);
     }
 
     for (const href of await page.locator(".doc-mast a, .topics a").evaluateAll(items => items.map(a => a.href))) links.add(normalize(href));
 
     for (const [id,title] of routes) {
-      await page.goto(origin + "/docs/#" + id, {waitUntil:"domcontentloaded"});
+      await page.goto(origin + (id === "overview" ? "/docs/" : "/docs/" + id + "/"), {waitUntil:"domcontentloaded"});
       await page.getByRole("heading", {level:1, name:title, exact:true}).waitFor();
       await page.evaluate(async () => { await document.fonts.ready; await document.querySelector(".doc-hero img").decode(); });
       assert.ok(await page.locator(".doc-body h2").count(), id);
@@ -86,12 +86,12 @@ try {
     if (width === 375) await page.getByRole("button", {name:"Browse & search docs"}).click();
     for (const [term,destination] of [["ProvenCompactCiphertextList","input-proofs"],["verifyDecryptResultSafe","fhe"],["CompatRuntime","deployments"],["fetchInputCrs","sdk"]]) {
       await page.getByRole("searchbox").fill(term);
-      await page.locator('.topics a[href="#'+destination+'"]').waitFor();
+      await page.locator('.topics a[href="/docs/'+destination+'/"]').waitFor();
     }
     await page.getByRole("searchbox").fill("FhishSettlement.verifyResult(");
     await page.getByRole("link", {name:/^FhishSettlement\.verifyResult\(/}).click();
     await page.getByRole("heading", {level:3, name:/^function verifyResult\(/}).waitFor();
-    await page.waitForFunction(() => document.activeElement.id === location.hash.split("/")[1]);
+    await page.waitForFunction(() => document.activeElement.id === location.hash.slice(1));
     if (width === 375) await page.getByRole("button", {name:"Browse & search docs"}).click();
     await page.getByRole("searchbox").fill("allowThis");
     await page.getByRole("link",{name:"allowThis(euint64)",exact:true}).click();
@@ -116,9 +116,10 @@ try {
     console.log(width + "px:", routes.size, "documentation pages, all contract selectors and", destinations.length, "site destinations");
   }
   for (const href of links) {
-    if (!href.startsWith("/docs/#")) continue;
-    const [id,anchor] = href.split("#")[1].split("/");
-    const page = id === "secret-tally" ? "voting" : id;
+    if (!href.startsWith("/docs/")) continue;
+    const url = new URL(href, origin);
+    const page = url.pathname.split("/")[2] || "overview";
+    const anchor = url.hash.slice(1);
     assert.ok(routes.has(page),href);
     if (anchor) assert.ok(anchors.get(page)?.has(anchor),href);
   }

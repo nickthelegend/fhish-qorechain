@@ -1,4 +1,5 @@
 import React from "react";
+import { articleHref } from "./urls.js";
 
 // These guides share a source with the repository docs. Render their headings, examples and links
 // with the same searchable, keyboard-accessible blocks as the other developer guides.
@@ -77,7 +78,7 @@ function readPage(name, source, slug) {
       {blocks.map((block, index) => {
         if (typeof block === "string") return <p key={index}>{block}</p>;
         if (block.code) return <Code key={index} label={block.lang}>{block.code}</Code>;
-        return <p key={index}><a href={block.href}>{block.label}</a></p>;
+        return <p key={index}><a href={articleHref(block.href)}>{block.label}</a></p>;
       })}
     </section>);
   }

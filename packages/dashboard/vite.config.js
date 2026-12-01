@@ -18,7 +18,15 @@ export default defineConfig({
       // Raw search text and downloadable examples go through Vite's asset loaders.
       if (id.endsWith(".mdx")) return pages.transform.call(this, source, id);
     },
-  }, react()],
+  }, react(), {
+    name: "docs-dev-routes",
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (/^\/docs(?:\/[a-z0-9-]+)?\/?(?:\?|$)/.test(req.url)) req.url = "/docs/index.html";
+        next();
+      });
+    },
+  }],
   server: { port: 5190, strictPort: true, headers, proxy },
   preview: { port: 5190, strictPort: true, headers, proxy },
   optimizeDeps: { exclude: ["tfhe"] },

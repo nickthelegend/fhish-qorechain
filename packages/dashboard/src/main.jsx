@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import Landing from "./Landing.jsx";
 import { CosmosRoute, tabs } from "./cosmos/routes.jsx";
 import "./styles.css";
 
+const Proof = lazy(() => import("./Proof.jsx"));
 const Console = lazy(() => import("./App.jsx"));
 
 function Router() {
@@ -24,5 +25,7 @@ function Router() {
   return tab ? <Suspense fallback={<main className="wrap" role="status">Opening console…</main>}><Console tab={tab}/></Suspense> : <Landing/>;
 }
 
-if (location.pathname === "/docs") location.replace("/docs/" + location.search + location.hash);
-else createRoot(document.getElementById("root")).render(<Router/>);
+const root = document.getElementById("root");
+if (/^\/proof\/?$/.test(location.pathname)) createRoot(root).render(<Suspense><Proof/></Suspense>);
+else if (root.hasChildNodes() && !location.hash.startsWith("#/")) hydrateRoot(root, <Router/>);
+else createRoot(root).render(<Router/>);

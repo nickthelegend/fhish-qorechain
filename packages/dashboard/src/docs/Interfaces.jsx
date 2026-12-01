@@ -1,14 +1,14 @@
 import { interfaces, signature, callExample, methodAnchor } from "./contract-api.js";
 import { Code } from "../presentation/Code.jsx";
 
-export default function Interfaces() {
+export default function Interfaces({ anchor = "" }) {
   const names = Object.keys(interfaces).sort();
-  const contract = location.hash.split("/")[1]?.split("--")[0];
+  const contract = anchor.split("--")[0];
   const selected = names.find(n => n.toLowerCase() === contract) || "FhishExecutor";
   return <div className="abi-reference">
     <label>Contract or interface
       <select aria-label="Contract or interface" value={selected}
-        onChange={event => { location.hash = "interfaces/" + event.target.value.toLowerCase(); }}>
+        onChange={event => { location.hash = event.target.value.toLowerCase(); }}>
         {names.map(name => <option key={name}>{name}</option>)}
       </select>
     </label>

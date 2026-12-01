@@ -6,7 +6,7 @@ const files = import.meta.glob([
   "../../../../deployments/diana.json",
   "../../../../docs/proof/input-verifier-diana.json",
   "../../../../docs/proof/input-verifier-diana.json.{proven,ordinary}.bin",
-  "../../../../docs/{DEPLOY.md,THREAT_MODEL.md,proof/{diana-e2e,consumer-install,input-policy-diana,demo-sessions-diana}.json}",
+  "../../../../docs/{DEPLOY.md,THREAT_MODEL.md,OPERATORS.md,proof/{diana-e2e,consumer-install,input-policy-diana,demo-sessions-diana}.json}",
 ], {eager:true, query:"?url&no-inline", import:"default"});
 export function Files({ paths }) {
   const items = Object.entries(files).map(([key,href])=>[key.replace(/^\.\.\/\.\.\/\.\.\/\.\.\//,"").replace(/^\.\.\/\.\.\/\.\.\/solidity\//,"packages/solidity/"),href]);

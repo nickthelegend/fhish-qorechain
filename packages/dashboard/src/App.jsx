@@ -1,3 +1,4 @@
+import { operatorNotice } from "./presentation/diana.js";
 import DemoPay from "./DemoPay.jsx";
 import Fingerprint from "./Fingerprint.jsx";
 import QorexConnect from "./lib/QorexConnect.jsx";
@@ -590,7 +591,7 @@ export default function App({ tab }) {
       {tab === "Pay" && NETWORK === "diana" && dep && !wallet && <DemoPay/>}
       <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>
       <Steps steps={connect.steps}/>
-      {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/#relayer">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
+      {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/relayer/">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
           {needsWallet && !wallet && !(tab === "Pay" && NETWORK === "diana") && <div className="setup">Connect your wallet to open {tab}.</div>}
@@ -607,6 +608,6 @@ export default function App({ tab }) {
             step(blocks ? `Mined ${blocks} local blocks` : "All posted windows have elapsed");
           })}>Advance challenge window</button><Steps steps={mine.steps}/></aside>}
         </IndexContext.Provider>}
-    </main><footer className="foot wrap"><span>Fhish on QoreChain</span><span>{NETWORK === "local" ? "Local demo accounts · Browser-held seal keys" : "Diana testnet"}</span><a href="/docs/">Developer docs ↗</a><a href="#/">Protocol home ↗</a></footer>
+    </main><footer className="foot wrap"><span>Fhish on QoreChain</span><span>{NETWORK === "local" ? "Local demo accounts · Browser-held seal keys" : operatorNotice}</span><a href="/docs/">Developer docs ↗</a><a href="#/">Protocol home ↗</a></footer>
   </div>;
 }

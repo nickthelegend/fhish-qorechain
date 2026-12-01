@@ -45,12 +45,17 @@ try {
     await verdict.filter({hasText: first === "Approved" ? "Declined" : "Approved"}).waitFor();
     await checkWidth(page);
     await page.goto(origin + "/docs/#quickstart", { waitUntil: "domcontentloaded" });
-    await page.locator("h1").first().waitFor();
-    assert.equal(await page.locator("h1").first().innerText(), "Quickstart");
+    await page.getByRole("heading", {level:1, name:"Quickstart", exact:true}).waitFor();
+    assert.equal(new URL(page.url()).pathname, "/docs/quickstart/");
+    await page.getByRole("tab", {name:"pnpm", exact:true}).click();
+    assert.match(await page.locator(".install pre").innerText(), /^pnpm add/);
     await checkWidth(page);
     console.log(width, "Docs:", await page.locator("h1").first().innerText());
     await page.goto(origin + "/docs/#use-case-token", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", {level:1, name:"Fhish Confidential Token"}).waitFor();
+    await checkWidth(page);
+    await page.goto(origin + "/proof", {waitUntil:"domcontentloaded"});
+    await page.getByRole("heading", {level:1, name:"Diana proof index"}).waitFor();
     await checkWidth(page);
     if (width === 1440) {
       await page.goto(origin + "/#/verify", { waitUntil: "domcontentloaded" });
