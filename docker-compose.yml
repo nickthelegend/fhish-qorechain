@@ -10,6 +10,8 @@ x-svc: &svc
   image: fhish-relayer:local
   pull_policy: never
   restart: unless-stopped
+  mem_limit: 900m
+  memswap_limit: 900m
   environment: &env
     FHISH_NETWORK: local
     FHISH_RPC: http://devchain:8645
