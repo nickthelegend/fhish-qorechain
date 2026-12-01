@@ -1,0 +1,8 @@
+# Verify the Diana key ceremony records
+
+- [ ] From a checkout with Node.js 22 or later, run `node scripts/verify-ceremony.mjs`. The script hashes the exact bytes of both published JSON files, including their final newlines. Each run fetches the two mined transactions from Diana's native REST API. [Verifier](../scripts/verify-ceremony.mjs)
+- [ ] Run `node scripts/verify-ceremony.mjs --published` to repeat the check against the bytes served by the live site. Both commands print JSON. Exit code 0 and two `PASS` results mean each receipt succeeded, its hash matched the requested transaction and its domain-tagged memo contained the computed SHA-256. A mismatch or unavailable source produces `FAIL` and exit code 1. [Recorded run](proof/ceremony-verification-diana.json)
+- [ ] Inspect height 11,079,968 for the active key set. The retrospective record identifies the set, three sealed envelopes and the operator's custody observations. [Transcript](proof/dealer-transcript-diana.json) · [Diana receipt](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28)
+- [ ] Inspect height 11,105,359 for the disposable rehearsal. Its transcript describes dealer exit, recipient isolation and a different key-set ID. [Transcript](proof/dealer-rehearsal-diana.json) · [Diana receipt](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6)
+
+The receipts establish which bytes the deployer committed to Diana. Independent custody, the dealer's conduct and erasure of earlier copies remain trust assumptions. [Threat model](THREAT_MODEL.md)

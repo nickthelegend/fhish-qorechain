@@ -1,0 +1,22 @@
+{
+  "network": "qorechain-diana",
+  "result": "PASS",
+  "checks": [
+    {
+      "transcript": "docs/proof/dealer-transcript-diana.json",
+      "transaction": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28",
+      "sha256": "96c4385074703588f8ab6abc83f830c771ccbabebe6d0d57bcb67db5e0198a41",
+      "height": "11079968",
+      "memo": "fhish/dealer-custody/v1 sha256 96c4385074703588f8ab6abc83f830c771ccbabebe6d0d57bcb67db5e0198a41",
+      "result": "PASS"
+    },
+    {
+      "transcript": "docs/proof/dealer-rehearsal-diana.json",
+      "transaction": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6",
+      "sha256": "77add8e15edb92ed8c48905c4082fbf1a49fdc6a1831e124d787fe9fdc8d1c0f",
+      "height": "11105359",
+      "memo": "fhish/dealer-rehearsal/v1 sha256 77add8e15edb92ed8c48905c4082fbf1a49fdc6a1831e124d787fe9fdc8d1c0f",
+      "result": "PASS"
+    }
+  ]
+}
