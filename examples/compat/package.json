@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {"test": "node --test --test-concurrency=1 sdk-proof.test.mjs scenarios.test.mjs"},
+  "overrides": {"solc": {"tmp": "0.2.7"}},
   "dependencies": {
     "@openzeppelin/contracts": "5.6.1",
     "@openzeppelin/contracts-upgradeable": "5.6.1",
