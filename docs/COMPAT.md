@@ -28,6 +28,10 @@ The development suite reads each application from its pinned Git object. Solc 0.
 
 The shim implements the overloads used by these applications. Input and decryption proof bytes are Fhish-specific. A public proof carries one 32-byte Fhish oracle request ID per handle. The oracle records a result only after checking final settlement and a committee quorum. Native operations emitted by the shared runtime identify the runtime as caller. External input verification is invoked directly by the consuming contract so the account and contract binding survives linking. [Facade](../packages/solidity/compat/FHE.sol) · [Oracle](../packages/contracts/src/FhishDecryptionOracle.sol)
 
+## Live ERC7984 on Diana
+
+OpenZeppelin's unmodified ERC7984MintableBurnable is deployed at `0xbf997f37b62cb1d5ff05aefd9ccf14600d03feb1` on chain 9800. The deployment verifier matched the transaction input and every runtime byte, then read the token name, symbol and owner. It also verified both immutable addresses of the linked runtime. This token uses the existing Diana executor and its legacy input epoch. [Token creation](https://explore.qore.network/tx/944FC2148DB3E333CCE8C4CC7215D1989F2DF2C00B816137B5A70ADEECD6BD5C) · [Runtime creation](https://explore.qore.network/tx/A5E66C727A01F2A64C48996C4221337F0DDAA37AAC0D8ED5A70CE6D4C899FD71) · [Manifest](../deployments/diana.json) · [Verifier](../examples/oz-erc7984/deploy-diana.mjs)
+
 ## Input proof protocol
 
 Fresh key sets use TFHE-rs 1.8.2 dedicated compact-PKE and casting parameters and a 64-bit CRS. The trusted deployment manifest identifies the public encryption key and CRS by Keccak-256 digest. The verifier loads both from its local key directory. Existing key sets require new key material, a fresh signing identity and a corresponding executor deployment to adopt the proof scheme. Old ciphertexts and signatures belong to their original epoch. The original Diana and development epochs still use legacy input admission. [Key generation](../packages/engine/src/main.rs) · [Verifier](../packages/engine/src/input_proof.rs)

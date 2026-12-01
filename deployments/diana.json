@@ -518,5 +518,38 @@
   "closesAt": 11051207,
   "sourceCommit": "7776f2400ab530d029a706fd7a9a927c173329ba",
   "bytecodeVerification": "For every creation receipt, the signed input matches the compiled creation bytecode plus the ABI-encoded constructor arguments. The runtime at the creation block matches the compiler output after masking only the compiler-declared immutable slots. runtimeCodeHash covers all bytes including immutable values.",
-  "legacyToken": "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6"
+  "legacyToken": "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6",
+  "compat": {
+    "CompatRuntime": {
+      "address": "0x78733926a0aacd36fb2fa8d672cd6915bf70e292",
+      "hash": "0x7697f25a0e5afdf70d6af574aacdfbb7de850fc943e81235d4519d1000207f64",
+      "block": 11080690,
+      "gasUsed": "801485",
+      "runtimeCodeHash": "0xb12683ad057580493d8fb558a1eca1985b304a1f330b43dc8c9299785d133b37",
+      "creationBytecodeHash": "0xcdd60e8640267f2aa76819dfeb363242a6277a23b12fa628f47382ae14a60b7a",
+      "nativeHash": "A5E66C727A01F2A64C48996C4221337F0DDAA37AAC0D8ED5A70CE6D4C899FD71",
+      "explorer": "https://explore.qore.network/tx/A5E66C727A01F2A64C48996C4221337F0DDAA37AAC0D8ED5A70CE6D4C899FD71",
+      "constructorArguments": [
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5"
+      ]
+    },
+    "ERC7984MintableBurnable": {
+      "address": "0xbf997f37b62cb1d5ff05aefd9ccf14600d03feb1",
+      "hash": "0x13bf45fe248b02d5e4cfa5ad8ad05f7984a918c0026ace51ff02e11848ed9e06",
+      "block": 11080694,
+      "gasUsed": "1744779",
+      "runtimeCodeHash": "0x2d4d88d383e261f38f95bf09907b88aa3489c7c223e016aaee1fa41a09b860e8",
+      "creationBytecodeHash": "0x73240964f41cb0184dc34ceeb934086f1c318995d12e86968d73f84029d89086",
+      "nativeHash": "944FC2148DB3E333CCE8C4CC7215D1989F2DF2C00B816137B5A70ADEECD6BD5C",
+      "explorer": "https://explore.qore.network/tx/944FC2148DB3E333CCE8C4CC7215D1989F2DF2C00B816137B5A70ADEECD6BD5C",
+      "constructorArguments": [
+        "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+        "Fhish compatibility token",
+        "cFHE",
+        ""
+      ]
+    },
+    "openZeppelinRevision": "d9927bebaa0ac90717a13f0b4db3022346365afd",
+    "inputProofScheme": "legacy"
+  }
 }
