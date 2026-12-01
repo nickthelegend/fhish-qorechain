@@ -1,0 +1,173 @@
+{
+  "origin": "https://fhish-qorechain.vercel.app",
+  "chainId": 9800,
+  "runs": [
+    {
+      "width": 375,
+      "browser": "158.0.8127.37",
+      "account": "0x8e7bE53D7872C92747e4E9c660275c382B17543D",
+      "inputDigest": "0x4f4027a1fe4e3f094ecfcda0c0767cdae5669e4756feb714661a3f17459711bf",
+      "inputHandle": "0xecb3012693d86857e93b6b6d06f8fcea18e9901d67d02dd813d4b9865b510501",
+      "batch": 79,
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "resultHandle": "0x9c6ded8ec0bf92f2e018d807cd700601f4098f3e837e33feca4baf3f2d320501",
+      "resultDigest": "0x6b85179873a977d5a85cab45d2fc1b8768afd9b2b567019d247bb525ec7478b2",
+      "paymentTx": "0x9627e20cace201c5b4910985873e417df2ca16c16f3e14b18b8a129895e53d5c",
+      "privateReadTx": "0x1948fb2d7aa4ea69a05095f763fb97ae93bdc84cef92c5bb553f4dd292a67acf",
+      "openingVerified": true,
+      "checkedAt": "2026-12-01T15:54:50.903Z",
+      "paymentBlock": 11095647,
+      "paymentExplorer": "https://explore.qore.network/tx/6C27C9E15317AECE6CB9029C5CA93C1845562B426FAA85E66755D116DC1AD695",
+      "privateReadBlock": 11095792,
+      "privateReadExplorer": "https://explore.qore.network/tx/4F416A3E75EBE2928FA94CA40DD4BA0F35B7CA46217EB17C94BAAAE7EFB7C584"
+    },
+    {
+      "width": 1440,
+      "browser": "158.0.8127.37",
+      "account": "0xc34b9D6779B5B572aE3195C78bac2E359B4F2c89",
+      "inputDigest": "0x6463cd3fcd70d79c0b2f1a4d1e2cc8b868df0f82921b88e13abe983131518017",
+      "inputHandle": "0xab21c6a5a0eb68024d26b9722cf9813f964773b3cbd84feb3d1624db17d30501",
+      "batch": 80,
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "resultHandle": "0xf59cc74aacf7320212bf21b17dba418131b09a201556348a22a8d27cba470501",
+      "resultDigest": "0x77d7824cd354c11507634de16e65e1c750faaabdaaeb85016e11f2d078b684d1",
+      "paymentTx": "0x59f5dff7696d00bfeeafdde98c5d99d47b65cb473628f7a1c7bc2c68452bb2c5",
+      "privateReadTx": "0x084a8ec1ce767352aab727c9d7156a400b9fc3d40f2f0bf022a16c0154acd3e1",
+      "openingVerified": true,
+      "checkedAt": "2026-12-01T15:59:52.167Z",
+      "paymentBlock": 11095807,
+      "paymentExplorer": "https://explore.qore.network/tx/F2610A6EA42F885647DE37B40B7867249052C6BB077AAD9E91EFDE8E6A78FC1B",
+      "privateReadBlock": 11095999,
+      "privateReadExplorer": "https://explore.qore.network/tx/156118D5C62F2550451FC43CA624A004D59FE9DEED2C4FC4C52740CBAB1E9CF2"
+    }
+  ],
+  "preparedPool": {
+    "observedAt": "2026-12-01T14:46:04.470Z",
+    "queriedHeight": 11092977,
+    "scopedEvmTargets": [
+      "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "0xf158e1dae24bc4102e168c3c460d86b3db00790b"
+    ],
+    "accounts": [
+      {
+        "account": "0x2ae119435815b2c3ed88960c9c5122a69fd97ca3",
+        "nativeAddress": "qor19ts3js6czkev8mvgjcxfc5fz560ajl9rnwnw3n",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15914
+      },
+      {
+        "account": "0x8e7be53d7872c92747e4e9c660275c382b17543d",
+        "nativeAddress": "qor13ea720tcwtyjw3lya8rxqf6u8q43w4pahdz48h",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15924
+      },
+      {
+        "account": "0xc34b9d6779b5b572ae3195c78bac2e359b4f2c89",
+        "nativeAddress": "qor1cd9e6emekk6h9t33jhrchtpwxkd57tyfgcfxve",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15934
+      },
+      {
+        "account": "0xace10aee0732963c7899d63cf54e327cd4e747db",
+        "nativeAddress": "qor14nss4ms8x2trc7ye6c702n3j0n2ww37mkp72ye",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15944
+      },
+      {
+        "account": "0x3dc3bf1d01ad4c498886195e6a8e9e2716e34f24",
+        "nativeAddress": "qor18hpm78gp44xynzyxr90x4r57yutwxney3m28sr",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15954
+      },
+      {
+        "account": "0xbd52275d62ddf1956215b3c0a24d33737c16d620",
+        "nativeAddress": "qor1h4fzwhtzmhce2cs4k0q2ynfnwd7pd43qjsk82c",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15964
+      },
+      {
+        "account": "0xb5c30200cb50ef25de12448d91551ad5ac1ca0eb",
+        "nativeAddress": "qor1khpsyqxt2rhjthsjgjxez4g66kkpeg8t654tl9",
+        "mlDsaPossessionProven": true,
+        "remainingEvmCalls": 3,
+        "remainingBlocks": 15974
+      }
+    ]
+  },
+  "deployerFunding": {
+    "day": "2026-12-01",
+    "chain": "qorechain-diana",
+    "budgetUqor": 3000000,
+    "transactions": [
+      {
+        "tx": "C79172918964CBC9B2E71955CDE71B3AB911FB93B70123BDFB6A1A27FFF7B6F8",
+        "block": 11091600,
+        "transfersUqor": [
+          375000,
+          375000,
+          375000,
+          375000,
+          375000,
+          375000,
+          375000
+        ],
+        "feeUqor": 50352
+      },
+      {
+        "tx": "39365C4D56283D8572BF1D9C75BC256EF18F558F4B1DFFC274DE762ED35E60E3",
+        "block": 11092312,
+        "transfersUqor": [
+          285000
+        ],
+        "feeUqor": 23155
+      }
+    ],
+    "totalUqor": 2983507
+  },
+  "settlementContribution": {
+    "source": "First test lease, already included in the daily pool grant",
+    "tx": "CAC30C8B9478C6BCAEFB64AC156B8D4F8629350FE7DDF2C65E127E35425774A1",
+    "block": 11095723,
+    "transfersUqor": [
+      60000
+    ],
+    "feeUqor": 23147
+  },
+  "launchReserve": {
+    "source": "One unissued launch grant, already included in the daily pool grant",
+    "tx": "0908539144BFA538444EC23C6EAC88E1C95FDA555EA667ADBD3D7F585FE6AB55",
+    "block": 11096012,
+    "transfersUqor": [
+      239945
+    ],
+    "feeUqor": 22707
+  },
+  "release": {
+    "asset": "App-Btv2tlDr.js",
+    "frontend": "https://fhish-qorechain-bmcddfik6-nicolas-projects-f497bb7f.vercel.app",
+    "inputModeDuringCheck": "legacy"
+  },
+  "hourlyLimitCheck": {
+    "at": "2026-12-01T15:57:46.793Z",
+    "attempt": 4,
+    "status": 429,
+    "readyBefore": 4,
+    "readyAfter": 4,
+    "message": "Three sessions have started from this IP in the last hour. Try again later."
+  }
+}

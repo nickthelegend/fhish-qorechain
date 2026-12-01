@@ -1,5 +1,16 @@
 # Testing
 
+## Sponsored payments without a wallet · December 1, 2026
+
+Two signed-out Chromium 158 contexts opened the production Pay page with no wallet provider. Each tab chose a fresh amount, encrypted it, checked the Diana transfer receipt and verified its balance handle against a final settlement batch. Each opened signed replies from nodes 0, 1 and 2 and recovered the expected remaining balance. The test checked the 44 px start control, the QoreX option and horizontal overflow at both widths. [Public receipts and ciphertext digests](docs/proof/demo-sessions-diana.json) · [Run the browser check](deploy/demo/README.md#signed-out-browser-check)
+
+| Viewport | Final batch | Payment | Sealed read |
+| --- | ---: | --- | --- |
+| 375 px | 79 | [Diana transaction](https://explore.qore.network/tx/6C27C9E15317AECE6CB9029C5CA93C1845562B426FAA85E66755D116DC1AD695) | [Reader request](https://explore.qore.network/tx/4F416A3E75EBE2928FA94CA40DD4BA0F35B7CA46217EB17C94BAAAE7EFB7C584) |
+| 1440 px | 80 | [Diana transaction](https://explore.qore.network/tx/F2610A6EA42F885647DE37B40B7867249052C6BB077AAD9E91EFDE8E6A78FC1B) | [Reader request](https://explore.qore.network/tx/156118D5C62F2550451FC43CA624A004D59FE9DEED2C4FC4C52740CBAB1E9CF2) |
+
+The live limiter rejected a fourth request from the same IP within an hour with HTTP 429. The available pool remained unchanged. The deployer spent 2.983507 test QOR on the launch pool and settlement, including both bank fees. An earlier mobile check exposed a credential collision before submission. The recorded payments used the fix. The two runs used the input policy deployed at the time, recorded in the evidence. [Funding, pool registration and rate-limit evidence](docs/proof/demo-sessions-diana.json)
+
 ## December 1 judge rerun on the deployed Diana key set
 
 After the worker rollout, Chrome sent two fresh encrypted payments on the public Pay form. The 375 px payment finalized in batch 72 and the 1440 px payment in batch 73. For each, Bob verified three signed replies, a one-micro-QOR balance increase and final Merkle inclusion. The public watchtower matched all 18 leaves in batch 72 and all six in batch 73. [Mobile receipt](https://explore.qore.network/tx/2C1841D79197833BB292C7DD9755FFD3740CCA84CF772294B0354E8B5280F295) · [Desktop receipt](https://explore.qore.network/tx/C3D9904603CC53E00DD1B47A487776081CCC9FBD809B98DC6AB585800FC648B4) · [Payment, readback and replay evidence](docs/proof/hosted-payments-worker-update.json)
