@@ -18,7 +18,7 @@ export const short = value => value.slice(0, 9) + "…" + value.slice(-6);
 const revision = "3c0a5b2a914ea6396401136ba37afdcf1b4deed1";
 const repo = "nickthelegend/fhish-qorechain";
 export const archiveUrl = name => "https://api.github.com/repos/" + repo + "/contents/docs/cosmos/" + name + "?ref=" + revision;
-const rawUrl = name => "https://raw.githubusercontent.com/" + repo + "/" + revision + "/docs/cosmos/" + name;
+export const rawUrl = name => "https://raw.githubusercontent.com/" + repo + "/" + revision + "/docs/cosmos/" + name;
 
 async function read(url, signal) {
   const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) });

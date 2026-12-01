@@ -3,7 +3,7 @@ import Brand from "../presentation/Brand.jsx";
 import { tabs } from "./routes.jsx";
 import {
   archiveUrl, explorer, gateTx, headUrl, pageSize, proposalId, proposalUrl, readHead, readParity, readProposal,
-  readReceipt, readRegistries, readTransactions, receiptUrl, registryUrl, roleName, roles, short, submitTx, txSearch, useRead,
+  rawUrl, readReceipt, readRegistries, readTransactions, receiptUrl, registryUrl, roleName, roles, short, submitTx, txSearch, useRead,
 } from "./diana.js";
 import "./cosmos.css";
 
@@ -39,6 +39,7 @@ function Governance({ state }) {
     <dl className="cx-facts"><div><dt>Proposal status</dt><dd>{p ? phases[p.status] ?? p.status : describe(state)}</dd></div>
       <div><dt>Voting ends</dt><dd>{p?.voting_end_time ? date(p.voting_end_time) : "—"}</dd></div>
       <div><dt>Proposal deposit</dt><dd>{deposit ? qor(deposit.amount) + " QOR" : "—"}</dd></div></dl>
+    {p && p.status !== "PROPOSAL_STATUS_PASSED" && <p className="cx-setup"><b>Native payment setup required.</b> The three Diana contracts need a governance-approved code ID.</p>}
     <div className="cx-links"><ProofLink href={proposalUrl + "/tally"}>Vote tally</ProofLink><ProofLink href={explorer(submitTx)}>Submission transaction</ProofLink></div>
   </section>;
 }
@@ -93,12 +94,12 @@ function RecordedPayment({ refresh }) {
     <h2>One payment, <em>two VMs.</em></h2>
     <p>Alice wrapped 5 QOR and sent Bob an encrypted 1.5 QOR. Compare the balances opened by the test committee.</p>
     {value ? <><table><caption className="sr-only">Balances after the recorded payment in QOR</caption><thead><tr><th scope="col">Runtime</th><th scope="col">Alice</th><th scope="col">Bob</th></tr></thead><tbody>
-      {[[value.comparison.runtime.evm, value.comparison.evm.balances, "payment.json"], [value.comparison.runtime.native, value.comparison.native.balances, "payment.json"], ["CosmWasm · private Diana software", value.run.balances, "qore-local.json"]].map(([label, balances, file]) =>
+      {[[value.comparison.runtime.evm, value.comparison.evm.balances, "payment.json"], [value.comparison.runtime.native, value.comparison.native.balances, "payment.json"], ["CosmWasm · private QoreChain validator", value.run.balances, "qore-local.json"]].map(([label, balances, file]) =>
         <tr key={label}><th scope="row"><ProofLink href={archiveUrl(file)}>{label}</ProofLink></th>{balances.map((x, i) => <td key={i}>{qor(x)} QOR</td>)}</tr>)}</tbody></table>
       <p className="cx-verdict">{value.matches ? "The input hash, TFHE key set and both balances match across all three runs." : "The archived input, key set or balances differ."}</p>
       <p className="cx-digest">Compact input SHA-256 <code>{value.run.compactInputSha256}</code></p></>
     : <p role="status">{error ? "The archived proof is unavailable." : "Reading the recorded payment…"}</p>}
-    <div className="cx-links"><ProofLink href={archiveUrl("payment.json")}>Payment comparison</ProofLink><ProofLink href={archiveUrl("qore-local.json")}>Validator receipts</ProofLink></div>
+    <div className="cx-links"><ProofLink href={rawUrl("payment.json")}>Payment comparison</ProofLink><ProofLink href={rawUrl("qore-local.json")}>Validator receipts</ProofLink><ProofLink href="https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/cosmos/README.md#one-protocol-two-vms">Protocol guide</ProofLink></div>
   </div></section>;
 }
 
@@ -114,7 +115,7 @@ export default function Cosmos() {
     <div className="tab-bar"><nav className="tabs wrap" aria-label="Application views">{tabs.map(tab => <a key={tab} href={"#/" + tab.toLowerCase()} aria-current={tab === "Cosmos" ? "page" : undefined}>{tab}</a>)}</nav></div>
     <main><section className="cx-hero"><div className="wrap cx-hero-inner"><div>
       <div className="cx-meta">QoreChain Diana · Native lane</div><h1>Cosmos <em>ledger.</em></h1>
-      <p>Follow an encrypted decision from its EVM contract to its Cosmos receipt. Inspect the keys and signatures that secured it.</p>
+      <p>Follow a private credit check from its EVM contract to its Cosmos receipt. Inspect the keys and signatures behind Fhish on Diana.</p>
       <button className="cx-refresh" onClick={() => setRefresh(n => n + 1)}>Refresh chain data <span aria-hidden="true">↻</span></button>
     </div><Receipt state={receipt}/></div></section>
     <div className="cx-paper"><div className="wrap"><Governance state={proposal}/><Registries state={keys}/><Transactions refresh={refresh}/></div></div>

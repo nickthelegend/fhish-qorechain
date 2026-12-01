@@ -3,6 +3,7 @@
 .cx .mast,.cx .tab-bar { background:var(--abyss) }
 .cx .mast { background:transparent }
 .cx .network,.cx .tabs { color:#c5d8ca }
+.cx .tabs a { min-width:44px }
 .cx-meta,.cx dt,.cx-column-labels,.cx-digest { font:500 11px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase }
 .cx-meta { color:#91ae99 }
 .cx-hero { background:#102017;color:#f4f9f3 }
@@ -31,6 +32,7 @@
 .cx-section>p { max-width:70ch;line-height:1.6 }
 .cx-facts { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:27px 0 8px;padding-block:19px;border-block:1px solid var(--cx-line) }
 .cx-facts dd { margin:6px 0 0;font-size:clamp(18px,2vw,29px);font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums }
+.cx-setup { margin-top:12px;font-size:14px }.cx-setup b { color:#29452f;font-weight:550 }
 .cx-links { display:flex;flex-wrap:wrap;gap:0 25px }
 .cx-key-table,.cx-tx-list { margin-top:24px }
 .cx-key-row { display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;gap:14px;border-bottom:1px solid var(--cx-line);padding:6px 0 }
@@ -52,6 +54,7 @@
 .cx-archive h2 { font-size:clamp(39px,4vw,60px) }
 .cx-archive table { border-collapse:collapse;width:100%;margin:22px 0;color:#eef6eb;font-variant-numeric:tabular-nums }
 .cx-archive th,.cx-archive td { padding:5px 0;text-align:right;border-bottom:1px solid #455e49;font-weight:500;width:22% }
+.cx-archive th { background:transparent;color:inherit;white-space:normal }.cx-archive td { border-top:0 }
 .cx-archive th:first-child { text-align:left;width:56% }
 .cx-archive thead th { color:#bdcfbf;font:12px var(--mono);padding-bottom:10px }
 .cx-archive p.cx-verdict { color:#cbf3d1;font-weight:550;max-width:75ch }
@@ -71,7 +74,7 @@
  .cx-facts>div { display:flex;justify-content:space-between;gap:8px;padding:8px 0;align-items:center }
  .cx-facts dd { margin:0;font-size:17px }
  .cx-key-row { grid-template-columns:1fr 1fr 1fr;gap:5px }
- .cx-key-row>a { font-size:12px }.cx-key-row small { font-size:9px }.cx-column-labels { font-size:10px;letter-spacing:0 }
+ .cx-key-row>a { font-size:12px }.cx-key-row small { font-size:10px }.cx-column-labels { font-size:10px;letter-spacing:0 }
  .cx-key-row>div { min-width:0 }.cx-key-row>div small { overflow:hidden;text-overflow:ellipsis }
  .cx-archive { padding-block:36px }.cx-archive table a,.cx-archive td {font-size:13px}
 }

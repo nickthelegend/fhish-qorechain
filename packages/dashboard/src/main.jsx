@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Landing from "./Landing.jsx";
+import { CosmosRoute, tabs } from "./cosmos/routes.jsx";
 import "./styles.css";
 
 const Console = lazy(() => import("./App.jsx"));
-import { CosmosRoute, tabs } from "./cosmos/routes.jsx";
 
 function Router() {
   const [hash, setHash] = useState(location.hash);
