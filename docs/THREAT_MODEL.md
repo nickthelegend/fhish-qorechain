@@ -48,10 +48,7 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 1. **Trusted dealer.** The key ceremony (`setup.mjs`) generates the TFHE key on one machine, splits it, seals each
    node's shares to its own ML-KEM key over private pipes. The dealer processes exit, and the public file inventory and empty dealer directory are checked. Distributed key generation for TFHE is future
    work. Until then the dealer machine must be trusted during setup.
-2. **Inputs on the deployed Diana key set.** The deployed payment gateway attests inputs without a zero-knowledge proof of plaintext knowledge. tfhe-rs offers one, but on pairings (not
-   post-quantum). Without it, someone who copies a ciphertext from the store and re-randomises it can submit it as
-   their own input. Mitigation today: inputs are bound to user and app, and decryption only answers handles the
-   requester is allowed on. A lattice-based proof of knowledge is the post-quantum fix; it is not built.
+2. **Input proofs and the attestor.** The hosted Diana gateway verifies a domain-bound compact-PKE proof before signing each new input. The proof uses classical pairing assumptions. A single ML-DSA-87 signer remains trusted to perform this check, and previously issued attestations retain their original scope. The user authorizes the payment in their wallet. [Live input checks](COMPAT.md#hosted-diana-input-verification)
 3. **Honest majority of the committee.** Two colluding nodes can decrypt anything and sign anything. Node 0, node 1 and node 2 use three Unix accounts and three containers on the same VPS. One team administers all three. [Verified process identities and mounts](proof/operator-users-diana.json)
 4. **Determinism across machines.** TFHE uses floating-point FFTs. Different evaluator builds can produce different ciphertext bytes for the same value. The committee supports encrypted equality for both uint64 and boolean results. The public watcher reports exact byte differences and records its engine hash. [Engine equality](../packages/engine/src/lib.rs) · [Hosted replay](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
 5. **Smudging is argued, not proven.** 2^48 noise is far below Δ/2 (2^58) and far above the ciphertext noise at rest,

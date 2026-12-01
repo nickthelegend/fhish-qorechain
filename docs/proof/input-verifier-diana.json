@@ -1,0 +1,69 @@
+{
+  "origin": "https://fhish-qorechain.vercel.app",
+  "chainId": 9800,
+  "token": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+  "runs": [
+    {
+      "width": 375,
+      "browserCrsHash": "0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6",
+      "compactCiphertextBytes": 18810,
+      "provenListHash": "0x50b8cc31962a6cc9026cbb998a5685994667c83db171eb1cfe793c7153d3fb1e",
+      "paymentTx": "0x704318862e58e36847964cc46daec06ce1fc6074be4a247859669148fac7aaab",
+      "inputHandle": "0x554ccd07bac35b3ffd1fe48aaa22cd83231c262c138d40e539b4de79a9c20501",
+      "inputDigest": "0x21b1d0408faaf362f0d36d04c51937291b0319bf60d835762844d4fcbb4da71b",
+      "browserReceipt": true,
+      "block": 11097398,
+      "outputHandle": "0x1701b9daabc8493a07174f346a3e21b755215e466311e7caed689cc6d0c50501",
+      "batch": 83,
+      "resultDigest": "0x8528e2df79e5f87ce1259ad747e5cb8b79da818f589f13b2ddf56a506829f7c9",
+      "merkleProofVerified": true,
+      "privateReadTx": "0xbca53b54fc82f021b713dad17e704d0cd8127468d7cc616cd74116cd612b7e83",
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "recipientDeltaVerified": true,
+      "finishedAt": "2026-12-01T16:36:03.999Z",
+      "metadata": "0x89e4df5f031dd2b5dfffce86991bcb032b9173e25f0220d5e012dd8a3b6d014a",
+      "feeWei": "86116950000000000",
+      "explorer": "https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5"
+    }
+  ],
+  "rejections": {
+    "replay": {
+      "gatewayHttp": 400,
+      "from": "0x125144C9C2260C76D2582b729cC4be6c48B49408",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "calldataHash": "0xc64479d428f9a862c03c5a590a977be14cecfcbd4c10c563a6898000ed140b35",
+      "error": "BadInputHandle()",
+      "revertData": "0xa1275853",
+      "hash": "0xa890687630886d58d1b8dee03e498742be6c093081599748fefb3f0fbe1db713",
+      "nonce": 72,
+      "gasPriceWei": "112500000000",
+      "block": 11097491,
+      "status": "reverted",
+      "gasUsed": "175000",
+      "feeWei": "19687500000000000",
+      "explorer": "https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367"
+    },
+    "ordinary": {
+      "gatewayHttp": 400,
+      "listHash": "0xefb97ddf5474c5db3c2bc780d0e4cae21a43a5bf3a3cf776e07757d9ed7d0cbb",
+      "ctDigest": "0x4f49962a7026a0fc92c82d8e59e5aaf5f472b0a6fac66141c25608b180843684",
+      "from": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "calldataHash": "0x6581ebb24b677a21cdaef945e48014d14c66edbefc232565be5d9549102373be",
+      "error": "BadInputSignature()",
+      "revertData": "0x227f316e",
+      "hash": "0x5e6b0b0797bb4a71558c87171f49a24e2faaefee76159f7cb5529394d79b4753",
+      "nonce": 91,
+      "gasPriceWei": "112500000000",
+      "block": 11097494,
+      "status": "reverted",
+      "gasUsed": "175000",
+      "feeWei": "19687500000000000",
+      "explorer": "https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C"
+    }
+  }
+}

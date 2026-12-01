@@ -593,6 +593,17 @@
     "height": 11096043,
     "feeUqor": "28416",
     "settlementFundingUqor": "0",
-    "explorer": "https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5"
+    "explorer": "https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5",
+    "evidence": "docs/proof/input-verifier-diana.json",
+    "acceptedPayment": "0x704318862e58e36847964cc46daec06ce1fc6074be4a247859669148fac7aaab",
+    "revertedReplay": "0xa890687630886d58d1b8dee03e498742be6c093081599748fefb3f0fbe1db713",
+    "revertedUnprovenInput": "0x5e6b0b0797bb4a71558c87171f49a24e2faaefee76159f7cb5529394d79b4753",
+    "subsequentSettlementTopUp": {
+      "hash": "CDAA2AC91AC3C679B76D6CB41C8433CA0F5294A72AF3B62D0B86C43CD44F07C8",
+      "block": 11096309,
+      "settlementUqor": "500000",
+      "feeUqor": "28366",
+      "explorer": "https://explore.qore.network/tx/CDAA2AC91AC3C679B76D6CB41C8433CA0F5294A72AF3B62D0B86C43CD44F07C8"
+    }
   }
 }
