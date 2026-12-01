@@ -42,7 +42,7 @@ The fest checks dependency files and transactions from the project's listed `qor
 
 ## Build with Fhish
 
-Use encrypted balances for transfers, give an agent a spending limit it cannot read, or let a lender see an eligibility decision while the applicant keeps the inputs private. The examples include auctions, payroll, lending, voting and a two-chain bridge. [Quickstart](https://fhish-qorechain.vercel.app/docs/#quickstart) · [Solidity API](https://fhish-qorechain.vercel.app/docs/#fhe) · [Example projects](examples) · [Use-case guides](docs/use-cases/README.md)
+Use encrypted balances for transfers, give an agent a spending limit it cannot read, or let a lender see an eligibility decision while the applicant’s score stays encrypted on chain. The examples include auctions, payroll, lending, voting and a two-chain bridge. [Quickstart](https://fhish-qorechain.vercel.app/docs/#quickstart) · [Solidity API](https://fhish-qorechain.vercel.app/docs/#fhe) · [Example projects](examples) · [Use-case guides](docs/use-cases/README.md)
 
 ### Run it
 

@@ -67,7 +67,7 @@ export default function Landing() {
     <main><section className="v-hero v-wrap"><div className="hero-message">
       <div className="chain-label"><i className={data ? "connected" : ""}/>qorechain-diana <span>/</span> Testnet</div>
       <h1>Compute on<br/><em>sealed data.</em></h1>
-      <p>Check a borrower’s eligibility without exposing their finances. Fhish lets QoreChain contracts compute on encrypted inputs and release just the answer.</p>
+      <p>Check a borrower’s eligibility while their score stays encrypted on chain. Fhish lets the contract publish the lending decision.</p>
       <div className="hero-actions"><a className="v-action" href="/docs/#quickstart">Build with Fhish <span>→</span></a><a className="v-link" href="#proof">Inspect the proof ↘</a></div>
     </div><HeroScene><Decision {...live}/></HeroScene></section>
     <section className="v-stats" aria-label="Live Diana network statistics"><div className="v-wrap stats-inner"><div className="stats-label"><span className="overline">Network activity</span><small>{error ? "RPC unavailable" : data ? "Live · Diana" : "Reading Diana…"}</small></div>{[["head","Block height"],["operations","Encrypted operations"],["batches","Posted batches"],["requests","Public decryption requests"]].map(([key,label])=><div key={key}><strong>{data?.[key]?.toLocaleString("en-US") ?? "—"}</strong><small>{label}</small></div>)}</div></section>
