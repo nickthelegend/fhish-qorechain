@@ -40,3 +40,11 @@
 @media(max-width:800px){ .doc-main{border-left:0;padding-left:0}.doc-mast .brand span{font-size:11px}.doc-hero img{width:82px}.doc-body h2{margin-top:24px} }
 
 .abi-reference label {display:grid;gap:6px;max-width:32rem;margin:20px 0;font-weight:550}.abi-reference select {min-height:44px;border:1px solid #a9baac;border-radius:8px;background:#fff;color:#17281b;padding:5px 10px}.abi-reference h3 {font:500 15px/1.5 var(--mono);overflow-wrap:anywhere}
+
+.doc-body table { width:100%; border-collapse:collapse; font-size:.94rem; text-align:left }
+.doc-body caption { text-align:left; font-weight:600; margin-block:12px }
+.doc-body th,.doc-body td { padding:8px; vertical-align:top; border-bottom:1px solid #c5d3c5; overflow-wrap:anywhere }
+.doc-body dl.contract-addresses { margin-block:16px }
+.contract-addresses dt { font-weight:600; margin-top:14px }
+.contract-addresses dd { margin:0; overflow-wrap:anywhere }
+.contract-addresses a { display:flex; align-items:center; min-height:44px }

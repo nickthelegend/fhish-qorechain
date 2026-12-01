@@ -6,7 +6,7 @@ DecisionGate reads a specific EncryptedScore application on the EVM. The gate ch
 
 The gate calls the cross-VM precompile at `0x0901` with lane 1, a native target and a CosmWasm execute message. The native contract binds its authorized gate, recipient and amount at instantiation. A funder supplies the exact grant. The named gate can then release it once to the recipient. A separate record call can write a public note to the receipt contract.
 
-The custom payout awaits governance approval for its native target. Funding and release follow approval. The separate receipt path uses an already approved native contract. The integration README describes both calls and their prerequisites.
+The custom payout requires governance approval for the new Wasm code and its pinned native target. The recorded release simulation rejected that target. Proposal 62 concerned the separate [Fhish Native payment contracts](#cosmos/proposal-62-and-resubmission). Funding and release follow approval. The separate receipt path uses an already approved native contract. The integration README describes both calls and their prerequisites.
 
 ## Diana receipt
 

@@ -2,30 +2,36 @@ import { networks as recorded } from "../../../../../docs/proof/consumer-install
 import double from "../../presentation/Double.sol?raw"
 import browser from "../double-in-browser.js?raw"
 
+## Try without a wallet
+
+Open Pay, select **Start demo session**, enter an amount within the sponsored 0.01 wrapped test QOR balance and select **Encrypt & send**. Keep the same tab open to verify the final result and open the balance. A session has a limited allowance and the pool enforces a quota. To use a funded wallet, select **Connect QoreX**, approve the Diana account and wrap test QOR first. [Open Pay](/#/pay) · [Sponsored payment in batch 80](https://explore.qore.network/tx/F2610A6EA42F885647DE37B40B7867249052C6BB077AAD9E91EFDE8E6A78FC1B)
+
 ## Install the packages
 
-Use Node 22+, Foundry and a browser wallet connected to Diana. These are the package names for registry installations.
+The registry command after npm publication is `npm install @fhish/solidity @fhish/sdk`. Publication is pending. Pack the **current checkout** to include the Diana input proof settings. The starter requires Node 22+, npm, Foundry and a browser with WebAssembly support.
 
 <InstallTabs />
 
-The release candidate is available from this checkout. From the repository root, pack both packages into a new project and install those files with viem and Vite.
+## Scaffold with create-fhish-app
+
+From the repository root, create the starter in a new directory outside the workspace. The CLI generates the contract, browser form, Foundry settings and Vite configuration. After publication you can scaffold it with `npm create fhish-app@latest -- first-fhish`.
 
 ```sh
-mkdir -p first-fhish/src
-npm pack ./packages/solidity ./packages/sdk --pack-destination ./first-fhish
-cd first-fhish
-npm init -y
-npm install ./fhish-solidity-0.1.0.tgz ./fhish-sdk-0.1.0.tgz viem@2.37.9
-npm install -D vite@7.1.12
+work=$(mktemp -d)
+npm pack ./packages/solidity ./packages/sdk ./packages/create-fhish-app --pack-destination "$work"
+npm exec --yes --package="$work/create-fhish-app-0.1.0.tgz" -- create-fhish-app "$work/first-fhish"
+cd "$work/first-fhish"
+npm install "$work/fhish-solidity-0.1.0.tgz" "$work/fhish-sdk-0.1.0.tgz"
+forge build
 ```
 
 ## Write and compile the contract
 
-Save this as `src/Double.sol`. Each call replaces the sender’s previous result with a new handle. Multiplication wraps modulo 2⁶⁴.
+The starter writes `src/Double.sol`. Each call replaces the sender’s previous result with a new handle. Multiplication wraps modulo 2⁶⁴.
 
 <Code label="src/Double.sol">{double.trim()}</Code>
 
-Use this Foundry configuration, then run `forge build`.
+The contract compiles with the following Foundry configuration.
 
 ```toml
 [profile.default]
@@ -46,7 +52,7 @@ Fund the deployer with test QOR, register its ML-DSA-87 key and open a creation-
 forge create src/Double.sol:Double --rpc-url https://evm-testnet.qore.host --account diana --broadcast
 ```
 
-For the caller, open a window covering Double, the seal-key registry and the decryption oracle. Obtain a trusted Diana input gateway and committee endpoints from the operator. A public EVM RPC can read contracts but cannot serve the network encryption key or the sealed partials. [Window and precompile guide](#qorechain)
+For the caller, open a window covering Double, the seal-key registry and the decryption oracle. The hosted gateway is `https://fhish-api.201-18-198-162.sslip.io`, with committee paths `/node0`, `/node1` and `/node2`. The configuration below proxies the service through your development origin. A public EVM RPC can read contracts but cannot serve the network encryption key or the sealed partials. [Window and precompile guide](#qorechain)
 
 ## Encrypt in the browser
 
@@ -54,10 +60,10 @@ Save this module as `src/double-in-browser.js`. Call its exported function from 
 
 <Code label="src/double-in-browser.js">{browser.trim()}</Code>
 
-TFHE uses shared WebAssembly memory. Serve the page with cross-origin isolation and exclude TFHE from Vite’s dependency optimizer. Use the Vite dev server with an HTML module entry or the wallet form in the repository starter.
+For the generated form set `VITE_APP_ADDRESS` to the deployed address and `VITE_RELAYER=/api/fhish` in `.env.local`. Use the Vite configuration below in place of the starter’s `vite.config.js`, then run `npm run dev`. The form shows the computed handle. For the private opening, call the module above with the same address, `relayer: "/api/fhish"`, node URLs `/api/fhish/node0` through `/api/fhish/node2`, and the registered recipient keys. TFHE needs cross-origin isolation. On a static production host, configure the same response headers and reverse proxy.
 
 ```js
-// vite.config.mjs
+// vite.config.js
 import { defineConfig } from "vite";
 
 // TFHE 1.8's shared WebAssembly memory requires a cross-origin-isolated page.
@@ -65,9 +71,12 @@ const headers = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
 };
+const proxy = {
+  "/api/fhish": {target: "https://fhish-qorechain.vercel.app", changeOrigin: true},
+};
 export default defineConfig({
-  server: {headers},
-  preview: {headers},
+  server: {headers, proxy},
+  preview: {headers, proxy},
   optimizeDeps: {exclude: ["tfhe"]},
   worker: {format: "es"},
   build: {target: "esnext"},
@@ -82,6 +91,8 @@ Before the first read, generate and retain the recipient’s seal keys in the wa
 
 ## Verified on Diana
 
-A fresh package consumer deployed Double at block {recorded.diana.deploymentBlock.toLocaleString("en-US")}, encrypted an input with the Node runtime and opened the doubled result from request {recorded.diana.requestId}. The run records the computation transaction, the inclusion proof for batch {recorded.diana.inclusion.batchId} and replies from committee nodes {recorded.diana.nodes.join(", ")}.
+In the recorded pre-cutover run, a package consumer deployed Double at block {recorded.diana.deploymentBlock.toLocaleString("en-US")}, encrypted an input with the Node runtime and opened the doubled result from request {recorded.diana.requestId}. The run records the computation transaction, the inclusion proof for batch {recorded.diana.inclusion.batchId} and replies from committee nodes {recorded.diana.nodes.join(", ")}.
+
+[Diana Double computation](https://explore.qore.network/tx/FC895220C2029A13258F35848BDA4ADF17F55B9D3F7F4B903F1132898FAE2FF5) · [Current input policy](#input-proofs)
 
 <Files paths={["docs/proof/consumer-install.json"]} />

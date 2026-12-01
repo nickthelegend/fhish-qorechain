@@ -1,0 +1,15 @@
+import Deployments from "../Deployments.jsx"
+
+## Diana contracts
+
+Diana is EVM chain 9800. These addresses and creation receipts come from the deployment manifests. Choose **Testnet** in the explorer. A link opens the native transaction containing the EVM creation. Cash, Goods and Native are distinct FhishToken instances. BridgeWrapper is the converter for BridgedQOR.
+
+Pay uses the supply-capped ConfidentialQOR. SpendMandate and older receipts refer to the original ConfidentialQOR listed at the end. The deployed bridge endpoints await a separate live peer. The unmodified OpenZeppelin token uses the shared compatibility runtime. [Token standard](#token-standard) · [Cross-VM gate and receipt](#cross-vm)
+
+<Deployments />
+
+## Inspect the deployment
+
+The manifest includes constructor arguments, runtime hashes, the oracle and committee addresses, the active proof-key pins and the bonded settlement configuration. Transaction hashes for the converter binding and initial bond are under `txs`. Vladi mainnet has no configured Fhish deployment.
+
+<Files paths={["deployments/diana.json"]} />

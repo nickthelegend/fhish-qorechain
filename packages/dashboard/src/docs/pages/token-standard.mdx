@@ -1,0 +1,11 @@
+## Transfer encrypted base units
+
+`IFhishConfidentialToken` exposes metadata, confidential total supply and balance handles, expiring operators and two overloads each for `confidentialTransfer` and `confidentialTransferFrom`. Use an external handle and proof to import a wallet input. Use an authorized internal handle to compose a transfer across contracts. The returned handle identifies the amount actually moved. An unaffordable request moves encrypted zero. Operate on that returned amount when accounting for a payment. [All token signatures and call examples](#interfaces/ifhishconfidentialtoken)
+
+FhishToken adds encrypted allowances, auditor rotation, scoped balance views and withdrawal collection. Standalone mode uses private mint and burn. ERC-20 and native converters escrow an underlying asset at a fixed unit ratio. Deposits and completed public payouts disclose their size. [Build and run a token](#token) · [Compose with the Node SDK](#use-case-token)
+
+## ERC-7984 compatibility
+
+The native interface implements the encrypted transfer and operator patterns and advertises its own ERC-165 interface. The ERC-7984 callback-transfer surface is outside that native interface. For the OpenZeppelin implementation, compile its unchanged Solidity against the Fhish compatibility facade. Its ERC7984MintableBurnable contract is live on Diana. The packaged client supplies the Fhish proof bytes and privately opens the recipient handle.
+
+The verified batch 66 transfer used the earlier input policy. New inputs to the same executor use a proven compact list. [ERC-7984 specification](https://eips.ethereum.org/EIPS/eip-7984) · [OpenZeppelin transfer](https://explore.qore.network/tx/082B717ACDC2DEF196B2657E036F9819A56113C2EB73A8F41F750B0395E60357) · [Build the upstream examples](#compatibility)

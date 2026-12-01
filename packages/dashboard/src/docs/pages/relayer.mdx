@@ -2,17 +2,26 @@
 
 From a disposable checkout, use Docker Compose, Node 22+, pnpm, Foundry and the release engine binary. The bootstrap script creates a fresh devchain, deploys the contracts and provisions separate volumes for the coprocessor and three committee nodes. Running it again resets that project’s demo state. Choose a dedicated Compose project name.
 
-```sh
-export FHISH_DOCKER_PROJECT=fhish-reader
-scripts/docker-up.sh
-docker compose -p "$FHISH_DOCKER_PROJECT" ps
+The current local bootstrap does not populate all public verifier files in the coprocessor volume. Save this override as `compose.reader.yml` next to the root Compose file. The completed ceremony's `keys/tfhe` directory contains only public evaluation and encryption material and its descriptor. The node-specific bundles stay in their separate volumes.
+
+```yaml
+services:
+  coprocessor:
+    volumes:
+      - ./.data/local/keys/tfhe:/repo/.data/local/keys/tfhe:ro
 ```
 
-For an existing fhish-relayer:local image, set FHISH_REUSE_RELAYER=1 before startup. The default setup binds service ports to loopback. Public clients need operator-provided HTTPS endpoints on the same deployment.
+```sh
+export FHISH_DOCKER_PROJECT=fhish-reader
+export COMPOSE_FILE=docker-compose.yml:compose.reader.yml
+docker compose config --services
+```
+
+With the compatible release engine on the host, run `scripts/docker-up.sh` in that shell. To reuse an existing compatible `fhish-relayer:local` image, set `FHISH_REUSE_RELAYER=1`. The default setup binds service ports to loopback. Check the status endpoints before sending an input. The hosted Diana layout below already mounts its matching key set and verifier.
 
 ## Input gateway
 
-GET /keys/public returns the compact TFHE public key. POST /input accepts a type tag, a serialized compact ciphertext list, the user and the destination app. The gateway expands the list, checks its type, hashes the ciphertext and signs the binding with ML-DSA-87. Submit the returned handle and proof in the app transaction.
+On Diana, `GET /keys/public` returns the compact TFHE public key and `GET /keys/crs` returns the CRS. `POST /input` accepts a type tag, a serialized proven list, the user and destination app. The verifier checks conformance, type, cardinality and the domain-bound proof before expansion. The gateway signs the expanded ciphertext digest and binding with ML-DSA-87. Submit the returned handle and proof in the app transaction.
 
 ## Evaluation and storage
 
@@ -45,4 +54,14 @@ docker compose -f compose.yml -f compose.relayer.yml ps
 
 Once the committee keys and workers are verified, set `FHISH_RELAYER_ENABLED=1` in the gateway environment and recreate the gateway. Check its public `/health`, `/status` and `/node0/status` through `/node2/status`. An HTTP 503 on a worker route means the requested service is unavailable. The complete provisioning layout is in `deploy/README.md` in the checkout.
 
-The hosted Diana workers serve the production Pay form. The two browser transcripts record fresh payments and their final settlement proofs. The custody checks record the dealer exit and the live workers’ isolation. [Active token payments](/proof/hosted-payments-capped.json) · [Original token payments](/proof/hosted-payments-original.json) · [Hosted custody audit](/proof/custody-diana.json) · [Dealer ceremony](/proof/custody-ceremony.json)
+The hosted Diana workers serve the production Pay form. Historical funded-wallet transcripts record payments and settlement before the proof-policy change. The custody checks record the dealer exit and the live workers’ isolation. [Active token payments](/proof/hosted-payments-capped.json) · [Original token payments](/proof/hosted-payments-original.json) · [Hosted custody audit](/proof/custody-diana.json) · [Dealer ceremony](/proof/custody-ceremony.json)
+
+## Hosted endpoints
+
+Use the HTTPS gateway as the SDK's relayer base. The hosted dashboard proxies the same service under `/api/fhish`. The gateway restricts browser CORS to the dashboard origin. Use a same-origin reverse proxy for your own browser app. For Node, use the HTTPS base directly. [Gateway health](https://fhish-api.201-18-198-162.sslip.io/health) · [Coprocessor status](https://fhish-api.201-18-198-162.sslip.io/status) · [Watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
+
+The three delivery services accept a request ID at `POST /nodeN/user-decrypt`. Check the per-node status before opening. A private read needs two distinct valid replies. [Node 0](https://fhish-api.201-18-198-162.sslip.io/node0/status) · [Node 1](https://fhish-api.201-18-198-162.sslip.io/node1/status) · [Node 2](https://fhish-api.201-18-198-162.sslip.io/node2/status)
+
+## Provision the Diana input verifier
+
+Use the independently built verifier and its matching CRS with the existing production evaluator. Provision the public key and CRS under the paths expected by the worker, set the manifest pins and bind-mount the verifier binary read-only into the coprocessor image containing the historical evaluator. Verify the deployed digests against the anchored policy. The original evaluator continues to generate settlement ciphertexts. [Provisioning, build and mount instructions](https://github.com/nickthelegend/fhish-qorechain/blob/main/deploy/README.md) · [Policy record](#input-proofs/live-diana-policy)

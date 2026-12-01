@@ -1,0 +1,40 @@
+## Compile upstream Solidity unchanged
+
+The compiler reads pinned Git objects for Zama's Forge fixtures, Fhenix's FHERC20 harness and vault, and OpenZeppelin's confidential token and ERC-20 wrapper. It remaps their FHE imports to the Fhish facade, encrypted types to the native type definitions and Zama's network configuration to the compatibility constructor. Link `CompatRuntimeAddress` in each consuming contract to the same deployed runtime. This shares transaction-scoped permissions across calls. Use Cancun EVM, solc 0.8.28, via-IR and the compiler's dependency lock.
+
+From the checkout, run `examples/compat/fetch-references.sh`, install the pinned compiler dependencies with `npm ci --prefix examples/compat` and run `npm test --prefix examples/compat` with the built Foundry artifacts, Chromium and proof-enabled engine. Set `FHISH_REFS` to the directory containing the external checkouts. The following command compiles the unchanged sources and verifies their required bytecode links against Diana's runtime.
+
+```sh
+(cd examples/compat && node --input-type=module <<'JS'
+import { readFileSync } from "node:fs";
+import { compile, linkedBytecode } from "./compile.mjs";
+const deployment = JSON.parse(readFileSync("../../deployments/diana.json"));
+for (const [name, artifact] of Object.entries(compile())) {
+  if (artifact.evm.bytecode.object) {
+    const code = linkedBytecode(artifact, deployment.compat.CompatRuntime.address);
+    console.log(name, (code.length - 2) / 2, "creation bytes");
+  }
+}
+JS
+)
+```
+
+## Five exercised applications
+
+The development suite opens 7 from Zama ConfidentialCounter and verifies private and public reads of Zama SampleEncryptedToken. The Fhenix test mints, transfers and deposits through its approved vault. OpenZeppelin ERC7984MintableBurnable mints, transfers and burns; ERC7984ERC20Wrapper wraps underlying units and settles an unwrap after an oracle receipt. On public Diana the recorded OpenZeppelin transfer settled in batch 66. [Mint](https://explore.qore.network/tx/C5C87E476C023954C9487B6E2499AD8141D5F602FF1BEE4F7EA0B319C2C1E982) · [Transfer](https://explore.qore.network/tx/082B717ACDC2DEF196B2657E036F9819A56113C2EB73A8F41F750B0395E60357) · [Private read request](https://explore.qore.network/tx/3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1)
+
+## COMPAT matrix
+
+<table><thead><tr><th>Surface</th><th>Zama fhEVM</th><th>Fhenix CoFHE</th><th>Fhish</th></tr></thead><tbody>
+<tr><th>Types</th><td>Multiple widths and overloads</td><td>Typed casts and arithmetic</td><td>Bool, uint64, seven evaluated operations</td></tr>
+<tr><th>Permissions</th><td>Persistent, transient, delegated</td><td>ACL and call-edge sharing</td><td>Persistent native grants, EIP-1153 grants in shared runtime</td></tr>
+<tr><th>Inputs</th><td>Compact-PKE proof, host signer threshold</td><td>TDX verifier and ECDSA signature</td><td>Off-chain proof, one ML-DSA signer</td></tr>
+<tr><th>Compute</th><td>Operator infrastructure</td><td>Task manager and off-chain services</td><td>One bonded evaluator, replay and signed fraud rulings</td></tr>
+<tr><th>Setup</th><td>Threshold MPC</td><td>Attested keygen and partner shares</td><td>Trusted dealer, replicated additive shares</td></tr>
+<tr><th>Opening</th><td>MPC decryption</td><td>Custodian shares released to attested workload</td><td>Two of three, recipient-sealed partials or public callback</td></tr>
+<tr><th>Gateway</th><td>Host-chain synchronization</td><td>Verification and permit services</td><td>HTTP gateway and local ciphertext store</td></tr>
+<tr><th>Client</th><td>Browser, Node and Foundry tooling</td><td>Builders, permits and test tooling</td><td>Browser, Node and Foundry with Fhish-specific proof bytes</td></tr>
+<tr><th>Authentication</th><td>TFHE, ECDSA input signers</td><td>TFHE, classical signatures and attestation</td><td>TFHE, ML-DSA-87, hybrid ML-KEM delivery and a pairing-based input proof</td></tr>
+</tbody></table>
+
+The shims cover the exercised overloads. Wider encrypted integers, encrypted addresses, arbitrary upstream contracts and upstream SDK wire formats need separate support. A public decryption proof encodes one Fhish oracle request ID per handle. The oracle binds the revealed value to a final digest and a committee quorum. [Detailed comparison and pinned sources](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/COMPAT.md) · [Current Diana policy](#input-proofs)

@@ -23,3 +23,15 @@ FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs
 Select Testnet in the explorer. The Diana run records applications, public receipts and the watchtower ruling.
 
 <Files paths={["docs/DEPLOY.md","docs/proof/diana-e2e.json"]} />
+
+## Kits and wallet integration
+
+The app uses `@qorechain/react` and `@qorechain/qorex-types` to select QoreX's EIP-1193 provider. The wallet signs a wrap and encrypted transfer with a funded coin-60 account. The wallet integration test uses QoreX wallet-mock, Synpress and Chromium against the local EVM. The packaged client uses the official `@qorechain/evm` Diana preset. [Connect QoreX](/#/pay) · [Wallet integration test](https://github.com/nickthelegend/fhish-qorechain/blob/main/packages/dashboard/test/qorex.spec.mjs)
+
+The native `@qorechain/sdk` registers keys and opens hybrid-signed EVM windows. `@qorechain/pqc` provides ML-DSA-87, `@qorechain/qoreseal` binds and seals recipient deliveries, and `@qorechain/rdk` prepares the native posted-data payload. [Scoped settlement window](https://explore.qore.network/tx/C8C7420421C1DA3E93E87570177DD8386B0153B8740E69D43089CC470F8814CC) · [RDK publication status](#settlement/rdk-payload-and-native-publication)
+
+## Inspect with MCP
+
+Point an MCP client's stdio transport at `node packages/mcp/src/server.mjs` from the checkout. Set `FHISH_NETWORK=diana` and `FHISH_COPROCESSOR=https://fhish-qorechain.vercel.app/api/fhish`. Use `fhish_status`, `fhish_ops` and `fhish_batches` to locate a result, `fhish_verify_handle` for inclusion, and `fhish_receipts` for public decisions. `fhish_challenges` and `fhish_watchtower_scan` inspect disputes and replay.
+
+The separate official `@qorechain/mcp` server can check a native transaction's hybrid layer with `get_pq_status` on testnet. These reads need no wallet. [Set up both MCP servers](https://github.com/nickthelegend/fhish-qorechain/blob/main/packages/mcp/README.md)

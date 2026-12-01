@@ -21,6 +21,10 @@ await relayBridge({
 
 The destination mints public bridge receipts directly into the converter's custody. For a return, the holder requests an encrypted unwrap, collects the settled ERC-20s, then calls returnToSource. Relay the finalized burn in the opposite direction. The source recipient calls collect to receive QOR. Cross-chain amounts, recipients and settlement timing are public. Balances and transfers inside the wrapper remain encrypted. The executable scenario uses local chain IDs 98001 and 98000.
 
+## Diana deployments
+
+The escrow and destination contracts were deployed on Diana. Completing a live round trip requires a separately funded peer chain. [Escrow creation](https://explore.qore.network/tx/AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111) · [Destination creation](https://explore.qore.network/tx/0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F)
+
 ## Contract files
 
 <Files paths={["packages/solidity/usecases/BridgeEscrow.sol","packages/solidity/usecases/BridgedQOR.sol"]} />

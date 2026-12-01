@@ -8,6 +8,10 @@ Import from `@fhish/sdk`. Browser bundlers select TFHE WASM. Node 22+ selects no
 
 [Complete browser example](#quickstart/encrypt-in-the-browser)
 
+## Public keys and proof scheme
+
+`inputProofScheme` exports the literal `fhish-tfhe-zkv2-1`. `fetchPublicKey(relayer)` and `fetchInputCrs(relayer)` download raw bytes. `fetchProofKeys(relayer, deployment)` also checks the scheme and both hashes. Use it on Diana. Calling `encrypt` without proof parameters produces a legacy list. The active Diana gateway rejects that format.
+
 ## Register a recipient
 
 Run this once per key binding. Pass the real public key and digest-signing function for the wallet’s registered ML-DSA-87 identity. Persist the seal keypair securely in the wallet before broadcasting the registration.

@@ -1,0 +1,19 @@
+## Fhish Native
+
+One CosmWasm binary supplies three instances on a QoreChain validator. Settlement verifies ML-DSA-87 signatures over up to 32 ordered results. The oracle collects two matching votes for a withdrawal. The token wraps a bank denomination, records encrypted transfers and releases the public bank payout. The Cosmos adapter reads its operation journal and sends work to the shared TFHE evaluator. Wasm verifies detached signatures with fips204. QoreChain verifies the hybrid transaction envelope separately.
+
+Native settlement trusts the configured coprocessor. The EVM bond and watchtower dispute mechanism applies to the Solidity deployment. An unaffordable native transfer selects encrypted zero. Public withdrawals reveal the amount. [Contract and adapter guide](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/cosmos/README.md)
+
+## The two-VM payment
+
+With the same compact input and key set, Alice wrapped 5 QOR and transferred an encrypted 1.5 QOR. The local EVM, cw-multi-test and private QoreChain validator each opened 3.5 QOR for Alice and 1.5 QOR for Bob. The validator used 1,391,915 SDK gas to settle seven results. The public Diana cross-VM example separately recorded an approved score in an existing receipt book. [Two-VM payment transcript](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/cosmos/payment.json) · [Diana receipt 84](#cross-vm/diana-receipt)
+
+## Proposal 62 and resubmission
+
+Diana rejected the Wasm upload at height 11,089,902 on December 1. Zero voting power participated against the 33.4% quorum. Governance refunded the 10 QOR deposit. The 4.494851 QOR submission fee was spent. The inventory at finalization contained no matching code. A public Diana native payment still requires an approved code ID. [Proposal 62](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62) · [Refund block](https://rpc-testnet.qore.host/block_results?height=11089902)
+
+To resubmit, first check the code inventory against the release checksum. If the code is still absent, generate a new proposal against the current deposit, authority and circuit-breaker parameters. The generator emits the reset, store and restore messages with the tested Wasm embedded. Review its checksum, simulate gas, fund the current deposit and fee, then hybrid-sign and submit a **new** proposal. Arrange validator participation during its voting period. After passage, read the assigned code ID, verify the hash and instantiate settlement, oracle, then token. [Release bytes and transaction commands](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/cosmos/DEPLOY.md)
+
+```sh
+node cosmos/scripts/proposal.mjs > current-proposal.json
+```

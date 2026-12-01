@@ -1,4 +1,5 @@
 import { useCasePages } from "./use-case-guides.jsx";
+import { contracts } from "./Deployments.jsx";
 import interfaces from "../generated/interfaces.json";
 import { cases } from "../presentation/cases.js";
 const content = import.meta.glob("./pages/*.mdx", { eager:true, import:"default" });
@@ -15,12 +16,19 @@ const catalog = [
   ["fhe","Reference","Solidity API","Signatures and call-site examples for the FHE library and network configuration.","key"],
   ["interfaces","Reference","Contract interfaces","Look up every callable method on the deployed contracts, including their examples and token interfaces.","permits"],
   ["sdk","Reference","SDK reference","Encrypt, attest, submit and open a result with the browser or Node client.","envelope"],
+  ["token-standard","Reference","Confidential token standard","Choose a transfer overload, an operator or a converter for an encrypted asset.","tokens"],
+  ["deployments","Reference","Diana deployments","Find contract addresses and their verified explorer receipts on chain 9800.","stamp"],
   ["relayer","Integration","Self-host the relayer","Start the local Docker stack and check the coprocessor and its three decryption nodes.","nodes"],
   ["qorechain","Integration","QoreChain integration","Authorize an EVM sender and verify post-quantum signatures on Diana.","stamp"],
+  ["cosmos","Integration","Fhish Native and CosmWasm","Follow the two-VM payment and the governance path to a public native deployment.","rings"],
+  ["compatibility","Integration","Zama, Fhenix and OpenZeppelin","Compile unchanged upstream contracts and check which operations are supported.","crystal"],
   ...cases.map(([id,title,description,art])=>[id,"Applications",title,description,art]),
   ["salary-band","Applications","Salary band","Check a private salary against an inclusive public range.","scale"],
   ["bridge","Applications","Two-chain bridge","Lock a public asset, relay its receipt and unwrap on the return journey.","rings"],
   ["threat-model","Trust","Security and threat model","Understand who can open a value, who can halt execution and what a receipt proves.","keyhole"],
+  ["performance","Trust","Performance","Compare measured TFHE latency, serialized sizes and Diana settlement gas.","scale"],
+  ["whitepaper","Trust","Whitepaper","Read the protocol, threshold construction and measured results in PDF or Markdown.","envelope"],
+  ["changelog","Trust","Changelog","Trace the changes to the deployed protocol and the evidence for each release.","wafers"],
   ["faq","Trust","Frequently asked questions","Diagnose input attestations, pending results and connection problems.","lens"],
 ];
 
@@ -31,6 +39,9 @@ export const pages = catalog.map(([id,group,title,intro,art]) => {
   if (!raw || !content[path]) throw Error("Missing MDX page: "+id);
   const headings = [...raw.matchAll(/^## (.+)$/gm)].map(m => ({label:m[1],id:slug(m[1]),index:m.index}));
   const sections = headings.map((h,i)=>({...h,text:raw.slice(h.index,headings[i+1]?.index).toLowerCase()}));
+  if (id === "deployments") {
+    sections[0].text += " " + contracts.map(([name, record]) => name + " " + record.address).join(" ").toLowerCase();
+  }
   if (id === "interfaces") {
     for (const [name,abi] of Object.entries(interfaces)) {
       sections.push({label:name,id:name.toLowerCase(),text:(name+" "+abi.map(item=>item.name).join(" ")).toLowerCase()});
