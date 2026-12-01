@@ -15,3 +15,7 @@ An immediate SQLite transaction claims one unused account, enforcing three new l
 ## VPS deployment
 
 Under `/opt/hk/fhish/demo`, place `compose.yml` and copy the service’s JavaScript modules into `code/`. Create `state/` owned by UID 1000 with mode 0700. Set `TRAEFIK_IPS` in the demo Compose environment to the current IPv4 and IPv6 addresses of `coolify-proxy` on the external `coolify` network. Start the isolated service with `docker compose up -d --pull never`. It uses the installed Fhish image, its own SQLite state, and the public Diana manifest. Check the available account count at the [session service](https://fhish-demo.201-18-198-162.sslip.io/health).
+
+## Signed-out browser check
+
+From the repository root, run `scripts/privacy/locked.sh node deploy/web/demo-session.mjs /tmp/fhish-demo-receipts.json` with dashboard dependencies installed. The test starts two fresh headless Chromium contexts at 375 and 1440 px against the public Pay page. It spends one sponsored session per width, verifies a finalized balance and its sealed opening, and writes the two public receipts. Reusing the output path skips completed widths. Set `FHISH_CHROMIUM` to the installed Chromium executable when running outside macOS.
