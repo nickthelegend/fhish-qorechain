@@ -13,6 +13,14 @@ try {
   const nodes = info.nodes.map(({index, kemPublicKeyHash}) => {
     const probe = JSON.parse(execFileSync(process.execPath, ["scripts/privacy/custody-node.mjs","local","node"+index,root],{encoding:"utf8"}));
     assert.equal(probe.kemPublicKeyHash,kemPublicKeyHash);
+    probe.rejectedSiblingEnvelopes = [];
+    for (const sibling of info.nodes.filter(n => n.index !== index)) {
+      const role = "node" + sibling.index;
+      const result = JSON.parse(execFileSync(process.execPath, ["scripts/privacy/custody-node.mjs","local","node"+index,root,"--reject-sibling",role],
+        {input:fs.readFileSync(path.join(keys,role,"shares.sealed")),encoding:"utf8"}));
+      assert.equal(result.rejected,role);
+      probe.rejectedSiblingEnvelopes.push(role);
+    }
     return probe;
   });
   assert.equal(new Set(nodes.map(n => n.kemPublicKeyHash)).size,3);
