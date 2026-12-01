@@ -22,7 +22,7 @@ Nick and Manikanta each need a registered fest profile. The Build Before Q-Day p
 
 **BLOCKED** — npm publication waits for Nick. Diana rejected CosmWasm upload proposal 62 when voting closed on December 1 with zero voting weight. Uploading the module requires a new approved governance action. [Final governance result](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62)
 
-**BLOCKED — native RDK publication.** Request a fest testnet grant sufficient for the 10,000 QOR creation stake, 1,000 QOR layer stake and fees for the listed coprocessor (`qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`). Batch 67 is final on Diana EVM. Its signed native simulation reached the missing-rollup check. [RDK readback and operator commands](RDK.md)
+**BLOCKED — native RDK publication.** Request a fest testnet grant sufficient for the 10,000 QOR `x/rdk` creation stake, 1,000 QOR `x/multilayer` sidechain stake and fees for the listed coprocessor (`qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`). Batch 67 is final on Diana EVM. Its signed native simulation reached the missing-rollup check. [RDK readback and operator commands](RDK.md)
 
 **BLOCKED — QCAI sign-in.** Open AI Audit in the signed-in Dashboard and select Ethereum (EVM/Solidity) for both stages. The contract calls and tests are mapped for the reviewer. [Audit record](AUDIT.md)
 

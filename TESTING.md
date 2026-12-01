@@ -398,4 +398,4 @@ node --test packages/node/test/rdk-batch.test.mjs
 FHISH_LIVE=1 pnpm --filter @fhish/mcp test
 ```
 
-**BLOCKED — native RDK publication** needs the 10,000 test QOR creation stake plus fees. An anchorable layer needs an additional 1,000 QOR. A signed two-message simulation reached the missing-rollup check on Diana. **BLOCKED — QCAI Stages 1 and 2** require Nick's Dashboard sign-in and the Ethereum (EVM/Solidity) setting. [Measured batch and simulation](docs/proof/rdk-diana.json) · [Audit call and test inventory](docs/AUDIT.md)
+**BLOCKED — native RDK publication** needs the 10,000 test QOR `x/rdk` creation stake plus fees. An anchorable layer needs an additional 1,000 QOR in `x/multilayer`. The local full node accepted the post and signed anchor at height 8. [Native replay receipt](docs/proof/rdk-67-local-replay.json). A signed two-message simulation reached the missing-rollup check on Diana. **BLOCKED — QCAI Stages 1 and 2** require Nick's Dashboard sign-in and the Ethereum (EVM/Solidity) setting. [Measured batch and simulation](docs/proof/rdk-diana.json) · [Audit call and test inventory](docs/AUDIT.md)
