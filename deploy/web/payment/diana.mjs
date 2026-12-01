@@ -6,6 +6,32 @@ export function admitsInput(body) {
   return body?.scheme === pinnedInputScheme;
 }
 
+export function inputPolicy(deployment, op) {
+  if (!deployment.inputProofScheme || deployment.inputProofScheme === "legacy") return legacyInputLabel;
+  if (deployment.inputProofScheme !== pinnedInputScheme) return "input proof: unknown scheme";
+  if (op && deployment.inputVerification && op.block < deployment.inputVerification.height) {
+    return "input proof: predates the anchored compact-PKE policy; only the attestation is evidenced here";
+  }
+  return provenInputLabel;
+}
+
+export function receiptInputs(ops, handle, deployment) {
+  const byHandle = new Map(ops.map(op => [op.result,op]));
+  const pending = [handle], seen = new Set(), inputs = [];
+  while (pending.length) {
+    const next = pending.pop();
+    if (seen.has(next)) continue;
+    seen.add(next);
+    const op = byHandle.get(next);
+    if (!op) return null;
+    if (op.op === "input") inputs.push({seq:op.seq, handle:op.c, resultHandle:op.result, digest:op.a, inputProof:inputPolicy(deployment,op)});
+    else if (op.op === "select") pending.push(op.a,op.b,op.c);
+    else if (op.op === "mulscalar") pending.push(op.a);
+    else if (op.op !== "trivial") pending.push(op.a,op.b);
+  }
+  return inputs.sort((a,b) => a.seq-b.seq);
+}
+
 const rpc = "https://evm-testnet.qore.host";
 
 async function read(method, params = []) {
@@ -65,9 +91,23 @@ export async function payment(deployment, pay) {
   const before = sent.block - 1;
   const simulation = await read("eth_call", [{ from: transaction.from, to: token, data: transaction.input }, "0x" + before.toString(16)])
     .then(result => result === "0x" ? "accepted" : "unavailable", () => "unavailable");
+  // This historical payment and withdrawal span just 261 Diana blocks.
+  const opNames = ["add","sub","le","select","max","eq","trivial","input","mulscalar"];
+  const ops = [];
+  for (let start = deployment.deployedAt; start <= withdrawal.block; start += 5000) {
+    const logs = await read("eth_getLogs", [{address:deployment.executor, topics:[input.topics[0]],
+      fromBlock:"0x"+start.toString(16),toBlock:"0x"+Math.min(start+4999,withdrawal.block).toString(16)}]);
+    for (const log of logs) {
+      const [code,a,b,c] = log.data.slice(2).match(/.{64}/g).map(word => "0x"+word);
+      if (log.removed || !opNames[Number(code)]) throw Error("Invalid executor history");
+      ops.push({op:opNames[Number(code)],a,b,c,result:log.topics[2],seq:Number(log.topics[1]),block:Number(log.blockNumber)});
+    }
+  }
+  const inputs = receiptInputs(ops,withdrawal.log.topics[2],deployment);
+  if (!inputs) throw Error("Incomplete historical settlement inputs");
   return { ...chain, transferReplay: { state: simulation, atBlock: before }, encryptedInput: { scheme:"legacy", inputProof:legacyInputLabel, sequence: Number(input.topics[1]), handle: input.topics[2], digest: "0x" + input.data.slice(66, 130) },
     transfer: { transaction: sent.transaction, block: sent.block, recipient: bob },
     privateReadRequest: { transaction: opened.transaction, block: opened.block, handle: opened.log.topics[2] },
-    publicSettlement: { inputProof:legacyInputLabel, transaction: withdrawal.transaction, block: withdrawal.block, amountBaseUnits: pay.withdrawal.units,
+    publicSettlement: { inputs, transaction: withdrawal.transaction, block: withdrawal.block, amountBaseUnits: pay.withdrawal.units,
       signerBitmap: pay.withdrawal.signerBitmap, receiptHash: pay.withdrawal.receiptHash } };
 }

@@ -103,6 +103,7 @@ for page in (landing, proof, proof_slash):
     for stamp in [run["clickedAt"], *(run[k]["time"] for k in ("order", "batch", "final", "privateRead")), run["decrypt"]["openedAt"]]:
         assert stamp[11:23] in text, stamp
     assert all(run[k]["explorer"] in page.links for k in ("order", "batch", "privateRead"))
+    assert run["inputAdmission"]["inputs"][0]["soundness"] in text
     assert "126.987 s" in text and "/proof/latency-diana.json" in page.links
 assert fetch("/featured.jpg").startswith(b"\xff\xd8\xff")
 topics = {href for href in docs.links if href.startswith("/docs/") and "#" not in href}
@@ -124,6 +125,14 @@ assert "0x36ad90ac4563ba2a4fabe043a36c11b528e1f38372f385c253d1fc5cc6d645d3" in p
 assert any("FBAFFA4F34507BD4" in href for href in proof.links)
 assert any("F3E425D55453F058" in href for href in proof.links)
 assert any("AB67090C917D1821" in href for href in proof.links)
+published = json.loads(fetch("/proof/rdk-67-native-calldata.json"))
+payload = fetch("/proof/rdk-67-payload.bin")
+assert len(payload) == 736 and "0x" + sha256(payload).hexdigest() == published["payloadSha256"]
+assert len(published["messages"]) == 2
+assert "input proof: tfhe-rs compact-PKE (pairing, classical)" in "".join(Page(fetch("/payment/")).parts)
+receipt = json.loads(fetch("/payment/transaction.json"))["publicSettlement"]
+assert [i["seq"] for i in receipt["inputs"]] == [26, 33]
+assert all(i["inputProof"] == "input proof: legacy ciphertext attestation only" for i in receipt["inputs"])
 slashless = fetch("/docs")
 assert sha256(slashless).hexdigest() == pages["/docs/"][1]["sha256"]
 print(json.dumps({"result": "PASS", "origin": origin, "checkedAt": datetime.now(timezone.utc).isoformat(),

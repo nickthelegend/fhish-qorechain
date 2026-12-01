@@ -16,7 +16,11 @@ el("check").addEventListener("click", async () => {
     const {chainId, block, encryptedInput, transfer, transferReplay, privateReadRequest, publicSettlement} = await checkReceipts();
     if (chainId !== 9800) throw Error();
     put("input-proof", encryptedInput.inputProof);
-    put("settlement-proof", publicSettlement.inputProof);
+    el("settlement-inputs").replaceChildren(...publicSettlement.inputs.map(input => {
+      const item = document.createElement("li");
+      item.textContent = "Input #" + input.seq + " · " + input.inputProof;
+      return item;
+    }));
     put("seq", encryptedInput.sequence);
     put("digest", encryptedInput.digest);
     put("replay", transferReplay.state === "accepted" ? "Signed input accepted at block " + transferReplay.atBlock.toLocaleString() : "Historical execution unavailable");

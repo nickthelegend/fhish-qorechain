@@ -1,4 +1,4 @@
-import { inputPolicy, receiptInputs } from "./lib/receipt-inputs.js";
+import { inputPolicy, receiptInputs } from "../../../deploy/web/payment/diana.mjs";
 import { operatorNotice } from "./presentation/diana.js";
 import DemoPay from "./DemoPay.jsx";
 import Fingerprint from "./Fingerprint.jsx";
@@ -309,7 +309,7 @@ function Pay({ wallet, accounts }) {
                 const after = await pub.getBalance({ address: me });
                 step(`settled: ${fmtQor(r[1])} QOR paid · signers ${[0, 1, 2].filter((j) => (r[5] >> BigInt(j)) & 1n).join(" + ")} · receipt ${short(r[7])}`);
                 const inputs = receiptInputs((await chainIndex()).ops,r[0],dep);
-                if (inputs) for (const input of inputs) step(`Input #${input.seq} · ${input.proof}`);
+                if (inputs) for (const input of inputs) step(`Input #${input.seq} · ${input.inputProof}`);
                 else step("Input history unavailable");
                 step(`your QOR balance changed by ${formatEther(after - before)} (after gas)`);
                 await refresh();
@@ -474,7 +474,7 @@ function ReceiptInputs({index,handle}) {
   if (!inputs) return <p>Input history unavailable.</p>;
   if (!inputs.length) return <p>Public constants only.</p>;
   return <div>Gateway policy at input inclusion<ul>{inputs.map(input =>
-    <li key={input.seq}>#{input.seq} · <code title={input.handle}>{short(input.handle)}</code> · {input.proof}</li>)}</ul></div>;
+    <li key={input.seq}>#{input.seq} · <code title={input.handle}>{short(input.handle)}</code> · {input.inputProof}</li>)}</ul></div>;
 }
 
 function Verify({ index, rc, ch }) {

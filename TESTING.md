@@ -1,8 +1,14 @@
 # Testing
 
+## Diana input declaration and no-wallet receipt
+
+Using the proven bytes from the archived input-verifier payment, curl received HTTP 400 for a missing scheme and for `legacy` through both the direct Diana gateway and the Vercel proxy. The same input declared as `fhish-tfhe-zkv2-1` received HTTP 200 on both, with the original handle and ciphertext digest. Journal entries 17 and 18 record the positive checks. The receipt reader traces the original withdrawal to inputs 26 and 33 under the earlier attestation policy. Batch 89 records the pairing-based proof policy for amount input 1060. [Signed verification record](https://fhish-qorechain.vercel.app/api/fhish/proof-checks/17) · [Receipt JSON](https://fhish-qorechain.vercel.app/payment/transaction.json) · [Batch 89 timings](deploy/demo/proof/latency-diana.json)
+
 ## Automated challenger
 
-The local devchain fraud drill passed for both the independent CLI watcher and the Actions submission path. The latter detected the corrupted maximum at sequence 3, simulated the 0.5 QOR challenge with no transaction, mined the same call at block 22, and observed the committee invalidate the batch. The watcher received the 2 QOR coprocessor bond less gas. All three operations matched after repair. Reproduce with `scripts/privacy/locked.sh node --test --test-name-pattern='automated challenger|^watchtower$' packages/node/test/production/stack.test.mjs`. The Diana dry-run checked 1,112 leaves across 90 batches and found only the already-challenged historical drill. [Local submission evidence](docs/proof/automated-challenge-local.json) · [Diana dry-run](docs/proof/challenge-watch-diana.json)
+The local devchain fraud drill passed for both the independent CLI watcher and the Actions submission path. The latter detected the corrupted maximum at sequence 3, simulated the 0.5 QOR challenge with no transaction, mined the same call at block 22, and observed the committee invalidate the batch. The watcher received the 2 QOR coprocessor bond less gas. All three operations matched after repair. Reproduce with `scripts/privacy/locked.sh node --test --test-name-pattern='automated challenger|^watchtower$' packages/node/test/production/stack.test.mjs`. Both the GitHub manual dry-run and submission-enabled check passed on Diana. [Dry-run job](https://github.com/nickthelegend/fhish-qorechain/actions/runs/46759064800) · [Submission-enabled job](https://github.com/nickthelegend/fhish-qorechain/actions/runs/46759263159)
+
+The Diana dry-run checked 1,112 leaves across 90 batches and found only the already-challenged historical drill. [Local submission evidence](docs/proof/automated-challenge-local.json) · [Diana dry-run](docs/proof/challenge-watch-diana.json)
 
 
 ## Settlement recovery · December 2, 2026 IST

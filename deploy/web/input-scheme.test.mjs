@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { admitsInput, pinnedInputScheme, provenInputLabel } from "./payment/diana.mjs";
-import { receiptInputs } from "../../packages/dashboard/src/lib/receipt-inputs.js";
+import { admitsInput, pinnedInputScheme, provenInputLabel, receiptInputs } from "./payment/diana.mjs";
 
 const dep = JSON.parse(fs.readFileSync(new URL("../../deployments/diana.json",import.meta.url)));
 test("the recorded Diana proof requires an explicit, exact scheme declaration", () => {
@@ -21,8 +20,8 @@ test("receipts identify every distinct input, including balances that span polic
     {seq:3,op:"add",result:"c",a:"a",b:"b"},{seq:4,op:"sub",result:"d",a:"c",b:"a"}];
   const result = receiptInputs(ops,"d",dep);
   assert.deepEqual(result.map(row => row.seq),[1,2]);
-  assert.match(result[0].proof,/predates/);
-  assert.equal(result[1].proof,provenInputLabel);
+  assert.match(result[0].inputProof,/predates/);
+  assert.equal(result[1].inputProof,provenInputLabel);
   assert.equal(receiptInputs(ops.slice(1),"d",dep),null);
 });
 

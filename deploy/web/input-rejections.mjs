@@ -60,6 +60,12 @@ assert.equal(paid.args[0].toLowerCase(), bob.toLowerCase());
 assert.equal(paid.args[1], row.inputHandle);
 const attestation = {handle:paid.args[1],proof:paid.args[2],ctDigest:row.inputDigest};
 assert.ok(await verifyInput(pub, dep.executor, context, attestation));
+for (const scheme of [undefined,"legacy","fhish-tfhe-zkv2-2"]) {
+  const response = await fetch(gateway+"/input",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({...context,list:toHex(proof),scheme})});
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,"Expected input proof scheme "+dep.inputProofScheme);
+}
 const repeated = await attestInput(gateway,{...context,list:toHex(proof)});
 assert.equal(repeated.ctDigest,attestation.ctDigest);
 assert.equal(repeated.handle,attestation.handle);

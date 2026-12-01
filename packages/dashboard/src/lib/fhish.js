@@ -1,6 +1,6 @@
 // Everything the dashboard does with the chain, the relayer and the post-quantum crypto. All encryption and
 // decryption happens in this browser tab: plaintext values never leave it.
-import { inputPolicy } from "./receipt-inputs.js";
+import { inputPolicy } from "../../../../deploy/web/payment/diana.mjs";
 import { createPublicClient, createWalletClient, custom, decodeAbiParameters, decodeEventLog, defineChain, encodeAbiParameters, hexToBytes, http, keccak256, toHex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 import { mldsa87 } from "@qorechain/pqc";

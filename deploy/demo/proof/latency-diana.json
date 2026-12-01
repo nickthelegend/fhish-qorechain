@@ -390,10 +390,11 @@
       "inputs": [
         {
           "seq": 1060,
-          "handle": "0x6c2c8966a4fb84882cb3bc6aabd1ed26ffad51b3c99ca1ca6b4bc6f11d570501",
+          "handle": "0x13546b564ba31ce48da6bb5cbd05498e4c87e90ff4cd145285db0ff36d590501",
           "ctDigest": "0x306c59abd7e02543bbd3c547f4d45085cd960becb79c0cd8f2fb7f5f34cc2a8d",
           "scheme": "fhish-tfhe-zkv2-1",
-          "soundness": "input proof: tfhe-rs compact-PKE (pairing, classical)"
+          "soundness": "input proof: tfhe-rs compact-PKE (pairing, classical)",
+          "resultHandle": "0x6c2c8966a4fb84882cb3bc6aabd1ed26ffad51b3c99ca1ca6b4bc6f11d570501"
         }
       ]
     }
