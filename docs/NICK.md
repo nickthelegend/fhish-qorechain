@@ -1,5 +1,7 @@
 # Submission handoff
 
+**December 1 service handoff.** At 17:44 UTC, fresh hosted payments were blocked because the verifier VPS was unreachable over HTTPS and SSH. Restoring access requires the VPS provider console. Reviewers can still inspect the finalized browser payment and both reverted Diana transactions. [Published proof and receipts](https://fhish-qorechain.vercel.app/proof/input-verifier-diana.json)
+
 For judging, open **Pay**, connect a funded Diana wallet and send a fresh encrypted payment. Scope the signing window to the active token. Wrap test QOR, enter a recipient and amount, and choose **Encrypt & send**. A private read also needs the oracle and the recipient’s registered seal identity. Visitors without a wallet can inspect a settled payment and its receipt. [Open Pay](https://fhish-qorechain.vercel.app/#/pay) · [Verify an existing receipt](https://fhish-qorechain.vercel.app/payment/)
 
 After the worker rollout, the hosted Pay form finalized a fresh 375 px transfer in batch 72 and a fresh 1440 px transfer in batch 73. Bob verified three signed replies and a one-micro-QOR balance increase for each. The watchtower reproduced all 24 leaves across the two batches. [Mobile receipt](https://explore.qore.network/tx/2C1841D79197833BB292C7DD9755FFD3740CCA84CF772294B0354E8B5280F295) · [Desktop receipt](https://explore.qore.network/tx/C3D9904603CC53E00DD1B47A487776081CCC9FBD809B98DC6AB585800FC648B4) · [Payment evidence](proof/hosted-payments-worker-update.json)
