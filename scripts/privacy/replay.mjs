@@ -1,3 +1,4 @@
+import { historicalBob } from "./common.mjs";
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -255,9 +256,9 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
       );
     }
     const { pub } = clients("diana");
-    const source = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/proof/diana-e2e.json"))).steps.find((x) =>
+    const source = historicalBob(JSON.parse(fs.readFileSync(path.join(ROOT, "docs/proof/diana-e2e.json"))).steps.find((x) =>
       x.step === "Pay"
-    ).bob;
+    ).bob);
     const receipt = await pub.getTransactionReceipt({ hash: source.tx });
     const totals = JSON.parse(fs.readFileSync(path.join(prodKeys, "public.json")));
     const options = {

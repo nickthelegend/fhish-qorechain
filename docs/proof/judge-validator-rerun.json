@@ -90,8 +90,14 @@
     "signBytesVersion": "v2"
   },
   "balances": [
-    "3500000",
-    "1500000"
+    {
+      "redacted": true,
+      "commitment": "0x815cc536943e83c9a15c6fcb37f531dbddcf044a8e6c21f215db9ddf58cd5857"
+    },
+    {
+      "redacted": true,
+      "commitment": "0xfcff95752d26436699cb859abbd251ece0fff8f504dfed6f63abcfcf0d307c20"
+    }
   ],
   "source": "qor1yyca08xqdgvjz0psg56z67ejh9xms6l436u8y58m82npdqqhmmtqhqyv2c",
   "settlement": "qor14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9s93uuqt",

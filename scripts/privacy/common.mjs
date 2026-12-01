@@ -5,7 +5,15 @@ import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { ROOT } from "../../packages/node/src/lib.mjs";
 
+import { publicReport } from "./publication.mjs";
 export { ROOT };
+// This reference belongs to the operator journal. Check its binding before using the opening.
+export function historicalBob(publicRow) {
+  const row = read(path.join(ROOT, ".data/diana/ops/actions.json")).afterSend_B;
+  if (row.tx !== publicRow.tx || row.handle !== publicRow.handle || row.digest !== publicRow.digest || !/^\d+$/.test(row.value))
+    throw Error("The local recipient journal does not match the historical request");
+  return row;
+}
 export const requireNode = createRequire(path.join(ROOT, "packages/node/package.json"));
 export const viem = requireNode("viem");
 export const wasm = requireNode("node-tfhe");
@@ -29,7 +37,7 @@ export function writeReport(file, report) {
   }
   const tmp = file + "." + process.pid + ".tmp";
   try {
-    fs.writeFileSync(tmp, JSON.stringify(JSON.parse(json(report)), null, 2) + "\n", { flag: "wx" });
+    fs.writeFileSync(tmp, JSON.stringify(publicReport(path.basename(file), JSON.parse(json(report))), null, 2) + "\n", { flag: "wx" });
     fs.renameSync(tmp, file);
   } finally {
     fs.rmSync(tmp, { force: true });

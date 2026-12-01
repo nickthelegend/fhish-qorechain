@@ -493,7 +493,10 @@
       "wrap": "0xca5f9109dad0ac0c9086a239e13e6e7e51574df697bfbe992b9746f88fb18713",
       "wrappedBalance": {
         "handle": "0xf71e19c1e2a5fd5848009cd5b99929823f8e1baa91dc9b6bee98d81d0cf50501",
-        "value": "5000000",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x52269da74dca5d541481999bcef77bf18ecd51eb458d3a83cdd139665e0bab92"
+        },
         "tx": "0xf64044daddb8bfe9558826f4a2021d4cea65da501188801539d8119edcde1f07",
         "nodes": [
           0,
@@ -505,7 +508,10 @@
       "overBalanceTransfer": "0x4b9e1afde35435f88ee45f278a7b96367633cb6f4ced036b305f27feb6e88231",
       "alice": {
         "handle": "0x3dd10236d69dbea807f505d2f18aea3cb275a806a1daed602aa62cf17bd90501",
-        "value": "3500000",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x42c6c8113d3ab4d0f0130a7be5cb6c6fa01472bc2035cef9e2ba78659f812753"
+        },
         "tx": "0x86eb472004202dd20fc587967cab9adcf6830ad7e17a603e3e6cd7b860a02015",
         "nodes": [
           0,
@@ -515,7 +521,10 @@
       },
       "bob": {
         "handle": "0xd1b480c56e8fdab4beab0acf0f00fc8e0441d7808e16802cd6f371fda19d0501",
-        "value": "1500000",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xc0a0e7c38ee57a0af1fd0f84bb2be0fa67d05cf908fdbec5e3121ddc32f0ccb9"
+        },
         "tx": "0x0d048265811e1dc288fd4ace523ad49c8f6b9aa49faaec28b1ef0df904ef9274",
         "nodes": [
           0,
@@ -543,7 +552,10 @@
       ],
       "remaining": {
         "handle": "0x52a9ea79fb12748ee1bf669de11012b88e8f56e01c3ebff7dabe763a68f30501",
-        "value": "100000",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xfcf488436f8087e6c52a933b7804f31d4f30433786724119688758ec017a0cce"
+        },
         "tx": "0x2103cbcddf3ce7cfe5ca1f4e21f17528d914f12cd181fc50e7f84bf7672b2e08",
         "nodes": [
           1,
@@ -553,7 +565,10 @@
       },
       "bob": {
         "handle": "0x0cd2da584da2ff322af84d806bab180b2c77951d8ad2625887d4000b33510501",
-        "value": "1400000",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xcde9722a7d27b431e9f6a3b311052840fd3f5f2bc3d92c0dc3dbffaade39ff8a"
+        },
         "tx": "0x77371054c2a48d1c41bef2159a76d21d3d43daab030b8909b759712b02d21dba",
         "nodes": [
           0,
@@ -572,7 +587,10 @@
         "approved": true,
         "score": {
           "handle": "0x6d197b7ebd424180aa42b05db023f89e02fb2f0b92319d86d2ef5a8658050501",
-          "value": "840",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0x6bfa86962786728a57a4bb8b8bf67ae1534aa5122b289472ce515f5c8d17e0be"
+          },
           "tx": "0x408b7681610a9a510a8524af78c0f54c5d2f2eb366ee29d5ffd9d62c08135084",
           "nodes": [
             0,
@@ -614,7 +632,10 @@
       },
       "alice": {
         "handle": "0x53ef9f74e2a1eb7e583eb525f6db19c4a19d4fe1e10315856cba6a41e7be0501",
-        "value": "4500000",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41"
+        },
         "tx": "0xc3826aad6b56d371879d83e46087b4717443ceba94cfb131aa8a4bbdb6964619",
         "nodes": [
           0,
@@ -628,7 +649,10 @@
       "verifiedAt": "2026-11-30T21:43:07.401Z",
       "balances": [
         {
-          "value": "1978",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0xea99a1602a4ce489518143b937a334ce04ae36e64a51e0886684cab9f52336b2"
+          },
           "handle": "0x6c6f64222db6d959b159a803e1def86f45e16e490c9da4148670e3f312260501",
           "tx": "0xf710525f5f6bf07962f2e4bdd2e0b96ad21843b2d05a95c26462a59951480b7a",
           "nodes": [
@@ -637,7 +661,10 @@
           ]
         },
         {
-          "value": "211",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0x55aea705665e6465cd4e81d319e1fac42b6f905267b585bdd5c8fb495d9ff3c8"
+          },
           "handle": "0x8f40fc2f02515e9bdeaf774af454e384b0cce93a5d5f42401194c90737bc0501",
           "tx": "0xcb3fbad90df06acabf1e5c0903e80ead9c50f947d4441a54ae371ce2daa1f2fc",
           "nodes": [
@@ -646,7 +673,10 @@
           ]
         },
         {
-          "value": "107",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0xa24626c90faa383a25b1a24e236cf9b96d190d9b1a2b0bfb2c603f341646714b"
+          },
           "handle": "0x7c9538d8c0533bc0c324e2e9ddfe6f43ed0bfc30cbba2025d287dd0af30b0501",
           "tx": "0x3aa5c87c17ff77b4bfb626a8a8a7a7c228ee6369af50523b90ec0f72d285caa3",
           "nodes": [
@@ -656,7 +686,10 @@
         }
       ],
       "allowance": {
-        "value": "2",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x0c9fabdd5c752930f81789a50a18a6ed4fde00e1468b56995ce708aad9bd0a35"
+        },
         "handle": "0x442fe3dc3d387ceb4ed0743f0f9712e4c48ddfd899f1d559f9fc8b58b92c0501",
         "tx": "0x7af1f48ae0d162093a09505dca0e1da361d97939f631ed9a7aefb5c7cfd89270",
         "nodes": [
@@ -674,7 +707,10 @@
       "auditorReceipt": "0x21b5d238be95a7dfb6f211493640fa31b4063172c4e0866f68ad01ec4e606f74",
       "escrowDepositEach": "40",
       "bob": {
-        "value": "188",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xbd05053eed8f6fa57bb297db168c55a81edb32c255efdc421af67ea318e385e1"
+        },
         "handle": "0x1373664156702d036979a8964059795c1ba57e360d4ed426c93c96af15760501",
         "tx": "0x9053da3ac9209189c9bdc388c6085b8afc57f17697cccbb11ff2ddd4cd0a6e75",
         "nodes": [
@@ -683,7 +719,10 @@
         ]
       },
       "carol": {
-        "value": "76",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x2c4f43eb07e7fd4f966cc525d7461f646bb2b60e6316c4ab444a72f78612db48"
+        },
         "handle": "0xb106e991340479a611803a8bcbea150cbf28ce7d4825a6e05d63475b3da00501",
         "tx": "0xb6014d2847897d4fed0cc31f2f654007ac71e6678c49252c73a731be059e0638",
         "nodes": [
@@ -708,7 +747,10 @@
       "recipient": "0x12A6B47B492998Ac3A1656F8c2E7da53528821E2",
       "receivedWei": "3000000000000",
       "remaining": {
-        "units": "4",
+        "units": {
+          "redacted": true,
+          "ciphertextDigest": "0x6e5f8d1de56fe25ad5c5f3a5d8820ef1c36ae59fb0eb37032039242256c1f42b"
+        },
         "handle": "0xd0c28fd39445fb890ee176bc4b3680777aeb933293b3c41fa011073be3560501",
         "nodes": [
           0,
@@ -781,7 +823,10 @@
         "tx": "0xa4d906c4a490bc075a6a5b5fae735ee963ed1bbc7912cf802b93fe84c73c8508"
       },
       "winnerLotBalance": {
-        "value": "35",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xa9831b4eb4621686c37e729be1cbb639090dcc239e9629a8a6c0a7b0612da075"
+        },
         "handle": "0xb4117eaf13a79ca6a7766c4a7f8bcff7b79ec9c46c5408f20ff413b112c60501",
         "tx": "0x7f4aa47fb34d30ba098b5ed4e2a90d1bcd92a14852da68b91d8d5316b8dcdb2f",
         "nodes": [
@@ -791,7 +836,10 @@
         ]
       },
       "refundBalance": {
-        "value": "116",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xed454fd0d2de73979990b58a2d51aa5f8bb3f4f6432b9402c8151418d72cc370"
+        },
         "handle": "0xb107768bea577b113cc3630f09befd237da1e40e9e6bd3501328789d0eb60501",
         "tx": "0xf5a2e596d0bca5463df62f26a308eafa822b6d499ed2e8d82b91e694f8d9e44e",
         "nodes": [
@@ -800,7 +848,10 @@
         ]
       },
       "seller": {
-        "value": "1975",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xbdf436302443bbdf5a1d690e78a0ab8856654b59079ba71d0e0ca8c2eae4a2bf"
+        },
         "handle": "0x58dd94f0ca6035e8212bf7800b0ac3b34ff80b0841d250ab0e2d80cce4790501",
         "tx": "0x4c44619f8f10dc11a1896665496f67c02edc8945905348507a5248c138caae64",
         "nodes": [
@@ -816,7 +867,10 @@
       "offer": "0xaf148247ea7f8b95be6688541b640259ce99609f9e0fc9b148ab60eb1ee4c5fd",
       "fill": "0x1afae606f6d2ec0829644a8848c44f940247f6d52e2bcdbe7fd15ff2b8f08b1a",
       "base": {
-        "value": "220",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x57e5cc2e7501cf7823f5468f6f5fb23ee08664333ce2a53a3481a19a208c9b2d"
+        },
         "handle": "0x4d115eac10f6babb358f48671a156ffa3c6c34af7064b66c46458115d7e40501",
         "tx": "0xe177ab2d15031ca352f288b2b605e001a457ef40a7f79ea2ed83d3cf5d5f53a7",
         "nodes": [
@@ -826,7 +880,10 @@
         ]
       },
       "quote": {
-        "value": "32",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x59423aa4bd0ea96e96bb4f10ed3650c251fe3ac992f7132310047c18d10f5ae1"
+        },
         "handle": "0xa1082bfe4e0c67e161bcc7ae2a07f89476c4d0be0134db83f68345f71e3d0501",
         "tx": "0x8dde745c3a6229c2ebab361b1f54843d1b495751ebaa6c163106043d7e3a0646",
         "nodes": [
@@ -855,7 +912,10 @@
       },
       "balance": {
         "handle": "0xd4c8f5ac7158afdad7aeccd8ea6896566efba8236b19ec0f5891592f409e0501",
-        "value": "239",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xecab578734bfe60616bb0d99fe17017731f7c5a3e2e8df579841205bd3b5f2c0"
+        },
         "request": "0x5f5b1b79739f40b492f2f37bcb1f9829ab935ab98a96f5249e8d601bfde7ec88",
         "nodes": [
           0,
@@ -890,7 +950,10 @@
       },
       "remaining": {
         "handle": "0x20a9041fab0e6b299c8b8c178b13fb57456be265d88dbdb30007c456d0c20501",
-        "value": "0",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x453e3b39d5f600f0c2a70366badddf5cbd337181d431cbb30cbcc73dd91a0eb1"
+        },
         "request": "0x2e448a4b49ef521676e50a4e0dda21eca0d394ce55e0d1867eae75d57b98eeca",
         "nodes": [
           0,
@@ -901,7 +964,10 @@
       },
       "payeeBalance": {
         "handle": "0xb75c2f24b26d4e8ae1c2b73d4d930fba0eb1465008d9ad4200b70c39a2bc0501",
-        "value": "246",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xdef055dabb9d4caa22b9d68c6f7902cc80f9c480c4c613a290d82c0741d54924"
+        },
         "request": "0x9b828d4333d66ed150c5f734b88909a19a83ac6019efae4692c64e315bbb96fd",
         "nodes": [
           0,
@@ -916,7 +982,10 @@
       "verifiedAt": "2026-11-30T22:05:57.972Z",
       "healthBefore": [
         {
-          "value": "16",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0x9a159b8417f9325c13d8ec1130afb86430cd621ae399faf3cf1f987f5d7e9a38"
+          },
           "handle": "0x2e1f8092999b6f0fb138e749492b5abef395405565d08af66c285c52f4360501",
           "tx": "0xac502a625aaebaaabd762313cde208b358bff35fdc6effbf194a39336b256d74",
           "nodes": [
@@ -926,7 +995,10 @@
           ]
         },
         {
-          "value": "12",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0x2672dceb6b6b1415b833cfb3d458c9fbafdcb956cb8041f556c8a2ae1f75638f"
+          },
           "handle": "0xacd7347e33b805aa740cc086fe0dec2bec5b05135c428906b3d0a83f0cd80501",
           "tx": "0xc7cf59bae1a832f07f3811f040632ef45360b09639c3809dcc2b133f0f18c7ec",
           "nodes": [
@@ -938,7 +1010,10 @@
       ],
       "liquidation": "0xad896021fcdbb02fc98793696e7149eeadecf6432047854078e30dcaa6c2aac4",
       "collateral": {
-        "value": "0",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xd5f7d737a62a7559a85db65643e937808c37e2927dacd8135fd272c1d056e01e"
+        },
         "handle": "0x4c87be5c6a93d6a38e1178d114c6bd3941319bef8c8a8e36ec3681f1f91e0501",
         "tx": "0xbf5d2df6864df0820982b5b81e02ddfb52692ee92d6bcfdd6d1da60dd2d8d548",
         "nodes": [
@@ -948,7 +1023,10 @@
         ]
       },
       "debt": {
-        "value": "0",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x7fccf18f7aa6014b0701dc65affa37beb0222cfc9dc00ecefd39773436183426"
+        },
         "handle": "0xc55372a063f91a42724aafb13a81622ffe6ee0ddb3813ea374803ff0e0790501",
         "tx": "0xac832c14b3608df1f654239c7aef3c76ab7544fe7317c800c8dd0d4d669e60a5",
         "nodes": [
@@ -958,7 +1036,10 @@
         ]
       },
       "lenderCollateral": {
-        "value": "1014",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x3dd46cc23ddf191241f2587c504e26a1b207d291a7166ec271bd88482ecb94dc"
+        },
         "handle": "0xd6dc7dfb3c90d5a84e6d5295377f884fecaf3fe38185a117e374245faed80501",
         "tx": "0x64ca322a211c092f45228b3225d744a6847a86879d5a3203e5a08e7e8ca7368f",
         "nodes": [
@@ -968,7 +1049,10 @@
         ]
       },
       "borrowerCash": {
-        "value": "226",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xa25d36e9fb168b9cb08ebf121dfe9b38d61df66a7cb4ef11fbdb29fb72122811"
+        },
         "handle": "0x62786fee4036ba78b4e1287b6757d9f01884c0631218f851648bad52cbed0501",
         "tx": "0x19fbc1582b2c96867fa34e3e7b5bba8203b0bd91dc59a5aca51c508510cd5f4e",
         "nodes": [
@@ -2851,7 +2935,7 @@
     {
       "stage": "Lending verification",
       "observed": "Concurrent decryption requests from Bob caused Diana to reject one broadcast with replacement transaction underpriced.",
-      "resolution": "After the concurrent request settled, reused the recorded loan and liquidation receipts and serialized the remaining decryption requests. All three nodes confirmed zero remaining debt and collateral. The pre-airdrop cash handle gave Bob 226 units after the loan.",
+      "resolution": "The nodes opened the loan balances after liquidation (redacted · 0x9249dfb3ec9ea7f1740f55c428b0bb6e490b1edbf73a25c179eeb5820693b6c9)",
       "sources": [
         "https://docs.qorechain.io/api-reference/json-rpc-eth_-namespace.md",
         "https://docs.qorechain.io/appendix/faq.md"

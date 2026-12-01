@@ -1,3 +1,4 @@
+import { historicalBob } from "./common.mjs";
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 import fs from "node:fs";
 import assert from "node:assert/strict";
@@ -18,7 +19,7 @@ export async function currentService(reference, onOpened) {
   );
   assert.equal(health.network, "diana");
   assert.equal(health.executor.toLowerCase(), dep.executor.toLowerCase());
-  const prior = reference ?? read("docs/proof/diana-e2e.json").steps.find((x) => x.step === "Pay").bob;
+  const prior = reference ?? historicalBob(read("docs/proof/diana-e2e.json").steps.find((x) => x.step === "Pay").bob);
   const receipt = await pub.getTransactionReceipt({ hash: prior.tx });
   const metadata = read(".data/diana/keys/public.json"), seal = requireNode("@qorechain/qoreseal");
   const keys = seal.sealKeysFromSeed(

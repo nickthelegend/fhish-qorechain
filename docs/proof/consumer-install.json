@@ -76,11 +76,11 @@
     "operations": [
       "create-fhish-app starter",
       "forge build --offline",
-      "fetchPublicKey and encrypt(21n)",
+      "Fetch the public key and encrypt the input (redacted · 0xff9b94a39c747616b580876d8283ddf655472414325edc9d2a1cf3459ce6fb2c)",
       "attestInput and verifyInput",
       "Double.compute(attestedHandle, proof)",
       "read Double.result(sender)",
-      "userDecrypt and check final Merkle inclusion, signed QoreSeal envelopes, and value 42"
+      "Check final Merkle inclusion and open the signed envelopes (redacted · 0x20f07a2cdf544798663f3cd547a405ee392f6e734bc3bfb8c3ec8005943456c0)"
     ]
   },
   "toolchain": {
@@ -115,7 +115,10 @@
       "deploymentBlock": 11054506,
       "encryptionRuntime": "Node v26.5.0",
       "input": {
-        "value": "21",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0xa954e91307ae42669edca25224c5f8f0293d5f585de49012a4f9867861f7fdec"
+        },
         "ciphertextBytes": 16883,
         "ctDigest": "0xa954e91307ae42669edca25224c5f8f0293d5f585de49012a4f9867861f7fdec",
         "handle": "0xb20db320d1d841ad1be17fb945b79f8199dc36099b95b569a1cd555b903e0501",
@@ -187,7 +190,10 @@
       ],
       "decrypt": "0xbfe8cc4398e9634ef5238613ebb0dbb061cb5595ea8ac47c9ff4c91048bfef00",
       "requestId": "37",
-      "value": "42",
+      "value": {
+        "redacted": true,
+        "ciphertextDigest": "0x565d5160adac4920449d13fedaeafb95f007d13db2236bc16b26f9a23b2f9d1e"
+      },
       "nodes": [
         0,
         1,
@@ -208,7 +214,10 @@
       "deploymentBlock": 13,
       "encryptionRuntime": "Chromium 158.0.8127.37",
       "input": {
-        "value": "21",
+        "value": {
+          "redacted": true,
+          "ciphertextDigest": "0x8498b75d3cd5201f80a85437ea9ac26aff81800b46276888105d9e13ca9328c2"
+        },
         "ciphertextBytes": 16883,
         "ctDigest": "0x8498b75d3cd5201f80a85437ea9ac26aff81800b46276888105d9e13ca9328c2",
         "handle": "0xe058284f474b71bd5d2f364faddef8c13a4f9cc9c143731fc1a640a301390501",
@@ -280,7 +289,10 @@
       ],
       "decrypt": "0x28a01749dffec9beacb6edd782b07fa57c7d67dd8ccee1f818dcae6849373c20",
       "requestId": "1",
-      "value": "42",
+      "value": {
+        "redacted": true,
+        "ciphertextDigest": "0x3574e0dea51ee60eb8f3ad44ac488fc3f2ef4cf3c781d8d6af34ed0ab0982d19"
+      },
       "nodes": [
         0,
         1,
@@ -295,7 +307,10 @@
       "value": {
         "request": "13",
         "approved": true,
-        "score": "23"
+        "score": {
+          "redacted": true,
+          "commitment": "0x28fbe40a4f23662f264b17f49e67ae8fd8a50ea49d19cfee8903e111f870be7b"
+        }
       },
       "transactions": [
         "0xeaa73c9d7fc60df38f0d99924d14d03149c4ebbd5928c9cb2f5659b325e3943a",
@@ -383,8 +398,14 @@
     "results": {
       "agent-mandate": {
         "value": {
-          "paid": "3",
-          "remaining": "5"
+          "paid": {
+            "redacted": true,
+            "commitment": "0xb6881b91c3d72c8818123375554aa50eb2a8c6cef4346021bd987df9f0e8620f"
+          },
+          "remaining": {
+            "redacted": true,
+            "commitment": "0x630dc56c52ef8f6d2562825ee2dc2ec6c1e5046f5f7e0b12a8c4493e83ded642"
+          }
         },
         "transactions": [
           "0xf43483f15f8e29812d80cab71f3a081bab5676f540d78119a069000f977da6f5",
@@ -398,8 +419,14 @@
       },
       "confidential-swap": {
         "value": {
-          "base": "7",
-          "quote": "3"
+          "base": {
+            "redacted": true,
+            "commitment": "0xe58c28b10ea12c2e303e836bdd5c2aed957ac1ffb6a42c714f10c3804df42084"
+          },
+          "quote": {
+            "redacted": true,
+            "commitment": "0xc200339cefea5ec965d76448e18e57fc9f601aa0c3ac99ba114ac43f0b80a97b"
+          }
         },
         "transactions": [
           "0x62391043b7add18b56918286d599ac500397c36ba8e4d0948a52c990f2f0dd2e",
@@ -415,9 +442,18 @@
       },
       "confidential-token": {
         "value": {
-          "issuerUnits": "14",
-          "recipientUnits": "6",
-          "allowance": "1",
+          "issuerUnits": {
+            "redacted": true,
+            "commitment": "0x55f188345925b9de876e0fe60684b802c8245ee21f541d0716536f56a4cc07fd"
+          },
+          "recipientUnits": {
+            "redacted": true,
+            "commitment": "0x1a500bf9e7c654916296c1b26b7dd3338da86d377013aaf5a952b071beea0437"
+          },
+          "allowance": {
+            "redacted": true,
+            "commitment": "0x8690f56ec2e1c91c91be1153ea91de8aa0e91fc6cb52293e4a9a2874261a4018"
+          },
           "wrapped": "5"
         },
         "transactions": [
@@ -436,7 +472,10 @@
         "value": {
           "request": "0",
           "approved": true,
-          "score": "23"
+          "score": {
+            "redacted": true,
+            "commitment": "0x51c89cb857d79894c5eb741e723f88bad6d1c49f4361a539bb4c133db98e5339"
+          }
         },
         "transactions": [
           "0xb72086e66ae8cab55a8ff4438261415ed2b1b5abcdb1282db271e5495c41af27",
@@ -455,7 +494,10 @@
       },
       "private-airdrop": {
         "value": {
-          "claimed": "11"
+          "claimed": {
+            "redacted": true,
+            "commitment": "0xee115ca70d71500ebd2cadb5a166e6ec36242e19676f0bb985ad27821027e472"
+          }
         },
         "transactions": [
           "0xf3593243f08a0d0fb1f7fcbcfc767c73c8cb33141b53b73b044b62d54e425d86",
@@ -468,7 +510,10 @@
       },
       "private-inheritance": {
         "value": {
-          "inherited": "12"
+          "inherited": {
+            "redacted": true,
+            "commitment": "0x0d0bf77c04e3bbfab82f21e5d1d616e91a41cb82489b904751dd15f4a7c52027"
+          }
         },
         "transactions": [
           "0x22655adac9d85cf99795675d709e2bff14166e803b2199f7c747004e1ea21c38",
@@ -481,8 +526,14 @@
       },
       "private-lending": {
         "value": {
-          "collateral": "10",
-          "debt": "4"
+          "collateral": {
+            "redacted": true,
+            "commitment": "0x967aa5d58f8bf63bf202c1dc260277a2e333fa17da76acc7e65bf308abc53b98"
+          },
+          "debt": {
+            "redacted": true,
+            "commitment": "0x112d5c9bd9862670c2d7f2e42550be3eec4051c83e67a5cd3ae59099c2aed0c5"
+          }
         },
         "transactions": [
           "0x4a55be72895e4ade09c815c122b97ea3789e83125786c6e1aaeab19e5258ea0c",
@@ -498,7 +549,10 @@
       },
       "private-payroll": {
         "value": {
-          "salary": "9",
+          "salary": {
+            "redacted": true,
+            "commitment": "0xceb19701e46b52b028575f492bb85bbff70491d2d9eb66bac321d06faeecd11a"
+          },
           "run": "0x0000000000000000000000000000000000000000000000000000000000000001"
         },
         "transactions": [
@@ -522,8 +576,14 @@
       },
       "sealed-bid-auction": {
         "value": {
-          "winningBid": "7",
-          "lot": "1"
+          "winningBid": {
+            "redacted": true,
+            "commitment": "0x7acb3cadcdbdb849d6d8052394209d3af019d35926f23e4eeba0f0f923854da6"
+          },
+          "lot": {
+            "redacted": true,
+            "commitment": "0x54f1f29aa2719356419949b6b15c0061b59de7344e374e637365909b97787100"
+          }
         },
         "transactions": [
           "0xd7e0c9731c16ffdaa19bb765d9ccbc70daed6b144df96f74401fa96d10b2ff3c",
@@ -550,7 +610,10 @@
     "deployment": "0x47d30088ee6ba635756039a8e2014155d8a5d4227cecb887cf42a1511a2206c1",
     "sealRegistration": "0x0467f8cf7511800268ff127032055232184d8bb3b4ee43f8b4ed49f069afb594",
     "recipientKeyGeneratedInBrowser": true,
-    "value": "42",
+    "value": {
+      "redacted": true,
+      "ciphertextDigest": "0xd0253fe4c8b6302430611951e54271abb58bcb2812247acbe905ffc465d4358a"
+    },
     "requestId": "1",
     "nodes": [
       0,

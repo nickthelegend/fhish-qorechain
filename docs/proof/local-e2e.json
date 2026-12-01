@@ -65,14 +65,17 @@
   {
    "step": "alice decrypts her balance (sealed to her ML-KEM key, 2 nodes)",
    "sec": 2.5,
-   "value": "5000000",
+   "value": {
+    "redacted": true,
+    "commitment": "0x07137cacc571133ad4b8fec16a5832e29a7c0c44baa2aa9ca949db1b4913db92"
+   },
    "nodes": [
     0,
     1
    ]
   },
   {
-   "step": "alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation",
+   "step": "Alice encrypts a private payment amount (redacted · 0x1095262bbd66e15e0618539961d7476a4a1f9f484ecac596c9e3545f743e8aeb)",
    "sec": 2.5,
    "ciphertextBytes": 16883,
    "encryptMs": 5,
@@ -86,7 +89,7 @@
    "gas": "847800"
   },
   {
-   "step": "alice tries to send 9 QOR she does not have",
+   "step": "Alice submits an over-balance transfer (redacted · 0x2ceaeff0da6c679dcc51fae8c7c71c6fc1a1e646bf12b495144102886acaf779)",
    "sec": 2.6,
    "tx": "0xd63af2713ef8423c98db49eed91c056388e3f4f02368cb37b77970056951efe7",
    "gas": "762268"
@@ -94,8 +97,14 @@
   {
    "step": "balances after both transfers (each decrypted by its owner only)",
    "sec": 5.9,
-   "alice": "3500000",
-   "bob": "1500000"
+   "alice": {
+    "redacted": true,
+    "commitment": "0x0551e836c71618b309fd6d4a074c2ed3fd3942d414250ecad1ee2d595c4b2fe5"
+   },
+   "bob": {
+    "redacted": true,
+    "commitment": "0x170dd30fa16537861f100f4774aeadcb5f3e29e59980eadae383296418f30640"
+   }
   },
   {
    "step": "bob asks to unwrap 1 QOR",
@@ -114,26 +123,35 @@
    "qorReceivedWei": "1000000000000000000"
   },
   {
-   "step": "mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent",
+   "step": "Alice funds the mandate and sets an encrypted limit (redacted · 0x9b81e93843146f04e38970ae6290f478f5da1d72f0a73e1d5ea23e68c54c4e2a)",
    "sec": 8.6,
    "tx": "0xedebe63000e5d471200e642bc24fc86734843baa6f92a058e2e2088cfef056c2"
   },
   {
-   "step": "mandate: the agent pays bob 0.4, then tries 0.8 (over what is left), then 0.5 QOR; every call succeeds",
+   "step": "The agent submits three payments under the mandate (redacted · 0x06bfd18adafec45cf352c52a14ddefc04ad911c28af25bc45d3653c474768eb5)",
    "sec": 8.7,
    "pays": [
     {
-     "asked": "400000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0x98736b325d83d6aa4a2ddc3bf385354808253d7d3a5b69b8cff739ecb66bd6b0"
+     },
      "tx": "0x591164c7e46867c5e9eda715592d38c510024475aafa5156d09680267f7b3bbd",
      "gas": "1152740"
     },
     {
-     "asked": "800000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0x55eba4cbe230b2ba2762dbbb3d345c1daf4c6f49b62b07b0b927858b76febb45"
+     },
      "tx": "0x47256be3e3fd3051ca538c6ae87c415e82f9a75179c89697c1ab89c2bc8081f2",
      "gas": "1152644"
     },
     {
-     "asked": "500000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0x54e804d6410e52f0f9b44081f0c1acc5440c2a124689ceca63930f21f571c49a"
+     },
      "tx": "0x17f80871758a2d1774938338ef4c9faaf75f8ebe89854a366761bb5a3e217875",
      "gas": "1152848"
     }
@@ -142,8 +160,14 @@
   {
    "step": "mandate: alice decrypts what is left; the agent cannot even ask",
    "sec": 15.2,
-   "remaining": "100000",
-   "bobBalance": "1400000",
+   "remaining": {
+    "redacted": true,
+    "commitment": "0x4defa9c348cebac59b214d15a45c60cf5475dab7d74cd837512a6ceb23c97bba"
+   },
+   "bobBalance": {
+    "redacted": true,
+    "commitment": "0xe582e664f8beca1483fbd0fb99fc2bcc8abb4983d8d89beacd1c955b9d7e575d"
+   },
    "agentRequestRefused": "NotAllowed"
   },
   {
@@ -165,7 +189,10 @@
    "sec": 22.7,
    "aliceApproved": true,
    "bobApproved": false,
-   "aliceScore": "840"
+   "aliceScore": {
+    "redacted": true,
+    "commitment": "0x8e2047bd2a2c3aba3a9203f6dccd761367635609a2bea3537ce6bf7d42e1781b"
+   }
   },
   {
    "step": "fraud drill: the coprocessor is told to post a wrong digest for the next wrap",
@@ -263,7 +290,10 @@
   {
    "step": "alice's balance after the drill",
    "sec": 53.8,
-   "value": "4500000"
+   "value": {
+    "redacted": true,
+    "commitment": "0x3a8011259cf7a166dd9ac234d8708fb9ac85d578693866d3bc049ddabe389c19"
+   }
   },
   {
    "step": "done",

@@ -22,7 +22,7 @@ const pre = await pub.readContract({
   blockNumber: BigInt(p.block - 1),
 });
 let prior = read("docs/proof/privacy-audit-diana.json").clientPlaintextFiles.find((x) => x.handle === pre);
-if (!prior) {
+if (!prior || typeof prior.knownValue !== "string") {
   const userEvent = abi("FhishDecryptionOracle").find((e) => e.name === "UserDecryptionRequested");
   const logs = await pub.getLogs({
     address: d.oracle,

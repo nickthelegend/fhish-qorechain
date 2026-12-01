@@ -1,0 +1,9 @@
+# Reproducing a private opening
+
+The JSON and Markdown evidence in this directory publishes ciphertext digests and blinded commitments in place of private amounts, balances, scores and votes. Public deposits, withdrawals, verdicts, gas fees, request IDs and signer bitmaps come from public transactions. Earlier Git revisions and copies of the original reports contain historical test openings.
+
+For a fresh local run, follow the “Run it” instructions in the [project README](../../README.md), then run `node packages/node/src/e2e.mjs` from the repository root. The recipient opens its signed envelopes locally. Inspect the private journal under `.data/proof/` on that machine. The report under `docs/proof/` contains the redactions. Each run generates fresh ciphertexts.
+
+For a historical Diana read, use its request transaction and handle with the original recipient’s QoreSeal key. The existing `openDelivery` implementation verifies the committee signatures, recipient binding and ciphertext digest before combining the shares. Compare the returned digest to `ciphertextDigest` in the published record. Where a legacy journal lacked a ciphertext digest, `commitment` is HMAC-SHA-256 over the JSON array of filename, field path and original value, using an operator-held random opening secret. An operator with the original journal and secret can verify the commitment locally. A public reader can independently verify chain receipts and rerun the scenario with their own keys. [Recipient implementation](../../packages/node/src/client.mjs)
+
+Run `node scripts/privacy/publication.mjs` to scan the published fields and disclosure phrases. Run `node scripts/privacy/check.mjs` for the historical evidence and positive scanner controls. Copy only the sanitized report into a publication. [Publication filter](../../scripts/privacy/publication.mjs)

@@ -58,14 +58,17 @@
   {
    "step": "alice decrypts her balance (sealed to her ML-KEM key, 2 nodes)",
    "sec": 1.5,
-   "value": "5000000",
+   "value": {
+    "redacted": true,
+    "commitment": "0x51eee92ce9c5deb608579a7bc201cd9a2fc9d228d9f3dd9f6237d6c6c4c8d3af"
+   },
    "nodes": [
     0,
     1
    ]
   },
   {
-   "step": "alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation",
+   "step": "Alice encrypts a private payment amount (redacted · 0x4c0565601a36190e9ffe544e81598c983d5f90d44d659a68d7160d6cfaf1838a)",
    "sec": 1.5,
    "ciphertextBytes": 16883,
    "encryptMs": 6,
@@ -79,7 +82,7 @@
    "gas": "848110"
   },
   {
-   "step": "alice tries to send 9 QOR she does not have",
+   "step": "Alice submits an over-balance transfer (redacted · 0xe7b6923e9ade3f11dd6e9c1db98b930db1177457b0978d269d9a38c8b48043d0)",
    "sec": 1.7,
    "tx": "0x16847421f5dd92b34d6299051ceace1a23f7446e01762a4b45c54f9dd4b530c8",
    "gas": "762098"
@@ -87,8 +90,14 @@
   {
    "step": "balances after both transfers (each decrypted by its owner only)",
    "sec": 7,
-   "alice": "3500000",
-   "bob": "1500000"
+   "alice": {
+    "redacted": true,
+    "commitment": "0xd0adf7fa808af8465165b3c3b9f846a22a4d4a0c7f6ad5098abe73550fefb294"
+   },
+   "bob": {
+    "redacted": true,
+    "commitment": "0x0ed486948bffb6c573de92d71dc05f5f2c16b95b53bf691329a9b8419bc3e948"
+   }
   },
   {
    "step": "bob asks to unwrap 1 QOR",
@@ -107,26 +116,35 @@
    "qorReceivedWei": "1000000000000000000"
   },
   {
-   "step": "mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent",
+   "step": "Alice funds the mandate and sets an encrypted limit (redacted · 0x43e5a3c2fb4ceabf9b018fe8083f359cca8f1b928c2c6b2a0b80ae2596d969a7)",
    "sec": 12.8,
    "tx": "0xf9dff8d290819666093753d8d43dbafe91e667b424d3abc7f897dd79e7eb1d48"
   },
   {
-   "step": "mandate: the agent pays bob 0.4, then tries 0.8 (over what is left), then 0.5 QOR; every call succeeds",
+   "step": "The agent submits three payments under the mandate (redacted · 0xd5902c5620d01886c7850877abb01d5259fc4d46ba3c576b2004efc0619d1a27)",
    "sec": 13,
    "pays": [
     {
-     "asked": "400000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0xf4ff98f6b712844855c5a667e69926f6dc761930da095ec17116b49487fe2d23"
+     },
      "tx": "0xbf06a91ede2c0ce496da68cd1f0ea4681c95b579876c2cc4ff0e361092422200",
      "gas": "1154221"
     },
     {
-     "asked": "800000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0xa654f529ad88d21db966b8457b286b9063065d84f9a61f634cc4f4f614c3b77e"
+     },
      "tx": "0x864cfbd7f4087a7f8bb1e49bf37a44c70e7f41e231698c91a8577a4bc386ddf5",
      "gas": "1154293"
     },
     {
-     "asked": "500000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0xf37a521cf5cd559319f495641762b6d9ac1e2540a2932753d237ce57f3656e09"
+     },
      "tx": "0x04c3fdd01104c59459edf9e96fd20b3325f5a567e77c93fcdc3f73cc5409a3a9",
      "gas": "1154245"
     }
@@ -135,8 +153,14 @@
   {
    "step": "mandate: alice decrypts what is left; the agent cannot even ask",
    "sec": 24.5,
-   "remaining": "100000",
-   "bobBalance": "1400000",
+   "remaining": {
+    "redacted": true,
+    "commitment": "0x52b4a179c888cbd191aad2eacf01d8243993de5821ec9b55ed11e4a16a0b995c"
+   },
+   "bobBalance": {
+    "redacted": true,
+    "commitment": "0xb82ebf535cedbcf2ad5b727c0c35e06002572672f18ee7c5a59bd3d512a81a6e"
+   },
    "agentRequestRefused": "NotAllowed"
   },
   {
@@ -158,7 +182,10 @@
    "sec": 35.6,
    "aliceApproved": true,
    "bobApproved": false,
-   "aliceScore": "840"
+   "aliceScore": {
+    "redacted": true,
+    "commitment": "0xc845c9fea67678a4c62bc34aba14900bbc5c9a3f9786050a886aec1406ab2d83"
+   }
   },
   {
    "step": "fraud drill: the coprocessor is told to post a wrong digest for the next wrap",
@@ -256,7 +283,10 @@
   {
    "step": "alice's balance after the drill",
    "sec": 98.5,
-   "value": "4500000"
+   "value": {
+    "redacted": true,
+    "commitment": "0x0edb74a8bcf279987c2837c5235d139fa4f651aa8b70679a8d823ac8cc87a697"
+   }
   },
   {
    "step": "a watchtower on a different engine build (macOS) challenges a noise-bit difference; the committee re-runs on the pinned build, rules no fraud, and the challenger loses the bond",
@@ -271,14 +301,20 @@
   {
    "step": "alice's balance after the extra wrap",
    "sec": 123,
-   "value": "5000000"
+   "value": {
+    "redacted": true,
+    "commitment": "0xbe9eb6c0c234f385f71ccc940ebf27440a71153e6fa1aaedf54372b2c5f77471"
+   }
   },
   {
    "step": "Confidential token: private issuance, burn, self-transfer, encrypted allowance, expiring operator, auditor rotation and revoked view grant",
    "sec": 156.7,
    "balances": [
     {
-     "value": "1978",
+     "value": {
+      "redacted": true,
+      "commitment": "0x84d2899fb8d950a91dfe876103d44a5b6ba67f5bee983833d6e811bdf6d98ff5"
+     },
      "handle": "0x7a920319f56bc3c57639b9ed71db19bbc190bd57b7103aff1f106d02a86f0501",
      "tx": "0x98790ca9b736a45132400bd76ce9d21c50bab6a611f3646c83ff3768550bb5c9",
      "nodes": [
@@ -287,7 +323,10 @@
      ]
     },
     {
-     "value": "211",
+     "value": {
+      "redacted": true,
+      "commitment": "0x6e2ce8283cd0dd4ea7f4611bb3b468fec67ad25f71cb291bb102f5a370d8ed6b"
+     },
      "handle": "0x748edb986a2c55b84aef13a8ede58f7f48106817bc0d1d11b6aa9e74965b0501",
      "tx": "0x56110f4bb0548ba0d8473e71a29f9f9e2704924e5e5684ba8b582dee3633537e",
      "nodes": [
@@ -296,7 +335,10 @@
      ]
     },
     {
-     "value": "107",
+     "value": {
+      "redacted": true,
+      "commitment": "0xf9331337783d7b932ef5984bb90e53b628924087933769f54b96957508f56a14"
+     },
      "handle": "0x06dd0f5a19c8f3cb44f871560e30bfe02831ca664728ee0a1b613c1ed1c90501",
      "tx": "0x73d66948b9b11206ec8d7eb6d5d70d6e4758dba9bab2aab2bdb4f2d5b59877f4",
      "nodes": [
@@ -306,7 +348,10 @@
     }
    ],
    "allowance": {
-    "value": "2",
+    "value": {
+     "redacted": true,
+     "commitment": "0x5d67840fb5150d4f6d837fb659b5a096cb49ebdc38b6057f1aa3252fc816abe9"
+    },
     "handle": "0x417d548516f5d4e3d439e5cf8d02c289f36e72b55f36d15021b134d2a47d0501",
     "tx": "0x2517a59628fd62791aa479fdb7bc4944bd084f68369f18d5657a29b809b8b0ca",
     "nodes": [
@@ -329,7 +374,10 @@
    },
    "payout": "0x9e7207e5f5deaf919ac46f681e4b094473b978350731b23bf37c7de805cdcd49",
    "balance": {
-    "value": "4",
+    "value": {
+     "redacted": true,
+     "commitment": "0xfcd1260230e906fb9cec13a148ca1b82d8de0e9c036f35d88f2b55dc66db767a"
+    },
     "handle": "0x0a857a010299aa8f8f7eaf014ce20d1bb456c2ad5755e34cccaf8d5f4f100501",
     "tx": "0xca59a4776f8f54ba6c0e1fc53da51850c006c855184ad4dd3a95d29061f9c963",
     "nodes": [
@@ -344,7 +392,10 @@
    "run": "0x9e709651bd5a2edae9335710408d07e722f10781181a864de80586d2562df5d7",
    "auditorReceipt": "0x648e9eed7422a3ca5ab2bd4c20a48bcfd997efe479bd9ba5f66c0efe32eabba7",
    "bob": {
-    "value": "228",
+    "value": {
+     "redacted": true,
+     "commitment": "0x85c9ab67e104b382cf1f0cdfdcce3d30ae162b91c8ffbe3ec6799e28d3217d9d"
+    },
     "handle": "0xab9c568d7e3934482d6315788dd33bdbc3d76548fa3f3622066d6975ceb70501",
     "tx": "0xc4b9c651a3ac6419396f68c1e6bf195e55ea927b989cf9a714927dc02e1ffaaf",
     "nodes": [
@@ -353,7 +404,10 @@
     ]
    },
    "carol": {
-    "value": "116",
+    "value": {
+     "redacted": true,
+     "commitment": "0xc5a168d2e06e595fba138020e3c6814766332bcdf915452ecf7954aecb2cbb10"
+    },
     "handle": "0x35084cd53cbe15bff72d4146235d1f9986bb492463b1bac3d040afa17ffa0501",
     "tx": "0xd11c70785ae2131174c1d050ccaa001cad6e4ee4c69e9e15dec4fff17dfb6ab2",
     "nodes": [
@@ -378,7 +432,10 @@
     "tx": "0x5064852622cb2f23a18d536d0a9eafabf8967017c9cd6264a875c2fd82a26575"
    },
    "winnerLotBalance": {
-    "value": "35",
+    "value": {
+     "redacted": true,
+     "commitment": "0x47db351aee7724e96f482f1d7a4a76e698b4091d440e642ede34931c916d6bc7"
+    },
     "handle": "0x7a73d73f161711d4f689ed5bbe95ea15cff2a869bb7fe3160921b71989880501",
     "tx": "0xf3bc37e9fb889d3b9b48c1aa870459f9967fa682d32654e31d75e6955473f3cd",
     "nodes": [
@@ -387,7 +444,10 @@
     ]
    },
    "refundBalance": {
-    "value": "116",
+    "value": {
+     "redacted": true,
+     "commitment": "0xe00a1fc02573ebf1dc87cb225fb8cc8d7378023f68bc59e1d1a6245314db79e1"
+    },
     "handle": "0x58de260446a4f60b6d0987e4e6f17cf4ad8b82b14ff735cdb1d014f63e510501",
     "tx": "0xf9872b8c61ac61dbfde1ce154e1bb59a6ac1aec01db2407395913b105e0f8b45",
     "nodes": [
@@ -396,7 +456,10 @@
     ]
    },
    "seller": {
-    "value": "1975",
+    "value": {
+     "redacted": true,
+     "commitment": "0xcb0b34636bfd2c9fbb1039244ea49c4408b96f3cdab68481d4d05d9b6e04e600"
+    },
     "handle": "0x8bd90cbc76747430bbb8c51fb8e8873fd4fee85418d651df63c6dcb4e36a0501",
     "tx": "0xafb6942450b203ef8c57a73f2a259c667229f2bccb3eb1c0f367e590295b6e2b",
     "nodes": [
@@ -411,7 +474,10 @@
    "offer": "0xeb2f36dd3696c272cbdd0e53a6d33c80f8833fdf600539e2e35b250a79882338",
    "fill": "0x336f5d7a7a2780110f3afd468d12c4960f1a1bfbd7af2270bcc7bda3e85747eb",
    "base": {
-    "value": "220",
+    "value": {
+     "redacted": true,
+     "commitment": "0x5395f95f4c2ae0d26b10fe230c52cd246aaf83194a230d45b96373837c2fbb8e"
+    },
     "handle": "0xdb15bb56377d0e0d9e4acabdcd791066162cc210e0cf7c28c51d841bfb070501",
     "tx": "0xa3f3ba31595d0906fa34ba1d001c009fa1caf4aee7e0a40af64becbc7988585d",
     "nodes": [
@@ -420,7 +486,10 @@
     ]
    },
    "quote": {
-    "value": "32",
+    "value": {
+     "redacted": true,
+     "commitment": "0xa0ca6c3a0c9f868d234d581bd80e0a2552a94092fae98dae58ad0fdb29f844e0"
+    },
     "handle": "0x25d8202c34ad4c48ccc3365e43b09c037c68982646e1820a3af405ba67fc0501",
     "tx": "0x8b47ca1dc2d53422a45bc0fdd721e68ce4702300fc7c6c4190a87cd198af7642",
     "nodes": [
@@ -434,7 +503,10 @@
    "sec": 260.8,
    "healthBefore": [
     {
-     "value": "16",
+     "value": {
+      "redacted": true,
+      "commitment": "0x674e78a1aa4d233a76251ae0153f3ec50af7ab9f04d383a2f62acc84cca7f6a9"
+     },
      "handle": "0xa14cbea8601b80dd4515ef29b9fd41fbebd7aa3f331eb4703b8caa329ff80501",
      "tx": "0x04e7576624c8216a7a71577e3c389dcd0d48e4f2ac642f3486482781bd6b7c9e",
      "nodes": [
@@ -443,7 +515,10 @@
      ]
     },
     {
-     "value": "12",
+     "value": {
+      "redacted": true,
+      "commitment": "0xd352c1f8709439b38a1e65f3ea708c696b71aaf82ccf13d1ab1822679e97d010"
+     },
      "handle": "0xc6671be0e28f64ad409231e06165f9646c7a0330e04e266ac0ab14a37c010501",
      "tx": "0xc5a350de78b32a568a8c12c58ea566055d3e42431fde6d558b9fa9741b02a736",
      "nodes": [
@@ -454,7 +529,10 @@
    ],
    "liquidation": "0xadd322d9cf2ad5fd242c2aa0228e308a47052ab253e96fbb5a0ff53bad4c65da",
    "collateral": {
-    "value": "0",
+    "value": {
+     "redacted": true,
+     "commitment": "0x998ce01732044c4cd7b4a8a4700ebbdedfcc376b2ad6bdc4f0b453ecbb76fac1"
+    },
     "handle": "0x7048615b8749b4bb8c9d0ef49a0f7ad90dd52f04a761ff7e871e7da0914b0501",
     "tx": "0x5aa5fb44ff5f80f5af8a123fa6374f3692d362d8cc6e0c1b16c71f82d760497d",
     "nodes": [
@@ -463,7 +541,10 @@
     ]
    },
    "debt": {
-    "value": "0",
+    "value": {
+     "redacted": true,
+     "commitment": "0x9f8f5fda0bcbb89624973cb996232e7c3b1aad26dda0c281acc52c1151068df8"
+    },
     "handle": "0x8398576cda7036f89e19354cc18e193178a630c91b41602c931e9a48f6520501",
     "tx": "0x14e646522be639d05f4463903dae871b6b22299ecb6ca9068b7f25228c82cf14",
     "nodes": [
@@ -472,7 +553,10 @@
     ]
    },
    "lenderCollateral": {
-    "value": "1014",
+    "value": {
+     "redacted": true,
+     "commitment": "0x9a0a9efc51c570c972f97ebb879468df636705cea61d453b777025a15e49cf58"
+    },
     "handle": "0x0a7e0c1d4b8e0b03b30ed4700764a80cf1e599c74ae5ca105151a03746880501",
     "tx": "0x23f837f9e2b13b4b7d2dae72d19cc70125ffbd88b56cad99a182bca9287c3db0",
     "nodes": [
@@ -481,7 +565,10 @@
     ]
    },
    "borrowerCash": {
-    "value": "226",
+    "value": {
+     "redacted": true,
+     "commitment": "0xcba4f16bc31745ca3abe8afbc4d4762fc2ec4e4a460b1a8b35c9086a3979e132"
+    },
     "handle": "0xbf5c3ff59bfa2d5832acd8764bdd807d8fa3ac4ee8b06dfa40fe59ce538d0501",
     "tx": "0x5f581a110338138e9453ed966075caf7aaa23662efbd89689c358338a9e366ed",
     "nodes": [
@@ -532,7 +619,10 @@
    "allocation": "0x3f91a383b398f112e7ea8cf217f2534d5964c884f59dbb870a61a06995a3e9a4",
    "claim": "0xce979ad3c31c086363706f9f803df3d9b2202f562c48a20813cef98175461f1f",
    "balance": {
-    "value": "239",
+    "value": {
+     "redacted": true,
+     "commitment": "0x780226351d01792649b149dd71b17555de0fbf1d3af8ca6984c9f10d438ef44d"
+    },
     "handle": "0x418a6e2df1e40b927077e833511b10e8f61ed311436711ddc3a24bf60c080501",
     "tx": "0x16c69d9e6bcf5da96c1d9a1c727dc3f0f6584390dc96e406771d19c311f6bc12",
     "nodes": [
@@ -553,7 +643,10 @@
     "0xd64ea7553f34d200f9809f9d73ded8ab54305229ce2c28e883bb8eb8afdf13ec"
    ],
    "remaining": {
-    "value": "0",
+    "value": {
+     "redacted": true,
+     "commitment": "0x79964d528687f6cc3189b66ee69b598e429cc5ffa3e746c1b96cc8b204d252e2"
+    },
     "handle": "0x2ab41b664f476f12615bae1a242e7493fc49077c06799b93364bace1bd8b0501",
     "tx": "0xa95b21f43d2553ed9d99a952e292d3b26957f368d6636f183b187dd6a7a104b9",
     "nodes": [
@@ -562,7 +655,10 @@
     ]
    },
    "payeeBalance": {
-    "value": "246",
+    "value": {
+     "redacted": true,
+     "commitment": "0x2765a34bcc42c9cb931c40eaa4d20649db4bbb17150dceb4aeae49c0bd796f23"
+    },
     "handle": "0x4053a10d9b7152a84e09e6a367c5b5ed947844644b5736ec120c99e17dae0501",
     "tx": "0x8f7002201d7a69ca953098b81b8b9b6f6d8d89faabd71cf21c9871f056e6646f",
     "nodes": [
@@ -593,7 +689,10 @@
    "payout": "0x0e7a93db10c73d42ea53150ca576a2e10f3ba9520df40af5f6d42c40946dfd8a",
    "backingUnits": "9",
    "confidentialBalance": {
-    "value": "9",
+    "value": {
+     "redacted": true,
+     "commitment": "0xef2b01c68232553264495585c2300046098b87cd2fc8b9e2100e9826c268b65e"
+    },
     "handle": "0x0120065e15332b495a4ae12723bc5c76d2d0eeb64e0825768142dc20fa020501",
     "tx": "0x56dfbe533b4946fee18a336df998ee49746d5dc10578943b32489acfe3526e28",
     "nodes": [

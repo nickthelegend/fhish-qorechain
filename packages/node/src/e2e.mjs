@@ -326,7 +326,12 @@ try {
   proof.finishedAt = new Date().toISOString();
   proof.seconds = +((Date.now() - T0) / 1000).toFixed(1);
   fs.mkdirSync(path.join(ROOT, "docs", "proof"), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, "docs", "proof", EXTERNAL ? "docker-e2e.json" : "local-e2e.json"), JSON.stringify(proof, (_, v) => (typeof v === "bigint" ? v.toString() : v), 1));
+  const name = EXTERNAL ? "docker-e2e.json" : "local-e2e.json";
+  const raw = JSON.stringify(proof, (_, v) => typeof v === "bigint" ? v.toString() : v, 1);
+  fs.mkdirSync(path.join(ROOT, ".data", "proof"), {recursive:true, mode:0o700});
+  fs.writeFileSync(path.join(ROOT, ".data", "proof", name), raw, {mode:0o600});
+  const { publicReport } = await import("../../../scripts/privacy/publication.mjs");
+  fs.writeFileSync(path.join(ROOT, "docs", "proof", name), JSON.stringify(publicReport(name,JSON.parse(raw)),null,1));
   for (const s of services) await s.close().catch(() => {});
   await devchain?.close();
   setTimeout(() => process.exit(), 500);

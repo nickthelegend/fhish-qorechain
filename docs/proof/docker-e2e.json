@@ -58,14 +58,17 @@
   {
    "step": "alice decrypts her balance (sealed to her ML-KEM key, 2 nodes)",
    "sec": 1.6,
-   "value": "5000000",
+   "value": {
+    "redacted": true,
+    "commitment": "0x9d44a1bc689f9b0fd0314dcc25e320d1b1ea11fabc5de60247d75c128859d3e8"
+   },
    "nodes": [
     0,
     1
    ]
   },
   {
-   "step": "alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation",
+   "step": "Alice encrypts a private payment amount (redacted · 0x883c6bbb781240152d7e93bbead8293507c8a677fc4b952a6d4089ff3d302689)",
    "sec": 1.6,
    "ciphertextBytes": 16883,
    "encryptMs": 5,
@@ -79,7 +82,7 @@
    "gas": "848004"
   },
   {
-   "step": "alice tries to send 9 QOR she does not have",
+   "step": "Alice submits an over-balance transfer (redacted · 0x96f40b8910e1b4300d267e0e78435120d9473a101bf6ab62a4f9370505708202)",
    "sec": 1.7,
    "tx": "0x76f201cff4c8493f32e5787f102765bc01e28c21eecc507fdac92f2b65e78b2b",
    "gas": "762064"
@@ -87,8 +90,14 @@
   {
    "step": "balances after both transfers (each decrypted by its owner only)",
    "sec": 7.1,
-   "alice": "3500000",
-   "bob": "1500000"
+   "alice": {
+    "redacted": true,
+    "commitment": "0xfa3b3d2f5e0bfa3ab3ed944004f090c5629f3d28fa72fcf37b4e902e008ca2b5"
+   },
+   "bob": {
+    "redacted": true,
+    "commitment": "0xc0d9bb6155c10bf306d8be92312c2e87fe81ed8e6295f3e1cde92df78f09dc49"
+   }
   },
   {
    "step": "bob asks to unwrap 1 QOR",
@@ -107,26 +116,35 @@
    "qorReceivedWei": "1000000000000000000"
   },
   {
-   "step": "mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent",
+   "step": "Alice funds the mandate and sets an encrypted limit (redacted · 0x0fa4e4c1385c98fda0b76f6c1544cc84a14cefca9aece2bb21ad9949880fe5e6)",
    "sec": 12.9,
    "tx": "0xbf3c76849d971036a19875f86c385887c543b5be564cef4c17a83fa12519ac27"
   },
   {
-   "step": "mandate: the agent pays bob 0.4, then tries 0.8 (over what is left), then 0.5 QOR; every call succeeds",
+   "step": "The agent submits three payments under the mandate (redacted · 0xb11dadb341f2072c3389d5b4058179bb63f4f6549a87613093de10013bb07138)",
    "sec": 13.1,
    "pays": [
     {
-     "asked": "400000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0x12ff0b2fef14873822992921b696adc3d79cca07c94d320a338372d9b35251b2"
+     },
      "tx": "0x3fc5b707856241faa5f425b3acaf9a17054b0686e04d9b12b6d53ace48dfbea6",
      "gas": "1152788"
     },
     {
-     "asked": "800000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0x1fdefc9d8b68a971e76c750fada9b5ea68cb5efc79e12567cecaf4cfd232a7c3"
+     },
      "tx": "0x52207940dffc0dd3e54104e4f08d29d118e8dd5467e5873199b3917d6c1b60f0",
      "gas": "1152668"
     },
     {
-     "asked": "500000",
+     "asked": {
+      "redacted": true,
+      "commitment": "0x4792322ebd2ac92e5c6ee61e8189d0f7fabf5b7258dbfc682995c958ef333178"
+     },
      "tx": "0x84c7c3ede7a1858b729fb9232ccbd5de6ec29be507930600aacae110855c3ca8",
      "gas": "1152740"
     }
@@ -135,8 +153,14 @@
   {
    "step": "mandate: alice decrypts what is left; the agent cannot even ask",
    "sec": 25.1,
-   "remaining": "100000",
-   "bobBalance": "1400000",
+   "remaining": {
+    "redacted": true,
+    "commitment": "0x1bd5826ff473325660c6b5a4541cc9ae11a161583bf74255b0eddc384e7168b4"
+   },
+   "bobBalance": {
+    "redacted": true,
+    "commitment": "0x893c7e5fe34a14a9af3be3f6ca5271bd380ef217f72bedddd45c2c68e170d4f5"
+   },
    "agentRequestRefused": "NotAllowed"
   },
   {
@@ -158,7 +182,10 @@
    "sec": 35.7,
    "aliceApproved": true,
    "bobApproved": false,
-   "aliceScore": "840"
+   "aliceScore": {
+    "redacted": true,
+    "commitment": "0xb962e9832a32a298427d03d4fc325e0f55dd9e00a9fcee8c29a9320718f430fa"
+   }
   },
   {
    "step": "fraud drill: the coprocessor is told to post a wrong digest for the next wrap",
@@ -262,7 +289,10 @@
   {
    "step": "alice's balance after the drill",
    "sec": 94.8,
-   "value": "4500000"
+   "value": {
+    "redacted": true,
+    "commitment": "0x157b0f4b545012194227cb5154cb393ae1ed7e208d32ccf46e4715bf2eb0f2d6"
+   }
   },
   {
    "step": "a watchtower on a different engine build (macOS) challenges a noise-bit difference; the committee re-runs on the pinned build, rules no fraud, and the challenger loses the bond",
@@ -277,7 +307,10 @@
   {
    "step": "alice's balance after the extra wrap",
    "sec": 114,
-   "value": "5000000"
+   "value": {
+    "redacted": true,
+    "commitment": "0x26b29b32d8f8657004daeda14add5a4e1b635c09e276086f7c43449abcd101ea"
+   }
   },
   {
    "step": "done",
