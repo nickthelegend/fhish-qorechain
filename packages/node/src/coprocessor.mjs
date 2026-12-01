@@ -112,7 +112,6 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     if (busy) return;
     busy = true;
     try {
-      await watchInvalidations();
       const head = await pub.getBlockNumber();
       if (BigInt(s.fromBlock) <= head) {
         const evs = await getLogsChunked(pub, { address: dep.executor, event: opEvent, fromBlock: BigInt(s.fromBlock), toBlock: head });
@@ -137,7 +136,12 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   let retrySize;
   async function maybePost() {
     await recoverPostedBatches();
-    const nextSeq = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "nextSeq" }));
+    // A rewind and its invalidation events must come from the same block before we sign replacement leaves.
+    const settlementBlock = await pub.getBlockNumber();
+    await watchInvalidations(settlementBlock);
+    const nextSeq = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "nextSeq", blockNumber: settlementBlock }));
+    // Wait for an earlier posting of this range to be marked invalid before replacing it.
+    if (s.batches.some((b) => b && !b.invalid && b.fromSeq <= nextSeq && nextSeq <= b.toSeq)) return;
     const pending = s.ops.filter((o) => o.seq >= nextSeq);
     if (!pending.length || Date.now() - lastPost < batchEveryMs) return;
     const { gasLimit } = await pub.getBlock();
@@ -149,7 +153,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     const results = todo.map((o) => o.result);
     const digests = todo.map(digestOf);
     const toSeq = todo[todo.length - 1].seq;
-    const batchId = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "batchCount" }));
+    const batchId = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "batchCount", blockNumber: settlementBlock }));
     const { root, dataHash } = prepareBatch(dep, batchId, nextSeq, results, digests);
     const opsAcc = await pub.readContract({ address: dep.executor, abi: exAbi, functionName: "accAt", args: [BigInt(toSeq)] });
     const digest = await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "batchDigest", args: [BigInt(batchId), BigInt(nextSeq), BigInt(toSeq), opsAcc, root] });
@@ -188,9 +192,9 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   }
 
   // A fraud proof invalidated batches: mark them, stop corrupting, and let maybePost re-post the rewound range.
-  async function watchInvalidations() {
+  async function watchInvalidations(toBlock) {
     const ev = stAbi.find((x) => x.type === "event" && x.name === "BatchesInvalidated");
-    const logs = await getLogsChunked(pub, { address: dep.settlement, event: ev, fromBlock: BigInt(dep.deployedAt) });
+    const logs = await getLogsChunked(pub, { address: dep.settlement, event: ev, fromBlock: BigInt(dep.deployedAt), toBlock });
     if (logs.length <= (s.invalidationsSeen ?? 0)) return;
     for (const l of logs.slice(s.invalidationsSeen ?? 0)) {
       for (let i = Number(l.args.fromBatchId); i <= Number(l.args.toBatchId); i++) if (s.batches[i]) s.batches[i].invalid = true;
