@@ -13,7 +13,7 @@ The fields as they appear on build.qorechain.io. Items marked **Nick** can only 
 | Cover image (16:9, ≥ 1200 × 675) | [Featured image, 1440 × 810](docs/shots/featured.jpg) · the live dashboard reading a local signed batch |
 | Testnet addresses (qor1…) | Funded on Diana. [Contract and account addresses](docs/NICK.md#qor1-addresses-for-the-project-page). Deployer `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz`, coprocessor `qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`, nodes `qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd`, `qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy`, `qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5` (full list and amounts in docs/DEPLOY.md) |
 | Country / region | **Nick** |
-| Kits used (verified from the repo) | `@qorechain/pqc` (qorechain-pqc), `@qorechain/qoreseal` (QoreSeal); the pqcVerify and pqcKeyStatus precompiles; the EVM authorisation window flow (docs/DEPLOY.md) |
+| Kits used | QoreChain SDK, EVM helpers, PQC, QoreSeal, React/QoreX connection, wallet mock and Synpress, RDK batch preparation, official MCP verification. Native RDK publication awaits rollup funding. [Evidence by kit and feature](README.md#qorechain-tech-used) |
 | Special awards | Best AI-Native Build (AI_USAGE.md), Top-Quality, People's Choice |
 
 ## Description
@@ -33,6 +33,8 @@ Three uses ship in one product:
 - **Score:** a lender's model on features nobody sees; the lender learns only yes or no.
 
 ## How it's made
+
+[Precompile call sites and tests](docs/AUDIT.md) cover each Solidity signature and key-status check. QCAI Stage 1 and Stage 2 require Dashboard sign-in.
 
 - **Engine and contracts:**
   - tfhe-rs 1.8.2 engine, with deterministic FFT so watchtowers reproduce results byte for byte;

@@ -253,3 +253,17 @@ Fetch the three upstream source dependencies with `examples/compat/fetch-referen
 Diana included the compatibility runtime at block 11,080,690 (801,485 gas) and ERC7984MintableBurnable at block 11,080,694 (1,744,779 gas). The recorded creation inputs, sender, native receipt codes and runtime bytes matched for both contracts. [Runtime receipt](https://explore.qore.network/tx/A5E66C727A01F2A64C48996C4221337F0DDAA37AAC0D8ED5A70CE6D4C899FD71) · [Token receipt](https://explore.qore.network/tx/944FC2148DB3E333CCE8C4CC7215D1989F2DF2C00B816137B5A70ADEECD6BD5C)
 
 On Diana, the live token minted encrypted units, transferred an encrypted amount at block 11,080,809 and settled the recipient handle in batch 66. The recipient privately opened authenticated replies from nodes 0, 1 and 2 and checked the amount. The public transcript contains the receipts and handle. [Mint](https://explore.qore.network/tx/C5C87E476C023954C9487B6E2499AD8141D5F602FF1BEE4F7EA0B319C2C1E982) · [Transfer](https://explore.qore.network/tx/082B717ACDC2DEF196B2657E036F9819A56113C2EB73A8F41F750B0395E60357) · [Private read request](https://explore.qore.network/tx/3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1)
+
+## QoreX, RDK and QoreChain kit checks
+
+Run the wallet acceptance test after generating the dashboard ABIs, building the Fhish engine and running the local key setup. `pnpm --filter @fhish/dashboard test:qorex` starts an isolated Fhish chain with EVM ID 9800, deploys the contracts, starts the real coprocessor and opens Pay in Playwright. The test uses the official QoreX Synpress fixture and wallet mock, rejects one connection, approves a wrap and an encrypted transfer, and checks the mined event against the wallet account and recipient. It also exercises disconnect on network change and checks the 375 and 1440 px layouts. Mock 0.1.0 implements EVM transaction signing in its `planned` profile. The real QoreX extension and app now support that method. Synpress 0.1.0 has no real-extension driver. [Wallet test](packages/dashboard/test/qorex.spec.mjs) · [QoreX capabilities](https://docs.qorechain.io/qorex/dapp-integration)
+
+On Diana, the Fhish SDK's official EVM preset sent a fresh encrypted payment. The public checker re-read the coprocessor's signed calldata and reproduced the six-leaf root of final batch 67. The RDK regression test encodes and decodes both native messages. The official MCP check verifies the listed coprocessor's scoped-window signature.
+
+```sh
+node packages/node/src/rdk-diana.mjs 67 0
+node --test packages/node/test/rdk-batch.test.mjs
+FHISH_LIVE=1 pnpm --filter @fhish/mcp test
+```
+
+**BLOCKED — native RDK publication** needs the 10,000 test QOR creation stake plus fees. An anchorable layer needs an additional 1,000 QOR. A signed two-message simulation reached the missing-rollup check on Diana. **BLOCKED — QCAI Stages 1 and 2** require Nick's Dashboard sign-in and the Ethereum (EVM/Solidity) setting. [Measured batch and simulation](docs/proof/rdk-diana.json) · [Audit call and test inventory](docs/AUDIT.md)
