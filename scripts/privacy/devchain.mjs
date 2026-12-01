@@ -1,4 +1,5 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
+import { inputEncryptor } from "../../packages/node/src/client.mjs";
 import fs from "node:fs";
 import { findings } from "./results.mjs";
 import path from "node:path";
@@ -11,7 +12,7 @@ import { openDelivery } from "../../packages/node/src/client.mjs";
 import { useCases } from "../../packages/node/src/usecases/index.mjs";
 import { scan as watch } from "../../packages/node/src/watchtower.mjs";
 import { abi, clients, NETWORKS } from "../../packages/node/src/lib.mjs";
-import { json, markers as m, read, ROOT, rpcCall, viem, writeReport } from "./common.mjs";
+import { json, markers as m, read, ROOT, rpcCall, viem, wasm, writeReport } from "./common.mjs";
 import { scanner, scanPublicMaterial, scanTree } from "./scan.mjs";
 import { auditChain, collect } from "./chain.mjs";
 import { thresholdEvidence } from "./threshold.mjs";
@@ -39,7 +40,7 @@ try {
   report.encryption = await encryption("local", pub, dep, capture);
   report.gatewayTiming = await gatewayProbe(
     f.relayer,
-    fs.readFileSync(path.join(ROOT, ".data/local/keys/tfhe/public_key.bin")),
+    await inputEncryptor(wasm, f.relayer, dep),
     dep,
   );
   // Exercise the repository's own correctness drill before the long scenario stream.

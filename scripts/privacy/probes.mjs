@@ -98,7 +98,7 @@ export async function encryption(network, pub, dep, tmp) {
   }
 }
 
-export async function gatewayProbe(url, pk, dep) {
+export async function gatewayProbe(url, encrypt, dep) {
   const { submitInput } = await import("../../packages/node/src/client.mjs");
   const groups = [[], []],
     widths = [new Set(), new Set()],
@@ -107,7 +107,7 @@ export async function gatewayProbe(url, pk, dep) {
   const train = [], heldout = [];
   for (let i = 0; i < 24; i++) {
     for (const cls of randomInt(2) ? [0, 1] : [1, 0]) {
-      const list = await encryptWasm(wasm, pk, 5, cls ? (1n << 64n) - 1n : 0n);
+      const list = await encrypt(5, cls ? (1n << 64n) - 1n : 0n, dep.roles.alice, dep.token);
       const start = performance.now();
       const result = await submitInput(url, { ty: 5, list, user: dep.roles.alice, app: dep.token });
       const ms = performance.now() - start;

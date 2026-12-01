@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { accountKeys } from "../../packages/node/src/deploy.mjs";
 import { abi, clients, NETWORKS, sha3hex } from "../../packages/node/src/lib.mjs";
-import { encryptWasm, fetchPublicKey, submitInput } from "../../packages/node/src/client.mjs";
+import { inputEncryptor, fetchPublicKey, submitInput } from "../../packages/node/src/client.mjs";
 import { events } from "../../packages/node/src/usecases/index.mjs";
 import { json, markers, read, rpcCall, viem, wasm } from "./common.mjs";
 import { scanner } from "./scan.mjs";
@@ -68,8 +68,9 @@ try {
     assert.equal(nonce, await pub.getTransactionCount({ address: account.address, blockTag: "pending" }));
     const pk = await fetchPublicKey(gateway);
     assert.ok(Buffer.from(pk).equals(fs.readFileSync(".data/diana/keys/tfhe/public_key.bin")));
+    const encrypt = await inputEncryptor(wasm, gateway, dep);
     const input = await submitInput(gateway, {
-      list: await encryptWasm(wasm, pk, 5, markers.payment),
+      list: await encrypt(5, markers.payment, account.address, dep.token),
       ty: 5,
       user: account.address,
       app: dep.token,

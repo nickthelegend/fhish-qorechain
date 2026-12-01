@@ -7,7 +7,7 @@ import { once } from "node:events";
 import { abi, clients, NETWORKS, readSecret } from "../../packages/node/src/lib.mjs";
 import { startCoprocessor } from "../../packages/node/src/coprocessor.mjs";
 import { startNode } from "../../packages/node/src/kms-node.mjs";
-import { encryptWasm, fetchPublicKey, openDelivery, submitInput } from "../../packages/node/src/client.mjs";
+import { inputEncryptor, fetchPublicKey, openDelivery, submitInput } from "../../packages/node/src/client.mjs";
 import { contracts, json, markers, quantity, requireNode, ROOT, rpcCall, viem, wasm } from "./common.mjs";
 import { thresholdEvidence } from "./threshold.mjs";
 import { gatewayProbe } from "./probes.mjs";
@@ -159,7 +159,8 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
     urls.add(new URL(gateway).origin);
     const spec = contracts(dep), pk = await fetchPublicKey(gateway);
     assert.ok(Buffer.from(pk).equals(fs.readFileSync(path.join(prodKeys, "tfhe/public_key.bin"))));
-    const gatewayTiming = await gatewayProbe(gateway, pk, dep);
+    const encrypt = await inputEncryptor(wasm, gateway, dep);
+    const gatewayTiming = await gatewayProbe(gateway, encrypt, dep);
     const seen = new Set();
     const byContract = {
       FhishToken: "payment",
@@ -192,8 +193,9 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
         evidence = [];
       for (const { args: a } of ops) {
         const ty = parseInt(a.c.slice(-4, -2), 16), value = ty === 0 ? ballot : markers[marker];
-        const list = await encryptWasm(wasm, pk, ty, value);
-        const input = await submitInput(gateway, { ty, list, user: "0x" + a.b.slice(-40), app: a.caller });
+        const user = "0x" + a.b.slice(-40);
+        const list = await encrypt(ty, value, user, a.caller);
+        const input = await submitInput(gateway, { ty, list, user, app: a.caller });
         replacements.set(a.c, input.handle);
         replacements.set(a.a, input.proof);
         evidence.push({ handle: input.handle, ctDigest: input.ctDigest });
