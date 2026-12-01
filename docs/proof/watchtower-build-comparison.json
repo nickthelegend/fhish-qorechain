@@ -1,0 +1,39 @@
+{
+  "asOf": "2026-12-01T10:47:55.223Z",
+  "chainId": 9800,
+  "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+  "macEngineSha256": "f266647ae1be98f64f36b1500acda44c8bc9e7c764ee15e72ed5ab169b991872",
+  "vpsEngineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+  "ops": [
+    {
+      "batch": 1,
+      "tx": "0xe9ad988e05cd3179fb136c7b4a98da3b01d6214d8cc081c1390b1bfd1a89d8dc",
+      "seq": 11,
+      "op": "select",
+      "chainStatus": "Pending",
+      "posted": "0xc6c9d69e5fa3326497a1ddfc30563f086cd3d67239e1d458cc0ebfe1062ba06c",
+      "mac": "0xc6c9d69e5fa3326497a1ddfc30563f086cd3d67239e1d458cc0ebfe1062ba06c",
+      "vps": "0xc82a5ddb9a1ca5ca5388152a21ec568124692fa4d114c51b76d5768b57c697ca"
+    },
+    {
+      "batch": 6,
+      "tx": "0xe9b1c9c2ddbccc7147fabdf3ad00f3cb4433a14b2b8b35f8aa4eb9549e3754e3",
+      "seq": 103,
+      "op": "add",
+      "chainStatus": "Invalid",
+      "posted": "0x4971e46584f0c51f2134987a43522ad984e0d5f50c2ab96af12b308b331d16c5",
+      "mac": "0x6058debbfd7ca307b5a74de3d9e7f7c21094f6e94f9893099edcd5843bc3f538",
+      "vps": "0x7023818948a3098b98c5d582bb894d11541dccee28bf17faf8a011410a0d8a8b"
+    },
+    {
+      "batch": 63,
+      "tx": "0x9908735e51fa007373dfcf7b69e134f4a610c12769205ff82ef42e7c6f617b85",
+      "seq": 811,
+      "op": "add",
+      "chainStatus": "Pending",
+      "posted": "0xd5d959bb40a0fcbe143d05ea6a25590024eb9931be9c26083f0cf6d63d2c80cc",
+      "mac": "0xb7c4dae7a56e63b5655d6f835d1a9ce770ec193b4b9f6674b9c88135e57aa646",
+      "vps": "0xd5d959bb40a0fcbe143d05ea6a25590024eb9931be9c26083f0cf6d63d2c80cc"
+    }
+  ]
+}

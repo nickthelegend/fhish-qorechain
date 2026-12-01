@@ -4,7 +4,7 @@
 
 Chrome sent a new encrypted payment from the public Pay form at each viewport. Both transfers finalized on the active token. At 375 px the result landed in batch 63 and at 1440 px in batch 64. For each, Bob verified three signed deliveries and a one-micro-QOR balance increase. The hosted watchtower independently reproduced every leaf in both batches. [Fresh payment receipts](docs/proof/hosted-payments-operator-users.json) · [Live replay status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
 
-The release checks below used a clean copy of `dd28bfb`, the completed Diana release, with the hosted replay and privacy-reader changes under test. The compatibility work added afterwards has its own [verification record](#compat).
+The release checks below used a clean copy of `dd28bfb`, the completed Diana release, with the hosted replay and privacy-reader changes under test. The legacy compatibility rerun exercised all five upstream application scenarios. Two additional checks reproduced Diana batch 67’s RDK messages and verified the coprocessor’s hybrid signing window through the official MCP client. [Compatibility results](#compat) · [QoreChain kit evidence](docs/proof/rdk-diana.json)
 
 | Rerun | Observed result |
 | --- | --- |
@@ -100,6 +100,16 @@ The [performance report](docs/PERFORMANCE.md) includes six measured operations, 
 ### Hosted watchtower replay
 
 At 09:48 UTC on December 1 the public VPS watchtower had replayed every posted batch through Diana block 11,080,746, including the three invalidated batches. It fetched or recomputed all 864 leaves across batches 0–64. The Linux evaluator matched 413 posted digests and reported 451 byte differences across 42 older batches (IDs 1–48). Every leaf in batches 49–64 matched, including both fresh hosted payments, and zero inputs were unavailable. A differing digest is grounds for inspection. Establishing fraud requires a committee ruling on plaintext equality. Diana records that ruling for operation 103 in batch 6. [Per-batch snapshot](docs/proof/watchtower-diana.json) · [Current status and differing digests](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Confirmed fraud ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)
+
+Independent replays on the M4 and the hosted Linux evaluator confirmed that build differences account for at least one historical discrepancy. The three sampled leaves used the same public Diana key and the operand digests available when each batch was posted. [Both engine hashes and all nine digests](docs/proof/watchtower-build-comparison.json)
+
+| Diana operation | Mac matched the posted bytes | VPS matched the posted bytes |
+| --- | --- | --- |
+| Batch 1, sequence 11, select | Yes | No |
+| Batch 6, sequence 103, add, confirmed fraud | No | No |
+| Batch 63, sequence 811, add, fresh hosted payment | No | Yes |
+
+Only the committee ruling establishes the fraud verdict in batch 6. The remaining historical mismatches have no classification from this sample.
 
 ## Measured costs (devchain, same gas formula as QoreChain's precompile)
 
