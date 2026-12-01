@@ -246,10 +246,7 @@ test(
               keys: members[index],
               engine: await fleet.spawnEngine({
                 lazy: true,
-                shares: path.join(
-                  ROOT,
-                  `.data/local/keys/node${index}/shares.json`,
-                ),
+                nodeIndex: index,
               }),
             }),
           ),

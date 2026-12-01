@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as wasm from "node-tfhe";
 import { Engine, ROOT } from "../../src/lib.mjs";
+import { openNodeShares } from "../../src/custody.mjs";
 import { encryptWasm } from "../../src/client.mjs";
 
 export function scratch(prefix) {
@@ -21,7 +22,7 @@ export async function startEngines() {
   async function spawnEngine(options) {
     const engine = new Engine({ keys, store, ...options });
     fleet.push(engine);
-    await engine.start();
+    await engine.start(options.nodeIndex === undefined ? undefined : openNodeShares("local", options.nodeIndex, path.join(material, "node" + options.nodeIndex)));
     return engine;
   }
   async function close() {
@@ -39,7 +40,7 @@ export async function startEngines() {
     const evaluator = await spawnEngine({ name: "evaluator" });
     const nodes = [];
     for (let i = 0; i < 3; i++) {
-      nodes.push(await spawnEngine({ lazy: true, name: "threshold-" + i, shares: path.join(material, "node" + i, "shares.json") }));
+      nodes.push(await spawnEngine({ lazy: true, name: "threshold-" + i, nodeIndex: i }));
     }
     async function encrypted(value, ty = 5) {
       const list = await encryptWasm(wasm, pk, ty, value);

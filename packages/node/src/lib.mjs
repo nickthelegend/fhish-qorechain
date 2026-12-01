@@ -36,23 +36,28 @@ export function engineBinary() {
 // ------------------------------------------------------------------ engine process (JSON lines)
 
 export class Engine {
-  constructor({ keys, store, shares, lazy = false, name = "engine" }) {
+  constructor({ keys, store, nodeIndex, lazy = false, name = "engine" }) {
     this.args = ["serve", "--keys", keys, "--store", store];
-    if (shares) this.args.push("--shares", shares);
+    this.hasSharePipe = nodeIndex !== undefined;
+    if (this.hasSharePipe) this.args.push("--share-pipe", String(nodeIndex));
     if (lazy) this.args.push("--lazy-server-key");
     this.name = name;
     this.pending = new Map();
     this.next = 1;
   }
 
-  async start() {
-    this.proc = spawn(engineBinary(), this.args, { stdio: ["pipe", "pipe", "inherit"] });
+  async start(shares) {
+    if (this.hasSharePipe !== Boolean(shares?.length)) throw Error("Node engine requires an opened share bundle");
+    const stdio = ["pipe", "pipe", "inherit"];
+    if (shares) stdio.push("pipe");
+    this.proc = spawn(engineBinary(), this.args, { stdio });
     this.proc.on("exit", (code) => {
       for (const { reject } of this.pending.values()) reject(new Error(`${this.name} exited (${code})`));
       this.pending.clear();
     });
     const lines = readline.createInterface({ input: this.proc.stdout });
     const ready = new Promise((resolve, reject) => {
+      this.proc.once("error", reject);
       this.proc.once("exit", (c) => reject(new Error(`${this.name} failed to start (${c})`)));
       lines.on("line", (line) => {
         const msg = JSON.parse(line);
@@ -63,6 +68,16 @@ export class Engine {
         msg.error ? p.reject(new Error(`${this.name}: ${msg.error}`)) : p.resolve(msg);
       });
     });
+    if (shares) {
+      const pipe = this.proc.stdio[3];
+      const delivered = new Promise((resolve, reject) => {
+        pipe.once("error", reject);
+        pipe.end(shares, resolve);
+      });
+      try { await Promise.all([delivered, ready]); }
+      catch (error) { this.stop(); throw error; }
+      finally { shares.fill(0); }
+    }
     return ready;
   }
 

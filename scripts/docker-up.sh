@@ -28,7 +28,7 @@ fill() { # volume, then paths relative to .data/local
   tar -C .data/local -cf - "$@" | docker run --pull=never --rm -i -v "$vol:/d" --entrypoint tar fhish-relayer:local -C /d -xf -
 }
 fill fhish-coprocessor keys/tfhe/server_key.bin keys/tfhe/public_key.bin keys/coprocessor.mldsa.seed
-for i in 0 1 2; do fill "fhish-node$i" keys/tfhe/server_key.bin "keys/node$i"; done
+for i in 0 1 2; do fill "fhish-node$i" keys/tfhe/server_key.bin keys/tfhe/key_set.json "keys/node$i/shares.sealed" "keys/node$i/kem.seed" "keys/node$i/mldsa.seed"; done
 fill fhish-watchtower keys/tfhe/server_key.bin
 docker volume create "${P}_fhish-deployments" >/dev/null
 tar -C deployments -cf - local.json | docker run --pull=never --rm -i -v "${P}_fhish-deployments:/d" --entrypoint tar fhish-relayer:local -C /d -xf -

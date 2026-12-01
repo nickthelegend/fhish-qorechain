@@ -19,12 +19,13 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { encodeAbiParameters, keccak256, toHex, hexToBytes } from "viem";
-import { open as sealOpen, seal, sealKeysFromSeed, envelopeToText } from "@qorechain/qoreseal";
+import { seal, envelopeToText } from "@qorechain/qoreseal";
 import {
   Engine, ROOT, abi, chainIndex, claimFor, engineRequestFor, operandHandles, clients, fetchCiphertext, getLogsChunked, hx, loadDeployment, log, mldsaKeys,
-  raw, readJsonBody, readSecret, send, signDigest, verifyDigest, writeSecret,
+  raw, readJsonBody, readSecret, send, signDigest, verifyDigest,
 } from "./lib.mjs";
 
+import { nodeSealKeys, openNodeShares } from "./custody.mjs";
 import { mergePartials } from "./shared.mjs";
 
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
@@ -35,23 +36,17 @@ export async function startNode({ network = "local", index, port, peers, coproce
   const me = path.join(dir, "keys", `node${index}`);
   const mldsa = mldsaKeys(readSecret(path.join(me, "mldsa.seed")));
   const pkHex = toHex(mldsa.publicKey);
-  const kem = sealKeysFromSeed(hexToBytes(`0x${readSecret(path.join(me, "kem.seed")).replace(/^0x/, "")}`));
+  const kem = nodeSealKeys(me);
   const { pub, wallet, account } = clients(network, privateKey);
   const cm = abi("FhishCommittee");
   const onchainKey = await pub.readContract({ address: dep.committee, abi: cm, functionName: "nodeKeyHash", args: [BigInt(index)] });
   if (onchainKey !== keccak256(pkHex)) throw new Error(`node ${index}: ML-DSA key is not the committee's key ${index}`);
 
-  // Open this node's key shares, sealed to its ML-KEM-1024 key by the dealer.
-  const sharesFile = path.join(me, "shares.json");
-  if (!fs.existsSync(sharesFile)) {
-    const env = fs.readFileSync(path.join(me, "shares.sealed"));
-    const plain = sealOpen({ chainId: SEAL_CHAIN[network], purpose: "fhish-key-shares", envelope: new Uint8Array(env), keys: kem, aad: new TextEncoder().encode(`node${index}`) });
-    writeSecret(sharesFile, new TextDecoder().decode(plain));
-  }
+  if (fs.existsSync(path.join(me, "shares.json"))) throw Error("Remove legacy plaintext shares before starting this node");
   const store = path.join(dir, `node${index}`, "ct");
   fs.mkdirSync(store, { recursive: true });
-  const engine = new Engine({ keys: path.join(dir, "keys", "tfhe"), store, shares: sharesFile, lazy: true, name: `node${index}-engine` });
-  await engine.start();
+  const engine = new Engine({ keys: path.join(dir, "keys", "tfhe"), store, nodeIndex: index, lazy: true, name: `node${index}-engine` });
+  await engine.start(openNodeShares(network, index, me, kem));
 
   const or = abi("FhishDecryptionOracle");
   const st = abi("FhishSettlement");

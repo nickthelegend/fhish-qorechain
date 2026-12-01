@@ -1,13 +1,14 @@
 //! fhish-engine CLI.
 //!
-//!   fhish-engine keygen  --out DIR [--keep-client-key]      dealer: keys + three replicated share files
+//!   fhish-engine keygen  --out DIR [--keep-client-key]      public evaluation keys; --share-pipes emits the dealer bundles on inherited sockets 3..5
 //!   fhish-engine encrypt --keys DIR --ty 5 --value N        client: a CompactCiphertextList (hex) under the public key
-//!   fhish-engine serve   --keys DIR --store DIR [--shares FILE] [--lazy-server-key] [--client-key FILE]
+//!   fhish-engine serve   --keys DIR --store DIR [--share-pipe NODE] [--lazy-server-key] [--client-key FILE]
 //!                         JSON lines on stdin/stdout (one request per line, one response per line)
 //!   fhish-engine selftest --keys DIR                        needs client_key.bin: ops + threshold decryption vs the real key
 use std::collections::HashMap;
 use std::fs;
 use std::io::{self, BufRead, Write};
+use std::os::fd::FromRawFd;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -39,7 +40,7 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn keygen(out: &Path, keep_client_key: bool) -> Result<()> {
+fn keygen(out: &Path, keep_client_key: bool, share_pipes: bool) -> Result<()> {
     fs::create_dir_all(out)?;
     let t = Instant::now();
     let (ck, sk, pk) = generate();
@@ -48,8 +49,14 @@ fn keygen(out: &Path, keep_client_key: bool) -> Result<()> {
     fs::write(out.join("server_key.bin"), &sk_bytes)?;
     fs::write(out.join("public_key.bin"), ser(&pk)?)?;
     let mut rng = rand_chacha::ChaCha20Rng::from_entropy();
-    for node in deal_shares(&ck, &key_set_id, &mut rng) {
-        write_private(&out.join(format!("node{}.shares.json", node.node)), &serde_json::to_vec(&node)?)?;
+    if share_pipes {
+        for node in deal_shares(&ck, &key_set_id, &mut rng) {
+            // The ceremony parent supplies a private, one-shot pipe for each recipient.
+            let pipe = unsafe { fs::File::from_raw_fd(3 + node.node as i32) };
+            let mut writer = io::BufWriter::new(pipe);
+            serde_json::to_writer(&mut writer, &node)?;
+            writer.flush()?;
+        }
     }
     if keep_client_key {
         write_private(&out.join("client_key.bin"), &ser(&ck)?)?;
@@ -212,8 +219,22 @@ fn serve(args: &[String]) -> Result<()> {
     if !lazy {
         tfhe::set_server_key(load_server_key(&keys)?);
     }
-    let shares = match arg(args, "--shares") {
-        Some(p) => Some(serde_json::from_slice::<NodeShares>(&fs::read(p)?)?),
+    let shares = match arg(args, "--share-pipe") {
+        Some(index) => {
+            let pipe = unsafe { fs::File::from_raw_fd(3) };
+            let bundle: NodeShares = serde_json::from_reader(io::BufReader::new(pipe))
+                .map_err(|_| anyhow!("invalid sealed share payload"))?;
+            let meta: Value = serde_json::from_slice(&fs::read(keys.join("key_set.json"))?)?;
+            let index: usize = index.parse()?;
+            let expected: Vec<_> = (0..SHARES).filter(|i| *i != index).collect();
+            if index >= SHARES || meta["key_set_id"].as_str() != Some(&bundle.key_set_id)
+                || bundle.node != index || bundle.shares.iter().map(|(i, _)| *i).collect::<Vec<_>>() != expected
+                || meta["lwe_dimension"].as_u64() != Some(bundle.lwe_dimension as u64)
+                || bundle.shares.iter().any(|(_, s)| s.len() != bundle.lwe_dimension) {
+                bail!("sealed shares do not match this node and key set");
+            }
+            Some(bundle)
+        }
         None => None,
     };
     let ck = match arg(args, "--client-key") {
@@ -254,10 +275,8 @@ fn selftest(args: &[String]) -> Result<()> {
     let ck: ClientKey = de(&fs::read(keys.join("client_key.bin")).context("selftest needs client_key.bin (keygen --keep-client-key)")?)?;
     tfhe::set_server_key(load_server_key(&keys)?);
     let pk: CompactPublicKey = de(&fs::read(keys.join("public_key.bin"))?)?;
-    let nodes: Vec<NodeShares> = (0..SHARES)
-        .map(|i| Ok(serde_json::from_slice(&fs::read(keys.join(format!("node{i}.shares.json")))?)?))
-        .collect::<Result<_>>()?;
     let mut rng = rand_chacha::ChaCha20Rng::from_entropy();
+    let nodes = deal_shares(&ck, "selftest", &mut rng);
     let mut checks = 0;
     let threshold = |ct: &Ct, a: usize, b: usize, rng: &mut rand_chacha::ChaCha20Rng| -> Result<u64> {
         // nodes a and b together hold all three shares; take each share from the first node that has it
@@ -318,7 +337,8 @@ fn selftest(args: &[String]) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
-        Some("keygen") => keygen(Path::new(&need(&args, "--out")?), flag(&args, "--keep-client-key")),
+        Some("custody-version") => { println!("1"); Ok(()) }
+        Some("keygen") => keygen(Path::new(&need(&args, "--out")?), flag(&args, "--keep-client-key"), flag(&args, "--share-pipes")),
         Some("encrypt") => {
             let keys = PathBuf::from(need(&args, "--keys")?);
             let pk: CompactPublicKey = de(&fs::read(keys.join("public_key.bin"))?)?;
