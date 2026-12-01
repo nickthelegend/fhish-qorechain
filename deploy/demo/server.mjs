@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import { db, manifest } from "./pool.mjs";
 import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
-  slots, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
+  maxDailyLeases, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
 import { submitOnce } from "./transactions.mjs";
 
 const deployment = manifest(), origin = "https://fhish-qorechain.vercel.app";
@@ -26,7 +26,7 @@ function reserve(lease, ip, keys) {
     } else {
       if (db.prepare("SELECT count(*) AS n FROM accounts WHERE ip=? AND issued>?").get(ip,now-hour).n >= 3)
         fail(429,"Three sessions have started from this IP in the last hour. Try again later.");
-      if (db.prepare("SELECT count(*) AS n FROM accounts WHERE issued>=?").get(dayStart).n >= slots)
+      if (db.prepare("SELECT count(*) AS n FROM accounts WHERE issued>=?").get(dayStart).n >= maxDailyLeases)
         fail(429,"Today's sponsored sessions have been claimed. The UTC daily limit has been reached.");
       const free = db.prepare("SELECT address FROM accounts WHERE ready=1 AND lease IS NULL ORDER BY day,slot LIMIT 1").get();
       if (!free) fail(503,"Setup required · The funded account pool is empty.");

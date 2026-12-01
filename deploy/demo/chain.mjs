@@ -9,7 +9,7 @@ export const { mldsa87 } = deps("@qorechain/pqc");
 export const { keccak256, toHex, hexToBytes, decodeEventLog, encodeFunctionData, parseAbi } = deps("viem");
 const { StargateClient } = native("@cosmjs/stargate");
 export const rest = "https://api-testnet.qore.host", nativeChain = "qorechain-diana";
-export const wrapUnits = 10000, grantUqor = 375000, slots = 7;
+export const wrapUnits = 10000, grantUqor = 375000, slots = 5, maxDailyLeases = 7;
 export const tokenAbi = parseAbi([
   "function wrap() payable", "function balanceOf(address) view returns (bytes32)",
   "function confidentialTransfer(address,bytes32,bytes)",

@@ -26,7 +26,7 @@ export function inventory() {
     }
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
-  return db.prepare("SELECT address FROM accounts WHERE day=? ORDER BY slot").all(day).map(r=>r.address);
+  return db.prepare("SELECT address FROM accounts WHERE day=? AND slot<? ORDER BY slot").all(day,slots).map(r=>r.address);
 }
 export function manifest() {
   const d = JSON.parse(fs.readFileSync("/config/diana.json"));

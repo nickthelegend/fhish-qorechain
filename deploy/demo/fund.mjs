@@ -1,4 +1,4 @@
-// Run on the existing deployer host. A UTC day's seven unique VPS addresses receive one bank transaction.
+// Run on the existing deployer host. A UTC day's fresh VPS addresses receive one bank transaction.
 import assert from "node:assert/strict";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { identity, nativeTx, evmToQor, grantUqor, slots } from "./chain.mjs";
@@ -13,7 +13,7 @@ const dep = JSON.parse(readFileSync("deployments/diana.json"));
 const actor = identity(accountKeys("diana").deployer, Buffer.from(readSecret(".data/diana/keys/accounts/deployer.mldsa.seed"),"hex"));
 assert.equal(actor.account.address.toLowerCase(), dep.deployer.toLowerCase());
 const messages = dest.map(toAddress=>({typeUrl:"/cosmos.bank.v1beta1.MsgSend",value:{fromAddress:actor.cosmos,toAddress,amount:[{denom:"uqor",amount:String(grantUqor)}]}}));
-const settlementUqor = 300000, maxFee = 75000;
+const settlementUqor = 1050000, maxFee = 75000;
 messages.push({typeUrl:"/cosmos.bank.v1beta1.MsgSend",value:{fromAddress:actor.cosmos,toAddress:evmToQor(dep.coprocessorAccount),amount:[{denom:"uqor",amount:String(settlementUqor)}]}});
 assert.ok(slots * grantUqor + settlementUqor + maxFee <= 3000000);
 const dir = ".data/demo-funding";
