@@ -67,33 +67,38 @@ async function action(route, row, body) {
   const read = await submitOnce(a,"read",{address:deployment.oracle,abi:oracle,functionName:"requestUserDecryption",args:[evt.args.fromBalance]});
   return {hash:read.transactionHash};
 }
-// Recycle the unspent part of each completed grant into settlement gas. The funding
-// ceiling is unchanged. A retry after a lost receipt sees only the retained fee dust.
-const completed = db.prepare(`SELECT a.* FROM accounts a JOIN transactions t
-  ON t.address=a.address AND t.action='read' WHERE a.ready=1 AND a.lease IS NOT NULL`);
+// The batch poster needs the upfront gas before it can finalize the judge's result.
+const paid = db.prepare(`SELECT a.*, t.hash AS paymentHash FROM accounts a JOIN transactions t
+  ON t.address=a.address AND t.action='pay' WHERE a.ready=1 AND a.lease IS NOT NULL`);
 let recycling=false;
 async function recycle() {
   if (recycling) return;
   recycling=true;
   try {
-    for (const row of completed.all()) {
+    for (const row of paid.all()) {
       if (busy.has(row.lease)) continue;
-      const a=identity(row.signer,row.pq);
-      const read=db.prepare("SELECT hash FROM transactions WHERE address=? AND action='read'").get(row.address);
-      const rc=await a.pub.getTransactionReceipt({hash:read.hash}).catch(()=>null);
-      if (rc?.status!=="success") continue;
-      const balance=await a.pub.getBalance({address:row.address}) / 10n**12n;
-      const reserve=40000n;
-      if (balance>reserve) {
-        const value={fromAddress:a.cosmos,toAddress:evmToQor(deployment.coprocessorAccount),amount:[{denom:"uqor",amount:String(balance-reserve)}]};
-        await nativeTx(a,[{typeUrl:"/cosmos.bank.v1beta1.MsgSend",value}],{maxFee:Number(reserve),memo:"Fhish demo settlement reimbursement"});
-      }
-      db.prepare("UPDATE accounts SET ready=0 WHERE address=?").run(row.address);
+      busy.add(row.lease);
+      try {
+        const a=identity(row.signer,row.pq);
+        const pay=await a.pub.getTransactionReceipt({hash:row.paymentHash}).catch(()=>null);
+        if (pay?.status!=="success") continue;
+        const read=db.prepare("SELECT hash FROM transactions WHERE address=? AND action='read'").get(row.address);
+        if (read && !(await a.pub.getTransactionReceipt({hash:read.hash}).catch(()=>null))) continue;
+        const balance=await a.pub.getBalance({address:row.address}) / 10n**12n;
+        // Keep gas for the oracle read and a capped native transfer fee. Balance-based
+        // accounting also bounds retries if the process exits immediately after broadcast.
+        const maxFee=40000n, reserve=maxFee+(read ? 0n : 60000n);
+        if (balance>reserve) {
+          const value={fromAddress:a.cosmos,toAddress:evmToQor(deployment.coprocessorAccount),amount:[{denom:"uqor",amount:String(balance-reserve)}]};
+          await nativeTx(a,[{typeUrl:"/cosmos.bank.v1beta1.MsgSend",value}],{maxFee:Number(maxFee),memo:"Fhish demo settlement reimbursement"});
+        }
+        db.prepare("UPDATE accounts SET ready=0 WHERE address=?").run(row.address);
+      } finally {busy.delete(row.lease);}
     }
   } catch(e) { console.error("Settlement reimbursement deferred",e.name); }
   finally {recycling=false;}
 }
-setInterval(recycle,60000).unref();
+setInterval(recycle,15000).unref();
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
   const reply = (status,data) => { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(data)); };
