@@ -36,7 +36,7 @@ The existing demo Compose project in `/opt/hk/fhish/demo` has a `refill` worker 
 | Fee limit for that transfer | 0.075 |
 | **Total deployer debit** | **6.000** |
 | Hot-wallet registration, once | 0.100 |
-| Per refill, up to 11 times | 0.375 for the demo account + 0.100 for settlement + at most 0.050 in bank fees |
+| Per refill, up to 11 times | 0.375 for the demo account + 0.104545 for settlement (0.100 in the confirmed preview) + at most 0.050 in bank fees |
 
 The grant fills the fresh account up to 0.375 native test QOR. The account then registers its hybrid signing key, opens its scoped window, and wraps 0.01 QOR for Pay. The rest covers its transactions. The existing session service returns residual funds to the coprocessor after payment.
 

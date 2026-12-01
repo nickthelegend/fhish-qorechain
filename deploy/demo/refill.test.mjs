@@ -21,8 +21,8 @@ test("one preview and ten distinct UTC grants fit inside the total debit cap", (
   assert.equal(slotFor("2026-12-06"), "2026-12-06");
   assert.equal(slotFor("2026-12-15"), "2026-12-15");
   assert.equal(slotFor("2026-12-16"), null);
-  assert.equal(reserveAfter("2026-12-01"), 5250000);
-  assert.equal(reserveAfter("2026-12-06"), 4725000);
+  assert.equal(reserveAfter("2026-12-01"), 5295450);
+  assert.equal(reserveAfter("2026-12-06"), 4765905);
   assert.equal(reserveAfter("2026-12-15"), 0);
   assert.equal(reserveAfter("2026-12-16"), 0);
   assert.ok(registrationFee + grants.size * (grantUqor + settlementUqor + refillFee) <= allowance);

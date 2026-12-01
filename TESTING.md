@@ -6,6 +6,14 @@ Diana finalized the ten stalled operations (sequences 1044–1053) in batch 87 a
 
 At Diana block 11,108,446 the deployer held 20.3908726375 test QOR and the coprocessor held 0.284650825. The hybrid-signed bank send succeeded at block 11,108,458 with a 0.023174 QOR fee. The worker status advanced from 87 to 88 posted batches. Batch 87 landed at block 11,108,462 and reached its finality height of 11,108,522. The 3,120,000 gas limit at 132.5 gwei required 0.4134 QOR upfront. The receipt charged 1,560,000 gas at 112.5 gwei, or 0.1755 QOR, leaving 2.109150825 QOR on the coprocessor.
 
+### Judging refill budget
+
+Only the settlement amount in the VPS budget module changed. The refill worker restarted at 21:05:28 UTC on December 1. Its running container read back 104,545 uqor per refill and a ten-day reserve of 5,295,450 uqor. The 21:05:31 heartbeat reported healthy with 5.386192 QOR, leaving 0.090742 QOR above the reserve. All four refill tests passed and the public verifier rechecked the preview at its original rate.
+
+The fresh six-operation payment batch cost 0.172800 QOR (1,536,000 gas), with 0.407040 QOR required upfront. The three-operation preparation batch 84 cost 0.170775 QOR. The original preview session returned 0.099978 QOR to the coprocessor. At those rates, a judging day with one preparation and one payment draws 0.139052 QOR from the coprocessor balance after its 0.104545 QOR refill and reimbursement. Starting from the observed 2.036346825 QOR after batch 88, ten such days leave roughly 0.646 QOR. Extra batches, higher gas prices or missed reimbursements consume that margin. [Preparation batch](https://fhish-api.201-18-198-162.sslip.io/batch/84) · [Payment batch](https://fhish-api.201-18-198-162.sslip.io/batch/88) · [Preview reimbursement](https://explore.qore.network/tx/40450F2D3B2D257ABDB667DCAE66D53B6663B1FFF1DF1ACDF40378E1DA9EDAC9)
+
+The measured fees exceed what the refill wallet can pay each day on its own. The setting uses the largest whole-micro-QOR amount allowed by the existing lifetime budget: reserve 0.100 QOR for registration from 5.925 QOR, divide the remainder among 11 grants, then deduct 0.375 QOR for each account and 0.050 QOR for its maximum refill fee. The ten remaining grants fit the live balance even at the fee cap. [Budget](deploy/demo/budget.mjs)
+
 ## Diana public verification release · December 1, 2026 UTC
 
 ZK input proofs are live on Diana. The three recorded cases cover an accepted payment, a rejected cross-account replay and a rejected unsigned input. The public journal starts with fresh checks of those proof bytes. Independent verification reproduced its three signed verdicts. [Input-proof transcript](docs/proof/input-verifier-diana.json) · [Three chain receipts](#live-browser-input-proofs-on-diana) · [Signed checkpoint](docs/proof/proof-checkpoint-diana.json)

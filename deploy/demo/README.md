@@ -6,7 +6,7 @@ The server exposes three operations to that tab. It can bind the public delivery
 
 ## Funding and limits
 
-The judging budget covers one new single-use account per UTC day on December 6–15 and one verification account before judging. Each receives up to 0.375 native test QOR and wraps 0.01 QOR for Pay. A dedicated VPS wallet also sends 0.100 QOR per refill to the coprocessor for settlement gas. The deployer funds the wallet once, with a total debit capped at 6 QOR including fees. The account’s residual native balance helps reimburse settlement after payment. [Budget, activation and recovery](../../docs/DEPLOY.md#sponsored-demo-refill-on-the-vps)
+The judging budget covers one new single-use account per UTC day on December 6–15 and one verification account before judging. Each receives up to 0.375 native test QOR and wraps 0.01 QOR for Pay. A dedicated VPS wallet sent 0.100 QOR for the preview and sends 0.104545 QOR per judging refill to the coprocessor for settlement gas. The deployer funds the wallet once, with a total debit capped at 6 QOR including fees. The account’s residual native balance helps reimburse settlement after payment. [Budget, activation and recovery](../../docs/DEPLOY.md#sponsored-demo-refill-on-the-vps)
 
 The refill worker records each reservation and signed bank transaction before broadcast. It checks the account’s registered ML-DSA key, verifies the token, oracle and seal registry window, and confirms the wrap before marking an account ready. Unclaimed stock carries over. The session service checks the window again at issue time.
 

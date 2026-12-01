@@ -28,7 +28,9 @@ async function verify() {
   assert.equal(result.tx_response.code, 0);
   assert.ok(BigInt(result.tx_response.height) > 0n);
   assert.equal(result.tx.body.messages.length, 2);
-  for (const [i, [to, value]] of [[address, amount], [deployment.coprocessorAccount, settlementUqor]].entries()) {
+  // The confirmed preview preceded the judging rate change.
+  const settlementAmount = tx === "66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085" ? 100000 : settlementUqor;
+  for (const [i, [to, value]] of [[address, amount], [deployment.coprocessorAccount, settlementAmount]].entries()) {
     const message = result.tx.body.messages[i];
     assert.equal(message["@type"], "/cosmos.bank.v1beta1.MsgSend");
     assert.equal(message.from_address, evmToQor(refill.wallet));
