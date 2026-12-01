@@ -1,0 +1,52 @@
+{
+  "measuredAt": "2026-12-01T11:29:46.954037+00:00",
+  "test": "Isolated QoreChain EVM devchain on the Mac, disposable TFHE key and committee, Linux workers on the Diana VPS. The challenged operation was an intentionally incorrect encrypted addition.",
+  "testInitialLimitBytes": 335544320,
+  "testInitialOomKillsPerNode": [
+    1,
+    1,
+    1
+  ],
+  "testRecovery": {
+    "memoryLimitBytes": 805306368,
+    "verdict": "fraud",
+    "repaired": true,
+    "linuxCgroupPeaks": [
+      {
+        "node": 0,
+        "memoryPeakBytes": 579203072
+      },
+      {
+        "node": 1,
+        "memoryPeakBytes": 593694720
+      }
+    ]
+  },
+  "previousDianaLimitBytes": 402653184,
+  "productionNodes": [
+    {
+      "node": 0,
+      "hostUid": 32110,
+      "memoryLimitBytes": 805306368,
+      "memoryPlusSwapLimitBytes": 805306368,
+      "running": true,
+      "updatedInPlace": true
+    },
+    {
+      "node": 1,
+      "hostUid": 32111,
+      "memoryLimitBytes": 805306368,
+      "memoryPlusSwapLimitBytes": 805306368,
+      "running": true,
+      "updatedInPlace": true
+    },
+    {
+      "node": 2,
+      "hostUid": 32112,
+      "memoryLimitBytes": 805306368,
+      "memoryPlusSwapLimitBytes": 805306368,
+      "running": true,
+      "updatedInPlace": true
+    }
+  ]
+}

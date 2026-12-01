@@ -8,11 +8,11 @@ x-worker: &worker
   read_only: true
   security_opt: ["no-new-privileges:true"]
   ulimits: { core: 0 }
-  memswap_limit: 384m
+  memswap_limit: 768m
   cap_drop: [ALL]
   networks: [relayer]
   cpus: 0.8
-  mem_limit: 384m
+  mem_limit: 768m
   logging:
     options: { max-size: "3m", max-file: "2" }
   healthcheck:
