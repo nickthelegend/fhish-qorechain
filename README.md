@@ -6,7 +6,7 @@ ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCo
 
 To check a proof yourself, use the [public verifier and signed log](docs/COMPAT.md#replay-the-signed-proof-check-log). For settlement, the [public watchtower](packages/dashboard/src/docs/pages/watchtower.mdx) downloads the evaluation key and ciphertexts without an operator account. A [clean replay](docs/proof/public-replay-diana.json) matched all 69 results in batches 84–86 and verified all 787 distinct ciphertexts from 87 posted batches. The [fresh dealer rehearsal](https://explore.qore.network/tx/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6) used disposable shares and committed its transcript hash to Diana.
 
-**Fresh Diana settlement is BLOCKED for lack of test QOR.** At 20:00 UTC on December 1 the coprocessor had 0.284650825 test QOR. Diana required 0.4134 upfront for the ten pending operations starting at sequence 1044. The measured shortfall was 0.128749175 test QOR for `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699`. This funding issue predates the public proof log. Proof checking, earlier receipts and replay of settled batches remain available. [Worker status](https://fhish-api.201-18-198-162.sslip.io/status) · [Last verified final batches](docs/proof/public-replay-diana.json)
+Diana finalized the ten stalled operations (sequences 1044–1053) in batch 87 after the deployer transferred 2.0 test QOR to the coprocessor. [Funding receipt](https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D) · [Batch 87](https://fhish-api.201-18-198-162.sslip.io/batch/87)
 
 ## Claims and evidence
 

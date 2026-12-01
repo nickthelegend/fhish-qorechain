@@ -1,6 +1,10 @@
 # Testing
 
-**Fresh Diana settlement is BLOCKED for lack of test QOR.** At 20:00 UTC on December 1 the coprocessor had 0.284650825 test QOR. Diana required 0.4134 upfront for the ten pending operations starting at sequence 1044. The measured shortfall was 0.128749175 test QOR for `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699`. This funding issue predates the public proof log. Proof checking, earlier receipts and replay of settled batches remain available. [Worker status](https://fhish-api.201-18-198-162.sslip.io/status) · [Last verified final batches](docs/proof/public-replay-diana.json)
+## Settlement recovery · December 2, 2026 IST
+
+Diana finalized the ten stalled operations (sequences 1044–1053) in batch 87 after the deployer transferred 2.0 test QOR to the coprocessor. [Funding receipt](https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D) · [Batch 87](https://fhish-api.201-18-198-162.sslip.io/batch/87)
+
+At Diana block 11,108,446 the deployer held 20.3908726375 test QOR and the coprocessor held 0.284650825. The hybrid-signed bank send succeeded at block 11,108,458 with a 0.023174 QOR fee. The worker status advanced from 87 to 88 posted batches. Batch 87 landed at block 11,108,462 and reached its finality height of 11,108,522. The 3,120,000 gas limit at 132.5 gwei required 0.4134 QOR upfront. The receipt charged 1,560,000 gas at 112.5 gwei, or 0.1755 QOR, leaving 2.109150825 QOR on the coprocessor.
 
 ## Diana public verification release · December 1, 2026 UTC
 
