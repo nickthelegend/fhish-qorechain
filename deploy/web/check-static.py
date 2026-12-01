@@ -33,6 +33,7 @@ class Page(HTMLParser):
         self.in_article = False
         self.current_link = None
         self.description = self.canonical = None
+        self.meta = {}
         self.scripts = 0
         self.feed(body.decode("utf-8"))
 
@@ -48,6 +49,11 @@ class Page(HTMLParser):
             self.in_heading = True
         if tag == "script":
             self.scripts += 1
+        if tag == "meta":
+            key = a.get("property") or a.get("name")
+            if key and key.startswith(("og:", "twitter:")):
+                assert key not in self.meta, key
+                self.meta[key] = a["content"]
         if tag == "meta" and a.get("name") == "description":
             self.description = a["content"]
         if tag == "link" and a.get("rel") == "canonical":
@@ -84,6 +90,13 @@ assert len(set(paths)) == len(paths) and {"/", "/docs/", "/docs/watchtower/", "/
 with ThreadPoolExecutor(max_workers=4) as pool:
     pages = dict(zip(paths, pool.map(inspect, paths)))
 landing, docs, proof = (pages[path][0] for path in ("/", "/docs/", "/proof"))
+proof_slash = Page(fetch("/proof/"))
+for page in (landing, docs, proof, proof_slash):
+    assert page.meta["og:title"] and page.meta["og:description"] == page.description
+    assert page.meta["og:url"] == page.canonical and page.meta["og:image"] == canonical_origin + "/featured.jpg"
+    assert page.meta["twitter:card"] == "summary_large_image"
+assert proof_slash.meta == proof.meta
+assert fetch("/featured.jpg").startswith(b"\xff\xd8\xff")
 topics = {href for href in docs.links if href.startswith("/docs/") and "#" not in href}
 doc_paths = {path for path in paths if path.startswith("/docs/")}
 assert topics == doc_paths and len(doc_paths) > 1

@@ -23,10 +23,19 @@ try {
   const { renderPages } = await import(pathToFileURL(path.join(renderer, "prerender.js")));
   for (const page of renderPages()) {
     const template = page.url === "/proof" ? proof : page.url === "/" ? landing : docs;
+    const url = origin + page.url;
+    const metadata = [
+      `<link rel="canonical" href="${url}">`,
+      `<meta property="og:title" content="${escape(page.title)}">`,
+      `<meta property="og:description" content="${escape(page.description)}">`,
+      `<meta property="og:url" content="${url}">`,
+      `<meta property="og:image" content="${origin}/featured.jpg">`,
+      '<meta name="twitter:card" content="summary_large_image">',
+    ].join("\n");
     const html = template
       .replace(/<title>.*?<\/title>/, () => "<title>" + escape(page.title) + "</title>")
       .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="' + escape(page.description) + '">')
-      .replace("</head>", () => '<link rel="canonical" href="' + origin + page.url + '">\n</head>')
+      .replace("</head>", () => metadata + "\n</head>")
       .replace('<div id="root"></div>', () => '<div id="root">' + page.body + '</div>');
     const dir = path.join(out, page.url);
     await fs.mkdir(dir, { recursive: true });
@@ -42,6 +51,7 @@ await fs.writeFile(path.join(out, "sitemap.xml"), [
 ].join("\n"));
 await fs.writeFile(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n");
 
+await fs.copyFile(path.join(repo, "docs/shots/featured.jpg"), path.join(out, "featured.jpg"));
 const proofDir = path.join(out, "proof");
 const files = [
   "hosted-payments-original.json", "hosted-payments-capped.json", "custody-diana.json", "custody-ceremony.json",
