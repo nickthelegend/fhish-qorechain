@@ -1,4 +1,5 @@
 import Fingerprint from "./Fingerprint.jsx";
+import QorexConnect from "./lib/QorexConnect.jsx";
 import Brand from "./presentation/Brand.jsx";
 import { createContext, useContext, useCallback, useEffect, useMemo, useState } from "react";
 import { decodeEventLog, formatEther, parseEther } from "viem";
@@ -265,6 +266,7 @@ function Pay({ wallet, accounts }) {
           <label className="amount-label">Amount in QOR<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" aria-label="QOR to send" /></label>
           <button className="btn" disabled={sendA.busy} onClick={() => sendA.run(async (step) => {
             const inp = await encryptAndAttest(units(amt), me, dep.token, step);
+            if (wallet.key === "qorex") step("Review the encrypted transfer and signing window in QoreX.");
             const rc = await send(wallet, dep.token, A.ConfidentialQOR, "confidentialTransfer", [to, inp.handle, inp.proof]);
             step(`pqcVerify accepted · block ${rc.blockNumber} · ${rc.gasUsed} gas · tx ${short(rc.transactionHash)}`);
             await refresh();
@@ -561,12 +563,17 @@ export default function App({ tab }) {
   const { index, rc, ch, health, error } = data;
   const [who, setWho] = useState(DEV_ACCOUNTS[0]?.name);
   const [injected, setInjected] = useState(null);
+  const [qorexWallet, setQorexWallet] = useState(null);
+  const selectQorex = useCallback((next) => {
+    if (next) setInjected(null);
+    setQorexWallet(next);
+  }, []);
   const connect = useAction();
   const mine = useAction();
   const wallet = useMemo(() => {
     const local = DEV_ACCOUNTS.find(x => x.name === who);
-    return injected ?? (local && walletFor(local.account));
-  }, [injected, who]);
+    return qorexWallet ?? injected ?? (local && walletFor(local.account));
+  }, [qorexWallet, injected, who]);
   const [title, description, contract] = views[tab];
   const online = health?.coprocessor && health.nodes.filter(Boolean).length >= 2;
   const pending = index?.batches.filter(b => b.status === "Pending" && !b.final) ?? [];
@@ -574,11 +581,12 @@ export default function App({ tab }) {
   return <div className="console">
     <header className="mast wrap"><Brand context="on QoreChain" /><div className="network"><i className={'dot '+(online ? 'on' : '')}/>{networkName}{index && ` / #${index.head}`}</div>
       {DEV_ACCOUNTS.length ? <label className="account">Account <select aria-label="Account" value={who} onChange={e=>setWho(e.target.value)}>{DEV_ACCOUNTS.map(a=><option key={a.name}>{a.name}</option>)}</select></label> :
-        <button className="btn ghost" onClick={()=>connect.run(async()=>setInjected(await injectedWallet()))}>{injected ? short(injected.account.address) : "Connect wallet"}</button>}
+        <button className="btn ghost" onClick={()=>connect.run(async()=>{ const next = await injectedWallet(); setQorexWallet(null); setInjected(next); })}>{injected ? short(injected.account.address) : "Connect wallet"}</button>}
     </header>
     <div className="tab-bar"><nav className="tabs wrap" aria-label="Application views">{TABS.map(t=><a key={t} aria-current={t === tab ? "page" : undefined} href={`#/${t.toLowerCase()}`}>{t}</a>)}</nav></div>
     <main className="wrap workspace">
       <header className="view-title"><div><h1>{title.substring(0, title.lastIndexOf(" ") + 1)}<em>{title.split(" ").at(-1)}</em></h1><p>{description}</p></div>{dep && <div className="contract-id"><span>{contract} contract</span><code title={dep[contract]}>{short(dep[contract],8)}</code></div>}</header>
+      <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>
       <Steps steps={connect.steps}/>
       {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/#relayer">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>

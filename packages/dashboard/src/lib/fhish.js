@@ -10,12 +10,14 @@ import generated from "../generated/deployments.json";
 import { combinePartials, mergePartials, leaf, verifyProof, OPS, SEAL_CHAIN, CHAIN_ID } from "../../../node/src/shared.mjs";
 
 export { OPS };
-export const NETWORK = import.meta.env.VITE_FHISH_NETWORK ?? "local";
+const configuredNetwork = import.meta.env.VITE_FHISH_NETWORK ?? "local";
+const openDiana = configuredNetwork === "local" && new URLSearchParams(location.search).get("network") === "diana";
+export const NETWORK = openDiana ? "diana" : configuredNetwork;
 export const dep = generated.deployments[NETWORK];
 export const pubInfo = generated.public[NETWORK];
-export const RPC = import.meta.env.VITE_FHISH_RPC ?? (NETWORK === "local" ? "http://127.0.0.1:8645" : "https://evm-testnet.qore.host");
-export const RELAYER = import.meta.env.VITE_FHISH_RELAYER ?? "http://127.0.0.1:8701";
-export const NODES = [0, 1, 2].map((i) => import.meta.env[`VITE_FHISH_NODE${i}`] ?? `http://127.0.0.1:${8710 + i}`);
+export const RPC = openDiana ? "https://evm-testnet.qore.host" : import.meta.env.VITE_FHISH_RPC ?? (NETWORK === "local" ? "http://127.0.0.1:8645" : "https://evm-testnet.qore.host");
+export const RELAYER = openDiana ? "/api/fhish" : import.meta.env.VITE_FHISH_RELAYER ?? "http://127.0.0.1:8701";
+export const NODES = [0, 1, 2].map((i) => openDiana ? `/api/fhish/node${i}` : import.meta.env[`VITE_FHISH_NODE${i}`] ?? `http://127.0.0.1:${8710 + i}`);
 export const EXPLORER = NETWORK === "diana" ? "https://explore.qore.network" : null;
 export const A = abis;
 
@@ -191,7 +193,11 @@ export async function encryptAndAttest(value, user, app, step) {
 
 export async function send(wallet, address, abi, functionName, args = [], value) {
   const call = {address, abi, functionName, args, value};
-  const gas = NETWORK === "diana" ? (await pub.estimateContractGas({...call, account:wallet.account})) * 12n / 10n + 5000n : 12_000_000n;
+  // QoreX estimates its own call and can open a scoped window during approval.
+  let gas;
+  if (wallet.key !== "qorex") {
+    gas = NETWORK === "diana" ? (await pub.estimateContractGas({...call, account:wallet.account})) * 12n / 10n + 5000n : 12_000_000n;
+  }
   const hash = await wallet.writeContract({ ...call, gas });
   const rc = await pub.waitForTransactionReceipt({ hash });
   if (rc.status !== "success") throw new Error(`${functionName} reverted (${hash.slice(0, 10)}…)`);
