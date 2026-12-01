@@ -550,6 +550,36 @@
       ]
     },
     "openZeppelinRevision": "d9927bebaa0ac90717a13f0b4db3022346365afd",
-    "inputProofScheme": "legacy"
+    "inputProofScheme": "legacy",
+    "payment": {
+      "mint": "0xeae6d1006a27c4d984c3f16e21e19d843efd7891a8358726f3fb239962401947",
+      "transfer": "0x5399cdb13576a30608893e3c5c5ad03666c252d0664d7f98ed81ba6fefd8e15f",
+      "openRequest": "0x1fdbef5416bfc4b64b4341664845bfac1719d0bd572b69c29db278dc837d151e",
+      "recipientHandle": "0xea91279433fa959f5f2a9a0e8a1d1ea532902d515ddff7386881ac2f932f0501",
+      "batchId": 66,
+      "signingNodes": [
+        0,
+        1,
+        2
+      ],
+      "privateAmountMatched": true,
+      "receipts": {
+        "mint": {
+          "block": 11080805,
+          "nativeHash": "C5C87E476C023954C9487B6E2499AD8141D5F602FF1BEE4F7EA0B319C2C1E982",
+          "explorer": "https://explore.qore.network/tx/C5C87E476C023954C9487B6E2499AD8141D5F602FF1BEE4F7EA0B319C2C1E982"
+        },
+        "transfer": {
+          "block": 11080809,
+          "nativeHash": "082B717ACDC2DEF196B2657E036F9819A56113C2EB73A8F41F750B0395E60357",
+          "explorer": "https://explore.qore.network/tx/082B717ACDC2DEF196B2657E036F9819A56113C2EB73A8F41F750B0395E60357"
+        },
+        "openRequest": {
+          "block": 11080885,
+          "nativeHash": "3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1",
+          "explorer": "https://explore.qore.network/tx/3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1"
+        }
+      }
+    }
   }
 }
