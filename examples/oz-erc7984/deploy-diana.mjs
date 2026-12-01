@@ -13,19 +13,24 @@ const readDeployment = () => JSON.parse(fs.readFileSync(manifest,"utf8"));
 const rest = "https://api-testnet.qore.host";
 
 async function run() {
+  const args = process.argv.slice(2);
+  assert.ok(args.length === 0 || (args.length === 1 && args[0] === "--verify"),"Usage: deploy-diana.mjs [--verify]");
+  const verifyOnly = args.length === 1;
   const d = readDeployment(), artifacts = compile();
-  const {pub, wallet, account} = clients("diana",accountKeys("diana").deployer);
+  const {pub} = clients("diana");
   assert.equal(await pub.getChainId(),9800);
-  assert.equal(account.address.toLowerCase(),d.deployer.toLowerCase());
-  const sender = JSON.parse(fs.readFileSync(path.join(ROOT,"deployments/diana-accounts.json"))).deployer.qor1;
-  const journal = path.join(ROOT,".data/diana/compat-creation");
-  fs.mkdirSync(journal,{recursive:true});
   async function deploy(name,args,runtime) {
     const a = artifacts[name], bytecode = linkedBytecode(a,runtime);
     const data = encodeDeployData({abi:a.abi,bytecode,args});
-    const record = path.join(journal,name+".json");
     let hash = d.compat?.[name]?.hash;
     if (!hash) {
+      assert.ok(!verifyOnly,"Missing creation transaction in deployments/diana.json for "+name);
+      const {wallet,account} = clients("diana",accountKeys("diana").deployer);
+      assert.equal(account.address.toLowerCase(),d.deployer.toLowerCase());
+      const sender = JSON.parse(fs.readFileSync(path.join(ROOT,"deployments/diana-accounts.json"))).deployer.qor1;
+      const journal = path.join(ROOT,".data/diana/compat-creation");
+      fs.mkdirSync(journal,{recursive:true});
+      const record = path.join(journal,name+".json");
       let tx;
       if (fs.existsSync(record)) {
         tx = JSON.parse(fs.readFileSync(record,"utf8"));
@@ -81,6 +86,12 @@ async function run() {
   }
   const router = await deploy("CompatRuntime",[d.oracle]);
   const token = await deploy("ERC7984MintableBurnable",[d.deployer,"Fhish compatibility token","cFHE",""],router.address);
+  if (verifyOnly) {
+    assert.deepEqual(router,d.compat.CompatRuntime);
+    assert.deepEqual(token,d.compat.ERC7984MintableBurnable);
+    console.log("Verified both creation receipts, deployed bytecode and manifest records",token.address);
+    return;
+  }
   const latest = readDeployment();
   assert.equal(latest.executor,d.executor);
   latest.compat = {...latest.compat,CompatRuntime:router,ERC7984MintableBurnable:token,
