@@ -1,0 +1,59 @@
+{
+  "origin": "https://fhish-qorechain.vercel.app",
+  "chainId": 9800,
+  "token": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+  "runs": [
+    {
+      "width": 375,
+      "compactCiphertextBytes": 16883,
+      "paymentTx": "0xe5b685ba9ec407f461f0f38bb6cc80495313fa4785b2e80b31e69c720025369b",
+      "inputHandle": "0x3bedc5b14c17b69e9c9df2209aa374389849b542832092567ec72ae707410501",
+      "inputDigest": "0xaa5a461d46bb757a32d829b7de20ecfb43c0cd51c61718c930322699a382f802",
+      "browserReceipt": true,
+      "block": 11080135,
+      "outputHandle": "0xf6b540d1f9b3893171c98c149dd96314ff0244789cfcc6c89dd7b6c5e7cc0501",
+      "batch": 63,
+      "resultDigest": "0xd5d959bb40a0fcbe143d05ea6a25590024eb9931be9c26083f0cf6d63d2c80cc",
+      "merkleProofVerified": true,
+      "privateReadTx": "0xa661c5fcfac66164ff9d065c074d4ca574721d9c1409fbf81a27af5083c72a93",
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "recipientDeltaVerified": true,
+      "finishedAt": "2026-12-01T09:34:59.599Z",
+      "paymentExplorer": "https://explore.qore.network/tx/E11E37FDF0F3EE17C8B94A337650D58F2DBDD0AE62F3C4E11B6AB7C37C95E102",
+      "privateReadExplorer": "https://explore.qore.network/tx/64B537C302D024B832D942ACF7896C305E101F39E1630EB141838F532031E25B"
+    },
+    {
+      "width": 1440,
+      "compactCiphertextBytes": 16883,
+      "paymentTx": "0x28b33e1c9dfd84a9e76f8038995a6a37dddd23c6974756b87a480292ec8af9fa",
+      "inputHandle": "0x730fd059bb1fcff00a20950028cf407858f8307715ca9e7c5835c8fc4e5d0501",
+      "inputDigest": "0xfe3c8402b42a00637f325f90ab8b13905bfc9a2f3b303ac7d63a6a01d0c3c209",
+      "browserReceipt": true,
+      "block": 11080242,
+      "outputHandle": "0xc0d3e47576d05f40fda0d589f14877780e50eb7043d5446271be30d5ff5f0501",
+      "batch": 64,
+      "resultDigest": "0xae0b33f2c63671a1b8c134b99b50ca6bf7fa011edc8233e90d14b3413751d0d7",
+      "merkleProofVerified": true,
+      "privateReadTx": "0xc9f577dedbd21b993f24c1b2bd48126a0042d00321baa88140bc48f4ce62be7c",
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "recipientDeltaVerified": true,
+      "finishedAt": "2026-12-01T09:37:21.500Z",
+      "paymentExplorer": "https://explore.qore.network/tx/6A2D88E444F1044E17530E20FE7F033DB7F331F3AAF5E871B7E99335C71C64E3",
+      "privateReadExplorer": "https://explore.qore.network/tx/54357C6EB74616ED064FA48D25F61D1EDD23A2B897C285B91665403FD76720D6"
+    }
+  ],
+  "initialWrap": {
+    "tx": "0x770dea4ef280b92e97a2cd53f1588c29dcac3af295f90c895acdb9f51f86e601",
+    "block": 11080039,
+    "wrappedUnits": 2,
+    "explorer": "https://explore.qore.network/tx/F682E65195978C94959C6B06C8AEDBD9AABA967E425638E87FF8BAC3CCE2D692"
+  }
+}

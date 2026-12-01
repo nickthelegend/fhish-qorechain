@@ -14,7 +14,7 @@ Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed b
 
 | Judge check | Where to look |
 | --- | --- |
-| Encrypted transfer | Pay encrypts a uint64 in the tab. The executor records handles. The signed batch commits to the resulting ciphertext digests. Check final Merkle inclusion against the settlement contract. [Fresh payment evidence](docs/proof/hosted-payments-capped.json) |
+| Encrypted transfer | Pay encrypts a uint64 in the tab. The executor records handles. The signed batch commits to the resulting ciphertext digests. Check final Merkle inclusion against the settlement contract. [Fresh payment evidence](docs/proof/hosted-payments-operator-users.json) |
 | Who can open the result | After a wallet requests an authorized read, two nodes deliver signed partial decryptions in recipient-bound ML-KEM-1024 + X25519 envelopes. The wallet checks signatures, opens the envelopes and combines the shares. [Browser code](packages/dashboard/src/lib/fhish.js) |
 | Confidential withdrawal | The oracle requires a final result proof and two distinct committee signatures. The withdrawal receipt includes the settled public payout. [Verify the 1 QOR withdrawal](https://fhish-qorechain.vercel.app/payment/) |
 | Fraud and recovery | The historical Diana drill challenged an incorrect result, invalidated three batches and paid the challenger. Anyone with the public evaluation key can replay the events. [Diana transcript](docs/proof/diana-e2e.json) · [Live watchtower status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Watchtower CLI](packages/node/src/watchtower.mjs) |
