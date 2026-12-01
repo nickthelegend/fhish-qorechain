@@ -1,8 +1,39 @@
 # Fhish performance on Diana’s TFHE key set
 
-The Apple M4 evaluator took a median **516 ms** to add two encrypted uint64s. A hosted six-operation payment batch used **1,536,000 gas** on Diana. These measure different parts of a payment. Evaluation uses a CPU off-chain. The batch receipt measures on-chain commitment and signature verification. [Raw measurements and all 61 Diana receipts](proof/performance-diana.json)
+The Apple M4 evaluator took a median **516 ms** to add two encrypted uint64s. On Diana, the hosted VPS evaluated all six operations in a sponsored payment in **4.288 seconds**. The settlement transaction used **389,716 gas** to commit their results and check the batch signature. [Workstation measurements and first 61 Diana receipts](proof/performance-diana.json) · [Hosted checkout measurements](../deploy/demo/proof/latency-diana.json)
 
-## Latency
+## Live checkout on Diana
+
+One signed-out Fhish payment on December 1, 2026 took **13.0 seconds from order to batch** and **2 min 7 s from “Encrypt & send” to the verified balance**. Starting the sponsored session added 9.5 seconds. The run used one of two funded accounts. The refill wallet held 5.386192 test QOR before and after. [Timestamps, blocks, receipts and worker measurements](../deploy/demo/proof/latency-diana.json)
+
+| Interval | Hando 16-unit checkout, batch 79 | Previously funded Fhish demo, batch 88 | Fhish demo after gas estimation, batch 89 |
+| --- | ---: | ---: | ---: |
+| Order → batch posted | 20 min 8.5 s (828 blocks) | 10.4 s (7 blocks) | **13.0 s (9 blocks)** |
+| Posted → final | 86.8 s (60 blocks) | 87.2 s (60 blocks) | 88.3 s (60 blocks) |
+| Final → committee callback or verified balance | 21.7 s to callback | 17.7 s to browser check | 16.0 s to browser opening |
+| Checkout click → recorded confirmation | 31 min 41.2 s | Click time unavailable | **2 min 7.0 s** |
+| Batch receipt gas | 1,608,000 (18 leaves) | 1,536,000 (6 leaves) | 389,716 (6 leaves) |
+
+Hando's last order ciphertext reached the VPS store 18.4 seconds after the order. Its poster held 0.379012 test QOR. At the mined fee cap, the fixed gas allowance for the initial 11 leaves required 0.414990 QOR upfront. Seven later operations raised that requirement to 0.426120 QOR. Two funding transfers brought the balance to 0.411313 and then 0.471313 QOR. Batch 79 posted four blocks after the second transfer. The public committee callback landed 15 blocks after finality. Hando’s runner recorded confirmation 9 min 29.1 s after that callback, after reopening the checkout and performing its proof readback. The record gives an upper bound on when a visitor could first see settlement. [Hando order](https://explore.qore.network/tx/819B5F5298322063A88CAFA9D88F0B1196278D5D90B1CB791CD09198F116AD8E) · [First funding transfer](https://explore.qore.network/tx/7DED40A7C793166F159A96C46E261D8A2ED8F47E122036F10E1B15D84EE51CB0) · [Second transfer](https://explore.qore.network/tx/CAC30C8B9478C6BCAEFB64AC156B8D4F8629350FE7DDF2C65E127E35425774A1) · [Batch 79](https://explore.qore.network/tx/2755056EE884AAD99175AA748696431A5835E8E7DADC23C413E987AD3EB3DE8D) · [Committee callback](https://explore.qore.network/tx/0D0EBFA360D58C2C87AB45F9A09191E88AD66A1DE2E530E8642AB330F3B086AB)
+
+The Hando worker log had rotated. Retained VPS logs for batch 87 show 143 failed attempts over 11 min 51 s with 0.284651 QOR available and 0.413400 required. The earlier, funded Fhish demo in the table shows how quickly the original worker could post once it had enough gas. [Prior sponsored payment](proof/settlement-recovery-payment-diana.json) · [Batch 88](https://explore.qore.network/tx/C65AD6E3B2D1EC4A531B127BF2E94EC493F6EFC87416FCE50BD5C51F1A5E1DEB)
+
+The hosted worker now simulates the exact ML-DSA-signed batch, adds 20% plus 5,000 gas, and caps the limit at the previous ceiling. A historical read-only call with batch 79's signed calldata succeeded at block 11,095,647 with this allowance, requiring only 0.075021 QOR against the original 0.379012 balance. For the live demo the upfront requirement fell from 0.407040 to **0.062627 QOR**, and the receipt charged **0.043843 QOR**. The poster held 2.036347 QOR for the live run and posted on its first attempt. [Hosted worker](../deploy/vps/worker.mjs) · [Signed batch 89](https://explore.qore.network/tx/11C99FB5743AF6140F80BAA49DD035A1293546DB2008552146FB3B2AB0C0CF52)
+
+| Live Fhish payment stage | Measured time | Measurement |
+| --- | ---: | --- |
+| Payment click → order block | 9.70 s | Browser encryption, input attestation and transfer submission |
+| Order block → worker receives six operations | 3.73 s | Five-second event poll, idle queue |
+| Sequential FHE evaluation | 4.288 s | Input lookup 1 ms, comparison 883 ms, trivial 3 ms, select 1,124 ms, subtract 1,157 ms, add 1,120 ms |
+| Evaluation complete → posted block | About 4.98 s | Settlement reads, signing, scoped-window check, gas simulation, submission and inclusion. The ML-DSA-87 signing interval was 10 ms. |
+| First committee request → second sealed response | 5.07 s | Two distinct nodes answered the 2-of-3 private read |
+| First committee request → verified opening | 7.76 s | The browser contacted all three nodes, verified their signatures and combined their shares |
+
+The worker flushes pending operations on an eligible poll, with a nine-second minimum between successful posts and a one-leaf minimum. Batch 89 cleared that interval before the order arrived. One persistent evaluator held the existing key with one Rayon thread on a two-vCPU host. Its container had a 0.8-vCPU quota and a 900 MiB memory limit. Per-operation times are successive differences in the worker's evaluation counter. The committee serves signed-out private reads over HTTP after finality. Its 15-second background poll serves on-chain work such as Hando's callback.
+
+The transfer landed at block **11,109,862**, batch 89 at **11,109,871**, and finality at **11,109,931**. Diana's `pqcVerify` accepted the recorded 4,627-byte signature. The settlement contract rejected the result proof one block before finality and accepted it at the final block. The watchtower independently matched all six leaves and reported **zero finalized differences** after finality. [Payment](https://explore.qore.network/tx/CAED7E2C9BBAEC052C38A9E38C1D9D26105E826096B55E46C7E69183379A550C) · [Private read](https://explore.qore.network/tx/89B2F20EF7214284D0850B2CE4E15094E3209F28AD08858E162393EAEA6D5DB2) · [Watchtower](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
+
+## Workstation evaluation latency
 
 Darwin 25.5.0 arm64, Apple M4, four Rayon threads, tfhe-rs 1.8.2 release engine, TFHE optimized at level 2. The runner generated two fresh compact encryptions with the deployed public key and expanded them before timing. It loaded the evaluation key once, warmed up every operation, then ran seven interleaved rounds. Times come from the engine’s request timer and include operand decoding, evaluation, serialization and digesting. The output store was warm. Wallet encryption, network requests and block finality fall outside this timer. [Runner](../scripts/load/latency.mjs)
 

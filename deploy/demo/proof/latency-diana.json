@@ -1,0 +1,417 @@
+{
+  "network": "qorechain-diana",
+  "chainId": 9800,
+  "blockTimes": "UTC CometBFT header times. Durations use millisecond precision.",
+  "historical": {
+    "application": "Hando standard ivory stock, 16 units",
+    "clickedAt": "2026-12-01T15:32:40.969Z",
+    "confirmedAt": "2026-12-01T16:04:22.211Z",
+    "order": {
+      "block": 11094899,
+      "time": "2026-12-01T15:32:56.179337254Z",
+      "tx": "0x8a611a676c1d38df78a7d423884336fbe3e7805b4c54b4e59c0db7b4e1dc891b",
+      "explorer": "https://explore.qore.network/tx/819B5F5298322063A88CAFA9D88F0B1196278D5D90B1CB791CD09198F116AD8E",
+      "gasUsed": "1630747",
+      "feeWei": "183459037500000000"
+    },
+    "batch": {
+      "id": 79,
+      "block": 11095727,
+      "time": "2026-12-01T15:53:04.64514821Z",
+      "tx": "0xe6c5713007099dba596488322d63c259667db4abef439e049c36306bea5dce1f",
+      "explorer": "https://explore.qore.network/tx/2755056EE884AAD99175AA748696431A5835E8E7DADC23C413E987AD3EB3DE8D",
+      "gasUsed": "1608000",
+      "feeWei": "180900000000000000"
+    },
+    "final": {
+      "block": 11095787,
+      "time": "2026-12-01T15:54:31.449849909Z"
+    },
+    "committeeCallback": {
+      "block": 11095802,
+      "time": "2026-12-01T15:54:53.119475299Z",
+      "tx": "0x98f7a38557c464720324770f9e321f051e299b252872a11e6310f854361780d9",
+      "explorer": "https://explore.qore.network/tx/0D0EBFA360D58C2C87AB45F9A09191E88AD66A1DE2E530E8642AB330F3B086AB",
+      "gasUsed": "662761",
+      "feeWei": "74560612500000000"
+    },
+    "orderToPostedMs": 1208466,
+    "postedToFinalMs": 86804,
+    "finalToCallbackMs": 21670,
+    "clickToConfirmationMs": 1901242,
+    "lastOrderOutput": {
+      "seq": 947,
+      "op": "eq",
+      "vpsCiphertextMtime": "2026-12-01T15:33:14.597946Z"
+    },
+    "funding": [
+      {
+        "block": 11094899,
+        "time": "2026-12-01T15:32:56.179337254Z",
+        "posterBalanceWei": "379011825000000000"
+      },
+      {
+        "block": 11095659,
+        "time": "2026-12-01T15:51:25.867393249Z",
+        "posterBalanceWei": "411312825000000000",
+        "explorer": "https://explore.qore.network/tx/7DED40A7C793166F159A96C46E261D8A2ED8F47E122036F10E1B15D84EE51CB0"
+      },
+      {
+        "block": 11095723,
+        "time": "2026-12-01T15:52:58.464508509Z",
+        "posterBalanceWei": "471312825000000000",
+        "explorer": "https://explore.qore.network/tx/CAC30C8B9478C6BCAEFB64AC156B8D4F8629350FE7DDF2C65E127E35425774A1"
+      }
+    ],
+    "originalGas": {
+      "initialOrderLeaves": 11,
+      "initialGasCeiling": "3132000",
+      "postedLeaves": 18,
+      "gas": "3216000",
+      "maxFeePerGasWei": "132500000000",
+      "maxUpfrontWei": "426120000000000000",
+      "signedBatchEstimate": 467662,
+      "estimateAtBlock": 11095647,
+      "initialMaxUpfrontWei": "414990000000000000",
+      "balanceAtEstimateBlockWei": "379011825000000000",
+      "estimatedWithCushion": "566194",
+      "estimatedMaxUpfrontWei": "75020705000000000",
+      "historicalEthCallReturnedBatchId": 79
+    },
+    "retainedLogCorroboration": {
+      "batchId": 87,
+      "completeInsufficientFundsErrors": 143,
+      "firstAt": "2026-12-01T20:51:19.765Z",
+      "lastAt": "2026-12-01T21:03:10.302Z",
+      "availableWei": "284650825000000000",
+      "requiredWei": "413400000000000000",
+      "batchPostedAt": "2026-12-01T21:03:16.989Z"
+    },
+    "confirmationMeasurement": "The Hando runner recorded confirmedAt after loading the recovered checkout, finding the settled heading and running its independent on-chain proof check.",
+    "callbackToRecordedConfirmationMs": 569092
+  },
+  "fundedDemoControl": {
+    "application": "Previously funded Fhish sponsored payment",
+    "order": {
+      "block": 11108536,
+      "time": "2026-12-01T21:05:02.700823042Z",
+      "tx": "0x36ad90ac4563ba2a4fabe043a36c11b528e1f38372f385c253d1fc5cc6d645d3",
+      "explorer": "https://explore.qore.network/tx/FBAFFA4F34507BD4630D958DB9BC1EB5FDFA406D71F437878C72056292EAC02C",
+      "gasUsed": "765568",
+      "feeWei": "86126400000000000"
+    },
+    "batch": {
+      "id": 88,
+      "block": 11108543,
+      "time": "2026-12-01T21:05:13.11217661Z",
+      "tx": "0xa30d2dc0e60d21a38f19c5e3dd247feb718d70998839e42e158d41145dbb3ba0",
+      "explorer": "https://explore.qore.network/tx/C65AD6E3B2D1EC4A531B127BF2E94EC493F6EFC87416FCE50BD5C51F1A5E1DEB",
+      "gasUsed": "1536000",
+      "feeWei": "172800000000000000"
+    },
+    "final": {
+      "block": 11108603,
+      "time": "2026-12-01T21:06:40.336944292Z"
+    },
+    "orderToPostedMs": 10412,
+    "postedToFinalMs": 87224,
+    "openingCheckedAt": "2026-12-01T21:06:58.056Z"
+  },
+  "measurement": {
+    "application": "Fhish signed-out sponsored payment",
+    "url": "https://fhish-qorechain.vercel.app/#/pay",
+    "browser": "158.0.8127.89",
+    "sessionStartedAt": "2026-12-01T21:37:03.841Z",
+    "clickedAt": "2026-12-01T21:37:13.304Z",
+    "order": {
+      "block": 11109862,
+      "time": "2026-12-01T21:37:23.006075885Z",
+      "tx": "0xcb2eb6b2c094c0108ed36113decd72075640285fcd3e236770d2c55b302f5afd",
+      "explorer": "https://explore.qore.network/tx/CAED7E2C9BBAEC052C38A9E38C1D9D26105E826096B55E46C7E69183379A550C",
+      "gasUsed": "765604",
+      "feeWei": "86130450000000000"
+    },
+    "batch": {
+      "id": 89,
+      "block": 11109871,
+      "time": "2026-12-01T21:37:36.008505091Z",
+      "tx": "0x2cdcd52cb26b17016fd59dfacf30b0358e61277532721b5d4b192fda6f28c01d",
+      "explorer": "https://explore.qore.network/tx/11C99FB5743AF6140F80BAA49DD035A1293546DB2008552146FB3B2AB0C0CF52",
+      "gasUsed": "389716",
+      "feeWei": "43843050000000000",
+      "fromSeq": 1060,
+      "toSeq": 1065,
+      "root": "0xaa3d79d061fdc87a8c7d7e803f7cb98146a428833c154a46e8c2d01fa62a8b29"
+    },
+    "final": {
+      "block": 11109931,
+      "time": "2026-12-01T21:39:04.340423259Z"
+    },
+    "finalProofSeenAt": "2026-12-01T21:39:08.009Z",
+    "privateRead": {
+      "requestId": "62",
+      "block": 11109935,
+      "time": "2026-12-01T21:39:10.272967304Z",
+      "tx": "0xb21df1adb1d06cc8f6a3eda1d41b4bc76407927a8e76cdb33fda80467a7a643d",
+      "explorer": "https://explore.qore.network/tx/89B2F20EF7214284D0850B2CE4E15094E3209F28AD08858E162393EAEA6D5DB2",
+      "gasUsed": "62548",
+      "feeWei": "7036650000000000"
+    },
+    "decrypt": {
+      "firstRequestAt": "2026-12-01T21:39:12.535Z",
+      "secondReplyAt": "2026-12-01T21:39:17.600Z",
+      "openedAt": "2026-12-01T21:39:20.291Z",
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "openingVerified": true
+    },
+    "durationsMs": {
+      "sessionClickToOpening": 136450,
+      "clickToOpening": 126987,
+      "clickToOrder": 9702,
+      "orderToOpsReceived": 3730,
+      "orderToPosted": 13002,
+      "postedToFinal": 88332,
+      "finalToOpening": 15951,
+      "readBlockToOpening": 10019,
+      "firstNodeRequestToSecondResponse": 5065,
+      "firstNodeRequestToVerifiedOpening": 7756
+    },
+    "worker": {
+      "pollMs": 5000,
+      "minTimeSincePreviousPostMs": 9000,
+      "activeEvaluators": 1,
+      "rayonThreads": 1,
+      "cpuQuota": 0.8,
+      "memoryLimitMiB": 900,
+      "eventsReceivedAt": "2026-12-01T21:37:26.736053114Z",
+      "evaluations": [
+        {
+          "seq": 1060,
+          "op": "input",
+          "ms": 1
+        },
+        {
+          "seq": 1061,
+          "op": "le",
+          "ms": 883
+        },
+        {
+          "seq": 1062,
+          "op": "trivial",
+          "ms": 3
+        },
+        {
+          "seq": 1063,
+          "op": "select",
+          "ms": 1124
+        },
+        {
+          "seq": 1064,
+          "op": "sub",
+          "ms": 1157
+        },
+        {
+          "seq": 1065,
+          "op": "add",
+          "ms": 1120
+        }
+      ],
+      "totalEvaluationMs": 4288,
+      "signingMs": 10,
+      "gasEstimate": "389716",
+      "signedTxGasLimit": "472659",
+      "oldGasCeiling": "3072000",
+      "maxFeePerGasWei": "132500000000",
+      "maxUpfrontWei": "62627317500000000",
+      "tickFailures": 0,
+      "posterBalanceBeforeBatchWei": "2036346825000000000",
+      "receiptObservedAt": "2026-12-01T21:37:38.002890697Z",
+      "evaluationCounterSamples": [
+        {
+          "at": "2026-12-01T21:37:26.740+00:00",
+          "evaluated": 1,
+          "evalMs": 1
+        },
+        {
+          "at": "2026-12-01T21:37:27.623+00:00",
+          "evaluated": 2,
+          "evalMs": 884
+        },
+        {
+          "at": "2026-12-01T21:37:27.655+00:00",
+          "evaluated": 3,
+          "evalMs": 887
+        },
+        {
+          "at": "2026-12-01T21:37:28.779+00:00",
+          "evaluated": 4,
+          "evalMs": 2011
+        },
+        {
+          "at": "2026-12-01T21:37:29.911+00:00",
+          "evaluated": 5,
+          "evalMs": 3168
+        },
+        {
+          "at": "2026-12-01T21:37:31.046+00:00",
+          "evaluated": 6,
+          "evalMs": 4288
+        }
+      ],
+      "previousEvaluatorProcessStats": {
+        "evaluated": 85,
+        "evalMs": 60390,
+        "failedTicks": 1360
+      },
+      "hostVcpus": 2,
+      "hostAvailableMiBBefore": 3345,
+      "hostAvailableMiBAfter": 3311,
+      "oldMaxUpfrontWei": "407040000000000000",
+      "postingRevision": "1be98ed"
+    },
+    "verification": {
+      "account": "0x3DC3bf1d01Ad4C498886195e6A8e9E2716e34F24",
+      "handle": "0x3c615abbe4a3e92369a4098cafc00e53b5c8f2670a02e316ae4aac8778d00501",
+      "digest": "0x323eebca8056af1e00f1ce1e3b6dbdde757cabfd37f0b009d2a8dfe54654b860",
+      "seq": 1064,
+      "proof": [
+        "0xaaa5abc8c1470fe0e5524943538494b45a00384d32e453cc2b0c287a35bb7842",
+        "0xc5ce32aefd2f5b51dd5c237843fa051e9d14b6686bca69d1cbecb097bc5579b9"
+      ],
+      "pqcPrecompile": "0x0000000000000000000000000000000000000a01",
+      "pqcVerified": true,
+      "mlDsa87SignatureBytes": 4627,
+      "verifyResultAtFinalMinusOne": false,
+      "verifyResultAtFinal": true
+    },
+    "browserEvents": [
+      {
+        "event": "Start demo session",
+        "at": "2026-12-01T21:37:03.841Z"
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:37:03.854Z",
+        "route": "/session"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:37:12.971Z",
+        "route": "/session",
+        "status": 200
+      },
+      {
+        "event": "Encrypt & send",
+        "at": "2026-12-01T21:37:13.304Z"
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:37:17.915Z",
+        "route": "/api/fhish/input"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:37:21.559Z",
+        "route": "/api/fhish/input",
+        "status": 200
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:37:21.564Z",
+        "route": "/pay"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:37:24.980Z",
+        "route": "/pay",
+        "status": 200
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:39:08.009Z",
+        "route": "/read"
+      },
+      {
+        "event": "UI verified final proof",
+        "at": "2026-12-01T21:39:08.009Z"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:39:12.290Z",
+        "route": "/read",
+        "status": 200
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:39:12.535Z",
+        "route": "/api/fhish/node0/user-decrypt"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:39:15.061Z",
+        "route": "/api/fhish/node0/user-decrypt",
+        "status": 200
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:39:15.094Z",
+        "route": "/api/fhish/node1/user-decrypt"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:39:17.600Z",
+        "route": "/api/fhish/node1/user-decrypt",
+        "status": 200
+      },
+      {
+        "event": "request",
+        "at": "2026-12-01T21:39:17.619Z",
+        "route": "/api/fhish/node2/user-decrypt"
+      },
+      {
+        "event": "response",
+        "at": "2026-12-01T21:39:20.274Z",
+        "route": "/api/fhish/node2/user-decrypt",
+        "status": 200
+      },
+      {
+        "event": "UI opened balance",
+        "at": "2026-12-01T21:39:20.291Z"
+      }
+    ]
+  },
+  "refill": {
+    "readyBefore": 2,
+    "readyAfter": 1,
+    "balanceBeforeUqor": "5386192",
+    "balanceAfterUqor": "5386192",
+    "lastRefillTx": "66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085"
+  },
+  "watchtower": {
+    "url": "https://fhish-api.201-18-198-162.sslip.io/watchtower/status",
+    "readAt": "2026-12-01T21:39:42.093Z",
+    "indexedBlock": 11109943,
+    "lastCompletedAt": "2026-12-01T21:39:26.761Z",
+    "engineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+    "finalizedDifferences": 0,
+    "batch": {
+      "id": 89,
+      "epoch": "vps",
+      "storedStatus": "Pending",
+      "chainStatus": "Finalized",
+      "final": true,
+      "finalAt": 11109931,
+      "leaves": 6,
+      "replay": {
+        "tx": "0x2cdcd52cb26b17016fd59dfacf30b0358e61277532721b5d4b192fda6f28c01d",
+        "matched": 6,
+        "differences": [],
+        "unavailable": []
+      }
+    }
+  }
+}
