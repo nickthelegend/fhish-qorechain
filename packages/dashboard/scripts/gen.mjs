@@ -32,7 +32,9 @@ const interfaces = {};
 for (const entry of fs.readdirSync(library, {recursive: true, withFileTypes: true})) {
   if (!entry.isFile() || !entry.name.endsWith(".sol")) continue;
   const sourcePath = path.join(entry.parentPath, entry.name);
-  if (path.relative(library, sourcePath).startsWith("testing/")) continue;
+  // The compatibility examples compile their linked router separately with the upstream sources.
+  const section = path.relative(library, sourcePath).split(path.sep)[0];
+  if (section === "testing" || section === "compat") continue;
   const source = fs.readFileSync(sourcePath, "utf8");
   for (const [, name] of source.matchAll(/^\s*(?:abstract +)?(?:contract|interface) (\w+)/gm)) {
     const artifact = path.join(root, "packages/contracts/out", entry.name, name + ".json");
