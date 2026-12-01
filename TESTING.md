@@ -15,6 +15,8 @@ The release checks below used a clean copy of `dd28bfb`, the completed Diana rel
 | Release packages and public UI | A clean external npm consumer installed the three packed archives, exercised all three scaffolder cases, encrypted 21 and opened the result 42 on Diana. The dashboard built. The public receipt, docs and Merkle-inclusion checks passed at 375 and 1440 px. |
 | Privacy and custody | The ceremony verified dealer exit and all three authenticated bundle loads. The scanner controls and recorded Diana payment and committee anchors passed. The local audit completed 13 scenarios and returned **FAIL** for machine custody and delivery tracking. One host held a quorum and 26 private reads lacked an on-chain delivery confirmation. |
 
+The hosted Diana privacy reader reconciled 198 transactions, replayed 28 application methods and verified all three node pairs on the archived recipient’s request. Its verdict remains **FAIL**. The audit found 37 historical operator journal entries containing authorized openings and 30 of 33 private requests without an on-chain delivery confirmation. Its Mac filesystem inspection could not establish current host custody. The separate VPS inspection establishes that one team still administers a quorum. [Rerun measurements and limitations](docs/proof/privacy-rerun-operator-users.json) · [Privacy audit](docs/PRIVACY.md)
+
 [Measured latency, sizes and mined batch gas](docs/PERFORMANCE.md) · [Hosted custody evidence](docs/proof/operator-users-diana.json) · [Dealer transcript on Diana](docs/proof/dealer-anchor-diana.json) · [Packed release checks](#packed-consumer-and-cross-vm-release-checks)
 
 ## Earlier release evidence
@@ -198,11 +200,12 @@ node scripts/privacy/check.mjs
 node scripts/privacy/attach.mjs --verify
 ```
 
-The second command rechecks the active Diana evidence through live read-only RPC calls. To reproduce the two network reports, run the real devchain suite and Diana archive reader under the shared heavy lock. The scripts need the installed workspace dependencies, compiled contracts, solc 0.8.28, the Fhish engine and the original operator ciphertext stores and key sets. Set `SOLC` and `FHISH_ENGINE` for alternative binary locations. The Docker check uses the prebuilt `fhish-relayer:local` image, a public evaluation key and one ciphertext.
+The second command verifies the recorded Diana evidence with read-only RPC calls. To reproduce the reports, install the workspace dependencies, compile the contracts and supply solc 0.8.28 and the Fhish engine. The Diana reader also needs the archived operator ciphertexts, public evaluation material and the authorized recipient’s local opening credential. The hosted mode below obtains fresh attestations and committee deliveries from the running services. It can inspect their HTTP traffic. Their filesystem and console output are outside this inspection. The original loopback mode additionally needs the original service credentials. The Docker evaluator probe uses the prebuilt `fhish-relayer:local` image, a public evaluation key and one ciphertext.
 
 ```bash
 scripts/privacy/locked.sh node --import ./scripts/privacy/observe.mjs scripts/privacy/devchain.mjs
-scripts/privacy/locked.sh node scripts/privacy/diana.mjs
+FHISH_PRIVACY_HOSTED_GATEWAY=https://fhish-api.201-18-198-162.sslip.io \
+  scripts/privacy/locked.sh node scripts/privacy/diana.mjs
 ```
 
 With the original Diana gateway and KMS services online, the following commands capture an authorized committee read and **send one testnet self-transfer and one private-read request** from the funded Bob account. The checkpoint records its transaction hash so a retry can resume. The attachment step verifies the request bitmap, the transfer, the storage word, the finalized Merkle proofs and the ML-DSA signatures against the live chain.

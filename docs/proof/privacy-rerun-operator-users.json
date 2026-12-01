@@ -1,0 +1,112 @@
+{
+  "devchain": {
+    "network": "fhish-devchain",
+    "startedAt": "2026-12-01T10:00:55.602Z",
+    "finishedAt": "2026-12-01T10:04:42.249Z",
+    "result": "FAIL",
+    "claims": {
+      "leakScan": {
+        "status": "MEASURED",
+        "distinctiveMarkerMatches": 0,
+        "authorizedClientJournalRows": 0
+      },
+      "ciphertextProperties": {
+        "status": "MEASURED"
+      },
+      "machineCustody": {
+        "status": "FAIL",
+        "hostsWithEnoughMaterial": 1
+      },
+      "threshold": {
+        "status": "MEASURED"
+      },
+      "ciphertextCommitments": {
+        "status": "MEASURED"
+      },
+      "sealedDelivery": {
+        "status": "MEASURED"
+      },
+      "chainOfCustody": {
+        "status": "FAIL",
+        "privateRequestsWithoutConfirmation": 26,
+        "peerPartialVerification": "Off-chain peer verification",
+        "replayedSignatureFailures": 0
+      }
+    },
+    "chain": {
+      "from": 0,
+      "to": 332,
+      "transactions": 202,
+      "privateRequests": 29,
+      "confirmedDeliveries": 3
+    },
+    "scenariosExecuted": 13
+  },
+  "diana": {
+    "network": "qorechain-diana",
+    "startedAt": "2026-12-01T10:04:42.991Z",
+    "finishedAt": "2026-12-01T10:11:46.369Z",
+    "result": "FAIL",
+    "claims": {
+      "leakScan": {
+        "status": "FAIL",
+        "distinctiveMarkerMatches": 0,
+        "authorizedClientJournalRows": 37
+      },
+      "ciphertextProperties": {
+        "status": "MEASURED"
+      },
+      "machineCustody": {
+        "status": "UNVERIFIED",
+        "hostsWithEnoughMaterial": null
+      },
+      "threshold": {
+        "status": "MEASURED"
+      },
+      "ciphertextCommitments": {
+        "status": "MEASURED"
+      },
+      "sealedDelivery": {
+        "status": "MEASURED"
+      },
+      "chainOfCustody": {
+        "status": "FAIL",
+        "privateRequestsWithoutConfirmation": 30,
+        "peerPartialVerification": "Off-chain peer verification",
+        "replayedSignatureFailures": 0
+      }
+    },
+    "chain": {
+      "from": 11050408,
+      "to": 11051906,
+      "transactions": 198,
+      "privateRequests": 33,
+      "confirmedDeliveries": 3
+    },
+    "runtimeHashesVerified": 22,
+    "reconciledPriorTransactions": 175,
+    "hostedHTTP": {
+      "/keys": 1,
+      "/input": 83,
+      "/node0": 3,
+      "/node1": 3,
+      "/node2": 3
+    },
+    "hostedGateway": "https://fhish-api.201-18-198-162.sslip.io",
+    "serviceDiskAndLogCapture": false,
+    "methodsReplayed": 28,
+    "readRequest": "3",
+    "verifiedNodeIds": [
+      0,
+      1,
+      2
+    ],
+    "nodePairsVerified": 3,
+    "wrongRecipientRefused": true,
+    "unauthorizedRequestRefused": true,
+    "dockerEvaluator": {
+      "status": "BLOCKED",
+      "reason": "Colima did not make its existing Docker engine available within 120 seconds"
+    }
+  }
+}

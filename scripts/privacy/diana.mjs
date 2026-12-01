@@ -91,6 +91,7 @@ try {
   result.scan = s.result();
 
   result.unavailable = [
+    ...(result.fresh.serviceDiskAndLogCapture === false ? ["Hosted replay service disk and stdout"] : []),
     "Original historical HTTP capture",
     "Remote validator disk, process memory, WAL and stdout",
     "Bound live bridge peer",

@@ -79,11 +79,12 @@ async function readOnlyRpc(upstream, block) {
 export async function replay({ dep, end, data, dir, s, rpc }) {
   const live = path.join(ROOT, ".data/diana");
   const prodKeys = path.join(live, "keys");
+  const hosted = process.env.FHISH_PRIVACY_HOSTED_GATEWAY?.replace(/\/$/, "");
   const services = [], previousRpc = NETWORKS.diana.rpc, originalFetch = globalThis.fetch;
   const guard = await readOnlyRpc(rpc, end);
   NETWORKS.diana.rpc = guard.url;
   const methods = {}, routes = {};
-  const signer = requireNode("viem/accounts").generatePrivateKey(); // ephemeral transaction identity; only read RPC is reachable
+  const signer = hosted ? undefined : requireNode("viem/accounts").generatePrivateKey(); // ephemeral transaction identity; only read RPC is reachable
   const closeServer = (server) => new Promise((resolve) => server.close(resolve));
   const capture = async (url, init) => {
     const r = await originalFetch(url, init);
@@ -100,38 +101,6 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
   const oldLog = console.log;
   console.log = (...args) => s.scan("replay service log", "diana service", args.map(String).join(" "));
   try {
-    const cd = path.join(dir, "cop"), keys = path.join(cd, "keys"), ct = path.join(cd, "coprocessor/ct");
-    fs.mkdirSync(keys, { recursive: true, mode: 0o700 });
-    fs.mkdirSync(ct, { recursive: true });
-    for (const n of ["tfhe", "coprocessor.mldsa.seed"]) {
-      fs.symlinkSync(path.join(prodKeys, n), path.join(keys, n));
-    }
-    const snapshot = JSON.parse(fs.readFileSync(path.join(live, "coprocessor/state.json")));
-    snapshot.ops = snapshot.ops.filter((op) => op.block <= end);
-    snapshot.batches = snapshot.batches.filter((b) => b && b.block <= end);
-    snapshot.handles = Object.fromEntries(snapshot.ops.map((o) => [o.result, o.digest.slice(2)]));
-    snapshot.fromBlock = end + 1;
-    const { pub: snapshotClient } = clients("diana");
-    assert.equal(
-      BigInt(snapshot.ops.length),
-      await snapshotClient.readContract({
-        address: dep.executor,
-        abi: abi("FhishExecutor"),
-        functionName: "seq",
-      }),
-    );
-    assert.equal(
-      BigInt(snapshot.batches.length),
-      await snapshotClient.readContract({
-        address: dep.settlement,
-        abi: abi("FhishSettlement"),
-        functionName: "batchCount",
-      }),
-    );
-    fs.writeFileSync(path.join(cd, "coprocessor/state.json"), JSON.stringify(snapshot));
-    for (const f of fs.readdirSync(path.join(live, "coprocessor/ct"))) {
-      if (f.endsWith(".ct")) fs.symlinkSync(path.join(live, "coprocessor/ct", f), path.join(ct, f));
-    }
     const start = async (startService) => {
       const reserved = http.createServer();
       const url = await listen(reserved);
@@ -141,16 +110,53 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
       urls.add(url);
       return url;
     };
-    const gateway = await start((port) =>
-      startCoprocessor({
-        network: "diana",
-        port,
-        dataDir: cd,
-        deployment: dep,
-        privateKey: signer,
-        batchEveryMs: 2 ** 30,
-      })
-    );
+    const cd = path.join(dir, "cop");
+    const localGateway = async () => {
+      const keys = path.join(cd, "keys"), ct = path.join(cd, "coprocessor/ct");
+      fs.mkdirSync(keys, { recursive: true, mode: 0o700 });
+      fs.mkdirSync(ct, { recursive: true });
+      for (const n of ["tfhe", "coprocessor.mldsa.seed"]) {
+        fs.symlinkSync(path.join(prodKeys, n), path.join(keys, n));
+      }
+      const snapshot = JSON.parse(fs.readFileSync(path.join(live, "coprocessor/state.json")));
+      snapshot.ops = snapshot.ops.filter((op) => op.block <= end);
+      snapshot.batches = snapshot.batches.filter((b) => b && b.block <= end);
+      snapshot.handles = Object.fromEntries(snapshot.ops.map((o) => [o.result, o.digest.slice(2)]));
+      snapshot.fromBlock = end + 1;
+      const { pub: snapshotClient } = clients("diana");
+      assert.equal(
+        BigInt(snapshot.ops.length),
+        await snapshotClient.readContract({
+          address: dep.executor,
+          abi: abi("FhishExecutor"),
+          functionName: "seq",
+        }),
+      );
+      assert.equal(
+        BigInt(snapshot.batches.length),
+        await snapshotClient.readContract({
+          address: dep.settlement,
+          abi: abi("FhishSettlement"),
+          functionName: "batchCount",
+        }),
+      );
+      fs.writeFileSync(path.join(cd, "coprocessor/state.json"), JSON.stringify(snapshot));
+      for (const f of fs.readdirSync(path.join(live, "coprocessor/ct"))) {
+        if (f.endsWith(".ct")) fs.symlinkSync(path.join(live, "coprocessor/ct", f), path.join(ct, f));
+      }
+      return start((port) =>
+        startCoprocessor({
+          network: "diana",
+          port,
+          dataDir: cd,
+          deployment: dep,
+          privateKey: signer,
+          batchEveryMs: 2 ** 30,
+        })
+      );
+    };
+    const gateway = hosted || await localGateway();
+    urls.add(new URL(gateway).origin);
     const spec = contracts(dep), pk = await fetchPublicKey(gateway);
     assert.ok(Buffer.from(pk).equals(fs.readFileSync(path.join(prodKeys, "tfhe/public_key.bin"))));
     const gatewayTiming = await gatewayProbe(gateway, pk, dep);
@@ -221,8 +227,8 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
         inputs: evidence,
       };
     }
-    const nodeUrls = [];
-    for (let index = 0; index < 3; index++) {
+    const nodeUrls = hosted ? [0, 1, 2].map(i => hosted + "/node" + i) : [];
+    for (let index = 0; !hosted && index < 3; index++) {
       const nodeDir = path.join(dir, "service" + index),
         nodeKeys = path.join(nodeDir, "keys", "node" + index);
       fs.mkdirSync(nodeKeys, { recursive: true, mode: 0o700 });
@@ -296,13 +302,17 @@ export async function replay({ dep, end, data, dir, s, rpc }) {
       denied = e.cause?.data?.errorName === "NotAllowed" || /NotAllowed/.test(e.message);
     }
     assert.ok(denied);
-    scanTree(s, cd, "fresh relayer disk", (f) => f === "keys");
-    for (let i = 0; i < 3; i++) {
-      scanTree(s, path.join(dir, "service" + i), "fresh KMS disk", (f) => f === "keys");
+    if (!hosted) {
+      scanTree(s, cd, "fresh relayer disk", (f) => f === "keys");
+      for (let i = 0; i < 3; i++) {
+        scanTree(s, path.join(dir, "service" + i), "fresh KMS disk", (f) => f === "keys");
+      }
     }
     return {
       mode:
         "eth_call at the parent of the mined transaction, fresh TFHE ciphertexts and production gateway attestations",
+      custodyEndpoint: hosted || "loopback replay",
+      serviceDiskAndLogCapture: !hosted,
       methods,
       routes,
       gatewayTiming,
