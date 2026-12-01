@@ -12,7 +12,7 @@ The deployer received 100 test QOR and funded the nine other roles at Diana bloc
 
 Nick and Manikanta each need a registered fest profile. The Build Before Q-Day project page freezes on December 2, 2026 at 23:59 UTC. The entry needs a public MIT repository and a recorded film of at most three minutes. [Project form](../HACKATHON_SUBMISSION_FORM.md) · [Film plan](FILM.md)
 
-**BLOCKED** — npm publication waits for Nick. Uploading the CosmWasm module on Diana needs governance approval. [Governance proposal](cosmos/DEPLOY.md)
+**BLOCKED** — npm publication waits for Nick. Diana rejected CosmWasm upload proposal 62 when voting closed on December 1 with zero voting weight. Uploading the module requires a new approved governance action. [Final governance result](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62)
 
 **BLOCKED — native RDK publication.** Request a fest testnet grant sufficient for the 10,000 QOR creation stake, 1,000 QOR layer stake and fees for the listed coprocessor (`qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`). Batch 67 is final on Diana EVM. Its signed native simulation reached the missing-rollup check. [RDK readback and operator commands](RDK.md)
 

@@ -57,7 +57,7 @@ node packages/node/src/e2e.mjs
 
 For the interactive local stack, start Docker, run `FHISH_ENABLE_DRILL=1 scripts/docker-up.sh`, then `FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs`. Build and preview with `pnpm --filter @fhish/dashboard build && pnpm --filter @fhish/dashboard preview`. Open the dashboard on port 5190. Stop the stack with `scripts/docker-up.sh down`. [Test inventory](TESTING.md) · [Hosting guide](deploy/README.md)
 
-**BLOCKED** — npm publication waits for Nick. The packed 0.1.0 archives were tested with an outside consumer. The Diana CosmWasm code upload requires governance approval. [Package evidence](docs/proof/consumer-install.json) · [CosmWasm proposal](docs/cosmos/DEPLOY.md)
+**BLOCKED** — npm publication waits for Nick. The packed 0.1.0 archives were tested with an outside consumer. The Diana CosmWasm upload still requires governance approval. Proposal 62 closed December 1 with zero voting weight and was rejected. [Package evidence](docs/proof/consumer-install.json) · [Final governance result](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62)
 
 ## Credits and license
 
