@@ -106,6 +106,10 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      '@qorechain/mcp':
+        specifier: 0.1.1
+        version: 0.1.1
 
   packages/node:
     dependencies:
@@ -542,6 +546,16 @@ packages:
     peerDependencies:
       rollup: '>=2'
 
+  '@modelcontextprotocol/sdk@1.32.1':
+    resolution: {integrity: sha512-2DdE+SJDtzLEEWzY1ZjY7Q+VcPhcV1KisD3zI4u0XZyktsjHum1mwbMI+JaulUBi2OZk+KJAi2uPXzxichPkdw==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@cfworker/json-schema': ^4.1.1
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@cfworker/json-schema':
+        optional: true
+
   '@modelcontextprotocol/sdk@1.32.2':
     resolution: {integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==}
     engines: {node: '>=18'}
@@ -614,6 +628,11 @@ packages:
     resolution: {integrity: sha512-exugvytAknDNBNJf+KFypsdZ2IJBKLORvezXz38RDr5MZbTiV7x8kOBFd6+wcktjrw/3NrgFdBgefvDY52SF4Q==}
     peerDependencies:
       viem: ^2.0.0
+
+  '@qorechain/mcp@0.1.1':
+    resolution: {integrity: sha512-d7pC/gCcyX00xb5ZRcfIzVSBM/kWM1olUogAlxFwIbQIu17Aa+vW3u1peH+GrHFwNPtLaU02zSBGsKqhogChcQ==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@qorechain/pqc@0.2.3':
     resolution: {integrity: sha512-YLzcfwkeq9mCyTcFf/BQFB7dsNIkyFcUluByp1zrJ7SRAkPj8cwPmv7jtw5Xeh7K80FgwzlvtBeZb/dzzknWZA==}
@@ -2575,6 +2594,28 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@modelcontextprotocol/sdk@1.32.1(zod@4.6.7)':
+    dependencies:
+      '@hono/node-server': 2.1.11(hono@4.13.23)
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      content-type: 1.0.5
+      cors: 2.8.6
+      cross-spawn: 7.1.2
+      eventsource: 3.0.7
+      eventsource-parser: 3.1.1
+      express: 5.3.0
+      express-rate-limit: 8.7.5(express@5.3.0)
+      hono: 4.13.23
+      jose: 6.2.18
+      json-schema-typed: 8.0.2
+      pkce-challenge: 5.0.2
+      raw-body: 3.0.2
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
+    transitivePeerDependencies:
+      - supports-color
+
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.23)
@@ -2648,6 +2689,17 @@ snapshots:
   '@qorechain/evm@0.8.0(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))':
     dependencies:
       viem: 2.37.9(typescript@7.0.2)(zod@4.6.7)
+
+  '@qorechain/mcp@0.1.1':
+    dependencies:
+      '@modelcontextprotocol/sdk': 1.32.1(zod@4.6.7)
+      '@noble/hashes': 2.4.0
+      '@qorechain/qoresign': 0.1.0
+      '@scure/bip39': 2.4.0
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@cfworker/json-schema'
+      - supports-color
 
   '@qorechain/pqc@0.2.3':
     dependencies:
