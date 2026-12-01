@@ -31,6 +31,8 @@ The subsequent Docker run completed all 38 steps in 926 seconds. Linux workers e
 
 The tested settlement and committee changes went live on Diana at 13:37 UTC. The coprocessor and all three decryption containers passed their health checks and served the verified source hashes. Each decryption process kept its distinct UID, private share directory and read-only mount. The hosted watchtower kept following Diana throughout the worker rollout. [Deployment and custody readback](docs/proof/worker-rollout-diana.json)
 
+The local dashboard production build succeeded on retry after an earlier build received SIGTERM. Chromium then exercised the unchanged walkthrough against the Mac devchain and live local workers. Landing, Pay, Mandate, Score, Verify, Overview, Docs and Secret Tally passed at 375 and 1440 px. The walkthrough sent a payment, opened the balance, verified committee signatures and checked Merkle inclusion. [Browser assertions](packages/dashboard/scripts/capture.mjs)
+
 The additional Chromium proof test passed using actual TFHE WASM. The two QoreX integration tests passed using QoreChain’s wallet test fixture. The hosted payments above used a funded signer on public Diana. [Proof assertions](examples/compat/sdk-proof.test.mjs) · [Wallet integration assertions](packages/dashboard/test/qorex.spec.mjs)
 
 ## Earlier release evidence
