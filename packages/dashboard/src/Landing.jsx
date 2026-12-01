@@ -14,7 +14,7 @@ import "./presentation/site.css";
 const steps = [
   ["envelope", "Encrypt on your device", "Your browser encrypts the amount. The gateway checks the input proof and signs an attestation for the contract."],
   ["processor", "Compute under seal", "Solidity describes the operation. The coprocessor evaluates it on ciphertext and commits the results in a signed batch."],
-  ["split-key", "Open the result", "An authorized reader combines replies from two nodes. A trusted dealer set up the keys. One operator controls all three Diana nodes and can open values."],
+  ["split-key", "Open the result", "An authorized reader combines replies from two nodes. A trusted dealer set up the keys. Testnet demo: one operator runs all three decryption nodes and the coprocessor."],
 ];
 const proofs = [
   ["stamp", "ML-DSA signed batches", "Check the coprocessor’s signature and the Merkle root it committed.", explorerTx(evidence.batch.native)],

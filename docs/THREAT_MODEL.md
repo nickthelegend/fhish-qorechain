@@ -5,6 +5,18 @@ ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCo
 Fhish lets contracts on QoreChain compute on encrypted data. This page lists what it protects, from whom, how,
 and where the protection stops. A limit we know about is stated as a limit, not left out.
 
+## Diana single-operator risk matrix
+
+The same administrator runs the coprocessor, all three committee workers and the hosted read-only watchtower. Two committee keys constitute a quorum. [Observed process identities and mounts](proof/operator-users-diana.json) · [Independent operator handoff](OPERATORS.md)
+
+| Action | What one Diana operator can do | What a verifier can establish |
+| --- | --- | --- |
+| Decrypt | Use two nodes' shares to open any ciphertext in this key set, bypassing the application ACL off chain. | A signed delivery identifies its signers. Other openings can leave no public record. |
+| Censor | Decline input attestations, omit service responses or withhold ciphertexts or sealed replies. | Posted operations and commitments remain visible to independent readers. |
+| Stall | Stop posting batches, withhold a decryption quorum or leave a challenged batch unresolved. | Unchallenged posted batches reach finality at the recorded height. New work and disputed batches depend on service availability. |
+| Forge a batch signature | A party without the registered ML-DSA-87 private key cannot forge a valid batch signature under the signature scheme's assumptions. This operator controls that signer and can sign a false result. | Settlement checks the signer, signature, execution range and Merkle root. A valid signature authenticates the posting. [Batch checks](../packages/contracts/src/FhishSettlement.sol) |
+| Hide a wrong result | The operator cannot make a wrong leaf reproduce on an independent matching evaluator with the original inputs and ciphertexts. It can withhold data, disable its watcher, or use its quorum to obstruct an honest ruling. | Independent replay can show a discrepancy or missing data. A successful **on-chain** fraud ruling requires a funded challenge inside 60 blocks and two honest signatures. Without them a wrong result can finalize. Batch 6 is the recorded example. [Diana ruling and replay](proof/watchtower-epochs-diana.json) |
+
 ## Assets
 
 | Asset | Where it lives | Who may learn it |
