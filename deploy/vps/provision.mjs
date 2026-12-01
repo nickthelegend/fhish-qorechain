@@ -16,7 +16,9 @@ for (const role of roles) {
 }
 // A completed live checkpoint must never be replaced by an older workstation copy.
 ssh(`cd ${root} && test ! -e state/.provisioned && test -z "$(docker ps -q --filter label=com.docker.compose.project=fhish --filter label=com.docker.compose.service=coprocessor)" && install -d -m 700 state state/public`);
-sync(["key_set.json","server_key.bin","public_key.bin"].map(n => state + "/keys/tfhe/" + n),"public");
+const publicFiles = ["key_set.json","server_key.bin","public_key.bin"];
+if (manifest.inputCrsHash) publicFiles.push("crs.bin");
+sync(publicFiles.map(n => state + "/keys/tfhe/" + n),"public");
 for (const role of roles) {
   const dir = root + "/state/" + role;
   ssh(`install -d -m 700 ${dir} ${dir}/data ${dir}/keys && umask 077 && cat > ${dir}/signer`, keys[role]);

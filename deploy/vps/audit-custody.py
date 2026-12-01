@@ -21,6 +21,8 @@ for role in roles:
     own = base / "state" / role
     expected = {str(base / "diana.json"), str(base / "state/public"), str(own / "signer"),
                 str(own / "data"), str(own / ("coprocessor.mldsa.seed" if role == "coprocessor" else "keys"))}
+    if role == "coprocessor" and "inputCrsHash" in json.loads((base/"diana.json").read_text()):
+        expected.add(str(base/"proof-release/bin/fhish-input-verifier"))
     assert {m["Source"] for m in mounts} == expected
     assert all(m["RW"] == (m["Source"] == str(own / "data")) for m in mounts)
     pid = check("{{.State.Pid}}")
@@ -45,7 +47,10 @@ for role in roles:
     report["roles"].append(item)
 assert len(namespaces) == len(roles)
 assert len({r["kemPublicKeyHash"] for r in report["roles"][1:]}) == 3
-assert sorted(p.name for p in (base/"state/public").iterdir()) == ["key_set.json","public_key.bin","server_key.bin"]
+public_files = ["key_set.json","public_key.bin","server_key.bin"]
+if "inputCrsHash" in json.loads((base/"diana.json").read_text()):
+    public_files.append("crs.bin")
+assert sorted(p.name for p in (base/"state/public").iterdir()) == sorted(public_files)
 legacy = [str(p.relative_to(base)) for p in base.rglob("*") if p.name.endswith("shares.json") or p.name == "client_key.bin"]
 assert legacy == []
 report.update(mountNamespaces=len(namespaces), plaintextOrClientKeyFiles=legacy, physicalHosts=1, independentOperators=1)

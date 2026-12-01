@@ -2,6 +2,11 @@
 # Assemble the image from committed source, compiler ABIs and the VPS-built engine.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+case "${1:-}" in
+  "") image=fhish-diana:local ;;
+  --proven-coprocessor) image=fhish-diana-proven:local ;;
+  *) exit 2 ;;
+esac
 host=root@201.18.198.162
 remote=/opt/hk/fhish
 ssh_args=(-i "$HOME/.ssh/hackathon_vps" -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes)
@@ -15,4 +20,4 @@ for name in FhishExecutor FhishCommittee FhishSettlement FhishDecryptionOracle S
   node -e 'console.log(JSON.stringify({abi:require("./packages/contracts/out/"+process.argv[1]+".sol/"+process.argv[1]+".json").abi}))' "$name" |
     ssh "${ssh_args[@]}" "$host" "$mkdir_cmd && cat > $remote/runtime-src/packages/contracts/out/$name.sol/$name.json"
 done
-ssh "${ssh_args[@]}" "$host" "cd $remote && cp runtime/fhish-engine runtime-src/ && flock /opt/hk/.build.lock docker build --pull=false -t fhish-diana:local -f runtime-src/deploy/vps/Dockerfile runtime-src > /opt/hk/fhish-runtime-build.log 2>&1"
+ssh "${ssh_args[@]}" "$host" "cd $remote && cp runtime/fhish-engine runtime-src/ && flock /opt/hk/.build.lock docker build --pull=false -t $image -f runtime-src/deploy/vps/Dockerfile runtime-src > /opt/hk/fhish-runtime-build.log 2>&1"

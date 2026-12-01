@@ -36,7 +36,8 @@ export function engineBinary() {
 // ------------------------------------------------------------------ engine process (JSON lines)
 
 export class Engine {
-  constructor({ keys, store, nodeIndex, lazy = false, name = "engine" }) {
+  constructor({ keys, store, nodeIndex, lazy = false, name = "engine", binary }) {
+    this.binary = binary;
     this.args = ["serve", "--keys", keys, "--store", store];
     this.hasSharePipe = nodeIndex !== undefined;
     if (this.hasSharePipe) this.args.push("--share-pipe", String(nodeIndex));
@@ -47,15 +48,16 @@ export class Engine {
   }
 
   async start(shares) {
+    const binary = this.binary ?? engineBinary();
     if (this.hasSharePipe !== Boolean(shares?.length)) throw Error("Node engine requires an opened share bundle");
     const stdio = ["pipe", "pipe", "inherit"];
     if (shares) {
       try {
-        if (execFileSync(engineBinary(), ["custody-version"], {encoding:"utf8"}).trim() !== "1") throw Error("Rebuild the Fhish engine for pipe-only custody");
+        if (execFileSync(binary, ["custody-version"], {encoding:"utf8"}).trim() !== "1") throw Error("Rebuild the Fhish engine for pipe-only custody");
       } catch (error) { shares.fill(0); throw error; }
       stdio.push("pipe");
     }
-    this.proc = spawn(engineBinary(), this.args, { stdio });
+    this.proc = spawn(binary, this.args, { stdio });
     this.proc.on("exit", (code) => {
       for (const { reject } of this.pending.values()) reject(new Error(`${this.name} exited (${code})`));
       this.pending.clear();

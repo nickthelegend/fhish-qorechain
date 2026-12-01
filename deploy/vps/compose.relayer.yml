@@ -30,15 +30,17 @@ x-env: &worker-env
 services:
   coprocessor:
     <<: *worker
+    image: ${FHISH_COPROCESSOR_IMAGE:-fhish-diana-proven:local}
     mem_limit: 900m
     memswap_limit: 900m
-    environment: { <<: *worker-env, FHISH_ROLE: coprocessor, PORT: "8701" }
+    environment: { <<: *worker-env, FHISH_ROLE: coprocessor, PORT: "8701", FHISH_INPUT_VERIFIER: /usr/local/bin/fhish-input-verifier }
     volumes:
       - ./diana.json:/repo/deployments/diana.json:ro
       - ./state/public:/repo/.data/diana/keys/tfhe:ro
       - ./state/coprocessor/signer:/run/secrets/service-signer:ro
       - ./state/coprocessor/coprocessor.mldsa.seed:/repo/.data/diana/keys/coprocessor.mldsa.seed:ro
       - ./state/coprocessor/data:/repo/.data/diana/coprocessor
+      - ./proof-release/bin/fhish-input-verifier:/usr/local/bin/fhish-input-verifier:ro
   node0:
     <<: *worker
     user: "32110:32110"

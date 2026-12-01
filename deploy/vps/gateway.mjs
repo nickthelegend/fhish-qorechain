@@ -29,7 +29,7 @@ function serviceRoute(method, path) {
   const node = /^\/node([012])\/(status|user-decrypt)$/.exec(path);
   if (node && method === (node[2] === "status" ? "GET" : "POST")) return `http://node${node[1]}:${8710 + Number(node[1])}/${node[2]}`;
   if ((method === "POST" && path === "/input") ||
-      (method === "GET" && /^\/(status|ops|keys\/public|ct\/(?:0x)?[0-9a-f]{64}|batch\/\d+|handle\/0x[0-9a-f]{64})$/.test(path))) {
+      (method === "GET" && /^\/(status|ops|keys\/(?:public|crs)|ct\/(?:0x)?[0-9a-f]{64}|batch\/\d+|handle\/0x[0-9a-f]{64})$/.test(path))) {
     return "http://coprocessor:8701" + path;
   }
 }

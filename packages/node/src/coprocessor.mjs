@@ -34,6 +34,8 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   const tfheDir = path.join(dir, "keys", "tfhe");
   const epoch = JSON.parse(fs.readFileSync(path.join(tfheDir, "key_set.json"), "utf8"));
   const proven = epoch.input_proof === inputProofScheme;
+  const verifierBinary = process.env.FHISH_INPUT_VERIFIER;
+  if (verifierBinary && !proven) throw new Error("Hosted input verifier requires a proof-enabled epoch");
   if (!proven && (epoch.input_proof !== undefined || !epoch.params.startsWith("tfhe-rs 1.8.2 default ("))) {
     throw new Error("Unknown input proof parameters for this key set");
   }
@@ -50,6 +52,11 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   if (chainId !== dep.chainId) throw new Error("RPC and input verifier chain IDs differ");
   const engine = new Engine({ keys: tfheDir, store, name: "coprocessor-engine" });
   await engine.start();
+  // Keep the historical evaluator binary for deterministic settlement and replay.
+  const verifier = verifierBinary
+    ? new Engine({ keys: tfheDir, store, binary: verifierBinary, lazy: true, name: "input-verifier" })
+    : engine;
+  if (verifier !== engine) await verifier.start();
   if (corruptSeq != null) log("coprocessor", `!!! CORRUPT MODE: will post a wrong digest for op ${corruptSeq} (fraud-proof drill only)`);
 
   const exAbi = abi("FhishExecutor");
@@ -210,7 +217,8 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     const metadata = inputProofDomain({chainId, executor:dep.executor, user, app, ty});
     let r;
     try {
-      r = await engine.request(proven ? { cmd: "verify-input", ty, list, metadata } : { cmd: "input", ty, list });
+      r = proven ? await verifier.request({ cmd: "verify-input", ty, list, metadata })
+        : await engine.request({ cmd: "input", ty, list });
     } catch (cause) {
       throw Object.assign(new Error("Input verification failed", {cause}), {statusCode: 400});
     }
@@ -292,7 +300,8 @@ export async function startCoprocessor({ network = "local", port = 8701, private
       if (url.pathname === "/ops") return send(res, 200, s.ops.slice(-200).map(({ posted, ...o }) => o));
       if (url.pathname === "/status") {
         return send(res, 200, {
-          network, inputProofScheme: scheme, executor: dep.executor, settlement: dep.settlement, coprocessor: account.address, mldsaKeyHash: keccak256(pkHex),
+          network, inputProofScheme: scheme, inputKeyHash: dep.inputKeyHash, inputCrsHash: dep.inputCrsHash,
+          executor: dep.executor, settlement: dep.settlement, coprocessor: account.address, mldsaKeyHash: keccak256(pkHex),
           ops: s.ops.length, batches: s.batches.filter(Boolean).length, stats, corruptMode: corruptSeq != null,
         });
       }
@@ -313,6 +322,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     },
     close: async () => {
       clearInterval(loop);
+      if (verifier !== engine) verifier.stop();
       engine.stop();
       await new Promise((r) => server.close(r));
     },

@@ -10,10 +10,12 @@ for i in 0 1 2; do
   getent passwd "$account" >/dev/null || useradd --system --uid "$uid" --gid "$account" --no-create-home --shell /usr/sbin/nologin "$account"
   [[ $(id -u "$account") == "$uid" && $(id -G "$account") == "$uid" ]]
 done
-# Only these three public files may be exposed to every worker UID.
-[[ $(ls -A state/public | sort | xargs) == 'key_set.json public_key.bin server_key.bin' ]]
+# Only public TFHE material may be exposed to every worker UID.
+files=$(ls -A state/public | sort | xargs)
+[[ "$files" == 'key_set.json public_key.bin server_key.bin' || "$files" == 'crs.bin key_set.json public_key.bin server_key.bin' ]]
 chmod 0555 state/public
 chmod 0444 state/public/{key_set.json,public_key.bin,server_key.bin}
+if [[ -f state/public/crs.bin ]]; then chmod 0444 state/public/crs.bin; fi
 for i in 0 1 2; do
   role=node$i
   chown -R "fhish-$role:fhish-$role" "state/$role"
