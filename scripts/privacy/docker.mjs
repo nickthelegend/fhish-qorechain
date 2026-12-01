@@ -19,7 +19,7 @@ export async function dockerEvaluator() {
   const input = read(path.join(ROOT, "docs/proof/diana-e2e.json")).steps.find((x) => x.step === "Pay").bob
     .digest.slice(2);
   assert.match(input, /^[a-f0-9]{64}$/);
-  const tag = "fhish-relayer:local";
+  const tag = process.env.FHISH_PRIVACY_EVALUATOR_IMAGE ?? "fhish-relayer:local";
   let daemon = [], started = false;
   const ready = () =>
     spawnSync("docker", [...daemon, "info", "--format", "{{.ServerVersion}}"], {

@@ -107,6 +107,22 @@
     "dockerEvaluator": {
       "status": "BLOCKED",
       "reason": "Colima did not make its existing Docker engine available within 120 seconds"
+    },
+    "dockerEvaluatorRecovery": {
+      "host": "Diana VPS",
+      "tag": "fhish-diana:local",
+      "image": "sha256:8838db5362b719a90a49ec2e111e4cd709c880af2257890ef562ac80e8d15b18",
+      "input": "c0a0e7c38ee57a0af1fd0f84bb2be0fa67d05cf908fdbec5e3121ddc32f0ccb9",
+      "addDigest": "2ac974d2ccc5e3459a6b215c6df80faa82de835d3df6415e87c94c9ac6479c37",
+      "partialRefusal": "this engine holds no key shares",
+      "directDecryptionRefusal": "no client key loaded (test-only command)",
+      "tmpfsInputs": [
+        "server_key.bin",
+        "one known ciphertext"
+      ],
+      "network": "none",
+      "rootFilesystem": "read-only",
+      "pulled": false
     }
   }
 }
