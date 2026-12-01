@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import { db, manifest } from "./pool.mjs";
 import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
-  slots, rest, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
+  slots, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
 import { submitOnce } from "./transactions.mjs";
 
 const deployment = manifest(), origin = "https://fhish-qorechain.vercel.app";
@@ -35,7 +35,7 @@ function reserve(lease, ip, keys) {
     db.exec("COMMIT");
   } catch(e) { db.exec("ROLLBACK"); throw e; }
 }
-async function action(route, lease, row, body) {
+async function action(route, row, body) {
   const a = identity(row.signer,row.pq), me = a.account.address;
   if (route === "/session") {
     const targets = [deployment.token,deployment.sealKeys,deployment.oracle].map(a=>a.toLowerCase());
@@ -67,6 +67,33 @@ async function action(route, lease, row, body) {
   const read = await submitOnce(a,"read",{address:deployment.oracle,abi:oracle,functionName:"requestUserDecryption",args:[evt.args.fromBalance]});
   return {hash:read.transactionHash};
 }
+// Recycle the unspent part of each completed grant into settlement gas. The funding
+// ceiling is unchanged. A retry after a lost receipt sees only the retained fee dust.
+const completed = db.prepare(`SELECT a.* FROM accounts a JOIN transactions t
+  ON t.address=a.address AND t.action='read' WHERE a.ready=1 AND a.lease IS NOT NULL`);
+let recycling=false;
+async function recycle() {
+  if (recycling) return;
+  recycling=true;
+  try {
+    for (const row of completed.all()) {
+      if (busy.has(row.lease)) continue;
+      const a=identity(row.signer,row.pq);
+      const read=db.prepare("SELECT hash FROM transactions WHERE address=? AND action='read'").get(row.address);
+      const rc=await a.pub.getTransactionReceipt({hash:read.hash}).catch(()=>null);
+      if (rc?.status!=="success") continue;
+      const balance=await a.pub.getBalance({address:row.address}) / 10n**12n;
+      const reserve=40000n;
+      if (balance>reserve) {
+        const value={fromAddress:a.cosmos,toAddress:evmToQor(deployment.coprocessorAccount),amount:[{denom:"uqor",amount:String(balance-reserve)}]};
+        await nativeTx(a,[{typeUrl:"/cosmos.bank.v1beta1.MsgSend",value}],{maxFee:Number(reserve),memo:"Fhish demo settlement reimbursement"});
+      }
+      db.prepare("UPDATE accounts SET ready=0 WHERE address=?").run(row.address);
+    }
+  } catch(e) { console.error("Settlement reimbursement deferred",e.name); }
+  finally {recycling=false;}
+}
+setInterval(recycle,60000).unref();
 http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
   const reply = (status,data) => { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(data)); };
@@ -92,7 +119,7 @@ http.createServer(async (req,res)=>{
     if (!row || Date.now()-row.issued>2*hour) fail(401,"Session expired. Start a new demo.");
     if (busy.has(lease)) fail(409,"The previous transaction is still pending. Retry shortly.");
     busy.add(lease);
-    try { reply(200,await action(req.url,lease,row,body)); }
+    try { reply(200,await action(req.url,row,body)); }
     finally { busy.delete(lease); }
   } catch (e) {
     if (!e.status) console.error("Demo chain action failed",req.url,e.name,(e.shortMessage??e.message).split("\n")[0].slice(0,160));

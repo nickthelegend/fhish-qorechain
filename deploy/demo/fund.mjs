@@ -13,12 +13,13 @@ const dep = JSON.parse(readFileSync("deployments/diana.json"));
 const actor = identity(accountKeys("diana").deployer, Buffer.from(readSecret(".data/diana/keys/accounts/deployer.mldsa.seed"),"hex"));
 assert.equal(actor.account.address.toLowerCase(), dep.deployer.toLowerCase());
 const messages = dest.map(toAddress=>({typeUrl:"/cosmos.bank.v1beta1.MsgSend",value:{fromAddress:actor.cosmos,toAddress,amount:[{denom:"uqor",amount:String(grantUqor)}]}}));
-const maxFee = 150000;
-assert.ok(slots * grantUqor + maxFee <= 3000000);
+const settlementUqor = 300000, maxFee = 75000;
+messages.push({typeUrl:"/cosmos.bank.v1beta1.MsgSend",value:{fromAddress:actor.cosmos,toAddress:evmToQor(dep.coprocessorAccount),amount:[{denom:"uqor",amount:String(settlementUqor)}]}});
+assert.ok(slots * grantUqor + settlementUqor + maxFee <= 3000000);
 const dir = ".data/demo-funding";
 mkdirSync(dir,{recursive:true,mode:0o700});
 // Reserve before broadcast. On interruption reconcile the memo and balances before operator recovery.
-writeFileSync(dir+"/"+day+".json",JSON.stringify({day,addresses,maxFee,grantUqor}),{flag:"wx",mode:0o600});
+writeFileSync(dir+"/"+day+".json",JSON.stringify({day,addresses,maxFee,grantUqor,settlementUqor}),{flag:"wx",mode:0o600});
 for (const address of addresses) assert.equal(await actor.pub.getBalance({address}),0n);
 const tx = await nativeTx(actor,messages,{maxFee,memo:"Fhish demo accounts "+day});
 writeFileSync(dir+"/"+day+".receipt",tx,{flag:"wx",mode:0o600});
