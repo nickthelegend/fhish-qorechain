@@ -10,7 +10,12 @@ site="$work/site"
 mkdir -p "$src" "$site/.vercel/output/static"
 # Build a reproducible snapshot even while local signers or other contributors are working.
 revision=$(git rev-parse HEAD)
-inputs=(deploy/web packages/dashboard packages/sdk/src packages/node/src/shared.mjs packages/contracts/src packages/solidity deployments/diana.json deployments/diana-original.json docs/use-cases TESTING.md packages/node/src/usecases/scenarios.mjs docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
+git fetch --no-tags origin refs/heads/main
+if ! git merge-base --is-ancestor FETCH_HEAD "$revision"; then
+  echo "Release stopped: origin/main contains commits outside this checkout" >&2
+  exit 1
+fi
+inputs=(deploy/web packages/dashboard packages/sdk/src packages/engine/build-input-cli.mjs packages/engine/input_proof.mjs packages/node/src/{lib,shared,proof-log}.mjs packages/contracts/src packages/solidity deployments/diana.json deployments/diana-original.json docs/use-cases TESTING.md packages/node/src/usecases/scenarios.mjs docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
 for optional in cross-vm docs/whitepaper; do
   if git cat-file -e "$revision:$optional" 2>/dev/null; then inputs+=("$optional"); fi
 done
@@ -51,10 +56,17 @@ cp "$src/docs/proof/"{hosted-payments-original,hosted-payments-capped,custody-di
 if [[ -f "$src/docs/proof/input-verifier-diana.json" ]]; then
   cp "$src/docs/proof/"{input-policy-diana.json,input-verifier-diana.json,input-verifier-diana.json.proven.bin,input-verifier-diana.json.ordinary.bin} "$site/.vercel/output/static/proof/"
 fi
+node "$src/packages/engine/build-input-cli.mjs" "$site/.vercel/output/static/proof/input_proof.mjs"
 node "$src/deploy/web/payment-record.mjs" "$src" "$site/.vercel/output/static/payment/transaction.json"
 cp "$src/deploy/web/routes.json" "$site/.vercel/output/config.json"
 cd "$site"
 export VERCEL_TELEMETRY_DISABLED=1
 vercel link --yes --project fhish-qorechain
+mv .vercel/output/static public
+mv .vercel/output/config.json "$work/routes.json"
+printf '%s\n' '{"framework":null,"buildCommand":null,"installCommand":null,"outputDirectory":"public"}' > vercel.json
+vercel build --prod --yes
+diff -qr public .vercel/output/static
+cp "$work/routes.json" .vercel/output/config.json
 vercel deploy --prod --prebuilt --yes --meta "fhishRevision=$revision"
 node "$repo/deploy/web/check.mjs"

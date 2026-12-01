@@ -7,6 +7,7 @@ import {keccak256} from "viem";
 import {inputProofDomain} from "./shared.mjs";
 import {verifyDigest} from "./lib.mjs";
 
+export {keccak256 as signerHash};
 export const genesis = "0x" + "00".repeat(32);
 export const sha256 = bytes => "0x" + createHash("sha256").update(bytes).digest("hex");
 export function recordDigest(row) {

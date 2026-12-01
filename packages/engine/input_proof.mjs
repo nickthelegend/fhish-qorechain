@@ -3,11 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {createRequire} from "node:module";
-import {genesis, sha256, verifyRecord, checkPins, checkProof} from "../node/src/proof-log.mjs";
-const {keccak256} = createRequire(new URL("../node/package.json",import.meta.url))("viem");
-const dep = JSON.parse(fs.readFileSync(new URL("../../deployments/diana.json",import.meta.url)));
-const checkpoint = JSON.parse(fs.readFileSync(new URL("../../docs/proof/proof-checkpoint-diana.json",import.meta.url)));
+import dep from "../../docs/proof/input-policy-diana.json" with {type:"json"};
+import checkpoint from "../../docs/proof/proof-checkpoint-diana.json" with {type:"json"};
+import {genesis, sha256, signerHash, verifyRecord, checkPins, checkProof} from "../node/src/proof-log.mjs";
 const [binary,base = checkpoint.api] = process.argv.slice(2);
 if (!binary) throw Error("usage: node packages/engine/input_proof.mjs /path/to/input-verifier [API_URL]");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(),"fhish-proof-log-"));
@@ -18,7 +16,7 @@ async function get(route) {
 }
 try {
   const head = await (await get("/proof-checks")).json();
-  assert.equal(keccak256(head.publicKey),checkpoint.publicKeyHash,"Unrecognized log signer");
+  assert.equal(signerHash(head.publicKey),checkpoint.publicKeyHash,"Unrecognized log signer");
   assert.ok(Number.isSafeInteger(head.sequence) && head.sequence >= checkpoint.sequence,"Truncated log");
   for (const [route,name] of [["/keys/public","public_key.bin"],["/keys/crs","crs.bin"]]) {
     fs.writeFileSync(path.join(tmp,name),Buffer.from(await (await get(route)).arrayBuffer()));
