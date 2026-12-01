@@ -1,0 +1,69 @@
+{
+  "measuredAt": "2026-12-01T08:49:07.368Z",
+  "keySetId": "9b08ff879f68c91649c90fd108506c8e59fb8da8f3dc1a9b27b621291d46bba3",
+  "scope": "Fresh disposable local ceremony",
+  "dealerExited": true,
+  "dealerDirectoryRemoved": true,
+  "dealerFiles": [
+    "key_set.json",
+    "public_key.bin",
+    "server_key.bin"
+  ],
+  "plaintextOrClientKeyFiles": [],
+  "nodes": [
+    {
+      "role": "node0",
+      "kemPublicKeyHash": "0x47a90e1b5f31f4fce65d735d38b0f5852223610d81e6c9aef7fcfbd9a6ba09a9",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [
+        1,
+        2
+      ],
+      "rejectedSiblingEnvelopes": [
+        "node1",
+        "node2"
+      ]
+    },
+    {
+      "role": "node1",
+      "kemPublicKeyHash": "0xe598cefdbbe699e07dc72055791eb94b68f4316af70ad07fecec33a66838633b",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [
+        0,
+        2
+      ],
+      "rejectedSiblingEnvelopes": [
+        "node0",
+        "node2"
+      ]
+    },
+    {
+      "role": "node2",
+      "kemPublicKeyHash": "0x2775bca1e8dd1d113a536e0f3b7748db702149e863ce5eb60489b4156e059246",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [
+        0,
+        1
+      ],
+      "rejectedSiblingEnvelopes": [
+        "node0",
+        "node1"
+      ]
+    }
+  ]
+}
