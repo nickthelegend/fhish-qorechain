@@ -1,39 +1,39 @@
 # Submission film review
 
-**Self-score · 8.5/10.** The strongest sequence is Alice’s private read. The payment leaves her with an encrypted handle. She clicks **Reveal to me**, two nodes return signed envelopes, the third is offline, and 1.5 QOR appears in her tab. The weakest shot is the explorer’s raw response. Its single line of hexadecimal is difficult to read on a phone. The film selects the exact commitment in the explorer and repeats its prefix and suffix in the caption.
+**Self-score · 8.5/10.** The film follows one fresh signed-out payment on Diana from the click to the opened balance, then checks the same payment in public: QoreChain's explorer, the `pqcVerify` precompile, the committee's sealed replies, the settlement contract, the watchtower and the fraud ruling. It ends on the documented comparison and the testnet limits. Narrated by a local Chatterbox voice with burned-in captions and an original music bed.
 
-[Watch the film](fhish.mp4) · [Inspect nine frames from the master](contact-sheet.jpg) · [Open the editable composition](edit/index.html)
+[Watch the film](fhish.mp4) · 2:58.6 · 1920 × 1080 · 30 fps · H.264 + AAC
 
 ## What the viewer sees
 
 | Time | Environment | Evidence on screen |
 | --- | --- | --- |
-| 0:00–0:16 | Vercel, reading Diana | The live payment checker opens on frame one. A click rereads the original transfer, including its input digest and block 11,050,558. |
-| 0:16–0:30 | Isolated local devchain, 98000 | Alice starts with 2 QOR and sends Bob 0.5. The browser encrypts 16,883 bytes and the transfer is mined in block 12. Reading the expanded 528,102-byte ciphertext from the local coprocessor reproduces its SHA3-256 commitment. |
-| 0:30–0:41 | Diana testnet explorer | The explorer shows the public transfer from the opening. The blue selection in its raw transaction is the 32-byte input commitment beginning with `7aad` and ending with `849d`. Full ciphertext bytes are held by the coprocessor. |
-| 0:41–0:52 | Local shell calling Diana, 9800 | The verifier decodes the original payment calldata, checks the coprocessor key hash and calls `pqcVerify` at the payment block. The 4,627-byte ML-DSA-87 signature passes. Flipping one message bit produces `false`. |
-| 0:52–1:07 | Hosted console and Diana RPC | Challenge 0 identifies operation 103 in batch 6. The live receipts contain `FraudProven`, a 1.5 test QOR payout including the returned challenge bond, and invalidation of batches 6 through 8. |
-| 1:07–1:19 | Same local payment session | Node 2 was deliberately stopped. Alice authenticates and opens the envelopes from nodes 0 and 1 and combines their partial decryptions in the browser. |
-| 1:19–1:44 | Local npm project, then hosted product and docs | A clean project installs the two 0.1.0 release archives and lists both packages. The product displays the ten source lines of `Double.sol` after its license header. The hosted quickstart includes the checkout installation path. |
-| 1:44–1:52 | Diana native API | A fresh smart query returns native receipt 84, the gate sender, “Fhish threshold approval” and height 11,054,883. This receipt records an approval. The custom native payout awaits governance. |
-| 1:52–2:01 | Repository whitepaper | The actual PDF’s abstract and title close the film. The paper states the trusted ceremony, available watchtower and honest committee majority assumptions and identifies the single-operator demonstration. |
+| 0:00–0:16 | Live landing on Vercel | The hero and the live Diana counters. The voice states the problem and the hook within 15 seconds. |
+| 0:16–0:27 | Live app, Pay tab | **Start demo session** while signed out. Diana account `0xBd52…d620`. A 5× chip covers the session wait. |
+| 0:27–0:58 | Live app, Diana | 0.0025 test QOR typed and sent. The browser reports 18,810 encrypted bytes, Diana mines the transfer in block 11,112,790 and the coprocessor posts batch 90. The coprocessor wait (4×) and the challenge window (16×) are sped up with chips. |
+| 0:58–1:15 | Live app, Diana | Private read request #63. Nodes 0, 1 and 2 reply (2× chip). The tab opens **0.0075 QOR**, about 128 seconds after the click. A hard cut on the same page skips six seconds of scrolling. |
+| 1:15–1:25 | QoreChain explorer | The [payment](https://explore.qore.network/tx/0xccb1a6f1037ae5c8f70f8ef030af4796ae6257a3982c744b8eaada18980a8ce2?network=testnet): success, block 11,112,790, a classical EVM signature inside a post-quantum authorized window. |
+| 1:25–1:36 | Browser calling Diana RPC | The payment's input proof is decoded: a 2,592-byte ML-DSA-87 key and a 4,627-byte signature. `pqcVerify` at `0x…0a01` returns `true`. Flipping one bit of the message returns `false`. |
+| 1:36–1:45 | Browser calling Diana RPC and the Fhish nodes | The committee contract reports 2 of 3. Each node's reply to request #63 is a sealed ML-KEM-1024 + X25519 envelope of about 4.1 KB. Its key hash matches the committee contract and `pqcVerify` accepts its signature. The page has no reader key and cannot open them. |
+| 1:45–2:01 | Live app, Verify tab | Batch 90, operation 1070: `settlement.verifyResult → true: final and unchallenged` ([batch 90](https://explore.qore.network/tx/0x3e456f7897e59a4d759d8bfb565dfab840892a2956f7d70aa29da19a06c9d116?network=testnet)). Batches 6–8 show "undone by a fraud proof". |
+| 2:01–2:12 | Live watchtower | `/watchtower/status`: 91 batches, 1,118 leaves, 1,117 matched, 1 difference, 0 finalized differences. The difference is sequence 103 in batch 6. |
+| 2:12–2:22 | Diana receipts | `BatchChallenged` (batch 6, operation 103), `FraudProven` (1.5 QOR to the challenger) and `BatchesInvalidated` (6–8), decoded from the [challenge](https://explore.qore.network/tx/3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071?network=testnet) and [ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B?network=testnet). |
+| 2:22–2:33 | Hosted docs | The Double.sol quickstart and the Zama, Fhenix and OpenZeppelin page. The voice says npm publication is pending. |
+| 2:33–2:49 | Hosted docs | The comparison table with the Setup and Authentication rows highlighted: a trusted dealer, ML-DSA-87 signatures, and a pairing-based input proof. |
+| 2:49–2:58 | Live landing | The banner: classical input proofs and one operator for all three testnet committee nodes. |
 
 ## Evidence and edit decisions
 
-The Diana payment and watchtower ruling are historical writes rechecked against public endpoints during recording. The local transfer and threshold read were performed for the film using newly generated local ceremony material. The public and local payments have different hashes. The environment and source appear in the caption band at every cut. [Hosted checker](https://fhish-qorechain.vercel.app/payment/) · [Diana payment transaction](https://explore.qore.network/tx/5F27441959BAFF774E607694E29F253DE6F7401A7431BE4F3956B22EC2CA6DE0) · [Diana watchtower ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)
+The payment was made for the film at 22:48 UTC on December 1 with the demo service's one ready sponsored account. The service signs for its demo account. The browser held the reply keys in memory. No key or seed was opened during recording. The private read is [0xea37…5aaa](https://explore.qore.network/tx/0xea37d4b8c6f4a7c6872b799460e2161230909a0a893bd7b236f246ed7f9d5aaa?network=testnet) at block 11,112,863. The challenge and ruling are the December 1 drill, read from Diana during recording.
 
-The shell shots stream stdout from the commands shown. The input digest drives a direct read of the stored ciphertext. The signature and dispute checks use live EVM reads. The native shot uses the contract’s public REST endpoint. The whitepaper footage shows a browser scrolling a rasterized PDF page. [Ciphertext reader](tools/inspect-ciphertext.py) · [Signature verifier](tools/verify-payment.mjs) · [Ruling decoder](tools/read-ruling.mjs) · [Receipt 84](https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8/smart/eyJyZWNlaXB0Ijp7ImlkIjo4NH19) · [Whitepaper](../whitepaper/fhish-whitepaper.pdf)
+Headless Chromium recorded a 1440 × 810 viewport at 4/3 device scale. The CDP screencast kept each painted frame with its timestamp. Every frame is the full application at 1920 × 1080. Green outline boxes point at fields and do not change any text. Two measured zooms (1.35× and 1.14×) cover a single target each. The RPC and node calls in the evidence scenes run in a small local page in the same browser. Its responses are shown as returned. The watchtower view collapses the two large arrays and says so on screen.
 
-Playwright recorded the complete 1440 × 648 desktop viewport. Every cut preserves all four edges. Uniform 1.333× enlargement fits it to the 1920 × 864 picture area. Camera zoom stays at 1.00×. The separate caption band carries the explanation and leaves program output intact. Cursor movement, scrolling, selecting bytes and clicking controls are visible in the recordings.
-
-Chatterbox refused the local connection. The repository contained no identifiable, licensed music bed. The film uses burned-in captions and silence. The package install uses local release archives. Registry publication was outside the demonstration.
+The narration was checked against the claims audit before the final render. Two lines were narrowed: a *bonded* watcher can dispute, and the evidence page *has no reader key*. The film never says post-quantum end to end. Not shown: QoreX connect, the MCP servers, RDK publication (blocked on stake), CosmWasm deployment (governance) and npm registry publication (pending). [Claims audit](../CLAIMS.md) · [Comparison sources](../COMPAT.md) · [Threat model](../THREAT_MODEL.md)
 
 ## Delivery checks
 
-The final H.264 master is 1920 × 1080, 30/1 fps, yuv420p, 3,627 frames, 120.900 seconds and 10,077,420 bytes. A full FFmpeg decode completed without an error. The movie contains one video stream and zero audio streams. The first, middle and penultimate frames of each of the sixteen shots were compared with their source clips, totaling 48 comparisons. At 320 × 144, the largest mean absolute RGB difference across the picture area was 2.13 on a 0–255 scale. The nine images in the contact sheet were decoded from this master. Its timecodes give minutes, seconds and a two-digit frame number at 30 fps.
+The master is H.264 yuv420p at 1920 × 1080, 30 fps and 5,357 frames, with 48 kHz stereo AAC. It runs 178.6 seconds, under the event's 3:00 limit, and is 13,498,345 bytes. A full FFmpeg decode completed without errors. Integrated loudness is −16.2 LUFS with the music bed at −21 LUFS. Whisper transcribed the whole mix back to the script. All 179 one-per-second frames were reviewed on contact sheets.
 
-Master SHA-256 is `8b2da43f39bc9f2730ec7cbcbb125dbbc75af586bab270d19ef84d1fa79c48d9`.
+Master SHA-256 is `129673581e4676ab5f122a6320028ec69689616942e326c89277912540e95d6e`.
 
-HyperFrames checked nine layout samples and passed all 20 measured contrast probes. Its silent-film warning follows the audio brief. The track-density warning concerns the sixteen shots on a single editable video lane. Some source clips have sparse keyframes, which can slow preview scrubbing. The delivery render decodes each selected frame.
-
-The HyperFrames project can be edited in the desktop app. From `docs/film/edit`, the render command is `npx hyperframes render --fps 30 --quality delivery --workers 1 --low-memory-mode --frames-cache-dir off --video-frame-format png --output ../fhish.mp4`. Use the repository’s shared heavy lock for captures and renders. [HyperFrames desktop app](https://hyperframes.studio/studio/download?src=cli)
+The voice is local Chatterbox (`bm_george`). The music is an original bed synthesized locally in A dorian at 76 bpm. The recording, voice and edit pipeline lives outside this repository with the film working files.
