@@ -6,6 +6,21 @@ Fhish lets people compute with private amounts, bids, ballots and scores. **The 
 
 The EVM records typed handles and SHA3-256 commitments. The coprocessor evaluates TFHE ciphertexts off chain. Both runs covered all nine executor operation types, including comparison, selection, arithmetic, input verification and trivial encryption of public constants. A successful receipt establishes that the contract accepted a transaction. To check the result behind a receipt, the audit also reads the batch leaves, recomputes the Merkle root, follows each final result handle to its stored ciphertext and hashes the actual bytes. [Executor](../packages/contracts/src/FhishExecutor.sol) · [Settlement](../packages/contracts/src/FhishSettlement.sol) · [TFHE engine](../packages/engine/src/lib.rs)
 
+## Historical exposure
+
+The opened values were test data from authorized recipients in development and Diana testnet runs. Old commits stay public. Anyone with those revisions or a downloaded report can still read the values. The table lists revisions that added or updated an affected JSON report while it contained plaintext. Intervening commits also retain the files they inherited.
+
+| Reports under `docs/proof/` | Commits with exposed fields | What readers could see |
+| --- | --- | --- |
+| `local-e2e.json`, `docker-e2e.json` | `6f66e3b`, `4e94c10`, `dd54517` | Opened payment amounts, balances, scores and descriptions of test transfers |
+| `use-cases-local.json`, `use-cases-docker.json` | `a767c9d` | Authorized application openings, including amounts and ballot inputs |
+| `diana-e2e.json` | `33d500b`, `22a960f`, `731c47e`, `3b75a3e`, `5d3982f`, `1508efe`, `c872196`, `8ec6383`, `6a4b49c`, `22d79ae` | Private payment and application results. The original Diana report disclosed 27 test openings. |
+| `consumer-install.json` | `0e3e39e`, `9f64fa1`, `2d358d6`, `0f980e4`, `94586b6`, `d591938`, `fb3128c` | Opened SDK and example results, including balances and application amounts |
+| `privacy-audit-devchain.json`, `privacy-audit-diana.json` | Devchain `fa98359`, `a0e7331`. Diana `2ca220d`, `2646b93`, `8e44112`, `05a6e90` | Test vectors, known-value samples and journal observations |
+| `judge-validator-rerun.json` | `9b97f3e` | Opened validator-run balances |
+
+On **December 1, 2026 at 14:20:49 UTC**, commit `e8acbdc` redacted these nine reports. The publication filter replaced private values with recorded ciphertext digests where available and keyed HMAC-SHA-256 commitments elsewhere. It also removed disclosure phrases and ballot labels that encoded private choices. Public receipts, verdicts and handles remain available for verification. The CI privacy job checks the published files, positive scanner controls and recorded audit findings on each push and pull request. [Redaction commit](https://github.com/nickthelegend/fhish-qorechain/commit/e8acbdc0ae091e9d7b28680a438c49bdc9c0d7c5) · [Publication format](proof/README.md) · [CI workflow](../.github/workflows/privacy.yml)
+
 ## Evidence and scope
 
 The Diana corpus covers the run in the deployment manifest through block 11,051,906. The audit read every full block from 11,050,408, selected transactions targeting or emitting events from the deployment, and included creation hashes and reverted transactions. It reconciled receipts with an independent log query. It re-executed the calls against their historical parent blocks on the live RPC. Sixteen calls followed another transaction in the same block. The comparison checks success or revert at the parent state and cannot reproduce any intervening same-block writes. Fresh chosen inputs used the original sender, target and historical application state through `eth_call`. The archive RPC executed these fresh inputs as simulations. A separate funded self-transfer produced new mined and finalized evidence on the same deployment. The historical transactions used the original scenario inputs. Fresh simulations supplied new encrypted inputs to the gateway and calldata. The fresh mined self-transfer also exercises receipts, storage, finalized ciphertexts and a sealed output. The Diana auction and poll had already closed. The bridge requires a bound contract on another live chain. [Diana deployment](../deployments/diana.json) · [Diana privacy evidence](proof/privacy-audit-diana.json)

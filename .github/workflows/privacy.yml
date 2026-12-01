@@ -1,0 +1,19 @@
+name: Privacy evidence
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm --filter @fhish/node install --frozen-lockfile --ignore-scripts
+      - name: Scan published fields for private openings
+        run: node scripts/privacy/publication.mjs
+      - name: Check scanner controls and recorded audit evidence
+        run: node scripts/privacy/check.mjs
