@@ -1,0 +1,85 @@
+{
+  "origin": "https://fhish-qorechain.vercel.app",
+  "chainId": 9800,
+  "token": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+  "runs": [
+    {
+      "width": 375,
+      "compactCiphertextBytes": 16883,
+      "paymentTx": "0xee8b1e831ae61a6128c0261f279979014e52fd5a8556859b40a50ee363cdbc28",
+      "inputHandle": "0xa91549d1f2a9bf0298f8f601df54522c9bf3847dca523695950fbc0753f80501",
+      "inputDigest": "0x87f4034b79d3f2b0e816b542f538747662ad023d5c483aebc1211f5db41342a7",
+      "browserReceipt": true,
+      "block": 11090167,
+      "outputHandle": "0x5e20b7d3e904c5a8f4f51aa4d1a41af23c9bded7051b12ac5d3da0f4156b0501",
+      "batch": 72,
+      "resultDigest": "0xb1a860b322a33012bde3eb92bc08bcd4bcad4fe57cd80aa07e184da8d049775c",
+      "merkleProofVerified": true,
+      "privateReadTx": "0x54ab55459b02d2386442eb1e58f273431e65080f45ca66ad7e692383a891591e",
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "recipientDeltaVerified": true,
+      "finishedAt": "2026-12-01T13:43:24.402Z",
+      "paymentExplorer": "https://explore.qore.network/tx/2C1841D79197833BB292C7DD9755FFD3740CCA84CF772294B0354E8B5280F295",
+      "privateReadExplorer": "https://explore.qore.network/tx/AF0C82CA5DDDB23C0232B2F25F31F421F96C65380F8DB5568A01492F1ECF5471",
+      "watchtower": {
+        "matched": 18,
+        "batchPostTx": "0x7b5286f6e6f2a14dc631197d861e98daa3bf140342ef704896cdc4418476eda0"
+      }
+    },
+    {
+      "width": 1440,
+      "compactCiphertextBytes": 16883,
+      "paymentTx": "0xac75e90a90f3e7633ba8cf4f8a8635e4dd0555cbfe1b87210940b65e246ac901",
+      "inputHandle": "0xb34787cf2d5f96c14aba1936074d33b3d0f49294dd3a4f93c4d93adde79a0501",
+      "inputDigest": "0x45cf6a56b50a613cb6d55a58a36ec49e250d3f0f3d6a3639e95913e5a2dda55b",
+      "browserReceipt": true,
+      "block": 11090420,
+      "outputHandle": "0xa2b0627034351f0731312cfb6bdf1dd84b1709d38b8c076b355c1e1e0dc40501",
+      "batch": 73,
+      "resultDigest": "0xfc69c204aa150d1ce2b218aeb3f7d0725db852ddc202021d994793dbff245a23",
+      "merkleProofVerified": true,
+      "privateReadTx": "0x72390cf3c2cc80cbbaa4fad1b13c85bbff3c3851acca058f918668ecc866ef30",
+      "verifiedNodes": [
+        0,
+        1,
+        2
+      ],
+      "recipientDeltaVerified": true,
+      "finishedAt": "2026-12-01T13:45:47.164Z",
+      "paymentExplorer": "https://explore.qore.network/tx/C3D9904603CC53E00DD1B47A487776081CCC9FBD809B98DC6AB585800FC648B4",
+      "privateReadExplorer": "https://explore.qore.network/tx/ACE44BBE5295680BBB6B960695693BAF64934A7DF67A718521AF8CD4B30E9E8B",
+      "watchtower": {
+        "matched": 6,
+        "batchPostTx": "0xeb9e34dd9ef4e65e547043230cba5902a2d262915a27cd969993ef40e9ecdb6f"
+      }
+    }
+  ],
+  "initialWrap": {
+    "tx": "0x389164fafe82f9e6d0efca0e9c59b360aa92a43154a9dc4c47773791def66a19",
+    "block": 11090153,
+    "wrappedUnits": 2,
+    "explorer": "https://explore.qore.network/tx/1BCD9B3EDE0F13924536FCF8E18258C3D7BC6BD42200987A750B646366BA4758"
+  },
+  "coprocessorFeeTopUp": {
+    "amountUqor": 1000000,
+    "recipient": "qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk",
+    "signer": "qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+    "height": 11090310,
+    "txHash": "7F5E8F25F084E43184458211A439C95AB478113D26FE9E3B13105787F18E5296",
+    "readback": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/7F5E8F25F084E43184458211A439C95AB478113D26FE9E3B13105787F18E5296"
+  },
+  "replay": {
+    "indexedBlock": 11090518,
+    "lastCompletedAt": "2026-12-01T13:46:04.809Z",
+    "replayed": 74,
+    "observedBatches": 74,
+    "matched": 493,
+    "differences": 451,
+    "unavailable": 0,
+    "engineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb"
+  }
+}
