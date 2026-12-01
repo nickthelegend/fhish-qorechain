@@ -29,7 +29,7 @@ export async function nativeTx(actor, messages, { classical = false, maxFee = 10
     const signer = new EthNativeSigner(actor, { rest, signMode: classical ? "classical" : "hybrid", signBytesVersion: "v2" });
     const params = { chainId: nativeChain, accountNumber: BigInt(base.account_number), sequence: BigInt(base.sequence), messages, memo, signBytesVersion: "v2" };
     const fee = gas => ({ gas: String(gas), amount: [{ denom: "uqor", amount: String(Math.ceil(gas * 0.1)) }] });
-    const trial = signer.sign({ ...params, fee: fee(900000) });
+    const trial = signer.sign({ ...params, fee: fee(Math.min(900000, maxFee * 10)) });
     const sim = await fetch(rest + "/cosmos/tx/v1beta1/simulate", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({tx_bytes:Buffer.from(trial.txRawBytes).toString("base64")})}).then(r=>r.json());
     const gas = Math.ceil(Number(sim.gas_info?.gas_used) * 1.2) + 5000;
     if (!Number.isSafeInteger(gas) || gas < 5001 || Math.ceil(gas * 0.1) > maxFee) throw Error("Native simulation failed or exceeded the fee allowance: " + (sim.message ?? "fee cap").slice(0,240));

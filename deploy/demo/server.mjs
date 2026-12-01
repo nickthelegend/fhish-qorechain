@@ -108,7 +108,7 @@ async function recycle() {
         db.prepare("UPDATE accounts SET ready=0 WHERE address=?").run(row.address);
       } finally {busy.delete(row.lease);}
     }
-  } catch(e) { console.error("Settlement reimbursement deferred",e.name); }
+  } catch(e) { console.error("Settlement reimbursement deferred",e.name,(e.shortMessage ?? e.message).split("\n")[0].slice(0,160)); }
   finally {recycling=false;}
 }
 setInterval(recycle,15000).unref();
