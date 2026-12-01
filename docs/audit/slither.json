@@ -1,0 +1,823 @@
+{
+  "tool": "Slither 0.11.5",
+  "contracts": 27,
+  "detectors": 101,
+  "findings": [
+    {
+      "id": "f5ac1d9914ed02f1ce5205ff439dd272a85356a61c3ecc18e02052966fca47c8",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.wrap(address,uint256) (src/usecases/FhishToken.sol#195-209):\n\tExternal call allowing reentrancy:\n\t- _assetCall(abi.encodeCall(IBackingAsset.transferFrom,(msg.sender,address(this),rawAmount))) (src/usecases/FhishToken.sol#202)\n\t\t- (ok,result) = asset.call(data) (src/usecases/FhishToken.sol#191)\n\tBalance read before the call:\n\t- beforeBalance = IBackingAsset(asset).balanceOf(address(this)) (src/usecases/FhishToken.sol#201)\n\tPossible stale balance used after the call in a condition:\n\t- require(bool,string)(units > 0 && rawAmount % unit == 0 && units <= type()(uint64).max,unrepresentable deposit) (src/usecases/FhishToken.sol#206)\n\t\t- stale variable `units`\n",
+      "disposition": "Guarded balance delta. Both wrap and collect share the entered flag. The ERC-20 balance is sampled on both sides of the call to measure the actual change. This relies on the immutable backing asset reporting its balance honestly."
+    },
+    {
+      "id": "f94098b944b6770ac6326dd2ae8b5e3aedf562b307b0df6366164153225b62a8",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.collect(address) (src/usecases/FhishToken.sol#228-242):\n\tExternal call allowing reentrancy:\n\t- _assetCall(abi.encodeCall(IBackingAsset.transfer,(to,rawAmount))) (src/usecases/FhishToken.sol#239)\n\t\t- (ok,result) = asset.call(data) (src/usecases/FhishToken.sol#191)\n\tBalance read before the call:\n\t- beforeBalance = IBackingAsset(asset).balanceOf(address(this)) (src/usecases/FhishToken.sol#238)\n\tPossible stale balance used after the call in a condition:\n\t- require(bool,string)(beforeBalance - IBackingAsset(asset).balanceOf(address(this)) == rawAmount,asset debit) (src/usecases/FhishToken.sol#240)\n\t\t- stale variable `beforeBalance`\n",
+      "disposition": "Guarded balance delta. Both wrap and collect share the entered flag. The ERC-20 balance is sampled on both sides of the call to measure the actual change. This relies on the immutable backing asset reporting its balance honestly."
+    },
+    {
+      "id": "e5a6de3d44456901152febc06909126965254db990d265152aea9443dfe60634",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "description": "FhishToken.collect(address) (src/usecases/FhishToken.sol#228-242) uses a dangerous strict equality:\n\t- require(bool,string)(beforeBalance - IBackingAsset(asset).balanceOf(address(this)) == rawAmount,asset debit) (src/usecases/FhishToken.sol#240)\n",
+      "disposition": "Exact accounting. Deposits must be positive whole units and fit uint64. Collection must reduce backing by exactly the nominal debit or the transaction reverts."
+    },
+    {
+      "id": "f67a614fe31ace40775fa278f5fffd21c672f5a1c5cbcc0c32e6426aec1bf2af",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "description": "FhishToken.wrap(address,uint256) (src/usecases/FhishToken.sol#195-209) uses a dangerous strict equality:\n\t- require(bool,string)(units > 0 && rawAmount % unit == 0 && units <= type()(uint64).max,unrepresentable deposit) (src/usecases/FhishToken.sol#206)\n",
+      "disposition": "Exact accounting. Deposits must be positive whole units and fit uint64. Collection must reduce backing by exactly the nominal debit or the transaction reverts."
+    },
+    {
+      "id": "02395f3891947b4c77703c9775ad90cdc181f3d8e5bb2966117c92a21e8b4f1b",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR._transfer(address,address,euint64) (src/examples/ConfidentialQOR.sol#84-93):\n\tExternal calls:\n\t- fromBal = _balance(from) (src/examples/ConfidentialQOR.sol#85)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- ok = FHE.le(amount,fromBal) (src/examples/ConfidentialQOR.sol#86)\n\t- moved = FHE.select(ok,amount,FHE.asEuint64(0)) (src/examples/ConfidentialQOR.sol#87)\n\t- newFrom = FHE.sub(fromBal,moved) (src/examples/ConfidentialQOR.sol#88)\n\t- _store(from,newFrom) (src/examples/ConfidentialQOR.sol#89)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tState variables written after the call(s):\n\t- _store(from,newFrom) (src/examples/ConfidentialQOR.sol#89)\n\t\t- _balances[account] = b (src/examples/ConfidentialQOR.sol#58)\n\tConfidentialQOR._balances (src/examples/ConfidentialQOR.sol#31) can be used in cross function reentrancies:\n\t- ConfidentialQOR._balance(address) (src/examples/ConfidentialQOR.sol#50-53)\n\t- ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59)\n\t- ConfidentialQOR.balanceOf(address) (src/examples/ConfidentialQOR.sol#46-48)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "078c4a8faadccfa89efc68ca6e9c9736529acadc2ca5da6084012b38fda65239",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR.wrap() (src/examples/ConfidentialQOR.sol#61-71):\n\tExternal calls:\n\t- b = FHE.add(_balance(msg.sender),FHE.asEuint64(units)) (src/examples/ConfidentialQOR.sol#68)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- _store(msg.sender,b) (src/examples/ConfidentialQOR.sol#69)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tState variables written after the call(s):\n\t- _store(msg.sender,b) (src/examples/ConfidentialQOR.sol#69)\n\t\t- _balances[account] = b (src/examples/ConfidentialQOR.sol#58)\n\tConfidentialQOR._balances (src/examples/ConfidentialQOR.sol#31) can be used in cross function reentrancies:\n\t- ConfidentialQOR._balance(address) (src/examples/ConfidentialQOR.sol#50-53)\n\t- ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59)\n\t- ConfidentialQOR.balanceOf(address) (src/examples/ConfidentialQOR.sol#46-48)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "1e91686354de998011bd8b30b3317d2a045d6982c8a2cbf651a06953514964fd",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.privateMint(address,externalEuint64,bytes) (src/usecases/FhishToken.sol#165-171):\n\tExternal calls:\n\t- want = FHE.fromExternal(amount,proof) (src/usecases/FhishToken.sol#168)\n\t- room = FHE.sub(FHE.asEuint64(type()(uint64).max),confidentialTotalSupply) (src/usecases/FhishToken.sol#169)\n\t- _mint(to,FHE.select(FHE.le(want,room),want,FHE.asEuint64(0))) (src/usecases/FhishToken.sol#170)\n\t\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- _mint(to,FHE.select(FHE.le(want,room),want,FHE.asEuint64(0))) (src/usecases/FhishToken.sol#170)\n\t\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\tFhishToken.confidentialTotalSupply (src/usecases/FhishToken.sol#32) can be used in cross function reentrancies:\n\t- FhishToken._burn(euint64) (src/usecases/FhishToken.sol#184-188)\n\t- FhishToken._mint(address,euint64) (src/usecases/FhishToken.sol#173-177)\n\t- FhishToken.confidentialTotalSupply (src/usecases/FhishToken.sol#32)\n\t- FhishToken.constructor(FhishExecutor,FhishDecryptionOracle,FhishToken.Mode,address,uint256,uint8,string,string) (src/usecases/FhishToken.sol#46-69)\n\t- FhishToken.privateMint(address,externalEuint64,bytes) (src/usecases/FhishToken.sol#165-171)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "27b0a761ef12531e998dd5f804c9fc73c085f3cd2c729d27784f7ae5cc6f7570",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70):\n\tExternal calls:\n\t- want = FHE.fromExternal(amount,inputProof) (src/examples/SpendMandate.sol#60)\n\t- ok = FHE.le(want,_remaining) (src/examples/SpendMandate.sol#61)\n\t- moved = FHE.select(ok,want,FHE.asEuint64(0)) (src/examples/SpendMandate.sol#62)\n\t- _remaining = FHE.sub(_remaining,moved) (src/examples/SpendMandate.sol#63)\n\tState variables written after the call(s):\n\t- _remaining = FHE.sub(_remaining,moved) (src/examples/SpendMandate.sol#63)\n\tSpendMandate._remaining (src/examples/SpendMandate.sol#20) can be used in cross function reentrancies:\n\t- SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70)\n\t- SpendMandate.remaining() (src/examples/SpendMandate.sol#38-40)\n\t- SpendMandate.setLimit(externalEuint64,bytes) (src/examples/SpendMandate.sol#49-55)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "32618800cd7597bdceae644a2d4caaa2c373206a06ff6541bda86767849753ec",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in MultiLimitMandate.pay(address,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#37-50):\n\tExternal calls:\n\t- want = _input(amount) (src/usecases/MultiLimitMandate.sol#42)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- zero = _zero() (src/usecases/MultiLimitMandate.sol#43)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t- want = FHE.select(FHE.le(want,perPayment),want,zero) (src/usecases/MultiLimitMandate.sol#44)\n\t- want = FHE.select(FHE.le(want,payeeRemaining[to]),want,zero) (src/usecases/MultiLimitMandate.sol#45)\n\t- want = FHE.select(FHE.le(want,remaining),want,zero) (src/usecases/MultiLimitMandate.sol#46)\n\t- paid = _send(token,to,want) (src/usecases/MultiLimitMandate.sol#47)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#30)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- asset.confidentialTransfer(to,amount) (src/usecases/TokenApp.sol#31)\n\t- remaining = FHE.allow(FHE.sub(remaining,paid),owner) (src/usecases/MultiLimitMandate.sol#48)\n\tState variables written after the call(s):\n\t- remaining = FHE.allow(FHE.sub(remaining,paid),owner) (src/usecases/MultiLimitMandate.sol#48)\n\tMultiLimitMandate.remaining (src/usecases/MultiLimitMandate.sol#12) can be used in cross function reentrancies:\n\t- MultiLimitMandate.configure(TokenApp.Input,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#27-30)\n\t- MultiLimitMandate.pay(address,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#37-50)\n\t- MultiLimitMandate.remaining (src/usecases/MultiLimitMandate.sol#12)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "524f005856034dd945070fff223f1ed4bcfff88ad549bdb31119370eb338e6e6",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in MultiLimitMandate.pay(address,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#37-50):\n\tExternal calls:\n\t- want = _input(amount) (src/usecases/MultiLimitMandate.sol#42)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- zero = _zero() (src/usecases/MultiLimitMandate.sol#43)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t- want = FHE.select(FHE.le(want,perPayment),want,zero) (src/usecases/MultiLimitMandate.sol#44)\n\t- want = FHE.select(FHE.le(want,payeeRemaining[to]),want,zero) (src/usecases/MultiLimitMandate.sol#45)\n\t- want = FHE.select(FHE.le(want,remaining),want,zero) (src/usecases/MultiLimitMandate.sol#46)\n\t- paid = _send(token,to,want) (src/usecases/MultiLimitMandate.sol#47)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#30)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- asset.confidentialTransfer(to,amount) (src/usecases/TokenApp.sol#31)\n\t- remaining = FHE.allow(FHE.sub(remaining,paid),owner) (src/usecases/MultiLimitMandate.sol#48)\n\t- payeeRemaining[to] = FHE.allow(FHE.sub(payeeRemaining[to],paid),owner) (src/usecases/MultiLimitMandate.sol#49)\n\tState variables written after the call(s):\n\t- payeeRemaining[to] = FHE.allow(FHE.sub(payeeRemaining[to],paid),owner) (src/usecases/MultiLimitMandate.sol#49)\n\tMultiLimitMandate.payeeRemaining (src/usecases/MultiLimitMandate.sol#14) can be used in cross function reentrancies:\n\t- MultiLimitMandate.pay(address,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#37-50)\n\t- MultiLimitMandate.payeeRemaining (src/usecases/MultiLimitMandate.sol#14)\n\t- MultiLimitMandate.setPayee(address,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#32-35)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "604627db7ef4cfefa83135298a85b41d294a43a2b3944ffb2166da12e4c44a0f",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR.unwrap(uint64) (src/examples/ConfidentialQOR.sol#95-106):\n\tExternal calls:\n\t- bal = _balance(msg.sender) (src/examples/ConfidentialQOR.sol#97)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- want = FHE.asEuint64(units) (src/examples/ConfidentialQOR.sol#98)\n\t- moved = FHE.select(FHE.le(want,bal),want,FHE.asEuint64(0)) (src/examples/ConfidentialQOR.sol#99)\n\t- _store(msg.sender,FHE.sub(bal,moved)) (src/examples/ConfidentialQOR.sol#100)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tState variables written after the call(s):\n\t- _store(msg.sender,FHE.sub(bal,moved)) (src/examples/ConfidentialQOR.sol#100)\n\t\t- _balances[account] = b (src/examples/ConfidentialQOR.sol#58)\n\tConfidentialQOR._balances (src/examples/ConfidentialQOR.sol#31) can be used in cross function reentrancies:\n\t- ConfidentialQOR._balance(address) (src/examples/ConfidentialQOR.sol#50-53)\n\t- ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59)\n\t- ConfidentialQOR.balanceOf(address) (src/examples/ConfidentialQOR.sol#46-48)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "737dac678c1585ee423edaca6a94c5961de85a2b6a11982d00d6a1df81578d2f",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialOTC.fill(uint256) (src/usecases/ConfidentialOTC.sol#36-46):\n\tExternal calls:\n\t- zero = _zero() (src/usecases/ConfidentialOTC.sol#39)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t- due = FHE.select(FHE.eq(o.sell,zero),zero,o.ask) (src/usecases/ConfidentialOTC.sol#40)\n\t- paid = _pull(quote,msg.sender,o.maker,due) (src/usecases/ConfidentialOTC.sol#41)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n\t\t- asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\t- matched = FHE.eq(paid,due) (src/usecases/ConfidentialOTC.sol#42)\n\t- filled = FHE.select(matched,o.sell,zero) (src/usecases/ConfidentialOTC.sol#43)\n\t- o.sell = FHE.sub(o.sell,filled) (src/usecases/ConfidentialOTC.sol#44)\n\tState variables written after the call(s):\n\t- o.sell = FHE.sub(o.sell,filled) (src/usecases/ConfidentialOTC.sol#44)\n\tConfidentialOTC.orders (src/usecases/ConfidentialOTC.sol#17) can be used in cross function reentrancies:\n\t- ConfidentialOTC.cancel(uint256) (src/usecases/ConfidentialOTC.sol#48-53)\n\t- ConfidentialOTC.fill(uint256) (src/usecases/ConfidentialOTC.sol#36-46)\n\t- ConfidentialOTC.offer(address,TokenApp.Input,TokenApp.Input) (src/usecases/ConfidentialOTC.sol#25-34)\n\t- ConfidentialOTC.orders (src/usecases/ConfidentialOTC.sol#17)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "83a03bd89a46de04ec7fc1e86406ac13cfdb03b8c57cb532294f9ea786726b07",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in SealedAuction.bid(TokenApp.Input) (src/usecases/SealedAuction.sol#42-57):\n\tExternal calls:\n\t- paid = _pull(token,msg.sender,address(this),FHE.asEuint64(deposit)) (src/usecases/SealedAuction.sol#50)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\t- offer = _input(sealedBid) (src/usecases/SealedAuction.sol#52)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- offer = FHE.select(FHE.le(offer,paid),offer,_zero()) (src/usecases/SealedAuction.sol#53)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t- offer = FHE.select(FHE.le(FHE.asEuint64(1),lot),offer,_zero()) (src/usecases/SealedAuction.sol#54)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t- leader = FHE.select(FHE.le(offer,high),leader,FHE.asEuint64(id)) (src/usecases/SealedAuction.sol#55)\n\t- high = FHE.max(high,offer) (src/usecases/SealedAuction.sol#56)\n\tState variables written after the call(s):\n\t- high = FHE.max(high,offer) (src/usecases/SealedAuction.sol#56)\n\tSealedAuction.high (src/usecases/SealedAuction.sol#23) can be used in cross function reentrancies:\n\t- SealedAuction.bid(TokenApp.Input) (src/usecases/SealedAuction.sol#42-57)\n\t- SealedAuction.constructor(FhishToken,FhishToken,uint64,uint256) (src/usecases/SealedAuction.sol#26-35)\n\t- SealedAuction.settleBid(address) (src/usecases/SealedAuction.sol#71-80)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "8cce369ec290fcbc0d678d8170636d6e42d1c72feedcf8bff9c7467d59b06ecb",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._debit(address,euint64) (src/usecases/FhishToken.sol#147-151):\n\tExternal calls:\n\t- balance = _orZero(confidentialBalanceOf[from]) (src/usecases/FhishToken.sol#148)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\tState variables written after the call(s):\n\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\tFhishToken.confidentialBalanceOf (src/usecases/FhishToken.sol#33) can be used in cross function reentrancies:\n\t- FhishToken._credit(address,euint64) (src/usecases/FhishToken.sol#153-155)\n\t- FhishToken._debit(address,euint64) (src/usecases/FhishToken.sol#147-151)\n\t- FhishToken.confidentialBalanceOf (src/usecases/FhishToken.sol#33)\n\t- FhishToken.requestBalanceView(address) (src/usecases/FhishToken.sol#256-259)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "a2be7c9401573df9cb5effedfca675e3aeb1b7611b0586ee60c3521488aef7c1",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._move(address,address,euint64) (src/usecases/FhishToken.sol#133-145):\n\tExternal calls:\n\t- want = FHE.select(FHE.le(want,limit),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#139)\n\t- moved = _debit(from,want) (src/usecases/FhishToken.sol#141)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n\t\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t- _credit(to,moved) (src/usecases/FhishToken.sol#143)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\tState variables written after the call(s):\n\t- _credit(to,moved) (src/usecases/FhishToken.sol#143)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\tFhishToken.confidentialBalanceOf (src/usecases/FhishToken.sol#33) can be used in cross function reentrancies:\n\t- FhishToken._credit(address,euint64) (src/usecases/FhishToken.sol#153-155)\n\t- FhishToken._debit(address,euint64) (src/usecases/FhishToken.sol#147-151)\n\t- FhishToken.confidentialBalanceOf (src/usecases/FhishToken.sol#33)\n\t- FhishToken.requestBalanceView(address) (src/usecases/FhishToken.sol#256-259)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "a2c142c34e123c4acaa663f175521ac426e0a171b0328e83a07352f5fd844470",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._move(address,address,euint64) (src/usecases/FhishToken.sol#133-145):\n\tExternal calls:\n\t- want = FHE.select(FHE.le(want,limit),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#139)\n\t- moved = _debit(from,want) (src/usecases/FhishToken.sol#141)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n\t\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\tState variables written after the call(s):\n\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n\t\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\tFhishToken.confidentialAllowance (src/usecases/FhishToken.sol#34) can be used in cross function reentrancies:\n\t- FhishToken._move(address,address,euint64) (src/usecases/FhishToken.sol#133-145)\n\t- FhishToken._setAllowance(address,address,euint64) (src/usecases/FhishToken.sol#107-110)\n\t- FhishToken.confidentialAllowance (src/usecases/FhishToken.sol#34)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "bf3b525046c85452da55c5e9502262b0e89982ee4787bbe260fb186cf4394741",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR._transfer(address,address,euint64) (src/examples/ConfidentialQOR.sol#84-93):\n\tExternal calls:\n\t- fromBal = _balance(from) (src/examples/ConfidentialQOR.sol#85)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- ok = FHE.le(amount,fromBal) (src/examples/ConfidentialQOR.sol#86)\n\t- moved = FHE.select(ok,amount,FHE.asEuint64(0)) (src/examples/ConfidentialQOR.sol#87)\n\t- newFrom = FHE.sub(fromBal,moved) (src/examples/ConfidentialQOR.sol#88)\n\t- _store(from,newFrom) (src/examples/ConfidentialQOR.sol#89)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\t- newTo = FHE.add(_balance(to),moved) (src/examples/ConfidentialQOR.sol#90)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- _store(to,newTo) (src/examples/ConfidentialQOR.sol#91)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tState variables written after the call(s):\n\t- _store(to,newTo) (src/examples/ConfidentialQOR.sol#91)\n\t\t- _balances[account] = b (src/examples/ConfidentialQOR.sol#58)\n\tConfidentialQOR._balances (src/examples/ConfidentialQOR.sol#31) can be used in cross function reentrancies:\n\t- ConfidentialQOR._balance(address) (src/examples/ConfidentialQOR.sol#50-53)\n\t- ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59)\n\t- ConfidentialQOR.balanceOf(address) (src/examples/ConfidentialQOR.sol#46-48)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "fb82798fe7cf709e97158684111bdc9abf8fa5738de4320a0b03675a83a9870b",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "Reentrancy in PrivateLending._position(address) (src/usecases/PrivateLending.sol#36-42):\n\tExternal calls:\n\t- p.debt = _zero() (src/usecases/PrivateLending.sol#39)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t- p.collateral = _zero() (src/usecases/PrivateLending.sol#40)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\tState variables written after the call(s):\n\t- p.collateral = _zero() (src/usecases/PrivateLending.sol#40)\n\tPrivateLending.positions (src/usecases/PrivateLending.sol#19) can be used in cross function reentrancies:\n\t- PrivateLending._position(address) (src/usecases/PrivateLending.sol#36-42)\n\t- PrivateLending.positions (src/usecases/PrivateLending.sol#19)\n",
+      "disposition": "Configured contract dependency. The identified external calls use the configured executor, oracle or token. FHE operations append handles and ACL grants without calling the user. Protocol token handle transfers have no recipient hook. This disposition assumes the deployed implementations."
+    },
+    {
+      "id": "84f4dc7f3dcfe59acd98ef5075fbf2718e4e4b7b43f5d0cd18651b90deadc932",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "FhishDecryptionOracle.confirmDelivery(uint256,FhishDecryptionOracle.EnvelopeSignature[]).bitmap (src/FhishDecryptionOracle.sol#153) is a local variable never initialized\n",
+      "disposition": "Solidity initializes the local uint256 bitmap to zero. Each iteration rejects an already-set signer bit, then adds the verified signer. The completed bitmap is stored once."
+    },
+    {
+      "id": "050a5625b9ef48cfa8136296555cf1558421ac315024b1692e3436f6b576d3c3",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SalaryBandScore.checkBand(externalEuint64,bytes) (src/usecases/SalaryBandScore.sol#28-38) ignores return value by FHE.allow(salary,msg.sender) (src/usecases/SalaryBandScore.sol#34)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "057e40d17f594f6c2684cedf7d6bba57759c2d9b46a5d3d40c67fbef0dbed0e3",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "EncryptedScore.submit(externalEuint64[],bytes[]) (src/examples/EncryptedScore.sol#53-69) ignores return value by FHE.allow(score,msg.sender) (src/examples/EncryptedScore.sol#63)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "06f57eb4f5d025f3a248ecf2607b4bb56b37a1863301f8a972be27d5db6fc380",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SpendMandate.setLimit(externalEuint64,bytes) (src/examples/SpendMandate.sol#49-55) ignores return value by FHE.allowThis(_remaining) (src/examples/SpendMandate.sol#52)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "169d680063a4769118471149eb5ab21821ec141c3aefc074014a57326abf38eb",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "FhishToken._record(address,address,euint64) (src/usecases/FhishToken.sol#157-163) ignores return value by FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "18afdd4e6b4731aca4a4b48a437a10cff3b63f3e3517276c73aa3f0cd53fc866",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "TokenApp._send(FhishToken,address,euint64) (src/usecases/TokenApp.sol#29-32) ignores return value by FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#30)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "2469d20a46f8e41eb60caa47622ef1a024cb309648ea188c59d5f22b8040186a",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "FhishToken._record(address,address,euint64) (src/usecases/FhishToken.sol#157-163) ignores return value by FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "26448c8f1230969f1c36208b797c5a84d72b8d2cde0bdb6a0a87cf12f4c5a944",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SealedAuction.close() (src/usecases/SealedAuction.sol#59-64) ignores return value by FHE.makePubliclyDecryptable(leader) (src/usecases/SealedAuction.sol#62)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "32010b9c268e6bc33903d68d991287e899497698e6bb0f4e351e90dc3b88e99c",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70) ignores return value by FHE.allow(moved,address(token)) (src/examples/SpendMandate.sol#66)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "3b87676f9b70f980394dce7ef5eeb8cab2fb3ea0148e9e48271789c0fe05b778",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70) ignores return value by FHE.allowThis(_remaining) (src/examples/SpendMandate.sol#64)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "5563e4f6901c520acfef4d74be5e51f05a55645fca0dc6f5d68c2bce8b6068d3",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "FhishToken.unwrap(externalEuint64,bytes) (src/usecases/FhishToken.sol#211-218) ignores return value by FHE.makePubliclyDecryptable(paid) (src/usecases/FhishToken.sol#214)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "6140f9e3132c78c925b1f91475f1b37afd94a246e58eb8eb9e4e75123a978518",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59) ignores return value by FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "67379470b7bbeedd6543fd5305ef524b1983593b9eeb26462838cba2d6329575",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "ConfidentialOTC.offer(address,TokenApp.Input,TokenApp.Input) (src/usecases/ConfidentialOTC.sol#25-34) ignores return value by FHE.allow(escrow,taker) (src/usecases/ConfidentialOTC.sol#29)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "69143b94308b12cc724450efff5b5a9f23626918e7885cc33849120f97238164",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "ConfidentialQOR.unwrap(uint64) (src/examples/ConfidentialQOR.sol#95-106) ignores return value by FHE.makePubliclyDecryptable(moved) (src/examples/ConfidentialQOR.sol#102)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "6da061787d3e64bc269fc57af1151edd31a5e29b0b1f71d96a3548b37ee680ca",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "FhishSettlement.resolve(uint256,bool,bytes32,uint8[],bytes[],bytes[]) (src/FhishSettlement.sol#239-269) ignores return value by committee.verifyQuorum(verdictDigest(challengeId,fraud,correctDigest),idx,pks,sigs) (src/FhishSettlement.sol#249)\n",
+      "disposition": "verifyQuorum reverts for invalid signatures and insufficient or duplicate signers. Settlement needs acceptance of the verdict. Its returned signer bitmap is informational here."
+    },
+    {
+      "id": "7640165dd0b9f02376307f094d4c1a4632ac9d4d54cfaba956c97053b5809256",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "EncryptedScore.submit(externalEuint64[],bytes[]) (src/examples/EncryptedScore.sol#53-69) ignores return value by FHE.allowThis(score) (src/examples/EncryptedScore.sol#62)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "7ea9ded8e3fc49aec7cf2e2862cb56b69f54710b610835dfba84e2d59e071deb",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "TokenApp._pull(FhishToken,address,address,euint64) (src/usecases/TokenApp.sol#24-27) ignores return value by FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "7ebe5078f8ae95bfc182a8d24286905b0ca166ddc882a482ef10e386d96b6bba",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "FhishToken._record(address,address,euint64) (src/usecases/FhishToken.sol#157-163) ignores return value by FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "89dc751d5ed1d450248ced0791cd4dcd7d98a042ba6519672e1ec4b3a5f8bda7",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SpendMandate.setLimit(externalEuint64,bytes) (src/examples/SpendMandate.sol#49-55) ignores return value by FHE.allow(_remaining,owner) (src/examples/SpendMandate.sol#53)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "8cb4ecdd4fbcd2dc99782c75763f434e1752fe0bbee5cb0fc42fa9eb899d90d3",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SalaryBandScore.checkBand(externalEuint64,bytes) (src/usecases/SalaryBandScore.sol#28-38) ignores return value by FHE.makePubliclyDecryptable(decision) (src/usecases/SalaryBandScore.sol#32)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "ad99bea98a8ab1c36b55f72713ad757f34d9f500e625b7e5f7093a476d51bd97",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70) ignores return value by FHE.allow(_remaining,owner) (src/examples/SpendMandate.sol#65)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "b4bcb3f6410321deee78098f264131af351432dc9904e98970134f68bd40f76c",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "ConfidentialQOR.unwrap(uint64) (src/examples/ConfidentialQOR.sol#95-106) ignores return value by FHE.allowThis(moved) (src/examples/ConfidentialQOR.sol#101)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "bd7d047edaf52a9fb100ee5ea602bcc445753ddc9122faf92c3d65b6ec168f82",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59) ignores return value by FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "d24d40801c827e98bd9e1b15cb6ef95ec808de15d8c5fe20ebeedc718466b670",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SecretTally.close() (src/examples/SecretTally.sol#31-36) ignores return value by FHE.makePubliclyDecryptable(yes) (src/examples/SecretTally.sol#34)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "e7f8840341df38813ae928ce0cfecd53f76c804074b388058b777beacd3506a3",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70) ignores return value by FHE.allow(moved,owner) (src/examples/SpendMandate.sol#67)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "fa846a6b8cb42bcf2dacae456ea295fd1aec22b241798a25e417143a34724129",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "EncryptedScore.submit(externalEuint64[],bytes[]) (src/examples/EncryptedScore.sol#53-69) ignores return value by FHE.makePubliclyDecryptable(approved) (src/examples/EncryptedScore.sol#64)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "ff555c13fb6a06f59bf9512711d6fe90ff7bc2bca946f1cd97288af8a70a3a05",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "description": "ConfidentialOTC.offer(address,TokenApp.Input,TokenApp.Input) (src/usecases/ConfidentialOTC.sol#25-34) ignores return value by FHE.allow(price,taker) (src/usecases/ConfidentialOTC.sol#30)\n",
+      "disposition": "The FHE permission helper writes the ACL and returns the original handle for chaining. This call retains its existing handle and uses the side effect."
+    },
+    {
+      "id": "0ec59e2adb524b6652cbf0cb6db24d364ad98f30de599a103f4a840d309dd0e5",
+      "check": "missing-zero-check",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "FhishSettlement.constructor(FhishExecutor,FhishCommittee,address,uint64,uint256).coprocessor_ (src/FhishSettlement.sol#88) lacks a zero-check on :\n\t\t- coprocessor = coprocessor_ (src/FhishSettlement.sol#94)\n",
+      "disposition": "Accepted deployment configuration risk. These immutable roles cannot initiate the corresponding action if set to zero. Each flagged getter was read at a pinned Diana block and matched its nonzero manifest role. Future deployments still need argument validation."
+    },
+    {
+      "id": "2b0ec4a0070e9992d85068c7f00869b1b491f38b4c9ddbce0f261f3a257c6df6",
+      "check": "missing-zero-check",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "SpendMandate.constructor(FhishExecutor,FhishDecryptionOracle,ConfidentialQOR,address,address).agent_ (src/examples/SpendMandate.sol#30) lacks a zero-check on :\n\t\t- agent = agent_ (src/examples/SpendMandate.sol#35)\n",
+      "disposition": "Accepted deployment configuration risk. These immutable roles cannot initiate the corresponding action if set to zero. Each flagged getter was read at a pinned Diana block and matched its nonzero manifest role. Future deployments still need argument validation."
+    },
+    {
+      "id": "699025ab115324bc630c223679111724622183ac55e9703b38ea314948f2f332",
+      "check": "missing-zero-check",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "EncryptedScore.constructor(FhishExecutor,FhishDecryptionOracle,address,uint64[],uint64,uint64).lender_ (src/examples/EncryptedScore.sol#38) lacks a zero-check on :\n\t\t- lender = lender_ (src/examples/EncryptedScore.sol#43)\n",
+      "disposition": "Accepted deployment configuration risk. These immutable roles cannot initiate the corresponding action if set to zero. Each flagged getter was read at a pinned Diana block and matched its nonzero manifest role. Future deployments still need argument validation."
+    },
+    {
+      "id": "9c1015eff6ab1fdf10fbb4c19381cc8d1531d13169255fad9f474f510a267c45",
+      "check": "missing-zero-check",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "SpendMandate.constructor(FhishExecutor,FhishDecryptionOracle,ConfidentialQOR,address,address).owner_ (src/examples/SpendMandate.sol#30) lacks a zero-check on :\n\t\t- owner = owner_ (src/examples/SpendMandate.sol#34)\n",
+      "disposition": "Accepted deployment configuration risk. These immutable roles cannot initiate the corresponding action if set to zero. Each flagged getter was read at a pinned Diana block and matched its nonzero manifest role. Future deployments still need argument validation."
+    },
+    {
+      "id": "ae78fa267bb7ab3c6e17502acf3ecb839a3b2a5dc21b24d890fdea58ab2d19aa",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "TokenApp._pull(FhishToken,address,address,euint64) (src/usecases/TokenApp.sol#24-27) has external calls inside a loop: asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\tCalls stack containing the loop:\n\t\tPrivatePayroll.pay(bytes32,address[],TokenApp.Input[])\n",
+      "disposition": "Caller-sized work. Each loop iteration executes a protocol call. Oversized inputs can exceed transaction gas and revert. Entries and caller-funded work roll back atomically."
+    },
+    {
+      "id": "b7c8bdfce80d676ce14288fe3f9a44e5565079738185d4c8fad747cb8c0c0b6f",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "FhishSettlement.postBatch(uint64,bytes32[],bytes32[],bytes,bytes) (src/FhishSettlement.sol#128-158) has external calls inside a loop: executor.producedBy(results[i]) != s_ (src/FhishSettlement.sol#144)\n",
+      "disposition": "The bonded coprocessor chooses the range and pays for per-result provenance reads from the fixed executor. Split large postings to stay under the block gas limit."
+    },
+    {
+      "id": "ee9f2f1d24249e261c7c5f206f48724d8e83f2e14190217d15b9c040171ee9e2",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "FhishDecryptionOracle.confirmDelivery(uint256,FhishDecryptionOracle.EnvelopeSignature[]) (src/FhishDecryptionOracle.sol#150-164) has external calls inside a loop: require(bool,string)(bitmap & bit == 0 && committee.nodeKeyHash(e.node) == keccak256(bytes)(e.publicKey),bad signer) (src/FhishDecryptionOracle.sol#157)\n",
+      "disposition": "Each iteration checks committee membership and rejects duplicate signer indices. On Diana only three distinct entries can succeed. An oversized or invalid submission reverts at the caller’s expense."
+    },
+    {
+      "id": "14dcfec163892124262a2dce1c23cc27d4f666fccab94267fc6e0e0e9334c395",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in SalaryBandScore.checkBand(externalEuint64,bytes) (src/usecases/SalaryBandScore.sol#28-38):\n\tExternal calls:\n\t- salary = FHE.fromExternal(input,proof) (src/usecases/SalaryBandScore.sol#29)\n\t- aboveFloor = FHE.select(FHE.le(FHE.asEuint64(lower),salary),FHE.asEuint64(1),FHE.asEuint64(0)) (src/usecases/SalaryBandScore.sol#30)\n\t- decision = FHE.select(FHE.le(salary,FHE.asEuint64(upper)),aboveFloor,FHE.asEuint64(0)) (src/usecases/SalaryBandScore.sol#31)\n\t- FHE.makePubliclyDecryptable(decision) (src/usecases/SalaryBandScore.sol#32)\n\t- id = oracle.requestDecryption(FHE.toBytes32(decision),this.onDecision.selector) (src/usecases/SalaryBandScore.sol#33)\n\t- FHE.allow(salary,msg.sender) (src/usecases/SalaryBandScore.sol#34)\n\tState variables written after the call(s):\n\t- applications[id] = Application(msg.sender,FHE.toBytes32(salary),FHE.toBytes32(decision),false,false) (src/usecases/SalaryBandScore.sol#35)\n\t- latest[msg.sender] = id (src/usecases/SalaryBandScore.sol#36)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "2bb149a097c3d3141b7035d93cabd652e1edbdc78a315e4627b774189e2c292f",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in EncryptedScore.submit(externalEuint64[],bytes[]) (src/examples/EncryptedScore.sol#53-69):\n\tExternal calls:\n\t- score = FHE.asEuint64(bias) (src/examples/EncryptedScore.sol#57)\n\t- score = FHE.add(score,FHE.mul(FHE.fromExternal(features[i],proofs[i]),weights[i])) (src/examples/EncryptedScore.sol#59)\n\t- approved = FHE.le(FHE.asEuint64(threshold),score) (src/examples/EncryptedScore.sol#61)\n\t- FHE.allowThis(score) (src/examples/EncryptedScore.sol#62)\n\t- FHE.allow(score,msg.sender) (src/examples/EncryptedScore.sol#63)\n\t- FHE.makePubliclyDecryptable(approved) (src/examples/EncryptedScore.sol#64)\n\t- requestId = oracle.requestDecryption(FHE.toBytes32(approved),this.onDecision.selector) (src/examples/EncryptedScore.sol#65)\n\tState variables written after the call(s):\n\t- applications[requestId] = Application(msg.sender,FHE.toBytes32(score),FHE.toBytes32(approved),false,false) (src/examples/EncryptedScore.sol#66)\n\t- latest[msg.sender] = requestId (src/examples/EncryptedScore.sol#67)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "2cbc1a741a898adaa9c00a49986c1f31ebd238bad7830c364632aaa6a65cd5bf",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.wrap(address,uint256) (src/usecases/FhishToken.sol#195-209):\n\tExternal calls:\n\t- _assetCall(abi.encodeCall(IBackingAsset.transferFrom,(msg.sender,address(this),rawAmount))) (src/usecases/FhishToken.sol#202)\n\t\t- (ok,result) = asset.call(data) (src/usecases/FhishToken.sol#191)\n\t- _mint(to,FHE.asEuint64(uint64(units))) (src/usecases/FhishToken.sol#208)\n\t\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- _mint(to,FHE.asEuint64(uint64(units))) (src/usecases/FhishToken.sol#208)\n\t\t- movement[FHE.toBytes32(moved)] = true (src/usecases/FhishToken.sol#161)\n",
+      "disposition": "Guarded balance delta. Both wrap and collect share the entered flag. The ERC-20 balance is sampled on both sides of the call to measure the actual change. This relies on the immutable backing asset reporting its balance honestly."
+    },
+    {
+      "id": "39380c5fa2e82d71d574b3a2e8dd442624a59865c9f65d3e83fcfcba1054bfa5",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR.unwrap(uint64) (src/examples/ConfidentialQOR.sol#95-106):\n\tExternal calls:\n\t- bal = _balance(msg.sender) (src/examples/ConfidentialQOR.sol#97)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- want = FHE.asEuint64(units) (src/examples/ConfidentialQOR.sol#98)\n\t- moved = FHE.select(FHE.le(want,bal),want,FHE.asEuint64(0)) (src/examples/ConfidentialQOR.sol#99)\n\t- _store(msg.sender,FHE.sub(bal,moved)) (src/examples/ConfidentialQOR.sol#100)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\t- FHE.allowThis(moved) (src/examples/ConfidentialQOR.sol#101)\n\t- FHE.makePubliclyDecryptable(moved) (src/examples/ConfidentialQOR.sol#102)\n\t- requestId = oracle.requestDecryption(euint64.unwrap(moved),this.onUnwrap.selector) (src/examples/ConfidentialQOR.sol#103)\n\tState variables written after the call(s):\n\t- pendingUnwraps[requestId] = PendingUnwrap(msg.sender,units,euint64.unwrap(moved)) (src/examples/ConfidentialQOR.sol#104)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "46ccfdc5c190a6874fbafd0b89a15ee11c0de47c5882d74b1069ac624017ffc6",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._mint(address,euint64) (src/usecases/FhishToken.sol#173-177):\n\tExternal calls:\n\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t- _credit(to,amount) (src/usecases/FhishToken.sol#175)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _record(address(0),to,amount) (src/usecases/FhishToken.sol#176)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- _record(address(0),to,amount) (src/usecases/FhishToken.sol#176)\n\t\t- movement[FHE.toBytes32(moved)] = true (src/usecases/FhishToken.sol#161)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "58db8334205c495931c54c2666d988d589d0b37bd11c8e77260fec47082b136c",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in SealedAuction.bid(TokenApp.Input) (src/usecases/SealedAuction.sol#42-57):\n\tExternal calls:\n\t- paid = _pull(token,msg.sender,address(this),FHE.asEuint64(deposit)) (src/usecases/SealedAuction.sol#50)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\tState variables written after the call(s):\n\t- escrow[msg.sender] = paid (src/usecases/SealedAuction.sol#51)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "815afb326794d725eb2d443a263406b64704c71571d688e3dd8e045bd9dde2d5",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in MultiLimitMandate.configure(TokenApp.Input,TokenApp.Input) (src/usecases/MultiLimitMandate.sol#27-30):\n\tExternal calls:\n\t- remaining = FHE.allow(_input(total),owner) (src/usecases/MultiLimitMandate.sol#28)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- perPayment = FHE.allow(_input(perTx),owner) (src/usecases/MultiLimitMandate.sol#29)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\tState variables written after the call(s):\n\t- perPayment = FHE.allow(_input(perTx),owner) (src/usecases/MultiLimitMandate.sol#29)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "8297a775169b6fdb6c4fc2ce1677f7cea74365ad29713ab14a66718d3f56b814",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.wrap(address,uint256) (src/usecases/FhishToken.sol#195-209):\n\tExternal calls:\n\t- _assetCall(abi.encodeCall(IBackingAsset.transferFrom,(msg.sender,address(this),rawAmount))) (src/usecases/FhishToken.sol#202)\n\t\t- (ok,result) = asset.call(data) (src/usecases/FhishToken.sol#191)\n\tState variables written after the call(s):\n\t- reserved += uint64(units) (src/usecases/FhishToken.sol#207)\n",
+      "disposition": "Guarded balance delta. Both wrap and collect share the entered flag. The ERC-20 balance is sampled on both sides of the call to measure the actual change. This relies on the immutable backing asset reporting its balance honestly."
+    },
+    {
+      "id": "8b15c9896c3d1595ec026b0f08652ec22e48624502feb8c370ac9648045ae508",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.unwrap(externalEuint64,bytes) (src/usecases/FhishToken.sol#211-218):\n\tExternal calls:\n\t- paid = _burn(FHE.fromExternal(amount,proof)) (src/usecases/FhishToken.sol#213)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialTotalSupply = FHE.sub(confidentialTotalSupply,moved) (src/usecases/FhishToken.sol#186)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\t- FHE.makePubliclyDecryptable(paid) (src/usecases/FhishToken.sol#214)\n\t- id = oracle.requestDecryption(FHE.toBytes32(paid),this.onWithdrawal.selector) (src/usecases/FhishToken.sol#215)\n\tState variables written after the call(s):\n\t- withdrawer[id] = msg.sender (src/usecases/FhishToken.sol#216)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "8dd394211005295c43d24c1d93374712c102b49ec0f3c4738a34e53043db3782",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR._store(address,euint64) (src/examples/ConfidentialQOR.sol#55-59):\n\tExternal calls:\n\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tState variables written after the call(s):\n\t- _balances[account] = b (src/examples/ConfidentialQOR.sol#58)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "aaed14de5fcd18fa0b18d4fcdd873466d7e36a1de904277fe542fa471e973e88",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._burn(euint64) (src/usecases/FhishToken.sol#184-188):\n\tExternal calls:\n\t- moved = _debit(msg.sender,want) (src/usecases/FhishToken.sol#185)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- confidentialTotalSupply = FHE.sub(confidentialTotalSupply,moved) (src/usecases/FhishToken.sol#186)\n\t- _record(msg.sender,address(0),moved) (src/usecases/FhishToken.sol#187)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- _record(msg.sender,address(0),moved) (src/usecases/FhishToken.sol#187)\n\t\t- movement[FHE.toBytes32(moved)] = true (src/usecases/FhishToken.sol#161)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "d4bcdd0e312216feae80fa353d47755fad58ea5816f59ef8a360c236c539b84f",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.privateMint(address,externalEuint64,bytes) (src/usecases/FhishToken.sol#165-171):\n\tExternal calls:\n\t- want = FHE.fromExternal(amount,proof) (src/usecases/FhishToken.sol#168)\n\t- room = FHE.sub(FHE.asEuint64(type()(uint64).max),confidentialTotalSupply) (src/usecases/FhishToken.sol#169)\n\t- _mint(to,FHE.select(FHE.le(want,room),want,FHE.asEuint64(0))) (src/usecases/FhishToken.sol#170)\n\t\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- _mint(to,FHE.select(FHE.le(want,room),want,FHE.asEuint64(0))) (src/usecases/FhishToken.sol#170)\n\t\t- movement[FHE.toBytes32(moved)] = true (src/usecases/FhishToken.sol#161)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "dc83a6d008271e48fa5169c7767b92d0f81757052a99307aa9d748b5d9722529",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._move(address,address,euint64) (src/usecases/FhishToken.sol#133-145):\n\tExternal calls:\n\t- want = FHE.select(FHE.le(want,limit),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#139)\n\t- moved = _debit(from,want) (src/usecases/FhishToken.sol#141)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n\t\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t- _credit(to,moved) (src/usecases/FhishToken.sol#143)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _record(from,to,moved) (src/usecases/FhishToken.sol#144)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- _record(from,to,moved) (src/usecases/FhishToken.sol#144)\n\t\t- movement[FHE.toBytes32(moved)] = true (src/usecases/FhishToken.sol#161)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "e449917522af5a51596cbd8b30c16d48d6914a4879e9960ad7d1cb842bce455c",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._record(address,address,euint64) (src/usecases/FhishToken.sol#157-163):\n\tExternal calls:\n\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tState variables written after the call(s):\n\t- movement[FHE.toBytes32(moved)] = true (src/usecases/FhishToken.sol#161)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "f0c0822f004080007a823c6a6e421194e60c50c178f8837e40976f9ad79952d8",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialOTC.offer(address,TokenApp.Input,TokenApp.Input) (src/usecases/ConfidentialOTC.sol#25-34):\n\tExternal calls:\n\t- escrow = _pull(token,msg.sender,address(this),_input(sell)) (src/usecases/ConfidentialOTC.sol#27)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n\t\t- asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- price = _input(ask) (src/usecases/ConfidentialOTC.sol#28)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- FHE.allow(escrow,taker) (src/usecases/ConfidentialOTC.sol#29)\n\t- FHE.allow(price,taker) (src/usecases/ConfidentialOTC.sol#30)\n\tState variables written after the call(s):\n\t- orders.push(Order(msg.sender,taker,escrow,price)) (src/usecases/ConfidentialOTC.sol#32)\n",
+      "disposition": "The warned state writes follow calls into the configured protocol contracts. The executor emits operations and grants without recipient callbacks. The token and its vaults use the fixed protocol deployment. These assumptions must be checked for each new deployment."
+    },
+    {
+      "id": "144d0ed1f89a3cbd351464a0158acce88a931f05c6fcf27e3b4109b991f8a095",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._setAllowance(address,address,euint64) (src/usecases/FhishToken.sol#107-110):\n\tExternal calls:\n\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\tEvent emitted after the call(s):\n\t- Approval(holder,spender,FHE.toBytes32(amount)) (src/usecases/FhishToken.sol#109)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "16008ac417b90cbbb00f8ebaaebd3c826d49f5751385067cc04a09d8820beffb",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR.unwrap(uint64) (src/examples/ConfidentialQOR.sol#95-106):\n\tExternal calls:\n\t- bal = _balance(msg.sender) (src/examples/ConfidentialQOR.sol#97)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- want = FHE.asEuint64(units) (src/examples/ConfidentialQOR.sol#98)\n\t- moved = FHE.select(FHE.le(want,bal),want,FHE.asEuint64(0)) (src/examples/ConfidentialQOR.sol#99)\n\t- _store(msg.sender,FHE.sub(bal,moved)) (src/examples/ConfidentialQOR.sol#100)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\t- FHE.allowThis(moved) (src/examples/ConfidentialQOR.sol#101)\n\t- FHE.makePubliclyDecryptable(moved) (src/examples/ConfidentialQOR.sol#102)\n\t- requestId = oracle.requestDecryption(euint64.unwrap(moved),this.onUnwrap.selector) (src/examples/ConfidentialQOR.sol#103)\n\tEvent emitted after the call(s):\n\t- UnwrapRequested(requestId,msg.sender,units,euint64.unwrap(moved)) (src/examples/ConfidentialQOR.sol#105)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "21a6057cfb42cfd4a7bd57b28638566f34f1e1edf6b2a65223da4a02a349f770",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR._transfer(address,address,euint64) (src/examples/ConfidentialQOR.sol#84-93):\n\tExternal calls:\n\t- fromBal = _balance(from) (src/examples/ConfidentialQOR.sol#85)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- ok = FHE.le(amount,fromBal) (src/examples/ConfidentialQOR.sol#86)\n\t- moved = FHE.select(ok,amount,FHE.asEuint64(0)) (src/examples/ConfidentialQOR.sol#87)\n\t- newFrom = FHE.sub(fromBal,moved) (src/examples/ConfidentialQOR.sol#88)\n\t- _store(from,newFrom) (src/examples/ConfidentialQOR.sol#89)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\t- newTo = FHE.add(_balance(to),moved) (src/examples/ConfidentialQOR.sol#90)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- _store(to,newTo) (src/examples/ConfidentialQOR.sol#91)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,euint64.unwrap(newFrom),euint64.unwrap(newTo)) (src/examples/ConfidentialQOR.sol#92)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "2a4d6109e01ae65fe93c1f1f0f383f17254e88b25466ce857134f8652094d71d",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.wrap(address,uint256) (src/usecases/FhishToken.sol#195-209):\n\tExternal calls:\n\t- _assetCall(abi.encodeCall(IBackingAsset.transferFrom,(msg.sender,address(this),rawAmount))) (src/usecases/FhishToken.sol#202)\n\t\t- (ok,result) = asset.call(data) (src/usecases/FhishToken.sol#191)\n\t- _mint(to,FHE.asEuint64(uint64(units))) (src/usecases/FhishToken.sol#208)\n\t\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,FHE.toBytes32(moved)) (src/usecases/FhishToken.sol#162)\n\t\t- _mint(to,FHE.asEuint64(uint64(units))) (src/usecases/FhishToken.sol#208)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "2ff3ff654b7be09aaf32813379e5ed7e1a4fa1f5d7260f9a0f608e7e1b14f536",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.unwrap(externalEuint64,bytes) (src/usecases/FhishToken.sol#211-218):\n\tExternal calls:\n\t- paid = _burn(FHE.fromExternal(amount,proof)) (src/usecases/FhishToken.sol#213)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialTotalSupply = FHE.sub(confidentialTotalSupply,moved) (src/usecases/FhishToken.sol#186)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\t- FHE.makePubliclyDecryptable(paid) (src/usecases/FhishToken.sol#214)\n\t- id = oracle.requestDecryption(FHE.toBytes32(paid),this.onWithdrawal.selector) (src/usecases/FhishToken.sol#215)\n\tEvent emitted after the call(s):\n\t- WithdrawalRequested(id,msg.sender,FHE.toBytes32(paid)) (src/usecases/FhishToken.sol#217)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "3c24b71d57595d1920e5120121685f7a00289edceb92dda8e95ccfa9e5bf5d6c",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in EncryptedScore.submit(externalEuint64[],bytes[]) (src/examples/EncryptedScore.sol#53-69):\n\tExternal calls:\n\t- score = FHE.asEuint64(bias) (src/examples/EncryptedScore.sol#57)\n\t- score = FHE.add(score,FHE.mul(FHE.fromExternal(features[i],proofs[i]),weights[i])) (src/examples/EncryptedScore.sol#59)\n\t- approved = FHE.le(FHE.asEuint64(threshold),score) (src/examples/EncryptedScore.sol#61)\n\t- FHE.allowThis(score) (src/examples/EncryptedScore.sol#62)\n\t- FHE.allow(score,msg.sender) (src/examples/EncryptedScore.sol#63)\n\t- FHE.makePubliclyDecryptable(approved) (src/examples/EncryptedScore.sol#64)\n\t- requestId = oracle.requestDecryption(FHE.toBytes32(approved),this.onDecision.selector) (src/examples/EncryptedScore.sol#65)\n\tEvent emitted after the call(s):\n\t- Applied(msg.sender,requestId,FHE.toBytes32(score)) (src/examples/EncryptedScore.sol#68)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "568eb3a5a463c6d904c5dea378dde0a37c19be91cadd89802e4c825cdfd40e7a",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in SpendMandate.pay(address,externalEuint64,bytes) (src/examples/SpendMandate.sol#57-70):\n\tExternal calls:\n\t- want = FHE.fromExternal(amount,inputProof) (src/examples/SpendMandate.sol#60)\n\t- ok = FHE.le(want,_remaining) (src/examples/SpendMandate.sol#61)\n\t- moved = FHE.select(ok,want,FHE.asEuint64(0)) (src/examples/SpendMandate.sol#62)\n\t- _remaining = FHE.sub(_remaining,moved) (src/examples/SpendMandate.sol#63)\n\t- FHE.allowThis(_remaining) (src/examples/SpendMandate.sol#64)\n\t- FHE.allow(_remaining,owner) (src/examples/SpendMandate.sol#65)\n\t- FHE.allow(moved,address(token)) (src/examples/SpendMandate.sol#66)\n\t- FHE.allow(moved,owner) (src/examples/SpendMandate.sol#67)\n\t- token.confidentialTransferHandle(to,FHE.toBytes32(moved)) (src/examples/SpendMandate.sol#68)\n\tEvent emitted after the call(s):\n\t- AgentPaid(to,FHE.toBytes32(moved),euint64.unwrap(_remaining)) (src/examples/SpendMandate.sol#69)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "5e6a693165c17feb127cb2104eaee443e2270bc9d8851dbd77c39bdac8b3a0d5",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._move(address,address,euint64) (src/usecases/FhishToken.sol#133-145):\n\tExternal calls:\n\t- want = FHE.select(FHE.le(want,limit),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#139)\n\t- moved = _debit(from,want) (src/usecases/FhishToken.sol#141)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n\t\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\tEvent emitted after the call(s):\n\t- Approval(holder,spender,FHE.toBytes32(amount)) (src/usecases/FhishToken.sol#109)\n\t\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "824835b2bf49c7f6a54448cdea410cca8ba79478a8272b3afc636535ce5d2e22",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._move(address,address,euint64) (src/usecases/FhishToken.sol#133-145):\n\tExternal calls:\n\t- want = FHE.select(FHE.le(want,limit),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#139)\n\t- moved = _debit(from,want) (src/usecases/FhishToken.sol#141)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _setAllowance(from,msg.sender,FHE.sub(limit,moved)) (src/usecases/FhishToken.sol#142)\n\t\t- confidentialAllowance[holder][spender] = FHE.allow(FHE.allow(amount,holder),spender) (src/usecases/FhishToken.sol#108)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t- _credit(to,moved) (src/usecases/FhishToken.sol#143)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _record(from,to,moved) (src/usecases/FhishToken.sol#144)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,FHE.toBytes32(moved)) (src/usecases/FhishToken.sol#162)\n\t\t- _record(from,to,moved) (src/usecases/FhishToken.sol#144)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "82f86618f0415726bd8c1de5937d998f216098521e4cd55c1deddf8304422688",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in SalaryBandScore.checkBand(externalEuint64,bytes) (src/usecases/SalaryBandScore.sol#28-38):\n\tExternal calls:\n\t- salary = FHE.fromExternal(input,proof) (src/usecases/SalaryBandScore.sol#29)\n\t- aboveFloor = FHE.select(FHE.le(FHE.asEuint64(lower),salary),FHE.asEuint64(1),FHE.asEuint64(0)) (src/usecases/SalaryBandScore.sol#30)\n\t- decision = FHE.select(FHE.le(salary,FHE.asEuint64(upper)),aboveFloor,FHE.asEuint64(0)) (src/usecases/SalaryBandScore.sol#31)\n\t- FHE.makePubliclyDecryptable(decision) (src/usecases/SalaryBandScore.sol#32)\n\t- id = oracle.requestDecryption(FHE.toBytes32(decision),this.onDecision.selector) (src/usecases/SalaryBandScore.sol#33)\n\t- FHE.allow(salary,msg.sender) (src/usecases/SalaryBandScore.sol#34)\n\tEvent emitted after the call(s):\n\t- Applied(msg.sender,id,FHE.toBytes32(salary)) (src/usecases/SalaryBandScore.sol#37)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "86fb05394495ac35536705adc732c0f60e5147ec7cffcba23705909256b13a74",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in PrivateLending.health() (src/usecases/PrivateLending.sol#77-82):\n\tExternal calls:\n\t- p = _position(msg.sender) (src/usecases/PrivateLending.sol#78)\n\t\t- FHE.asEuint64(0) (src/usecases/TokenApp.sol#41)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t- collateral = FHE.allow(p.collateral,msg.sender) (src/usecases/PrivateLending.sol#79)\n\t- requiredCollateral = FHE.allow(FHE.mul(p.debt,requirement),msg.sender) (src/usecases/PrivateLending.sol#80)\n\tEvent emitted after the call(s):\n\t- Health(msg.sender,FHE.toBytes32(collateral),FHE.toBytes32(requiredCollateral)) (src/usecases/PrivateLending.sol#81)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "8ba2a19ca1907ff62ba1c330f05745b636ea1a3ab3027879c84229b3daa6b11d",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in SpendMandate.fund() (src/examples/SpendMandate.sol#43-47):\n\tExternal calls:\n\t- token.wrap{value: msg.value}() (src/examples/SpendMandate.sol#45)\n\tEvent emitted after the call(s):\n\t- Funded(msg.value) (src/examples/SpendMandate.sol#46)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "8d50c861960bb343015d1aa5f7693f5f16f668bcf416d45437aab2c3402a53cd",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishDecryptionOracle.fulfill(uint256,uint64,bytes32,uint64,bytes32[],uint8[],bytes[],bytes[]) (src/FhishDecryptionOracle.sol#109-132):\n\tExternal calls:\n\t- (ok,None) = r.requester.call(abi.encodeWithSelector(r.callback,id,plaintext)) (src/FhishDecryptionOracle.sol#130)\n\tEvent emitted after the call(s):\n\t- CallbackResult(id,ok) (src/FhishDecryptionOracle.sol#131)\n",
+      "disposition": "The oracle stores the receipt and marks the request done before invoking requester code. Its later CallbackResult records the callback status. Consumers must associate events by request ID."
+    },
+    {
+      "id": "a3cd2a098a96ac1d01b2cf00233dd5b16fe5b4ec1e3c5f6594baa95e1eef9738",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._mint(address,euint64) (src/usecases/FhishToken.sol#173-177):\n\tExternal calls:\n\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t- _credit(to,amount) (src/usecases/FhishToken.sol#175)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- _record(address(0),to,amount) (src/usecases/FhishToken.sol#176)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,FHE.toBytes32(moved)) (src/usecases/FhishToken.sol#162)\n\t\t- _record(address(0),to,amount) (src/usecases/FhishToken.sol#176)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "c34923cac0a4a1fbe7b4d4008834403738c35b6194fd0f0606eeedd83c201984",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._burn(euint64) (src/usecases/FhishToken.sol#184-188):\n\tExternal calls:\n\t- moved = _debit(msg.sender,want) (src/usecases/FhishToken.sol#185)\n\t\t- euint64.wrap(executor().select(ebool.unwrap(cond),euint64.unwrap(ifTrue),euint64.unwrap(ifFalse))) (src/FHE.sol#88)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- ebool.wrap(executor().le(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#71)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- euint64.wrap(executor().sub(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#67)\n\t\t- moved = FHE.select(FHE.le(want,balance),want,FHE.asEuint64(0)) (src/usecases/FhishToken.sol#149)\n\t\t- confidentialBalanceOf[from] = FHE.allow(FHE.sub(balance,moved),from) (src/usecases/FhishToken.sol#150)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t- confidentialTotalSupply = FHE.sub(confidentialTotalSupply,moved) (src/usecases/FhishToken.sol#186)\n\t- _record(msg.sender,address(0),moved) (src/usecases/FhishToken.sol#187)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,FHE.toBytes32(moved)) (src/usecases/FhishToken.sol#162)\n\t\t- _record(msg.sender,address(0),moved) (src/usecases/FhishToken.sol#187)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "cd6ea5142e28e6414da74de247228f9a81a38e122f0003ff22ced27f51d40a6b",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialQOR.wrap() (src/examples/ConfidentialQOR.sol#61-71):\n\tExternal calls:\n\t- b = FHE.add(_balance(msg.sender),FHE.asEuint64(units)) (src/examples/ConfidentialQOR.sol#68)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- b = FHE.asEuint64(0) (src/examples/ConfidentialQOR.sol#52)\n\t- _store(msg.sender,b) (src/examples/ConfidentialQOR.sol#69)\n\t\t- executor().allow(euint64.unwrap(v),address(this)) (src/FHE.sol#103)\n\t\t- FHE.allowThis(b) (src/examples/ConfidentialQOR.sol#56)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.allow(b,account) (src/examples/ConfidentialQOR.sol#57)\n\tEvent emitted after the call(s):\n\t- Wrapped(msg.sender,units,euint64.unwrap(b)) (src/examples/ConfidentialQOR.sol#70)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "d17b8c35b114318deb1d9fd95828aa1c9e6c8841986abab193639aacb9dd68c1",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in PrivatePayroll.pay(bytes32,address[],TokenApp.Input[]) (src/usecases/PrivatePayroll.sol#14-24):\n\tExternal calls:\n\t- paid = _pull(token,msg.sender,employees[i],_input(salaries[i])) (src/usecases/PrivatePayroll.sol#21)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\tEvent emitted after the call(s):\n\t- Payslip(msg.sender,employees[i],run,FHE.toBytes32(paid)) (src/usecases/PrivatePayroll.sol#22)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "e1795416119ad81baea8198508db2b21e9529a5b2ebcf6be3790620a1edef7fa",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._record(address,address,euint64) (src/usecases/FhishToken.sol#157-163):\n\tExternal calls:\n\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,FHE.toBytes32(moved)) (src/usecases/FhishToken.sol#162)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "e3a09fa02c7522f18f41c8e3d8e9cae92ff460af46f01d84d7eebf2b88e25e32",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ConfidentialOTC.offer(address,TokenApp.Input,TokenApp.Input) (src/usecases/ConfidentialOTC.sol#25-34):\n\tExternal calls:\n\t- escrow = _pull(token,msg.sender,address(this),_input(sell)) (src/usecases/ConfidentialOTC.sol#27)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- FHE.allow(amount,address(asset)) (src/usecases/TokenApp.sol#25)\n\t\t- asset.confidentialTransferFrom(from,to,amount) (src/usecases/TokenApp.sol#26)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- price = _input(ask) (src/usecases/ConfidentialOTC.sol#28)\n\t\t- FHE.fromExternal(i.handle,i.proof) (src/usecases/TokenApp.sol#21)\n\t\t- euint64.wrap(executor().verifyInput(externalEuint64.unwrap(input),msg.sender,inputProof)) (src/FHE.sol#52)\n\t- FHE.allow(escrow,taker) (src/usecases/ConfidentialOTC.sol#29)\n\t- FHE.allow(price,taker) (src/usecases/ConfidentialOTC.sol#30)\n\tEvent emitted after the call(s):\n\t- Offered(id,msg.sender,taker) (src/usecases/ConfidentialOTC.sol#33)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "f056b5d4ad4227a47d1a66a8986e3942cbe1f658302daffeb496885848319c93",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken._requestView(address,euint64) (src/usecases/FhishToken.sol#266-270):\n\tExternal calls:\n\t- id = oracle.requestUserDecryptionFor(handle,msg.sender) (src/usecases/FhishToken.sol#268)\n\tEvent emitted after the call(s):\n\t- ViewRequested(id,subject,msg.sender,handle) (src/usecases/FhishToken.sol#269)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "f4c0477a996ceb0a2c50d66bd3e1748581964fd1de0ef64eaae4d8ae2f00fd88",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in SpendMandate.setLimit(externalEuint64,bytes) (src/examples/SpendMandate.sol#49-55):\n\tExternal calls:\n\t- _remaining = FHE.fromExternal(limit,inputProof) (src/examples/SpendMandate.sol#51)\n\t- FHE.allowThis(_remaining) (src/examples/SpendMandate.sol#52)\n\t- FHE.allow(_remaining,owner) (src/examples/SpendMandate.sol#53)\n\tEvent emitted after the call(s):\n\t- LimitSet(euint64.unwrap(_remaining)) (src/examples/SpendMandate.sol#54)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "fda77008a33dc1a71b6c272579337bba68657ce60d578948c176c066d8119ca2",
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in FhishToken.privateMint(address,externalEuint64,bytes) (src/usecases/FhishToken.sol#165-171):\n\tExternal calls:\n\t- want = FHE.fromExternal(amount,proof) (src/usecases/FhishToken.sol#168)\n\t- room = FHE.sub(FHE.asEuint64(type()(uint64).max),confidentialTotalSupply) (src/usecases/FhishToken.sol#169)\n\t- _mint(to,FHE.select(FHE.le(want,room),want,FHE.asEuint64(0))) (src/usecases/FhishToken.sol#170)\n\t\t- confidentialTotalSupply = FHE.add(confidentialTotalSupply,amount) (src/usecases/FhishToken.sol#174)\n\t\t- confidentialBalanceOf[to] = FHE.allow(FHE.add(_orZero(confidentialBalanceOf[to]),amount),to) (src/usecases/FhishToken.sol#154)\n\t\t- executor().allow(euint64.unwrap(v),account) (src/FHE.sol#98)\n\t\t- euint64.wrap(executor().add(euint64.unwrap(a),euint64.unwrap(b))) (src/FHE.sol#63)\n\t\t- euint64.wrap(executor().trivialEncrypt(value,5)) (src/FHE.sol#43)\n\t\t- FHE.allow(moved,from) (src/usecases/FhishToken.sol#158)\n\t\t- FHE.asEuint64(0) (src/usecases/FhishToken.sol#90)\n\t\t- FHE.allow(moved,to) (src/usecases/FhishToken.sol#159)\n\t\t- FHE.allow(moved,msg.sender) (src/usecases/FhishToken.sol#160)\n\tEvent emitted after the call(s):\n\t- ConfidentialTransfer(from,to,FHE.toBytes32(moved)) (src/usecases/FhishToken.sol#162)\n\t\t- _mint(to,FHE.select(FHE.le(want,room),want,FHE.asEuint64(0))) (src/usecases/FhishToken.sol#170)\n",
+      "disposition": "Protocol calls can emit nested events before the caller logs its own result. Index by emitting contract, event signature, ID and log position. The warned event ordering does not grant a new balance or authority."
+    },
+    {
+      "id": "e067d937270cd43c2818f9e3d6921f50f8c561624dbe16a5038c8d2fe6252ee8",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "FhishToken.isOperator(address,address) (src/usecases/FhishToken.sol#98-100) uses timestamp for comparisons\n\tDangerous comparisons:\n\t- holder == spender || operatorUntil[holder][spender] > block.timestamp (src/usecases/FhishToken.sol#99)\n",
+      "disposition": "Delegation expiry uses the consensus block timestamp. Near the boundary, block timing can change which block includes the last authorized transaction. The owner can revoke the operator. The operator-expiry test covers the configured deadline."
+    },
+    {
+      "id": "3f91cc06a48e1b3f8c9be372b2253683fc837f6fb32729b88a8a351c33fbe6ee",
+      "check": "assembly",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "FHE.setExecutor(address) (src/FHE.sol#25-30) uses assembly\n\t- INLINE ASM (src/FHE.sol#27-29)\n",
+      "disposition": "The library uses a fixed, namespaced executor storage slot via sload/sstore. The operands are a constant slot and an address. Initial configuration and compatible storage layout are trusted by every consumer."
+    },
+    {
+      "id": "b60c55b192caccc2598865791ae3e7bc9f462978d0fbda9c8b0c9b18dfaf5312",
+      "check": "assembly",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "FHE.executor() (src/FHE.sol#32-38) uses assembly\n\t- INLINE ASM (src/FHE.sol#34-36)\n",
+      "disposition": "The library uses a fixed, namespaced executor storage slot via sload/sstore. The operands are a constant slot and an address. Initial configuration and compatible storage layout are trusted by every consumer."
+    },
+    {
+      "id": "2c8f09c4ea8336fc599314852728d3780ca63d6a6644bfc804aed37222729728",
+      "check": "pragma",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "2 different versions of Solidity are used:\n\t- Version constraint ^0.8.28 is used by:\n\t\t-^0.8.28 (src/FHE.sol#2)\n\t\t-^0.8.28 (src/FhishApp.sol#2)\n\t\t-^0.8.28 (src/FhishCommittee.sol#2)\n\t\t-^0.8.28 (src/FhishDecryptionOracle.sol#2)\n\t\t-^0.8.28 (src/FhishExecutor.sol#2)\n\t\t-^0.8.28 (src/FhishSettlement.sol#2)\n\t\t-^0.8.28 (src/SealKeyRegistry.sol#2)\n\t\t-^0.8.28 (src/examples/ConfidentialQOR.sol#2)\n\t\t-^0.8.28 (src/examples/EncryptedScore.sol#2)\n\t\t-^0.8.28 (src/examples/SecretTally.sol#2)\n\t\t-^0.8.28 (src/examples/SpendMandate.sol#2)\n\t\t-^0.8.28 (src/usecases/BridgeEndpoint.sol#2)\n\t\t-^0.8.28 (src/usecases/BridgeEscrow.sol#2)\n\t\t-^0.8.28 (src/usecases/BridgedQOR.sol#2)\n\t\t-^0.8.28 (src/usecases/ConfidentialOTC.sol#2)\n\t\t-^0.8.28 (src/usecases/FhishToken.sol#2)\n\t\t-^0.8.28 (src/usecases/IFhishConfidentialToken.sol#2)\n\t\t-^0.8.28 (src/usecases/MultiLimitMandate.sol#2)\n\t\t-^0.8.28 (src/usecases/PrivateAirdrop.sol#2)\n\t\t-^0.8.28 (src/usecases/PrivateLending.sol#2)\n\t\t-^0.8.28 (src/usecases/PrivatePayroll.sol#2)\n\t\t-^0.8.28 (src/usecases/SalaryBandScore.sol#2)\n\t\t-^0.8.28 (src/usecases/SealedAuction.sol#2)\n\t\t-^0.8.28 (src/usecases/TokenApp.sol#2)\n\t- Version constraint ^0.8.24 is used by:\n\t\t-^0.8.24 (src/interfaces/IQorePQC.sol#2)\n\t\t-^0.8.24 (src/lib/PQC.sol#2)\n",
+      "disposition": "The precompile interface and wrapper allow ^0.8.24. The application contracts allow ^0.8.28. Foundry pins solc 0.8.28, which satisfies both ranges."
+    },
+    {
+      "id": "0ff6562f6a61a29f97109c00ed95ad3c8741fae46c511343ab60fa1fc009b770",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in ConfidentialQOR.onUnwrap(uint256,uint64) (src/examples/ConfidentialQOR.sol#109-120):\n\t- (ok,None) = p.to.call{value: amount}() (src/examples/ConfidentialQOR.sol#117)\n",
+      "disposition": "The oracle commits the receipt before running requester code and records callback success. A rejected native unwrap payout reverts the token callback. The receipt can remain final while application payout is incomplete. The current example has no callback retry."
+    },
+    {
+      "id": "6621741375262f5c28f13c52f687f4aa6d116c8a218fc44190d68628d205a02f",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in FhishToken.collect(address) (src/usecases/FhishToken.sol#228-242):\n\t- (ok,None) = to.call{value: rawAmount}() (src/usecases/FhishToken.sol#235)\n",
+      "disposition": "The transfer/call result is checked and failure reverts the debit. Recipients that reject payment can prevent their own payout."
+    },
+    {
+      "id": "68581fa47525622eb6214abd524435306b966a61c48d0f5e34e410889ea63c3a",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in BridgeEscrow.collect(address) (src/usecases/BridgeEscrow.sol#20-26):\n\t- (ok,None) = to.call{value: value}() (src/usecases/BridgeEscrow.sol#24)\n",
+      "disposition": "The transfer/call result is checked and failure reverts the debit. Recipients that reject payment can prevent their own payout."
+    },
+    {
+      "id": "6dd8f33a30346d135c9c396c80f9b8cf3f918ea86c48ca9fc1aff2ea62c9dc8b",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in PQC.verify(bytes,bytes,bytes) (src/lib/PQC.sol#16-22):\n\t- (ok,ret) = VERIFY.staticcall(abi.encodeWithSignature(pqcVerify(bytes,bytes,bytes),pubkey,signature,message)) (src/lib/PQC.sol#18-19)\n",
+      "disposition": "The fixed precompile is called with staticcall. The wrapper checks call success and return length before ABI decoding. Missing or malformed results cannot authorize a signature."
+    },
+    {
+      "id": "7726fd8a93a7c45ead706ac98b279255723b47179b2fa8f965488e14d0c95876",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in FhishToken._assetCall(bytes) (src/usecases/FhishToken.sol#190-193):\n\t- (ok,result) = asset.call(data) (src/usecases/FhishToken.sol#191)\n",
+      "disposition": "The immutable backing asset must have code. The adapter checks call success and accepts an empty return or decoded true. wrap/collect independently measure the actual balance delta."
+    },
+    {
+      "id": "d7c45016bae166c6aad71cb6cb5c807e33df76dac3e10e93b1b2ac959c383471",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in FhishDecryptionOracle.fulfill(uint256,uint64,bytes32,uint64,bytes32[],uint8[],bytes[],bytes[]) (src/FhishDecryptionOracle.sol#109-132):\n\t- (ok,None) = r.requester.call(abi.encodeWithSelector(r.callback,id,plaintext)) (src/FhishDecryptionOracle.sol#130)\n",
+      "disposition": "The oracle commits the receipt before running requester code and records callback success. A rejected native unwrap payout reverts the token callback. The receipt can remain final while application payout is incomplete. The current example has no callback retry."
+    },
+    {
+      "id": "e990e7e95e7e04768230ae74fac75a6963dea1dedd64fb54179ee3ed74cc7dcd",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in FhishSettlement._pay(address,uint256) (src/FhishSettlement.sol#271-274):\n\t- (ok,None) = to.call{value: amount}() (src/FhishSettlement.sol#272)\n",
+      "disposition": "Settlement checks the native transfer and reverts the ruling on failure. Accepted liveness limitation: a rejecting payout address can block completion of that challenge. A pull-payment design would decouple ruling and collection."
+    },
+    {
+      "id": "fdb1740c0daebb42ca7683d2f9417cab24c317bd35d1d5cddf9b8f9a966ac268",
+      "check": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "description": "Low level call in PQC.keyStatus(address) (src/lib/PQC.sol#29-37):\n\t- (ok,ret) = KEY_STATUS.staticcall(abi.encodeWithSignature(pqcKeyStatus(address),account)) (src/lib/PQC.sol#34)\n",
+      "disposition": "The fixed precompile is called with staticcall. The wrapper checks call success and return length before ABI decoding. Missing or malformed results cannot authorize a signature."
+    },
+    {
+      "id": "ea5e047ac9dfd6af82376919a179b576ad59e3e41b1e759169113678248ada9b",
+      "check": "cache-array-length",
+      "impact": "Optimization",
+      "confidence": "High",
+      "description": "Loop condition i < batches.length (src/FhishSettlement.sol#255) should use cached array length instead of referencing `length` member of the storage array.\n ",
+      "disposition": "Caching the length would save repeated storage reads. The fraud rewind still writes each affected batch. A long suffix can exceed a block gas limit and delay recovery; a bounded or lazy invalidation design would address that separate liveness risk."
+    }
+  ]
+}

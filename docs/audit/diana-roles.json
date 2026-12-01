@@ -1,0 +1,30 @@
+{
+  "chainId": 9800,
+  "block": 11092036,
+  "checks": [
+    {
+      "contract": "FhishSettlement",
+      "address": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "role": "coprocessor",
+      "value": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699"
+    },
+    {
+      "contract": "SpendMandate",
+      "address": "0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1",
+      "role": "owner",
+      "value": "0x5fbBA7f0829E78a31F1fE695244dEeffb9f0159B"
+    },
+    {
+      "contract": "SpendMandate",
+      "address": "0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1",
+      "role": "agent",
+      "value": "0xd659ea3ba310863A23c97B36F5A6a930658a687D"
+    },
+    {
+      "contract": "EncryptedScore",
+      "address": "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+      "role": "lender",
+      "value": "0x12A6B47B492998Ac3A1656F8c2E7da53528821E2"
+    }
+  ]
+}

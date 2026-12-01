@@ -1,0 +1,249 @@
+{
+  "tool": "Solhint 6.2.5",
+  "files": 26,
+  "findings": [
+    {
+      "filePath": "src/SealKeyRegistry.sol",
+      "line": 31,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/FhishSettlement.sol",
+      "line": 85,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/FhishExecutor.sol",
+      "line": 54,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/FhishDecryptionOracle.sol",
+      "line": 82,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/FhishDecryptionOracle.sol",
+      "line": 130,
+      "column": 22,
+      "ruleId": "avoid-low-level-calls",
+      "severity": "Warning",
+      "message": "Avoid to use low level calls.",
+      "disposition": "Requester callback failure is recorded after final receipt storage."
+    },
+    {
+      "filePath": "src/FhishCommittee.sol",
+      "line": 23,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/FhishApp.sol",
+      "line": 14,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/FHE.sol",
+      "line": 27,
+      "column": 9,
+      "ruleId": "no-inline-assembly",
+      "severity": "Warning",
+      "message": "Avoid to use inline assembly. It is acceptable only in rare cases",
+      "disposition": "The library uses a fixed, namespaced executor storage slot via sload/sstore. The operands are a constant slot and an address. Initial configuration and compatible storage layout are trusted by every consumer."
+    },
+    {
+      "filePath": "src/FHE.sol",
+      "line": 34,
+      "column": 9,
+      "ruleId": "no-inline-assembly",
+      "severity": "Warning",
+      "message": "Avoid to use inline assembly. It is acceptable only in rare cases",
+      "disposition": "The library uses a fixed, namespaced executor storage slot via sload/sstore. The operands are a constant slot and an address. Initial configuration and compatible storage layout are trusted by every consumer."
+    },
+    {
+      "filePath": "src/usecases/TokenApp.sol",
+      "line": 16,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/SealedAuction.sol",
+      "line": 26,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/SalaryBandScore.sol",
+      "line": 13,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/PrivatePayroll.sol",
+      "line": 12,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/PrivateLending.sol",
+      "line": 23,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/PrivateAirdrop.sol",
+      "line": 13,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/MultiLimitMandate.sol",
+      "line": 16,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/FhishToken.sol",
+      "line": 46,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/FhishToken.sol",
+      "line": 99,
+      "column": 70,
+      "ruleId": "not-rely-on-time",
+      "severity": "Warning",
+      "message": "Avoid making time-based decisions in your business logic",
+      "disposition": "Delegation expiry uses the consensus block timestamp. Near the boundary, block timing can change which block includes the last authorized transaction. The owner can revoke the operator. The operator-expiry test covers the configured deadline."
+    },
+    {
+      "filePath": "src/usecases/FhishToken.sol",
+      "line": 191,
+      "column": 42,
+      "ruleId": "avoid-low-level-calls",
+      "severity": "Warning",
+      "message": "Avoid to use low level calls.",
+      "disposition": "The immutable backing asset uses the optional-return ERC-20 adapter and balance-delta checks."
+    },
+    {
+      "filePath": "src/usecases/ConfidentialOTC.sol",
+      "line": 20,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/BridgedQOR.sol",
+      "line": 21,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/BridgeEscrow.sol",
+      "line": 9,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/usecases/BridgeEndpoint.sol",
+      "line": 23,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/examples/SpendMandate.sol",
+      "line": 30,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/examples/SecretTally.sol",
+      "line": 18,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/examples/EncryptedScore.sol",
+      "line": 35,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    },
+    {
+      "filePath": "src/examples/ConfidentialQOR.sol",
+      "line": 44,
+      "column": 5,
+      "ruleId": "func-visibility",
+      "severity": "Warning",
+      "message": "Explicitly mark visibility in function (Set ignoreConstructors to true if using solidity >=0.7.0)",
+      "disposition": "This location is a constructor compiled with Solidity 0.8.28. Function visibility specifiers on constructors are obsolete."
+    }
+  ]
+}

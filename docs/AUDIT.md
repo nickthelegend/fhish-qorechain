@@ -2,6 +2,10 @@
 
 On Diana, Fhish calls two EVM precompiles. `pqcVerify(bytes,bytes,bytes)` at `0x0000000000000000000000000000000000000a01` checks an ML-DSA-87 signature. `pqcKeyStatus(address)` at `0x0000000000000000000000000000000000000a02` reads the account's registered key, algorithm and proof-of-possession status. A deployment can verify a committee or coprocessor signature using its pinned key hash. Only the seal-key registry additionally asks whether a key belongs to a particular Diana account.
 
+## Static analysis
+
+Slither reported 102 findings and Solhint reported 27 warnings across the 26 Solidity source files. Each finding has a disposition. The review records the backing-token trust assumption, constructor configuration and outstanding payout and rewind liveness limits. [Review and reproduction](audit/README.md) · [Slither report](audit/slither.json) · [Solhint report](audit/solhint.json)
+
 ## Contract calls and tests
 
 The two raw `staticcall` sites are `PQC.verify` and `PQC.keyStatus`. Every signature call below reaches `verify` through `verifyDigest`, passing the 32-byte digest as the message. The wrapper checks public key and signature lengths (2,592 and 4,627 bytes) and rejects missing or malformed precompile responses. The public Solidity package carries the same sources. [Wrapper](../packages/contracts/src/lib/PQC.sol) · [Packaged copy](../packages/solidity/lib/PQC.sol) · [ABI](../packages/contracts/src/interfaces/IQorePQC.sol)
