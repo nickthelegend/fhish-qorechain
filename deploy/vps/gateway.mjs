@@ -29,9 +29,37 @@ function serviceRoute(method, path) {
   const node = /^\/node([012])\/(status|user-decrypt)$/.exec(path);
   if (node && method === (node[2] === "status" ? "GET" : "POST")) return `http://node${node[1]}:${8710 + Number(node[1])}/${node[2]}`;
   if ((method === "POST" && path === "/input") ||
-      (method === "GET" && /^\/(ops|keys\/(?:public|crs)|ct\/(?:0x)?[0-9a-f]{64}|batch\/\d+|handle\/0x[0-9a-f]{64})$/.test(path))) {
+      (method === "GET" && /^\/(proof-checks(?:\/[1-9]\d{0,9})?|proof-blobs\/0x[0-9a-f]{64})$/.test(path))) {
+    return "http://proof-checks:8720" + path;
+  }
+  if ((method === "GET" && /^\/(ops|keys\/(?:public|crs)|ct\/(?:0x)?[0-9a-f]{64}|batch\/\d+|handle\/0x[0-9a-f]{64})$/.test(path))) {
     return "http://coprocessor:8701" + path;
   }
+}
+
+// Only these public binaries and exact content-addressed ciphertexts can be streamed.
+const archive = new Map([
+  ["/replay/server_key.bin", ["/replay/server_key.bin", 192 * 1024 ** 2]],
+  ["/replay/evaluator", ["/replay/evaluator", 32 * 1024 ** 2]],
+  ["/replay/input-verifier", ["/replay/input-verifier", 32 * 1024 ** 2]],
+]);
+let downloads = 0;
+async function serveArchive(req,res,path) {
+  const ct = /^\/replay\/ct\/(?:0x)?([0-9a-f]{64})$/.exec(path);
+  const item = ct ? ["/replay/ct/" + ct[1] + ".ct", 1024 ** 2] : archive.get(path);
+  if (!item) return json(res,404,{error:"Unknown replay object"});
+  if (!["HEAD","GET"].includes(req.method)) return json(res,405,{error:"Read-only archive"});
+  if (downloads >= 4) return json(res,429,{error:"Replay downloads busy"});
+  const stat = await fs.promises.lstat(item[0]).catch(() => null);
+  if (!stat?.isFile()) return json(res,404,{error:"Replay object unavailable"});
+  if (stat.size > item[1]) return json(res,413,{error:"Replay object exceeds size limit"});
+  downloads++;
+  try {
+    res.writeHead(200,{...cors,"content-type":"application/octet-stream","content-length":stat.size,
+      "x-content-type-options":"nosniff","cache-control":ct ? "public, max-age=31536000, immutable" : "no-cache"});
+    if (req.method === "HEAD") return res.end();
+    await pipeline(fs.createReadStream(item[0]),res,{signal:AbortSignal.timeout(300000)});
+  } finally { downloads--; }
 }
 
 let activePosts = 0;
@@ -91,6 +119,7 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, status, { ...body, refill: await refill });
     }
+    if (path.startsWith("/replay/")) return await serveArchive(req,res,path);
     const target = serviceRoute(req.method, path);
     if (target) {
       if (process.env.FHISH_RELAYER_ENABLED !== "1") return json(res, 503, { error: unavailable });
@@ -98,7 +127,8 @@ const server = http.createServer(async (req, res) => {
     }
     json(res, 404, { error: "Route not found" });
   } catch {
-    json(res, 503, { error: "Unable to verify this read against Diana" });
+    if (res.headersSent) res.destroy();
+    else json(res, 503, { error: "Unable to verify this read against Diana" });
   }
 });
 server.requestTimeout = 35000;

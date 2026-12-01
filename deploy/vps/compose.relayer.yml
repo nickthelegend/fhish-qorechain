@@ -28,6 +28,41 @@ x-env: &worker-env
   RAYON_NUM_THREADS: "1"
 
 services:
+  proof-checks:
+    image: ${FHISH_COPROCESSOR_IMAGE:-fhish-diana-proven:local}
+    pull_policy: never
+    command: ["node", "packages/node/src/proof-checks.mjs"]
+    restart: unless-stopped
+    user: "32114:32114"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ulimits: { core: 0 }
+    mem_limit: 160m
+    memswap_limit: 160m
+    cpus: 0.5
+    pids_limit: 32
+    networks: [relayer]
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=1m,mode=1777"]
+    volumes:
+      - ./proof-checks.mjs:/repo/packages/node/src/proof-checks.mjs:ro
+      - ./proof-log.mjs:/repo/packages/node/src/proof-log.mjs:ro
+      - ./proof-release/bin/fhish-input-verifier:/usr/local/bin/fhish-input-verifier:ro
+      - ./state/public/public_key.bin:/public/keys/public_key.bin:ro
+      - ./state/public/crs.bin:/public/keys/crs.bin:ro
+      - ./diana.json:/public/diana.json:ro
+      - ./state/proof-checks/log.seed:/run/secrets/log.seed:ro
+      - ./state/proof-checks/journal:/journal
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8720/proof-checks').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 2
+    logging:
+      options: { max-size: "1m", max-file: "2" }
+
   coprocessor:
     <<: *worker
     image: ${FHISH_COPROCESSOR_IMAGE:-fhish-diana-proven:local}
