@@ -176,6 +176,23 @@
     "check": "The public Pay bundle and the live relayer use the same input verification policy and key pins. The recorded end-to-end payments precede this policy change.",
     "scheme": "fhish-tfhe-zkv2-1",
     "inputKeyHash": "0x893619348b196f65ad60dba4779de88b8c3804dec8dd56d87a91d8a4fc5e8e3f",
-    "inputCrsHash": "0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6"
+    "inputCrsHash": "0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6",
+    "signedOutQuotaChecks": [
+      {
+        "width": 375,
+        "browser": "158.0.8127.37",
+        "response": 429,
+        "visibleLimitMessage": true,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "browser": "158.0.8127.37",
+        "response": 429,
+        "visibleLimitMessage": true,
+        "horizontalOverflow": false
+      }
+    ],
+    "quotaChecksAt": "2026-12-01T16:33:18+00:00"
   }
 }
