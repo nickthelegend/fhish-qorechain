@@ -2,37 +2,36 @@
 // Pass --broadcast to mine the two expected reverts from the funded demo accounts.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { createRequire } from "node:module";
 import { accountKeys } from "../../packages/node/src/deploy.mjs";
-import { abi, clients, Engine, loadDeployment, ROOT } from "../../packages/node/src/lib.mjs";
+import { abi, clients, loadDeployment, sha3hex } from "../../packages/node/src/lib.mjs";
 import { attestInput, encrypt, fetchProofKeys, verifyInput } from "../../packages/sdk/src/node.js";
 
 const require = createRequire(new URL("../../packages/node/package.json", import.meta.url));
 const { decodeFunctionData, decodeAbiParameters, encodeFunctionData, encodeAbiParameters, keccak256, toFunctionSelector, toHex } = require("viem");
 const file = process.argv[2];
-const record = JSON.parse(fs.readFileSync(file));
+const broadcast = process.argv.includes("--broadcast");
+const original = JSON.parse(fs.readFileSync(file));
+const record = structuredClone(original);
 const dep = loadDeployment("diana");
 const row = record.runs.find(r => r.recipientDeltaVerified && r.provenListHash);
 assert.ok(row, "A confirmed browser payment and recipient opening are required");
 const token = abi("ConfidentialQOR");
 const gateway = record.origin + "/api/fhish";
-const accounts = accountKeys("diana");
-const alice = clients("diana", accounts.alice), bob = clients("diana", accounts.bob);
-const {pub} = alice;
+const {alice, bob} = dep.roles;
+const {pub} = clients("diana");
 assert.equal(await pub.getChainId(), 9800);
 assert.equal(record.token, dep.token);
 const {publicKey} = await fetchProofKeys(gateway, dep);
-const context = {app:dep.token, user:alice.account.address, ty:5};
+const context = {app:dep.token, user:alice, ty:5};
 const proof = fs.readFileSync(file+".proven.bin");
 assert.equal(keccak256(proof), row.provenListHash);
 const tx = await pub.getTransaction({hash:row.paymentTx});
 assert.equal(tx.to.toLowerCase(), dep.token);
-assert.equal(tx.from.toLowerCase(), alice.account.address.toLowerCase());
+assert.equal(tx.from.toLowerCase(), alice.toLowerCase());
 const paid = decodeFunctionData({abi:token, data:tx.input});
 assert.equal(paid.functionName,"confidentialTransfer");
-assert.equal(paid.args[0], bob.account.address);
+assert.equal(paid.args[0].toLowerCase(), bob.toLowerCase());
 assert.equal(paid.args[1], row.inputHandle);
 const attestation = {handle:paid.args[1],proof:paid.args[2],ctDigest:row.inputDigest};
 assert.ok(await verifyInput(pub, dep.executor, context, attestation));
@@ -47,36 +46,34 @@ const verify = async (user, list) => {
   return r.status;
 };
 const ordinaryFile = file+".ordinary.bin";
-if (!fs.existsSync(ordinaryFile)) fs.writeFileSync(ordinaryFile, Buffer.from((await encrypt(publicKey, 1n)).slice(2), "hex"), {flag:"wx"});
+if (broadcast && !fs.existsSync(ordinaryFile)) fs.writeFileSync(ordinaryFile, Buffer.from((await encrypt(publicKey, 1n)).slice(2), "hex"), {flag:"wx"});
 const ordinary = fs.readFileSync(ordinaryFile);
 const save = () => {
+  if (!broadcast) return;
   fs.writeFileSync(file+".tmp", JSON.stringify(record,null,2)+"\n");
   fs.renameSync(file+".tmp",file);
 };
 const checks = record.rejections ??= {};
 checks.replay ??= {};
 checks.ordinary ??= {};
-checks.replay.gatewayHttp = await verify(bob.account.address, toHex(proof));
-checks.ordinary.gatewayHttp = await verify(alice.account.address, toHex(ordinary));
+checks.replay.gatewayHttp = await verify(bob, toHex(proof));
+checks.ordinary.gatewayHttp = await verify(alice, toHex(ordinary));
 checks.ordinary.listHash = keccak256(ordinary);
 
 // Construct the exact content address the legacy input path would have signed.
-const keys = path.join(ROOT,".data/diana/keys/tfhe");
-assert.equal(keccak256(fs.readFileSync(path.join(keys,"public_key.bin"))), dep.inputKeyHash);
-const store = fs.mkdtempSync(path.join(os.tmpdir(),"fhish-unproven-"));
-const engine = new Engine({keys,store,name:"ordinary-list"});
-try {
-  await engine.start();
-  const {digest} = await engine.request({cmd:"input",ty:5,list:toHex(ordinary)});
-  checks.ordinary.ctDigest = "0x"+digest;
-} finally { engine.stop(); fs.rmSync(store,{recursive:true,force:true}); }
+const wasm = require("node-tfhe");
+const packed = wasm.CompactCiphertextList.safe_deserialize(ordinary,1n<<20n);
+assert.equal(packed.len(),1);
+const expanded = packed.expand().get_uint64(0);
+checks.ordinary.ctDigest = sha3hex(Buffer.concat([Buffer.from([5]),expanded.safe_serialize(1n<<20n)]));
+expanded.free();packed.free();
 const fields = ["bytes32","bytes","bytes"].map(type=>({type}));
 const [, signer] = decodeAbiParameters(fields,attestation.proof);
 const digest = checks.ordinary.ctDigest;
 const handle = await pub.readContract({address:dep.executor,abi:abi("FhishExecutor"),functionName:"inputHandleOf",
-  args:[digest,alice.account.address,dep.token,5]});
+  args:[digest,alice,dep.token,5]});
 const unsigned = encodeFunctionData({abi:token,functionName:"confidentialTransfer",
-  args:[bob.account.address,handle,encodeAbiParameters(fields,[digest,signer,"0x"])]});
+  args:[bob,handle,encodeAbiParameters(fields,[digest,signer,"0x"])]});
 
 async function explorer(hash, height) {
   const query = new URLSearchParams({query:"ethereum_tx.ethereumTxHash='"+hash+"'"});
@@ -89,6 +86,12 @@ async function explorer(hash, height) {
   throw Error("Diana has not indexed the native transaction hash");
 }
 
+const accepted = await pub.getTransactionReceipt({hash:row.paymentTx});
+assert.equal(accepted.status,"success");
+assert.equal(Number(accepted.blockNumber),row.block);
+const inputEvents = require("viem").parseEventLogs({abi:abi("FhishExecutor"),eventName:"FheOp",logs:accepted.logs});
+assert.ok(inputEvents.some(l=>l.address.toLowerCase()===dep.executor && l.args.op===7 && l.args.a===row.inputDigest && l.args.c===row.inputHandle));
+row.feeWei=String(accepted.gasUsed*accepted.effectiveGasPrice);
 row.explorer = await explorer(row.paymentTx,row.block);
 save();
 for (const [name, actor, data, error] of [
@@ -96,20 +99,23 @@ for (const [name, actor, data, error] of [
   ["ordinary",alice,unsigned,"BadInputSignature()"],
 ]) {
   const check = checks[name];
-  const call = {from:actor.account.address,to:dep.token,data,gas:toHex(350000)};
+  const call = {from:actor,to:dep.token,data,gas:toHex(350000)};
   const at = check.block ? toHex(check.block - 1) : "latest";
   const rpc = await fetch("https://evm-testnet.qore.host", {method:"POST",headers:{"content-type":"application/json"},
     body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[call,at]})}).then(r=>r.json());
   assert.equal(rpc.error?.data, toFunctionSelector(error), "Expected the input check to revert");
   Object.assign(check,{from:call.from,to:call.to,calldataHash:keccak256(data),error,revertData:rpc.error.data});
   save();
-  if (!check.hash && process.argv.includes("--broadcast")) {
+  if (!check.hash && broadcast) {
+    const role=name === "replay" ? "bob" : "alice";
+    const signer=clients("diana",accountKeys("diana")[role]);
+    assert.equal(signer.account.address.toLowerCase(),actor.toLowerCase());
     const gasPrice = await pub.getGasPrice();
     assert.ok(gasPrice<=150000000000n);
-    const signed = await actor.wallet.signTransaction({to:call.to,data,gas:350000n,gasPrice,type:"legacy",
+    const signed = await signer.wallet.signTransaction({to:call.to,data,gas:350000n,gasPrice,type:"legacy",
       nonce:await pub.getTransactionCount({address:call.from,blockTag:"pending"})});
     check.hash=keccak256(signed);save();
-    assert.equal(await actor.wallet.sendRawTransaction({serializedTransaction:signed}),check.hash);
+    assert.equal(await signer.wallet.sendRawTransaction({serializedTransaction:signed}),check.hash);
   }
   if (check.hash) {
     const receipt = await pub.waitForTransactionReceipt({hash:check.hash,timeout:60000});
@@ -126,3 +132,5 @@ for (const [name, actor, data, error] of [
   }
   console.log(name, error, check.explorer ?? "confirmed by eth_call");
 }
+
+if (!broadcast) assert.deepEqual(record,original,"Recorded evidence differs from the public verification");

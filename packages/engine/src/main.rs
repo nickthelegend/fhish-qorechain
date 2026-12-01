@@ -364,6 +364,17 @@ fn selftest(args: &[String]) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
+        Some("check-input-proof") => {
+            let pk = de(&fs::read(need(&args, "--public-key")?)?)?;
+            let crs = de(&fs::read(need(&args, "--crs")?)?)?;
+            let list = fs::read(need(&args, "--list")?)?;
+            let ty = FheType::from_id(need(&args, "--ty")?.parse()?)?;
+            let domain = hex::decode(need(&args, "--metadata")?.trim_start_matches("0x"))?;
+            let domain = domain.try_into().map_err(|_| anyhow!("expected a 32-byte proof domain"))?;
+            input_proof::check(&list, ty, &domain, &pk, &crs)?;
+            println!("Verified compact-PKE input proof");
+            Ok(())
+        }
         Some("input-crs") => {
             let pk: CompactPublicKey = de(&fs::read(need(&args, "--public-key")?)?)?;
             input_proof::proof_parameters(&pk)?;

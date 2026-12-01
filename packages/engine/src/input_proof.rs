@@ -1,4 +1,4 @@
-//! One proven compact input, under the network's dedicated compact encryption and casting keys.
+//! One proven compact input under the network's pinned compact public key and CRS.
 use crate::{Ct, FheType};
 use anyhow::{anyhow, ensure, Result};
 use tfhe::integer::ciphertext::IntegerProvenCompactCiphertextListConformanceParams;
@@ -48,13 +48,12 @@ pub fn proof_parameters(pk: &CompactPublicKey) -> Result<CompactPublicKeyEncrypt
     Ok(params)
 }
 
-pub fn verify(
+fn decode(
     bytes: &[u8],
     ty: FheType,
-    metadata: &[u8; 32],
     pk: &CompactPublicKey,
     crs: &CompactPkeCrs,
-) -> Result<Ct> {
+) -> Result<ProvenCompactCiphertextList> {
     let params = IntegerProvenCompactCiphertextListConformanceParams::from_crs_and_parameters(
         proof_parameters(pk)?,
         crs,
@@ -63,6 +62,40 @@ pub fn verify(
         safe_deserialize_conformant(bytes, 1024 * 1024, &params)
             .map_err(|e| anyhow!("invalid proven input: {e}"))?;
     ensure!(list.len() == 1, "expected one proven value");
+    let kind = match ty {
+        FheType::Bool => tfhe::FheTypes::Bool,
+        FheType::Uint64 => tfhe::FheTypes::Uint64,
+    };
+    ensure!(list.get_kind_of(0) == Some(kind), "wrong proven input type");
+    Ok(list)
+}
+
+/// Verify archived proof bytes with public material only. Expansion additionally
+/// requires the network evaluation key and is performed by the live verifier.
+pub fn check(
+    bytes: &[u8],
+    ty: FheType,
+    metadata: &[u8; 32],
+    pk: &CompactPublicKey,
+    crs: &CompactPkeCrs,
+) -> Result<()> {
+    ensure!(
+        decode(bytes, ty, pk, crs)?
+            .verify(crs, pk, metadata)
+            .is_valid(),
+        "invalid compact-PKE proof"
+    );
+    Ok(())
+}
+
+pub fn verify(
+    bytes: &[u8],
+    ty: FheType,
+    metadata: &[u8; 32],
+    pk: &CompactPublicKey,
+    crs: &CompactPkeCrs,
+) -> Result<Ct> {
+    let list = decode(bytes, ty, pk, crs)?;
     let values = list.verify_and_expand(crs, pk, metadata)?;
     Ok(match ty {
         FheType::Bool => Ct::Bool(

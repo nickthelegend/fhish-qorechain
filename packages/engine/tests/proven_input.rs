@@ -12,6 +12,8 @@ fn proven_payment_under_an_existing_direct_key() {
         .build_with_proof_packed(&crs, &domain, ZkComputeLoad::Verify)
         .unwrap())
     .unwrap();
+    assert!(input_proof::check(&bytes, FheType::Uint64, &domain, &pk, &crs).is_ok());
+    assert!(input_proof::check(&bytes, FheType::Uint64, &[43; 32], &pk, &crs).is_err());
     tfhe::set_server_key(sk);
     let check =
         |bytes: &[u8], domain| input_proof::verify(bytes, FheType::Uint64, domain, &pk, &crs);
