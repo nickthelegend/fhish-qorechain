@@ -1,0 +1,86 @@
+{
+  "format": "fhish-dealer-rehearsal/v1",
+  "measuredAt": "2026-12-01T19:47:07.210Z",
+  "keySetId": "3e0df4c591043adaa661039717ea242e5797cc456f66416869c5ebbe9ac979b6",
+  "scope": "Disposable local rehearsal for Diana. The hosted deployment retains its existing key set.",
+  "publicKeyKeccak256": "0x9569040e24ecbda7866329d686f6bb9fdd76ce752650d161066447cbddb160a3",
+  "crsKeccak256": "0x033221a7206f098efc855cc5f3084116fab0ef822270c3c74f70af90196ec7e2",
+  "dealerExited": true,
+  "dealerDirectoryRemoved": true,
+  "dealerFiles": [
+    "crs.bin",
+    "key_set.json",
+    "public_key.bin",
+    "server_key.bin"
+  ],
+  "plaintextOrClientKeyFiles": [],
+  "nodes": [
+    {
+      "role": "node0",
+      "kemPublicKeyHash": "0xc46db5a627958b2fa3b73f36b3b768e23c978f92f83a40c43b5aabd9004aa5d3",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [
+        1,
+        2
+      ],
+      "rejectedSiblingEnvelopes": [
+        "node1",
+        "node2"
+      ],
+      "sealedEnvelopeSha256": "e133f2a25551df251b91a1cd2c3b199be34ba68c7b75b5a2518e6228c685cdad"
+    },
+    {
+      "role": "node1",
+      "kemPublicKeyHash": "0xa12650a1ea895e76c0d84dac7eca3c1732881872da5e154eaed0c214564a5a90",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [
+        0,
+        2
+      ],
+      "rejectedSiblingEnvelopes": [
+        "node0",
+        "node2"
+      ],
+      "sealedEnvelopeSha256": "569ed23e00c58371745f27eb60ef4de4aeb4c596b1b007cb076083c1ae2b6130"
+    },
+    {
+      "role": "node2",
+      "kemPublicKeyHash": "0x0cdb100a1c240e14fc4d8fa1932e11b6b6d6dafd391481dce761735f0fa0fa1a",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [
+        0,
+        1
+      ],
+      "rejectedSiblingEnvelopes": [
+        "node0",
+        "node1"
+      ],
+      "sealedEnvelopeSha256": "91ee2798130a6142be9dc57f21c1e6735a1da114be35840f8133f40c6e082d85"
+    }
+  ],
+  "rehearsalDirectoryRemoved": true,
+  "limits": "Process exit and directory removal are observed. The transcript cannot establish physical erasure or exclude a malicious dealer.",
+  "dianaReference": {
+    "productionKeySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+    "proofCheckCheckpoint": {
+      "publicKeyHash": "0x08075df2f953fdfdfef2f8ad20db1f4a5e1ab06ef8ad8aa1ad622f68df2a17d0",
+      "sequence": 3,
+      "digest": "0x764594662eb32a1217c172f78cbc903f921645d356c1792452de4c242f92c7cc"
+    }
+  }
+}

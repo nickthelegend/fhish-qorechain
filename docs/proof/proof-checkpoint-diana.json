@@ -1,0 +1,27 @@
+{
+  "api": "https://fhish-api.201-18-198-162.sslip.io",
+  "observedAt": "2026-12-01T19:47:08.160Z",
+  "publicKeyHash": "0x08075df2f953fdfdfef2f8ad20db1f4a5e1ab06ef8ad8aa1ad622f68df2a17d0",
+  "sequence": 3,
+  "digest": "0x764594662eb32a1217c172f78cbc903f921645d356c1792452de4c242f92c7cc",
+  "samples": [
+    {
+      "sequence": 1,
+      "proofSha256": "0xab365864322fd915f3da8a0f5c343c5f7816f71ffd80cef60e0e45fa6a603c51",
+      "verdict": "accepted",
+      "metadata": "0x89e4df5f031dd2b5dfffce86991bcb032b9173e25f0220d5e012dd8a3b6d014a"
+    },
+    {
+      "sequence": 2,
+      "proofSha256": "0xab365864322fd915f3da8a0f5c343c5f7816f71ffd80cef60e0e45fa6a603c51",
+      "verdict": "rejected",
+      "metadata": "0x2b67cdc1cf4d818cf04b66f5360b18b8fc4caa9ec46156305fa77660aa5b7b6a"
+    },
+    {
+      "sequence": 3,
+      "proofSha256": "0x5d00ea1cf57acf8fa96f583bdd99751e3148dd5c992c85f1b07d2a81d470a195",
+      "verdict": "rejected",
+      "metadata": "0x89e4df5f031dd2b5dfffce86991bcb032b9173e25f0220d5e012dd8a3b6d014a"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "network": "qorechain-diana",
+  "scope": "Disposable dealer rehearsal",
+  "txHash": "AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6",
+  "height": 11105359,
+  "gasUsed": 189457,
+  "feeUqor": "28419",
+  "memo": "fhish/dealer-rehearsal/v1 sha256 77add8e15edb92ed8c48905c4082fbf1a49fdc6a1831e124d787fe9fdc8d1c0f",
+  "transcriptSha256": "77add8e15edb92ed8c48905c4082fbf1a49fdc6a1831e124d787fe9fdc8d1c0f",
+  "signer": "qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+  "hybridSignatureVerified": true,
+  "readback": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6",
+  "explorer": "https://explore.qore.network/tx/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6"
+}
