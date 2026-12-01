@@ -7,7 +7,7 @@ import "./demo-pay.css";
 const api = "https://fhish-demo.201-18-198-162.sslip.io";
 const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function request(session,path,data) {
-  const response = await fetch(api+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.token},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)});
+  const response = await fetch(api+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.credential},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)});
   const result = await response.json();
   if (!response.ok) throw Error(result.error || "Demo service unavailable.");
   return result;
@@ -38,11 +38,11 @@ export default function DemoPay() {
     finally {running.current=false;setBusy("");}
   }
   async function start() {
-    state.current ??= {token:toHex(crypto.getRandomValues(new Uint8Array(32))).slice(2),seal:generateSealKeys()};
+    state.current ??= {credential:toHex(crypto.getRandomValues(new Uint8Array(32))).slice(2),seal:generateSealKeys()};
     const s=state.current;
     const info=await request(s,"/session",{kem:toHex(s.seal.mlkemPublicKey),xkey:toHex(s.seal.x25519PublicKey)});
     if (info.chainId!==9800 || info.token.toLowerCase()!==dep.token.toLowerCase()) throw Error("Demo account belongs to another deployment.");
-    Object.assign(s,info);setSession(s);
+    Object.assign(s,{address:info.address,recipient:info.recipient,wrapUnits:info.wrapUnits});setSession(s);
   }
   async function pay() {
     const s=state.current;
