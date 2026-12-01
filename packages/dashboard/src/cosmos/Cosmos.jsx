@@ -3,7 +3,7 @@ import Brand from "../presentation/Brand.jsx";
 import { tabs } from "./routes.jsx";
 import {
   archiveUrl, explorer, gateTx, headUrl, pageSize, proposalId, proposalUrl, readHead, readParity, readProposal,
-  rawUrl, readReceipt, readRegistries, readTransactions, receiptUrl, registryUrl, roleName, roles, short, submitTx, txSearch, useRead,
+  rawUrl, readReceipt, readRegistries, readTransactions, receiptUrl, registryUrl, rest, roleName, roles, short, submitTx, txSearch, useRead,
 } from "./diana.js";
 import "./cosmos.css";
 
@@ -26,7 +26,7 @@ function Receipt({ state }) {
     <header><span className="cx-meta">Native receipt book</span><ProofLink href={receiptUrl}>Read REST</ProofLink></header>
     <div className="cx-receipt-body"><img src="/art/bridge.webp" alt=""/><span className="cx-receipt-no">{receipt ? "#" + receipt.id : "—"}</span>
       <h2>{receipt ? receipt.note : describe(state)}</h2></div>
-    <footer>{receipt && <span>Block <b>{number(receipt.height)}</b></span>}<ProofLink href={explorer(gateTx)}>EVM gate transaction</ProofLink></footer>
+    <footer>{receipt && <span>Block <b>{number(receipt.height)}</b></span>}<ProofLink href={rest + "/cosmos/tx/v1beta1/txs/" + gateTx}>EVM gate transaction</ProofLink></footer>
   </article>;
 }
 
@@ -40,7 +40,7 @@ function Governance({ state }) {
       <div><dt>Voting ends</dt><dd>{p?.voting_end_time ? date(p.voting_end_time) : "—"}</dd></div>
       <div><dt>Proposal deposit</dt><dd>{deposit ? qor(deposit.amount) + " QOR" : "—"}</dd></div></dl>
     {p && p.status !== "PROPOSAL_STATUS_PASSED" && <p className="cx-setup"><b>Native payment setup required.</b> The three Diana contracts need a governance-approved code ID.</p>}
-    <div className="cx-links"><ProofLink href={proposalUrl + "/tally"}>Vote tally</ProofLink><ProofLink href={explorer(submitTx)}>Submission transaction</ProofLink></div>
+    <div className="cx-links"><ProofLink href={proposalUrl + "/tally"}>Vote tally</ProofLink><ProofLink href={rest + "/cosmos/tx/v1beta1/txs/" + submitTx}>Submission transaction</ProofLink></div>
   </section>;
 }
 
@@ -71,7 +71,7 @@ function Transactions({ refresh }) {
   return <section className="cx-section" aria-labelledby="cx-txs"><div className="cx-section-heading"><div><span className="cx-meta">Transaction index</span><h2 id="cx-txs">Hybrid signatures</h2></div>
     <label className="cx-select">Signer <select value={role} onChange={e => { setRole(e.target.value); setPage(1); }}>
       {roles.map(([name]) => <option key={name} value={name}>{roleName(name)}</option>)}</select></label></div>
-    <p>Diana verified both the classical and post-quantum signatures on these native transactions.</p>
+    <p>Diana verified both signatures on these native transactions. Select Testnet in the explorer to inspect a receipt.</p>
     {rows?.length > 0 && <ul className="cx-tx-list">{rows.map(tx => {
       const messages = tx.tx.body.messages;
       const title = messages[0]["@type"].split(".").pop().replace(/^Msg/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
