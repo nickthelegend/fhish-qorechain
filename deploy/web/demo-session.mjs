@@ -28,7 +28,7 @@ try {
       await page.goto(root+"/#/pay",{waitUntil:"domcontentloaded"});
       const demo=page.getByRole("region",{name:"Try it without a wallet"});
       assert.equal(await page.evaluate(()=>Boolean(window.ethereum||window.qorex)),false);
-      assert.ok(await page.getByRole("button",{name:"Connect QoreX"}).isVisible());
+      await page.getByRole("button",{name:"Connect QoreX"}).waitFor({state:"visible"});
       const start=demo.getByRole("button",{name:"Start demo session"});
       assert.ok((await start.boundingBox()).height>=44);
       await start.click();

@@ -1,6 +1,7 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 import assert from "node:assert/strict";
 import path from "node:path";
+import fs from "node:fs";
 import { isRedacted } from "./publication.mjs";
 import { OPS } from "../../packages/node/src/shared.mjs";
 import { markers, read, ROOT } from "./common.mjs";
@@ -29,6 +30,17 @@ const negative = scanner();
 negative.scan("control", "negative", Buffer.from("no audit markers in this negative control"));
 assert.deepEqual(negative.result().hits, []);
 if (process.argv.includes("--controls")) process.exit(0);
+const proofDir = path.join(ROOT, "docs/proof");
+const corpus = fs.readdirSync(proofDir).filter(f => /\.(json|md)$/i.test(f));
+for (const file of corpus) {
+  const data = fs.readFileSync(path.join(proofDir, file), "utf8").toLowerCase();
+  for (const [name, value] of Object.entries(markers)) {
+    const packed = value.toString(16).padStart(16, "0");
+    const encodings = [String(value), packed, Buffer.from(packed, "hex").reverse().toString("hex")];
+    assert.ok(encodings.every(s => !data.includes(s)), `Published ${name} marker in ${file}`);
+  }
+}
+console.log(`Scanned ${corpus.length} published files for all ${Object.keys(markers).length} distinctive markers.`);
 const networks = process.argv.slice(2);
 for (const network of networks.length ? networks : ["devchain", "diana"]) {
   assert.ok(["devchain", "diana"].includes(network));
