@@ -8,7 +8,7 @@ Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed b
 >
 > Like Zama fhEVM and Fhenix CoFHE, contracts hold ciphertext handles while a coprocessor evaluates TFHE off-chain. On Diana, settlement accepts a batch only after `pqcVerify` verifies the coprocessor’s ML-DSA-87 signature over the batch commitment. During the challenge window a watchtower can replay an operation and post a bonded fraud proof. Two committee members sign the ruling. Confirmed fraud invalidates the batch and pays the challenger. [Settlement contract](packages/contracts/src/FhishSettlement.sol) · [Diana fraud ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Architecture comparison](docs/COMPAT.md)
 
-**[Whitepaper (PDF)](docs/whitepaper/fhish-whitepaper.pdf) · [Privacy audit](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Testing](TESTING.md) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)**
+**[Whitepaper (PDF)](docs/whitepaper/fhish-whitepaper.pdf) · [Privacy audit](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Testing](TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)**
 
 ## What to verify
 
@@ -39,7 +39,7 @@ node packages/node/src/e2e.mjs
 
 For the interactive local stack, start Docker, run `FHISH_ENABLE_DRILL=1 scripts/docker-up.sh`, then `FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs`. Build and preview with `pnpm --filter @fhish/dashboard build && pnpm --filter @fhish/dashboard preview`. Open the dashboard on port 5190. Stop the stack with `scripts/docker-up.sh down`. [Test inventory](TESTING.md) · [Hosting guide](deploy/README.md)
 
-**Release gates.** npm publication waits for Nick. The packed 0.1.0 archives were tested with an outside consumer. The Diana CosmWasm code upload requires governance approval. [Package evidence](docs/proof/consumer-install.json) · [CosmWasm proposal](docs/cosmos/DEPLOY.md)
+**BLOCKED** — npm publication waits for Nick. The packed 0.1.0 archives were tested with an outside consumer. The Diana CosmWasm code upload requires governance approval. [Package evidence](docs/proof/consumer-install.json) · [CosmWasm proposal](docs/cosmos/DEPLOY.md)
 
 ## Credits and license
 

@@ -74,6 +74,8 @@ The 2-vCPU amd64 VPS reported 7,945 MiB total RAM, 792 MiB free and 2,199 MiB av
 
 Five production engine tests passed. A fresh ceremony verified process exit, removal of the dealer directory, and three intended recipients. Each hosted node opened its own QoreSeal envelope and rejected both siblings’ envelopes. All four workers had separate mount namespaces, role-only secret mounts and disabled swap. The audit verified removal of six legacy plaintext files across the workstation’s two environments and found zero plaintext share or client-key files in the VPS deployment tree. Independent operation still fails because the same VPS operator controls the quorum. [Custody audit](docs/PRIVACY.md) · [Live worker evidence](docs/proof/custody-diana.json) · [Dealer evidence](docs/proof/custody-ceremony.json)
 
+The [performance report](docs/PERFORMANCE.md) includes six measured operations, serialized sizes, the TFHE failure estimate and 61 mined Diana batch receipts. npm publication waits for Nick.
+
 ## Measured costs (devchain, same gas formula as QoreChain's precompile)
 
 | Action | Gas |

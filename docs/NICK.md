@@ -12,6 +12,8 @@ The deployer received 100 test QOR and funded the nine other roles at Diana bloc
 
 Nick and Manikanta each need a registered fest profile. The Build Before Q-Day project page freezes on December 2, 2026 at 23:59 UTC. The entry needs a public MIT repository and a recorded film of at most three minutes. [Project form](../HACKATHON_SUBMISSION_FORM.md) · [Film plan](FILM.md)
 
+**BLOCKED** — npm publication waits for Nick. Uploading the CosmWasm module on Diana needs governance approval. [Governance proposal](cosmos/DEPLOY.md)
+
 ## qor1 addresses for the project page
 
 Select Testnet in the explorer. These are the ten project accounts.
