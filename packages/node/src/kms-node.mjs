@@ -45,7 +45,8 @@ export async function startNode({ network = "local", index, port, peers, coproce
   if (fs.existsSync(path.join(me, "shares.json"))) throw Error("Remove legacy plaintext shares before starting this node");
   const store = path.join(dir, `node${index}`, "ct");
   fs.mkdirSync(store, { recursive: true });
-  const engine = new Engine({ keys: path.join(dir, "keys", "tfhe"), store, nodeIndex: index, lazy: true, name: `node${index}-engine` });
+  const publicKeys = path.join(dir, "keys", "tfhe");
+  const engine = new Engine({ keys: publicKeys, store, nodeIndex: index, lazy: true, name: `node${index}-engine` });
   await engine.start(openNodeShares(network, index, me, kem));
 
   const or = abi("FhishDecryptionOracle");
@@ -156,51 +157,63 @@ export async function startNode({ network = "local", index, port, peers, coproce
     }
   }
 
+  // Keep the large evaluation key out of the long-lived share holder. A dispute only needs
+  // public material to replay the operation and write its encrypted equality bit to the store.
+  const comparisons = new Map();
+  let disputeEngine;
+  async function compareChallenge(idx, seq, posted) {
+    const op = idx.ops.find((o) => o.seq === seq);
+    const operandDigest = (handle) => {
+      const claim = claimFor(idx, handle);
+      if (!claim?.digest) throw new Error(`no settled digest for operand ${handle}`);
+      return claim.digest;
+    };
+    disputeEngine = new Engine({ keys: publicKeys, store, lazy: true, name: `node${index}-dispute` });
+    try {
+      await disputeEngine.start();
+      let recomputed = op.a; // Inputs commit to their attested digest.
+      if (op.op !== "input") {
+        for (const h of operandHandles(op)) await fetchCiphertext(coprocessorUrl, operandDigest(h), store);
+        recomputed = hx((await disputeEngine.request(engineRequestFor(op, operandDigest))).digest);
+      }
+      if (recomputed === posted) return { recomputed, fraud: false, how: "re-run gives the posted digest" };
+      try {
+        await fetchCiphertext(coprocessorUrl, posted, store);
+      } catch {
+        return { recomputed, fraud: true, how: "posted ciphertext is not available" };
+      }
+      const equality = await disputeEngine.request({ cmd: "op", op: "eq", a: raw(posted), b: raw(recomputed) });
+      return { recomputed, equality: hx(equality.digest) };
+    } finally {
+      disputeEngine.stop();
+      disputeEngine = undefined;
+    }
+  }
+
   async function handleChallenge(idx, chEv) {
     const cid = chEv.args.challengeId;
     const key = `ch-${cid}`;
     if (done.has(key)) return;
     const c = await pub.readContract({ address: dep.settlement, abi: st, functionName: "challenges", args: [cid] });
-    if (c[6]) return void done.add(key); // resolved
+    if (c[6]) {
+      comparisons.delete(key);
+      done.add(key);
+      return;
+    }
     if (!sigs.has(key)) {
-      const op = idx.ops.find((o) => o.seq === Number(c[1]));
-      const posted = c[3];
-      const operandDigest = (h) => {
-        const cl = claimFor(idx, h);
-        if (!cl?.digest) throw new Error(`no settled digest for operand ${h}`);
-        return cl.digest;
-      };
-      let recomputed;
-      if (op.op === "input") recomputed = op.a; // the attested input digest
-      else {
-        for (const h of operandHandles(op)) await fetchCiphertext(coprocessorUrl, operandDigest(h), store);
-        recomputed = hx((await engine.request(engineRequestFor(op, operandDigest))).digest);
-      }
-      let fraud;
-      let how;
-      if (recomputed === posted) {
-        fraud = false;
-        how = "re-run gives the posted digest";
-      } else {
-        let available = true;
-        try {
-          await fetchCiphertext(coprocessorUrl, posted, store);
-        } catch {
-          available = false;
-        }
-        if (!available) {
-          fraud = true;
-          how = "posted ciphertext is not available";
-        } else {
-          const eq = hx((await engine.request({ cmd: "op", op: "eq", a: raw(posted), b: raw(recomputed) })).digest);
-          const bit = await thresholdDecrypt(eq, `${key}-eq-${eq}`);
-          if (bit == null) return;
-          fraud = bit !== "1";
-          how = `FHE eq(posted, recomputed) decrypts to ${bit}`;
-        }
+      if (!comparisons.has(key)) comparisons.set(key, await compareChallenge(idx, Number(c[1]), c[3]));
+      const comparison = comparisons.get(key);
+      const { recomputed, equality } = comparison;
+      let { fraud, how } = comparison;
+      if (equality) {
+        const bit = await thresholdDecrypt(equality, `${key}-eq-${equality}`);
+        if (bit == null) return;
+        fraud = bit !== "1";
+        how = `FHE eq(posted, recomputed) decrypts to ${bit}`;
       }
       const d = await pub.readContract({ address: dep.settlement, abi: st, functionName: "verdictDigest", args: [cid, fraud, recomputed] });
       sigs.set(key, { node: index, fraud, correct: recomputed, how, sig: signDigest(mldsa.secretKey, d) });
+      comparisons.delete(key);
       stats.verdicts++;
       log(`node${index}`, "verdict", { challenge: cid.toString(), seq: Number(c[1]), fraud, how });
     }
@@ -313,7 +326,7 @@ export async function startNode({ network = "local", index, port, peers, coproce
   await new Promise((r) => server.listen(port, process.env.FHISH_HOST ?? "127.0.0.1", r));
   const loop = setInterval(tick, pollMs);
   log(`node${index}`, "listening", { port, shares: [0, 1, 2].filter((j) => j !== index) });
-  return { port, stats, close: async () => { clearInterval(loop); engine.stop(); await new Promise((r) => server.close(r)); } };
+  return { port, stats, close: async () => { clearInterval(loop); disputeEngine?.stop(); engine.stop(); await new Promise((r) => server.close(r)); } };
 }
 
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
