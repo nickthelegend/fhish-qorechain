@@ -1,6 +1,6 @@
 ## Run a read-only scan
 
-Use the same engine build and CPU family as the relayer. Give the watcher access to the network server key, contract deployment and RPC. A scan prints mismatches and exits with status 3 if it finds any.
+Use the relayer’s evaluator revision, CPU family and Rayon thread count. Give the watcher access to the network server key, contract deployment and RPC. A scan prints mismatches and exits with status 3 if it finds any.
 
 ```shell
 node packages/node/bin/fhish-watch.mjs scan --network local
@@ -12,19 +12,37 @@ A funded watcher can submit the exact challenge bond, the disputed sequence and 
 
 ## Read the ruling
 
-A two-signature fraud verdict invalidates the batch and later batches, rewinds nextSeq and pays both bonds to the challenger. Rejection returns the batch to Pending and pays the challenge bond to the coprocessor. Inspect the recorded fraud ruling and subsequent clean replay in the Diana evidence.
+A two-signature fraud verdict invalidates the batch and later batches, rewinds nextSeq and pays both bonds to the challenger. Rejection returns the batch to Pending and pays the challenge bond to the coprocessor. Diana records the challenge, ruling and replacement posting.
 
 <Files paths={["docs/proof/diana-e2e.json"]} />
 
 ## Follow the hosted watcher
 
-The hosted watchtower is read-only. Its status reports the indexed block, scanned batches, matching and differing digests, unavailable inputs and the last error. Differences across historical engine builds can reflect ciphertext noise. A difference alone does not establish a fraudulent plaintext. Funding and submitting a bonded challenge is a separate action.
+At block **11,109,394**, replay covered all **1,106 leaves in 89 Diana batches**. The Apple M4 replay matched **741 of 742** leaves in batches 0–48. The Linux VPS matched **364 of 364** in batches 49–88. Across both epochs there were **1,105 matches, one difference and zero unavailable leaves**. All **1,059 finalized leaves** matched. [Live status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Epoch evidence](/proof/watchtower-epochs-diana.json)
 
-In the recorded Diana drill the ruling invalidated batches 6–8 and returned 1.5 QOR to the challenger, including its bond. Batch 9 replaced the affected range. [Live watchtower status](#relayer/hosted-endpoints) · [Diana ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)
+The difference was the corrupt-mode addition at sequence 103 in batch 6. A funded watcher challenged eleven blocks before the deadline. The ruling invalidated batches 6–8 and paid the challenger 1.5 QOR. Batch 9 carried the correction. The hosted service reports results in read-only mode. [Diana ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)
 
-## Replay final Diana batches from public data
+The status lists `epochs` with their replay hashes and counts. Each early batch retains its original Linux digest pairs in `crossBuildComparison`. That comparison produced 451 differences when Linux replayed the workstation history. The server key and digest format stayed the same. TFHE output bytes can change with CPU arithmetic and thread count. [Workstation replay outputs](/proof/watchtower-workstation-diana.json)
 
-On Linux x86-64 with musl, libgcc, Node 22+ and Foundry, build the contract ABIs from a checkout. The historical evaluator uses platform-specific floating-point arithmetic. Its SHA-256 is pinned in the Diana input policy. Use the direct API for the 180,610,891-byte evaluation key. The archive streams public files behind Traefik, allows four simultaneous transfers, caps each key at 192 MiB and each ciphertext at 1 MiB. Anyone can read a settled ciphertext at `/replay/ct/<digest>`.
+`storedStatus` is the settlement enum. `chainStatus` displays **Finalized** once a stored Pending batch reaches its finality block, following the contract’s `isFinal` rule. Invalidated batches report **Invalid**. The separate coprocessor status counted **1,360 failed polling attempts**. All 143 complete retained errors were retries of batch 87 during its gas shortfall. [Coprocessor status](https://fhish-api.201-18-198-162.sslip.io/status) · [Evidence and recovery](/proof/watchtower-epochs-diana.json)
+
+## Reproduce the workstation epoch
+
+On Apple M4, use a checkout with the Node dependencies and compiled contract ABIs installed. Build the historical revision with its locked dependencies and point the replay at the directory containing the public Diana evaluation key. The script pins two Rayon threads, checks the key hash and rebuilds each posted root from Diana. Compare the output arrays of all 49 batches with the published transcript. The run records a new block height and timestamp. [Published outputs](/proof/watchtower-workstation-diana.json)
+
+```sh
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+git archive 87193a1 packages/engine | tar -x -C "$work"
+cargo build --manifest-path "$work/packages/engine/Cargo.toml" --target-dir "$work/target" --release --locked -j 1
+curl -fsS https://fhish-api.201-18-198-162.sslip.io/replay/server_key.bin -o "$work/server_key.bin"
+FHISH_ENGINE="$work/target/release/fhish-engine" node deploy/vps/replay-workstation.mjs "$work" "$work/replay.json"
+jq -e -s '.[0].rows == .[1].rows' "$work/replay.json" docs/proof/watchtower-workstation-diana.json
+```
+
+## Replay recent VPS batches from public data
+
+On Linux x86-64 with musl, libgcc, Node 22+ and Foundry, build the contract ABIs from a checkout. Select final batches from the VPS epoch starting at batch 49. The evaluator uses platform-specific floating-point arithmetic. Its SHA-256 is pinned in the Diana input policy. Use the direct API for the 180,610,891-byte evaluation key. The archive streams public files behind Traefik, allows four simultaneous transfers, caps each key at 192 MiB and each ciphertext at 1 MiB. Anyone can read a settled ciphertext at `/replay/ct/<digest>`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -35,9 +53,9 @@ trap 'rm -f "$evaluator"' EXIT
 curl -fsS "$api/replay/evaluator" -o "$evaluator"
 printf '%s  %s\n' a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb "$evaluator" | sha256sum -c -
 chmod +x "$evaluator"
-FHISH_ENGINE="$evaluator" node packages/node/src/watchtower.mjs --public 3
+RAYON_NUM_THREADS=1 FHISH_ENGINE="$evaluator" node packages/node/src/watchtower.mjs --public 3
 ```
 
-The packaged command is `fhish-watch scan --public --latest 3` with the same FHISH_ENGINE setting. The watcher starts with an empty temporary directory, downloads the server key and checks its SHA3-256 against the production key-set ID. It reconstructs batch roots from Diana RPC, fetches the selected final results and their operands by digest, then evaluates the operations independently. Add `--inventory` to download and hash every distinct ciphertext referenced by posted leaves, including invalidated batches. The command reports missing objects and mismatching outputs and exits nonzero for either. [Hosted watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Pinned deployment](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/input-policy-diana.json)
+The packaged command is `fhish-watch scan --public --latest 3` with the same evaluator and thread settings. The watcher starts with an empty temporary directory, downloads the server key and checks its SHA3-256 against the production key-set ID. It reconstructs batch roots from Diana RPC, fetches the selected final results and their operands by digest, then evaluates the operations independently. Add `--inventory` to download and hash every distinct ciphertext referenced by posted leaves, including invalidated batches. The command reports missing objects and mismatching outputs and exits nonzero for either. [Hosted watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Pinned deployment](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/input-policy-diana.json)
 
 At Diana block 11,105,521 the public-only run downloaded and hashed all 787 distinct ciphertexts referenced by 87 posted batches. The three latest final batches were 84, 85 and 86. All 69 operations reproduced their posted digests. [Replay transcript](/proof/public-replay-diana.json)

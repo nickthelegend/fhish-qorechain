@@ -1,0 +1,442 @@
+{
+  "checkedAtUTC": "2026-12-01T21:26:12.102866+00:00",
+  "endpoints": {
+    "watchtower": "https://fhish-api.201-18-198-162.sslip.io/watchtower/status",
+    "coprocessor": "https://fhish-api.201-18-198-162.sslip.io/status",
+    "rpc": "https://evm-testnet.qore.host"
+  },
+  "before": {
+    "network": "diana",
+    "chainId": 9800,
+    "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+    "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+    "engineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+    "mode": "read-only",
+    "phase": "following",
+    "indexedBlock": 11108816,
+    "observedBatches": 89,
+    "lastCompletedAt": "2026-12-01T21:11:53.471Z",
+    "lastError": null,
+    "replayed": 89,
+    "matched": 655,
+    "differences": 451,
+    "unavailable": 0
+  },
+  "beforeResponseSha256": "812481099052ca1d93472b513410d158803e6ed0c23d5e246522033536ed750d",
+  "beforeResponseFile": "watchtower-linux-before-diana.json",
+  "after": {
+    "network": "diana",
+    "chainId": 9800,
+    "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+    "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+    "engineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+    "mode": "read-only",
+    "phase": "following",
+    "indexedBlock": 11109394,
+    "observedBatches": 89,
+    "lastCompletedAt": "2026-12-01T21:25:59.545Z",
+    "lastError": null,
+    "digestFormat": "SHA3-256(type byte || tfhe-rs 1.8.2 safe serialization)",
+    "comparisonBasis": "Posted digest versus replay with the posting epoch's evaluator",
+    "batches": 89,
+    "leaves": 1106,
+    "replayed": 89,
+    "matched": 1105,
+    "differences": 1,
+    "finalizedDifferences": 0,
+    "unavailable": 0,
+    "pendingLeaves": 0,
+    "epochs": [
+      {
+        "id": "workstation",
+        "fromBatch": 0,
+        "throughBatch": 48,
+        "platform": "darwin-arm64",
+        "engineSource": "87193a1038ad2c2ebe4daeda91e27b9b196d2e50",
+        "producerEngineSha256": null,
+        "replayEngineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+        "replayRayonThreads": 2,
+        "replayMethod": "Archived replay on Apple M4 from the posting source revision",
+        "batches": 49,
+        "leaves": 742,
+        "replayed": 49,
+        "matched": 741,
+        "differences": 1,
+        "finalizedDifferences": 0,
+        "unavailable": 0,
+        "pendingLeaves": 0
+      },
+      {
+        "id": "vps",
+        "fromBatch": 49,
+        "throughBatch": null,
+        "platform": "linux-x64",
+        "engineSource": "b80a968ac233f4420cef0bd9b7eb4b05511bf678",
+        "producerEngineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+        "replayEngineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+        "replayRayonThreads": 1,
+        "replayMethod": "Hosted Linux evaluator",
+        "batches": 40,
+        "leaves": 364,
+        "replayed": 40,
+        "matched": 364,
+        "differences": 0,
+        "finalizedDifferences": 0,
+        "unavailable": 0,
+        "pendingLeaves": 0
+      }
+    ],
+    "crossBuildComparison": {
+      "epoch": "workstation",
+      "replayEngineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+      "description": "Linux replay of workstation postings. These diagnostic counts are published separately from the epoch totals.",
+      "batches": 49,
+      "leaves": 742,
+      "replayed": 49,
+      "matched": 291,
+      "differences": 451,
+      "finalizedDifferences": 427,
+      "unavailable": 0,
+      "pendingLeaves": 0
+    }
+  },
+  "afterResponseSha256": "d14104005e1af3448fe396652e7b25d02edf52745df255ee4dcdc0674c489983",
+  "effectiveBatchStates": {
+    "Finalized": 86,
+    "Invalid": 3
+  },
+  "finalizedMatchedLeaves": 1059,
+  "epochDifferences": [
+    {
+      "batch": 6,
+      "state": "Invalid",
+      "seq": 103,
+      "op": "add",
+      "posted": "0x4971e46584f0c51f2134987a43522ad984e0d5f50c2ab96af12b308b331d16c5",
+      "recomputed": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41"
+    }
+  ],
+  "preservedLinuxComparisons": {
+    "earlyBatchRowsCheckedAgainstBefore": 49,
+    "vpsBatchRowsCheckedAgainstBefore": 40,
+    "differencesByOp": {
+      "add": 91,
+      "eq": 6,
+      "le": 118,
+      "max": 2,
+      "mulscalar": 20,
+      "select": 127,
+      "sub": 87
+    }
+  },
+  "challenge": {
+    "challenge": {
+      "evmHash": "0xb70d47aa9eba49e6169d26bf5021e3c82dd5baf3abee68adbcde27db53d33b42",
+      "nativeHash": "3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071",
+      "block": 11050732,
+      "explorer": "https://explore.qore.network/tx/3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071"
+    },
+    "rulingAndInvalidation": {
+      "evmHash": "0xb1d5ebc3b83d44160e295291e4b02ba8cd63119283ea3b82223df6e003fd875e",
+      "nativeHash": "63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B",
+      "block": 11050750,
+      "explorer": "https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B"
+    },
+    "replacement": {
+      "evmHash": "0xacbb7e1428f2a57806012db3202bfb03ce3e16132d963cb6c3035665bf00974f",
+      "nativeHash": "77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1",
+      "block": 11050763,
+      "explorer": "https://explore.qore.network/tx/77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1"
+    },
+    "correctDigest": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41",
+    "challengerPayoutWei": "1500000000000000000"
+  },
+  "chainReadback": {
+    "indexedBlock": 11109100,
+    "contractIsFinalChecked": 89,
+    "finalized": 86,
+    "challengeCount": 1,
+    "challengeWindowBlocks": 60,
+    "migrationCheckpointMatches": 49,
+    "batchData": [
+      {
+        "id": 0,
+        "tx": "0xb656fca2cc71a4fc0bf5e4427be543e8b8f2d09418ac413837340fd7ffca51d5",
+        "root": "0x9111d12e88b752377eff926486508464f7988f2b5016b30773020a499e5e015b",
+        "fromSeq": 1,
+        "toSeq": 7,
+        "block": 11050493,
+        "postedAtUtc": "2026-11-30T21:32:13.000Z",
+        "finalAt": 11050553,
+        "storedStatus": "Pending",
+        "final": true
+      },
+      {
+        "id": 6,
+        "tx": "0xe9b1c9c2ddbccc7147fabdf3ad00f3cb4433a14b2b8b35f8aa4eb9549e3754e3",
+        "root": "0x2df7cca037acc870c129d204a6f283728261b8590473be15c7f97562a41c6b26",
+        "fromSeq": 102,
+        "toSeq": 103,
+        "block": 11050683,
+        "postedAtUtc": "2026-11-30T21:36:51.000Z",
+        "finalAt": 11050743,
+        "storedStatus": "Invalid",
+        "final": false
+      },
+      {
+        "id": 7,
+        "tx": "0x8038ce68da0b0607ec59764a20b1ad586be2223ebfe6609cd236babecb2717e1",
+        "root": "0xde986ea6d07e8577293ebfaeeff301ed9c0c958361f127534f5d194969f2335f",
+        "fromSeq": 104,
+        "toSeq": 112,
+        "block": 11050716,
+        "postedAtUtc": "2026-11-30T21:37:39.000Z",
+        "finalAt": 11050776,
+        "storedStatus": "Invalid",
+        "final": false
+      },
+      {
+        "id": 8,
+        "tx": "0x1a1e404cad0c027462e5cff9099e082cb3aca501129678ba833bb573a266b6f7",
+        "root": "0x886b0427da402385879a9baa618d35fe9e0c0aff64a19d5c39b5e09a9ad13e71",
+        "fromSeq": 113,
+        "toSeq": 148,
+        "block": 11050739,
+        "postedAtUtc": "2026-11-30T21:38:12.000Z",
+        "finalAt": 11050799,
+        "storedStatus": "Invalid",
+        "final": false
+      },
+      {
+        "id": 9,
+        "tx": "0xacbb7e1428f2a57806012db3202bfb03ce3e16132d963cb6c3035665bf00974f",
+        "root": "0x246f82f6771c64ba47179365ada5a342f6ee7c9dcc89b6a8a8c795968d479bdf",
+        "fromSeq": 102,
+        "toSeq": 181,
+        "block": 11050763,
+        "postedAtUtc": "2026-11-30T21:38:47.000Z",
+        "finalAt": 11050823,
+        "storedStatus": "Pending",
+        "final": true
+      },
+      {
+        "id": 48,
+        "tx": "0x8bdb5b2881a56bb89f71585fdd19a6b7b860ef89da1fc8b0f321bb365a90c108",
+        "root": "0x68e4ef05529e739dc7ceac28502269af76878b0ec5bccfdb630001b1bf19086b",
+        "fromSeq": 691,
+        "toSeq": 695,
+        "block": 11056168,
+        "postedAtUtc": "2026-11-30T23:50:10.000Z",
+        "finalAt": 11056228,
+        "storedStatus": "Pending",
+        "final": true
+      },
+      {
+        "id": 49,
+        "tx": "0xfcb8b07d5b2e43f035812fc28fdd582de773a4b81a17dbb79ede125678e8815c",
+        "root": "0x07ff93d866b5adb55323428de6394ab04abb531627f6976d56bd19e7ee884748",
+        "fromSeq": 696,
+        "toSeq": 700,
+        "block": 11078607,
+        "postedAtUtc": "2026-12-01T08:55:15.000Z",
+        "finalAt": 11078667,
+        "storedStatus": "Pending",
+        "final": true
+      },
+      {
+        "id": 87,
+        "tx": "0x3a44d2903ae5b83e85d7ad904dca8c2fe8a377dfcfc93c798a8f75718d7be4d8",
+        "root": "0xc2ece6acd2be5e5363bab70b400f2926a025248e744aee80ff10380bbf7cee37",
+        "fromSeq": 1044,
+        "toSeq": 1053,
+        "block": 11108462,
+        "postedAtUtc": "2026-12-01T21:03:14.000Z",
+        "finalAt": 11108522,
+        "storedStatus": "Pending",
+        "final": true
+      },
+      {
+        "id": 88,
+        "tx": "0xa30d2dc0e60d21a38f19c5e3dd247feb718d70998839e42e158d41145dbb3ba0",
+        "root": "0x1c981b587a6e6767bc30e8a0294be8ed65145c47be330c52455c958b8cc2f4e7",
+        "fromSeq": 1054,
+        "toSeq": 1059,
+        "block": 11108543,
+        "postedAtUtc": "2026-12-01T21:05:13.000Z",
+        "finalAt": 11108603,
+        "storedStatus": "Pending",
+        "final": true
+      }
+    ]
+  },
+  "provenance": {
+    "workstation": {
+      "migrationCheckpointSha256": "bee4f67d7776873700671c3d5ac05923ffc133cff2db479e52720c23c89e85e2",
+      "custodyAudit": "custody-diana.json#checkpointMigration",
+      "engineSource": "87193a1038ad2c2ebe4daeda91e27b9b196d2e50",
+      "sourceEvidence": "The pre-migration engine tree was unchanged from 87193a1 until the custody I/O change in b80a968. The migration checkpoint has 49 batches, whose tx hashes and roots were compared with Diana.",
+      "postingTimeExecutableHash": "Unavailable in the retained workstation deployment records. The engine hash in the workstation transcript identifies the rebuilt executable.",
+      "rebuildToolchain": "rustc 1.94.0 (4a4ef493e), aarch64-apple-darwin, Apple M4, cargo build --locked --offline --release --jobs 1 with cached dependencies; the fhish-engine crate was recompiled.",
+      "publicOnlyRuns": [
+        {
+          "indexedBlock": 11108934,
+          "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+          "completedAt": "2026-12-01T21:18:30.573Z"
+        },
+        {
+          "indexedBlock": 11109173,
+          "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+          "completedAt": "2026-12-01T21:24:27.016Z"
+        }
+      ],
+      "verifiedIdenticalRecomputedArrays": true,
+      "rayonThreads": 2,
+      "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+      "transcriptFileSha256": "9104ad7e865769bd4c3a8918595df80de7b971786bb2e8b13b8d7d4504276e7d"
+    },
+    "vps": {
+      "provisionedMarkerAtUTC": "2026-12-01T08:04:24.199437487Z",
+      "installedEvaluatorAtUTC": "2026-12-01T08:23:24.627430396Z",
+      "firstPost": 49,
+      "engineSource": "b80a968ac233f4420cef0bd9b7eb4b05511bf678",
+      "sourceComparison": "The retained VPS engine-src files hash identically to these four files at b80a968. lib.rs, Cargo.lock and Cargo.toml also hash identically at 87193a1.",
+      "sourceSha256": {
+        "Cargo.toml": "4f0639e6a125526ddd4194a1af3fa241b53e9595deb5ec41e0d96af334a1d710",
+        "Cargo.lock": "2c01b82f6d299736ece5fff83d22e5b048e2f7eb36d3d270ed9e284fd477397a",
+        "src/lib.rs": "b8be1164b18447a5016088d3d31edde2c551a37033e1b09a4df56071589ff095",
+        "src/main.rs": "0a0fb246cc3db8064ad758d2301a27bd80ee91a2baca3870ab73b9b4f861836a"
+      },
+      "producerAndWatcherBinarySha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+      "rayonThreads": 1
+    },
+    "storedStatusRule": "FhishSettlement.isFinal returns storedStatus == Pending && indexedBlock >= finalAt. Challenge requires block.number < finalAt.",
+    "threadControl": {
+      "seq": 103,
+      "op": "add",
+      "operandDigests": [
+        "0x42c6c8113d3ab4d0f0130a7be5cb6c6fa01472bc2035cef9e2ba78659f812753",
+        "0x34ace83b2adbac35d9f432b6bf053df447e898e30bc917916ed244d430a3f9c8"
+      ],
+      "outputs": [
+        {
+          "rayonThreads": 1,
+          "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+          "recomputed": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41"
+        },
+        {
+          "rayonThreads": 2,
+          "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+          "recomputed": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41"
+        },
+        {
+          "rayonThreads": 4,
+          "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+          "recomputed": "0x6058debbfd7ca307b5a74de3d9e7f7c21094f6e94f9893099edcd5843bc3f538"
+        },
+        {
+          "rayonThreads": 10,
+          "engineSha256": "8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c",
+          "recomputed": "0x6058debbfd7ca307b5a74de3d9e7f7c21094f6e94f9893099edcd5843bc3f538"
+        },
+        {
+          "rayonThreads": 10,
+          "engineSha256": "f266647ae1be98f64f36b1500acda44c8bc9e7c764ee15e72ed5ab169b991872",
+          "recomputed": "0x6058debbfd7ca307b5a74de3d9e7f7c21094f6e94f9893099edcd5843bc3f538"
+        }
+      ]
+    },
+    "ciphertextControl": {
+      "batch": 1,
+      "seq": 11,
+      "op": "select",
+      "posted": "0xc6c9d69e5fa3326497a1ddfc30563f086cd3d67239e1d458cc0ebfe1062ba06c",
+      "recomputed": "0xc82a5ddb9a1ca5ca5388152a21ec568124692fa4d114c51b76d5768b57c697ca",
+      "postedBytes": 528102,
+      "linuxBytes": 528102,
+      "postedTypeByte": 5,
+      "linuxTypeByte": 5,
+      "identicalPrefixBytes": 98,
+      "differingBytes": 10206
+    }
+  },
+  "coprocessor": {
+    "before": {
+      "ops": 1059,
+      "batches": 89,
+      "stats": {
+        "evaluated": 85,
+        "inputs": 13,
+        "batches": 5,
+        "evalMs": 60390,
+        "errors": 1360
+      },
+      "corruptMode": false
+    },
+    "after": {
+      "ops": 1059,
+      "batches": 89,
+      "stats": {
+        "evaluated": 85,
+        "inputs": 13,
+        "batches": 5,
+        "evalMs": 60390,
+        "errors": 1360
+      },
+      "statsInfo": {
+        "scope": "Since the current coprocessor process started",
+        "errors": "Failed polling ticks. Each failed attempt to index events, evaluate operations, checkpoint or settle a batch counts once. Retries of the same batch count again."
+      },
+      "corruptMode": false
+    },
+    "retainedLogs": {
+      "processStartedAt": "2026-12-01T18:52:09.244070625Z",
+      "source": "Retained Docker JSON logs from this process. Rotation truncated the first record.",
+      "completeFailedTicks": 143,
+      "completePostBatchInsufficientFunds": 143,
+      "partialInsufficientFundsMessages": 1,
+      "firstCompleteAt": "2026-12-01T20:51:19.765Z",
+      "lastCompleteAt": "2026-12-01T21:03:10.302Z",
+      "availableWei": "284650825000000000",
+      "requiredWei": "413400000000000000",
+      "subsequentPostings": [
+        {
+          "t": "2026-12-01T21:03:16.989Z",
+          "batchId": 87,
+          "fromSeq": 1044,
+          "toSeq": 1053,
+          "tx": "0x3a44d2903ae5b83e85d7ad904dca8c2fe8a377dfcfc93c798a8f75718d7be4d8"
+        },
+        {
+          "t": "2026-12-01T21:05:15.169Z",
+          "batchId": 88,
+          "fromSeq": 1054,
+          "toSeq": 1059,
+          "tx": "0xa30d2dc0e60d21a38f19c5e3dd247feb718d70998839e42e158d41145dbb3ba0"
+        }
+      ]
+    },
+    "ticksWithoutACompleteRetainedLog": 1217,
+    "fundingNativeTx": "0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D"
+  },
+  "deployment": {
+    "method": "Compose up with --no-build --pull never --no-deps, watchtower and gateway only",
+    "coprocessorProcessStartedAtUTC": "2026-12-01T18:52:09.244070625Z",
+    "coprocessorRestarted": false,
+    "allThreeServicesHealthy": true,
+    "memoryAndSwapLimitsBytes": {
+      "watchtower": [
+        838860800,
+        838860800
+      ],
+      "gateway": [
+        134217728,
+        134217728
+      ],
+      "coprocessor": [
+        943718400,
+        943718400
+      ]
+    },
+    "linuxCheckpointSha256BeforeAndAfter": "e7f02fbd6e77f0327591d388dd942350e4989c54708ea31f0b72dd344ab0dc34"
+  }
+}

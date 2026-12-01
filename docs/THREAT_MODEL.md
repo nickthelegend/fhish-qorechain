@@ -62,6 +62,12 @@ and where the protection stops. A limit we know about is stated as a limit, not 
    but no native lane, no EVM window and no consensus. The same signatures are checked against the live testnet
    precompile in `packages/devchain/test` (FHISH_LIVE=1).
 
+## What the Diana watchtower detected
+
+The coprocessor deliberately posted a wrong addition in batch 6 at sequence 103. A bonded watcher challenged at block 11,050,732, before the window closed at 11,050,743. Two committee signatures authorized the fraud ruling. Diana invalidated batches 6–8, paid 1.5 QOR and accepted the repaired range in batch 9. The hosted watcher is read-only. Future protection still depends on a funded challenger acting within the 60-block window. [Challenge and verdict](proof/diana-e2e.json) · [Settlement contract](../packages/contracts/src/FhishSettlement.sol)
+
+Across batches 0–88, all 1,059 finalized leaves reproduced their posted digests on their epoch’s evaluator. The complete history also includes 47 invalidated leaves, 46 of which matched. A Linux-only replay had counted 451 differences. The Mac replay reproduced 450 of those postings. For the remaining leaf, it produced the committee’s correction. The contract binds the committed result digest. Reconstructing the execution environment also requires the operator’s build records, CPU family and thread configuration. Reviewers can rerun the early epoch on Apple M4 from public ciphertexts. [Epoch summary and evidence](proof/watchtower-epochs-diana.json) · [Independent replay instructions](../packages/dashboard/src/docs/pages/watchtower.mdx)
+
 ## What the Diana dealer record establishes
 
 The active Diana key set already protects balances. Adding entropy after its creation cannot change who knew that original key. A new distributed ceremony would require a new key set and a migration of those balances. Diana therefore uses the trusted-dealer mitigation for this deployment.

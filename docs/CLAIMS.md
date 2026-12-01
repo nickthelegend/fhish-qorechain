@@ -4,6 +4,24 @@
 
 The locations below refer to the copy at the start of the audit, revision `7e70dc4`. Repeated claims share a row. “Browser opened” describes the recorded recipient session. Public RPC lets a reviewer check the request, commitment and finality without possessing the recipient’s keys. [Original README](https://github.com/nickthelegend/fhish-qorechain/blob/7e70dc4b318c18e53aef5120860b74d14b89068c/README.md) · [Landing](../packages/dashboard/src/Landing.jsx) · [Docs index](README.md) · [Hosted introduction](../packages/dashboard/src/docs/pages/overview.mdx)
 
+## Diana watchtower replay by posting epoch
+
+At block **11,109,394**, the read-only watchtower had checked **89 batches and 1,106 posted leaves**. This includes the 47 leaves in invalidated batches and their later replacements. Input rows hash the attested ciphertext bytes. Computation rows rerun the operation on the operand digests from that posting. All **1,059 leaves in 86 finalized batches matched**. The one wrong result in the entire history was challenged. [Live status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Curl summaries, deployment evidence and contract reads](proof/watchtower-epochs-diana.json)
+
+| Posting environment | Batches | Leaves | Matched | Differences | Unavailable |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Apple M4, Darwin arm64 | 0–48 | 742 | 741 | 1 | 0 |
+| Linux x86-64 VPS | 49–88 | 364 | 364 | 0 | 0 |
+| Total | 89 | 1,106 | 1,105 | 1 | 0 |
+
+The original 655 matches and 451 differences came from applying the Linux evaluator to both epochs. The migration checkpoint covers batches 0–48 through sequence 695. Its SHA-256 matches the December 1 custody record, and all 49 posting transactions and roots match Diana. The first VPS posting was batch 49, starting at sequence 696. Both epochs used the same public evaluation key and SHA3-256 over the type byte and tfhe-rs 1.8.2 safe serialization. The Linux producer and watcher executable hashes agree. [Original public response](proof/watchtower-linux-before-diana.json) · [Checkpoint migration](proof/custody-diana.json) · [Linux build and custody changes](https://github.com/nickthelegend/fhish-qorechain/commit/b80a968ac233f4420cef0bd9b7eb4b05511bf678)
+
+We rebuilt the pre-migration engine at `87193a1` on Apple M4. Two independent runs from empty ciphertext stores reproduced the same 742 output digests. The rebuild SHA-256 is recorded separately from the original workstation executable, whose posting-time hash is absent from the available records. For sequence 103, changing only the Rayon thread count from two to four changed the output bytes on the same Mac binary and the same operands. One and two threads reproduced the committee’s correct digest. The VPS uses one thread. The live service keeps every Linux comparison for early batches under `crossBuildComparison`. [Workstation outputs](proof/watchtower-workstation-diana.json) · [Thread-count experiment and binary fingerprints](proof/watchtower-epochs-diana.json)
+
+**Batch 6 contained a genuinely wrong result.** Corrupt mode added seven to sequence 103. A funded watcher challenged at block **11,050,732**, eleven blocks before finality. The committee’s encrypted equality check found unequal values. Its ruling at **11,050,750** invalidated batches 6–8 and paid **1.5 QOR**. Batches 7 and 8 contained no additional replay differences. Batch 9 posted the correct digest. The public service is read-only. The bonded watcher in the drill submitted the challenge. [Challenge](https://explore.qore.network/tx/3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071) · [Ruling and replacement](proof/diana-e2e.json)
+
+**The coprocessor reported 1,360 failed polling attempts.** A failed index, evaluation, checkpoint or settlement tick increments the process-lifetime counter once. A funding shortfall can count again every five seconds. All 143 complete retained failures were attempts to post batch 87 with 0.284650825 test QOR available and 0.4134 required upfront. An additional truncated log entry also records insufficient funds. Rotation prevents individual attribution of earlier attempts. The 2.0 test QOR transfer restored posting, and batches 87 and 88 finalized. The same process still reported 1,360 after the watchtower redeploy. [Counter implementation](../packages/node/src/coprocessor.mjs) · [Log counts and public status](proof/watchtower-epochs-diana.json) · [Funding receipt](https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D)
+
 ## Payments, execution and custody
 
 | Copy location and claim | What the evidence establishes |

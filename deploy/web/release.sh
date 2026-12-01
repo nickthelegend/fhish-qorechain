@@ -52,7 +52,7 @@ test -s "$site/.vercel/output/static/index.html"
 test -s "$site/.vercel/output/static/docs/index.html"
 cp -R "$src/deploy/web/payment" "$site/.vercel/output/static/payment"
 mkdir -p "$site/.vercel/output/static/proof"
-cp "$src/docs/proof/"{hosted-payments-original,hosted-payments-capped,custody-diana,custody-ceremony,public-replay-diana,dealer-rehearsal-diana,dealer-rehearsal-anchor-diana,proof-checkpoint-diana}.json "$site/.vercel/output/static/proof/"
+cp "$src/docs/proof/"{hosted-payments-original,hosted-payments-capped,custody-diana,custody-ceremony,public-replay-diana,watchtower-epochs-diana,watchtower-workstation-diana,dealer-rehearsal-diana,dealer-rehearsal-anchor-diana,proof-checkpoint-diana}.json "$site/.vercel/output/static/proof/"
 if [[ -f "$src/docs/proof/input-verifier-diana.json" ]]; then
   cp "$src/docs/proof/"{input-policy-diana.json,input-verifier-diana.json,input-verifier-diana.json.proven.bin,input-verifier-diana.json.ordinary.bin} "$site/.vercel/output/static/proof/"
 fi

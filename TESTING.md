@@ -214,7 +214,7 @@ Independent replays on the M4 and the hosted Linux evaluator confirmed that buil
 | Batch 6, sequence 103, add, confirmed fraud | No | No |
 | Batch 63, sequence 811, add, fresh hosted payment | No | Yes |
 
-Only the committee ruling establishes the fraud verdict in batch 6. The remaining historical mismatches have no classification from this sample.
+Only the committee ruling establishes the fraud verdict in batch 6. The later [two-epoch replay](docs/proof/watchtower-epochs-diana.json) covers every leaf and resolves the other 450 byte differences.
 
 ## Measured costs (devchain, same gas formula as QoreChain's precompile)
 
