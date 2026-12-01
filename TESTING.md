@@ -20,6 +20,14 @@ The rollout passed all nine Rust engine and input-proof tests, both wallet brows
 
 To recheck the recorded evidence using the hosted verifier and Diana RPC, run `scripts/privacy/locked.sh node deploy/web/input-rejections.mjs docs/proof/input-verifier-diana.json`. Set `FHISH_PROOF_CHECKER` to the proof-enabled native binary to additionally verify the archived list against the public key, CRS and recorded domain on your own machine. To collect a fresh payment, use Alice and Bob with token- and oracle-scoped signing windows. Alice needs at least one wrapped micro-QOR. A successful transfer receipt can move zero if the sender’s encrypted balance is too small. The runner also checks Bob’s private balance increase. Use a new checkpoint path for each independent run. Run `scripts/privacy/locked.sh node deploy/web/live-payment.mjs .data/diana/proof-payment.json --proof-evidence`, then `scripts/privacy/locked.sh node deploy/web/input-rejections.mjs .data/diana/proof-payment.json --broadcast` to mine the two expected reverts.
 
+An independently compiled Linux ARM64 Rust verifier also checked the archived proof in a network-disabled container. It accepted the payment domain, rejected the same bytes for Bob, and rejected the ordinary list. To verify the positive case offline, use Diana’s public encryption key and CRS matching the hashes in the [anchored policy](docs/proof/input-policy-diana.json).
+
+```sh
+metadata=$(node -p 'require("./docs/proof/input-verifier-diana.json").runs[0].metadata')
+fhish-engine check-input-proof --public-key public_key.bin --crs crs.bin \
+  --list docs/proof/input-verifier-diana.json.proven.bin --metadata "$metadata" --ty 5
+```
+
 ## Sponsored payments without a wallet · December 1, 2026
 
 Two signed-out Chromium 158 contexts opened the production Pay page with no wallet provider. Each tab chose a fresh amount, encrypted it, checked the Diana transfer receipt and verified its balance handle against a final settlement batch. Each opened signed replies from nodes 0, 1 and 2 and recovered the expected remaining balance. The test checked the 44 px start control, the QoreX option and horizontal overflow at both widths. [Public receipts and ciphertext digests](docs/proof/demo-sessions-diana.json) · [Run the browser check](deploy/demo/README.md#signed-out-browser-check)
