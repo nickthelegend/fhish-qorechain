@@ -7,7 +7,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { accountKeys } from "../../packages/node/src/deploy.mjs";
 import { abi, clients, Engine, loadDeployment, ROOT } from "../../packages/node/src/lib.mjs";
-import { encrypt, fetchProofKeys, verifyInput } from "../../packages/sdk/src/node.js";
+import { attestInput, encrypt, fetchProofKeys, verifyInput } from "../../packages/sdk/src/node.js";
 
 const require = createRequire(new URL("../../packages/node/package.json", import.meta.url));
 const { decodeFunctionData, decodeAbiParameters, encodeFunctionData, encodeAbiParameters, keccak256, toFunctionSelector, toHex } = require("viem");
@@ -36,6 +36,9 @@ assert.equal(paid.args[0], bob.account.address);
 assert.equal(paid.args[1], row.inputHandle);
 const attestation = {handle:paid.args[1],proof:paid.args[2],ctDigest:row.inputDigest};
 assert.ok(await verifyInput(pub, dep.executor, context, attestation));
+const repeated = await attestInput(gateway,{...context,list:toHex(proof)});
+assert.equal(repeated.ctDigest,attestation.ctDigest);
+assert.equal(repeated.handle,attestation.handle);
 const verify = async (user, list) => {
   const r = await fetch(gateway+"/input", {method:"POST", headers:{"content-type":"application/json"},
     body:JSON.stringify({...context,user,list})});
