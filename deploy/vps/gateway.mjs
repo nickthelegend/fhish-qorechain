@@ -25,6 +25,7 @@ function live(path, fn) {
 }
 
 function serviceRoute(method, path) {
+  if (method === "GET" && path === "/watchtower/status") return "http://watchtower:8713/status";
   const node = /^\/node([012])\/(status|user-decrypt)$/.exec(path);
   if (node && method === (node[2] === "status" ? "GET" : "POST")) return `http://node${node[1]}:${8710 + Number(node[1])}/${node[2]}`;
   if ((method === "POST" && path === "/input") ||

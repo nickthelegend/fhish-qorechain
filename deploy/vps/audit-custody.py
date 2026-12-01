@@ -1,6 +1,7 @@
 """Run in /opt/hk/fhish after worker startup. Emit public measurements only."""
 import json
 import os
+import pwd
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,10 +25,15 @@ for role in roles:
     assert all(m["RW"] == (m["Source"] == str(own / "data")) for m in mounts)
     pid = check("{{.State.Pid}}")
     namespaces.add(os.readlink("/proc/" + pid + "/ns/mnt"))
-    assert check("{{.HostConfig.Privileged}} {{.HostConfig.ReadonlyRootfs}} {{.Config.User}}") == "false true node"
+    assert check("{{.HostConfig.Privileged}} {{.HostConfig.ReadonlyRootfs}}") == "false true"
+    uid = os.stat("/proc/" + pid).st_uid
+    if role.startswith("node"):
+        assert uid == 32110 + int(role[-1]) and pwd.getpwuid(uid).pw_name == "fhish-" + role
+        assert (own/"keys/shares.sealed").stat().st_uid == uid
+        assert (own/"keys").stat().st_mode & 0o077 == 0
     assert check("{{.HostConfig.Memory}}") == check("{{.HostConfig.MemorySwap}}")
     assert check("{{.State.Health.Status}}") == "healthy"
-    item = {"role":role,"healthy":True,"roleOnlySecretMounts":True,"writableMounts":["data"],"swapDisabled":True}
+    item = {"role":role,"healthy":True,"hostUid":uid,"roleOnlySecretMounts":True,"writableMounts":["data"],"swapDisabled":True}
     if role != "coprocessor":
         item.update(json.loads(run("docker","exec",cid,"node","scripts/privacy/custody-node.mjs","diana",role,"/repo/.data/diana","--isolated")))
         item["rejectedSiblingEnvelopes"] = []
@@ -42,5 +48,5 @@ assert len({r["kemPublicKeyHash"] for r in report["roles"][1:]}) == 3
 assert sorted(p.name for p in (base/"state/public").iterdir()) == ["key_set.json","public_key.bin","server_key.bin"]
 legacy = [str(p.relative_to(base)) for p in base.rglob("*") if p.name.endswith("shares.json") or p.name == "client_key.bin"]
 assert legacy == []
-report.update(mountNamespaces=len(namespaces), plaintextOrClientKeyFiles=legacy, independentOperators=1)
+report.update(mountNamespaces=len(namespaces), plaintextOrClientKeyFiles=legacy, physicalHosts=1, independentOperators=1)
 print(json.dumps(report,indent=2))

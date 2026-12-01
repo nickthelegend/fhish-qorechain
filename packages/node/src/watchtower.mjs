@@ -6,7 +6,17 @@
 // disputes each mismatch inside the challenge window, which freezes the batch until the committee rules.
 import fs from "node:fs";
 import path from "node:path";
-import { Engine, ROOT, abi, chainIndex, claimFor, clients, engineRequestFor, fetchCiphertext, hx, loadDeployment, log, operandHandles } from "./lib.mjs";
+import { Engine, ROOT, abi, chainIndex, claimFor, clients, engineRequestFor, fetchCiphertext, hx, loadDeployment, log, operandHandles, sha3hex } from "./lib.mjs";
+
+// Re-evaluate one operation against the operand digests from its posting history.
+export async function replayOperation(op, digestOf, engine, coprocessorUrl, store) {
+  if (op.op === "input") {
+    const file = await fetchCiphertext(coprocessorUrl, op.a, store);
+    return sha3hex(fs.readFileSync(file));
+  }
+  for (const handle of operandHandles(op)) await fetchCiphertext(coprocessorUrl, digestOf(handle), store);
+  return hx((await engine.request(engineRequestFor(op, digestOf))).digest);
+}
 
 export async function scan({ network = "local", coprocessorUrl = "http://127.0.0.1:8701", challenge = false, privateKey, engine: shared, deployment, dataDir } = {}) {
   const dep = deployment ?? loadDeployment(network);
@@ -29,13 +39,7 @@ export async function scan({ network = "local", coprocessorUrl = "http://127.0.0
         report.opsChecked++;
         let recomputed;
         try {
-          if (op.op === "input") {
-            await fetchCiphertext(coprocessorUrl, op.a, store); // checks sha3-256 against the attested digest
-            recomputed = op.a;
-          } else {
-            for (const h of operandHandles(op)) await fetchCiphertext(coprocessorUrl, digestOf(h), store);
-            recomputed = hx((await engine.request(engineRequestFor(op, digestOf))).digest);
-          }
+          recomputed = await replayOperation(op, digestOf, engine, coprocessorUrl, store);
         } catch (e) {
           report.unavailable.push({ batch: b.id, seq: l.seq, error: e.message });
           continue;

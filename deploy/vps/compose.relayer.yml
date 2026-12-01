@@ -41,6 +41,7 @@ services:
       - ./state/coprocessor/data:/repo/.data/diana/coprocessor
   node0:
     <<: *worker
+    user: "32110:32110"
     environment: { <<: *worker-env, FHISH_ROLE: node0, PORT: "8710" }
     volumes:
       - ./diana.json:/repo/deployments/diana.json:ro
@@ -50,6 +51,7 @@ services:
       - ./state/node0/data:/repo/.data/diana/node0
   node1:
     <<: *worker
+    user: "32111:32111"
     environment: { <<: *worker-env, FHISH_ROLE: node1, PORT: "8711" }
     volumes:
       - ./diana.json:/repo/deployments/diana.json:ro
@@ -59,6 +61,7 @@ services:
       - ./state/node1/data:/repo/.data/diana/node1
   node2:
     <<: *worker
+    user: "32112:32112"
     environment: { <<: *worker-env, FHISH_ROLE: node2, PORT: "8712" }
     volumes:
       - ./diana.json:/repo/deployments/diana.json:ro
@@ -66,3 +69,18 @@ services:
       - ./state/node2/signer:/run/secrets/service-signer:ro
       - ./state/node2/keys:/repo/.data/diana/keys/node2:ro
       - ./state/node2/data:/repo/.data/diana/node2
+
+  watchtower:
+    <<: *worker
+    user: "32113:32113"
+    command: ["node", "deploy/vps/watchtower.mjs"]
+    environment: { <<: *worker-env, PORT: "8713" }
+    mem_limit: 800m
+    memswap_limit: 800m
+    cpus: 0.5
+    volumes:
+      - ./diana.json:/repo/deployments/diana.json:ro
+      - ./state/public:/repo/.data/diana/keys/tfhe:ro
+      - ./state/watchtower:/repo/.data/diana/watchtower
+      - ./watchtower.mjs:/repo/deploy/vps/watchtower.mjs:ro
+      - ./watchtower-replay.mjs:/repo/packages/node/src/watchtower.mjs:ro
