@@ -14,7 +14,7 @@ async function get(url) {
 }
 async function verify() {
   const { refill } = await get("https://fhish-api.201-18-198-162.sslip.io/status");
-  assert.equal(refill.state, "ok");
+  assert.ok(["ok", "finished"].includes(refill.state), "Refill health: " + refill.state);
   if (expected) assert.equal(refill.wallet.toLowerCase(), expected.toLowerCase());
   assert.ok(!Object.values(deployment.roles).some(a => a.toLowerCase() === refill.wallet.toLowerCase()));
   const { day, address, amount, tx, prepared } = refill.lastRefill;

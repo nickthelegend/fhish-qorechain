@@ -4,7 +4,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { accountKeys } from "../../packages/node/src/deploy.mjs";
 import { readSecret } from "../../packages/node/src/lib.mjs";
 import { bankSend, identity, nativeTx, evmToQor, rest } from "./chain.mjs";
-import { allowance, fundingFee } from "./budget.mjs";
+import { allowance, fundingFee, lastDay } from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 
 process.umask(0o077);
@@ -43,6 +43,7 @@ async function checkFundingHistory() {
 try {
   assert.equal(await actor.pub.getChainId(), 9800);
   if (!journal.read()) {
+    assert.ok(new Date().toISOString().slice(0, 10) <= lastDay, "Judging has ended");
     await checkFundingHistory();
     assert.equal(await actor.pub.getBalance({address}), 0n, "Refusing to fund an existing balance");
     assert.equal(await actor.pub.getTransactionCount({address}), 0, "Refusing to fund a used wallet");

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { bankSend, evmToQor, identity, nativeTx, registerSigner } from "./chain.mjs";
-import { grantUqor, settlementUqor, refillFee, registrationFee, slotFor } from "./budget.mjs";
+import { grantUqor, settlementUqor, refillFee, registrationFee, slotFor, reserveAfter } from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 import { db, manifest, refillAccount, today } from "./pool.mjs";
 import { prepareAccount } from "./prepare.mjs";
@@ -63,6 +63,7 @@ async function tick() {
     wallet ??= openWallet(fs.readFileSync("/run/secrets/refill-wrap"), process.env.FHISH_REFILL_SEALED);
     assert.ok(!Object.values(deployment.roles).some(address => address.toLowerCase() === wallet.account.address.toLowerCase()));
     phase = "balance_check";
+    balanceUqor = null;
     assert.equal(await wallet.pub.getChainId(), 9800);
     balanceUqor = String(await wallet.pub.getBalance({ address: wallet.account.address }) / 10n**12n);
     const day = today(), slot = slotFor(day);
@@ -88,7 +89,9 @@ async function tick() {
       }
       balanceUqor = String(await wallet.pub.getBalance({ address: wallet.account.address }) / 10n**12n);
     }
-    report(slot ? "ok" : "finished");
+    const reserve = reserveAfter(day);
+    if (BigInt(balanceUqor) < BigInt(reserve)) report("low_reserve");
+    else report(slot ? "ok" : "finished");
   } catch {
     report("error");
     throw Error("Refill deferred at " + phase);

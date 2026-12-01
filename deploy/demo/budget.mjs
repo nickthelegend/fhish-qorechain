@@ -10,6 +10,13 @@ export function slotFor(day) {
   return day <= lastDay ? day : null;
 }
 
+// Worst-case reserve after today's account has been prepared.
+export function reserveAfter(day) {
+  const next = Math.max(Date.parse(firstDay), Date.parse(day) + 86400000);
+  const remaining = Math.max(0, 1 + (Date.parse(lastDay) - next) / 86400000);
+  return remaining * (grantUqor + settlementUqor + refillFee);
+}
+
 const days = (Date.parse(lastDay) - Date.parse(firstDay)) / 86400000 + 1;
 if ((days + 1) * (grantUqor + settlementUqor + refillFee) + registrationFee > allowance) {
   throw Error("Scheduled spending exceeds the one-time Diana allowance");

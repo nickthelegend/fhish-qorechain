@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { allowance, fundingFee, registrationFee, grantUqor, settlementUqor, refillFee, slotFor } from "./budget.mjs";
+import { allowance, fundingFee, registrationFee, grantUqor, settlementUqor, refillFee, slotFor, reserveAfter } from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 import { openWallet, sealWallet } from "./wallet.mjs";
 
@@ -21,6 +21,10 @@ test("one preview and ten distinct UTC grants fit inside the total debit cap", (
   assert.equal(slotFor("2026-12-06"), "2026-12-06");
   assert.equal(slotFor("2026-12-15"), "2026-12-15");
   assert.equal(slotFor("2026-12-16"), null);
+  assert.equal(reserveAfter("2026-12-01"), 5250000);
+  assert.equal(reserveAfter("2026-12-06"), 4725000);
+  assert.equal(reserveAfter("2026-12-15"), 0);
+  assert.equal(reserveAfter("2026-12-16"), 0);
   assert.ok(registrationFee + grants.size * (grantUqor + settlementUqor + refillFee) <= allowance);
   assert.ok(allowance + fundingFee <= 6000000);
 });
