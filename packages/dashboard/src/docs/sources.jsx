@@ -4,6 +4,7 @@ const files = import.meta.glob([
   "../../../../cross-vm/{README.md,diana.json,evm/src/*.sol,evm/diana.mjs,native/src/lib.rs}",
   "../../../solidity/{FHE.sol,FhishConfig.sol,examples/*.sol,usecases/*.sol}",
   "../../../../deployments/diana.json",
+  "../../../../docs/proof/input-verifier-diana.json{,.proven.bin,.ordinary.bin}",
   "../../../../docs/{DEPLOY.md,THREAT_MODEL.md,proof/{diana-e2e,consumer-install,input-policy-diana,demo-sessions-diana}.json}",
 ], {eager:true, query:"?url&no-inline", import:"default"});
 export function Files({ paths }) {

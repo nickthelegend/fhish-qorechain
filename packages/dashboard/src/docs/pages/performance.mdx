@@ -47,7 +47,7 @@ These measurements use Diana's TFHE key set on an Apple M4, Darwin arm64, four R
 
 ## Serialized sizes and noise
 
-The compact public key occupied 33,034 bytes and the server evaluation key 180,610,891 bytes. A disposable client key occupied 31,459 bytes. The measured ordinary compact uint64 list was 16,883 bytes, the tagged expanded uint64 was 528,102 bytes and the tagged comparison bit was 16,594 bytes. The compact measurement predates the proven-list policy.
+The compact public key occupied 33,034 bytes and the server evaluation key 180,610,891 bytes. A disposable client key occupied 31,459 bytes. The measured ordinary compact uint64 list was 16,883 bytes, the tagged expanded uint64 was 528,102 bytes and the tagged comparison bit was 16,594 bytes. The compact measurement predates the proven-list policy. The later browser payment used an 18,810-byte proven list. [Batch 83 proof](#input-proofs/a-proven-payment-on-diana)
 
 The CPU parameters encode a uint64 in 32 radix blocks. The parameter estimate is log₂ failure probability −129.581 per programmable bootstrap. Predicting a full application's failure bound also requires its bootstrap count. Threshold opening has a separate noise assumption.
 

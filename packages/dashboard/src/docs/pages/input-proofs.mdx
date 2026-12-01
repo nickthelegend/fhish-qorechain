@@ -17,3 +17,11 @@ The hosted Diana gateway requires `fhish-tfhe-zkv2-1`. Its standalone verifier s
 At height 11,096,043 the project anchored the SHA-256 of the policy record in a hybrid-signed native transaction. The record identifies the key, CRS, platform and verifier binary. Compare the endpoint's current scheme and digests with the manifest before submitting. The anchor commits to those bytes. Enforcement depends on the running gateway and signer. [Policy transaction](https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5) · [Gateway status](https://fhish-api.201-18-198-162.sslip.io/status)
 
 <Files paths={["docs/proof/input-policy-diana.json","deployments/diana.json"]} />
+
+## A proven payment on Diana
+
+Chromium produced an 18,810-byte list for the live Pay contract. At height 11,097,398 the executor recorded its typed input. The hosted verifier reproduced the expanded digest from the archived bytes. The recipient checked inclusion in batch 83 and opened the result with authenticated replies from nodes 0, 1 and 2. [Accepted payment](https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5)
+
+The gateway returned HTTP 400 for the archived proof under a different account and for a genuine ordinary compact list. On-chain, the cross-account call reverted with `BadInputHandle()` and the unsigned input with `BadInputSignature()`. Both receipts emitted zero logs. The archived proof, trusted deployment pins and matching digest provide evidence of the gateway check beyond the on-chain signature. [Cross-account receipt](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input receipt](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
+
+<Files paths={["docs/proof/input-verifier-diana.json","docs/proof/input-verifier-diana.json.proven.bin","docs/proof/input-verifier-diana.json.ordinary.bin"]} />
