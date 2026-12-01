@@ -2,6 +2,10 @@
 // Pass --broadcast to mine the two expected reverts from the funded demo accounts.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { inputProofDomain } from "../../packages/sdk/src/input-domain.js";
 import { createRequire } from "node:module";
 import { accountKeys } from "../../packages/node/src/deploy.mjs";
 import { abi, clients, loadDeployment, sha3hex } from "../../packages/node/src/lib.mjs";
@@ -22,8 +26,9 @@ const {alice, bob} = dep.roles;
 const {pub} = clients("diana");
 assert.equal(await pub.getChainId(), 9800);
 assert.equal(record.token, dep.token);
-const {publicKey} = await fetchProofKeys(gateway, dep);
+const {publicKey,crsBytes} = await fetchProofKeys(gateway, dep);
 const context = {app:dep.token, user:alice, ty:5};
+row.metadata=inputProofDomain({...context,chainId:dep.chainId,executor:dep.executor});
 const proof = fs.readFileSync(file+".proven.bin");
 assert.equal(keccak256(proof), row.provenListHash);
 const tx = await pub.getTransaction({hash:row.paymentTx});
@@ -48,6 +53,19 @@ const verify = async (user, list) => {
 const ordinaryFile = file+".ordinary.bin";
 if (broadcast && !fs.existsSync(ordinaryFile)) fs.writeFileSync(ordinaryFile, Buffer.from((await encrypt(publicKey, 1n)).slice(2), "hex"), {flag:"wx"});
 const ordinary = fs.readFileSync(ordinaryFile);
+if (process.env.FHISH_PROOF_CHECKER) {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"fhish-proof-check-"));
+  try {
+    const pk=path.join(dir,"public_key.bin"), crs=path.join(dir,"crs.bin");
+    fs.writeFileSync(pk,publicKey); fs.writeFileSync(crs,crsBytes);
+    const check=(list,metadata)=>execFileSync(process.env.FHISH_PROOF_CHECKER,
+      ["check-input-proof","--public-key",pk,"--crs",crs,"--list",list,"--metadata",metadata,"--ty","5"],{stdio:"pipe"});
+    check(file+".proven.bin",row.metadata);
+    assert.throws(()=>check(file+".proven.bin",inputProofDomain({...context,user:bob,chainId:dep.chainId,executor:dep.executor})));
+    assert.throws(()=>check(ordinaryFile,row.metadata));
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+}
+
 const save = () => {
   if (!broadcast) return;
   fs.writeFileSync(file+".tmp", JSON.stringify(record,null,2)+"\n");
