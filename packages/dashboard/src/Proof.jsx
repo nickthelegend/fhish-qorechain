@@ -25,7 +25,7 @@ export default function Proof() {
       </section>
       <section><h2>Watchtower and service status</h2>
         <p><a href={api + "/watchtower/status"}>Live watchtower status JSON</a> · <a href={api + "/status"}>Live coprocessor status JSON</a> · <a href="/proof/watchtower-epochs-diana.json">Recorded epoch replay</a></p>
-        <p><a href="/proof/challenge-watch.mjs">Download the read-only challenge monitor</a> · <a href="/proof/challenge-watch-diana.json">Local Diana check</a></p>
+        <p><a href="/proof/challenge-watch.mjs">Download the read-only challenge monitor</a> · <a href="/proof/challenge-watch-diana.json">Local Diana check</a> · <a href="https://github.com/nickthelegend/fhish-qorechain/actions/workflows/challenge-watch.yml">GitHub check history</a></p>
       </section>
       <section><h2>Key ceremony</h2>
         <p>The active key set has a retrospective custody record. The later rehearsal used disposable keys.</p>
