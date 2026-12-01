@@ -73,6 +73,7 @@ services:
   watchtower:
     <<: *worker
     user: "32113:32113"
+    labels: { org.fhish.replay.revision: "${FHISH_WATCHTOWER_REVISION:-unversioned}" }
     command: ["node", "deploy/vps/watchtower.mjs"]
     environment: { <<: *worker-env, PORT: "8713" }
     mem_limit: 800m

@@ -4,7 +4,7 @@ import path from "node:path";
 import http from "node:http";
 import {createHash} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
-import {abi, chainIndex, clients, Engine, engineBinary, loadDeployment, send} from "../../packages/node/src/lib.mjs";
+import {abi, chainIndex, clients, Engine, engineBinary, loadDeployment, operandHandles, send} from "../../packages/node/src/lib.mjs";
 import {replayOperation} from "../../packages/node/src/watchtower.mjs";
 
 const deployment = loadDeployment("diana");
@@ -42,6 +42,7 @@ const server = http.createServer((req,res) => {
   return send(res,200,report());
 });
 await engine.start();
+engine.proc.once("exit", () => process.exit(1));
 server.listen(8713,"0.0.0.0");
 for (const sig of ["SIGINT","SIGTERM"]) process.once(sig,() => {engine.stop(); server.close(); process.exit(0);});
 const settlementAbi = abi("FhishSettlement");
@@ -55,34 +56,51 @@ async function poll() {
   Object.assign(status,{phase:"replaying",indexedBlock:index.head,observedBatches:count,lastError:null});
   const ops = new Map(index.ops.map(op => [op.seq,op]));
   const claims = new Map();
+  const pending = [];
   for (const batch of batches) {
-    // A replacement overwrites old claims in sequence order. Resolve operands at the
-    // point the original batch was posted, even if a later ruling invalidated it.
     const cached = rows[batch.id];
-    const retry = cached?.tx !== batch.tx || cached.unavailable.length > 0;
-    const row = {tx:batch.tx,matched:0,differences:[],unavailable:[]};
+    const fresh = cached?.tx !== batch.tx;
+    const retry = fresh || cached.unavailable.length > 0;
+    const tasks = [];
     for (const leaf of batch.leaves) {
       if (retry) {
         const op = ops.get(leaf.seq);
-        try {
-          if (!op || op.result !== leaf.result) throw Error("Missing matching executor event");
-          const recomputed = await replayOperation(op,handle => {
-            const claim = claims.get(handle);
-            if (!claim || claim.seq >= leaf.seq) throw Error("Missing historical operand");
-            return claim.digest;
-          },engine,"http://coprocessor:8701",store);
-          if (recomputed === leaf.digest) row.matched++;
-          else row.differences.push({seq:leaf.seq,op:op.op,posted:leaf.digest,recomputed});
-        } catch (error) {
-          row.unavailable.push({seq:leaf.seq,error:error.message.slice(0,200)});
+        const operands = new Map();
+        for (const handle of op ? operandHandles(op) : []) {
+          const claim = claims.get(handle);
+          if (claim && claim.seq < leaf.seq) operands.set(handle,claim.digest);
         }
+        tasks.push({leaf,op,operands});
       }
+      // Resolve operands at the original posting, before any later replacement.
       claims.set(leaf.result,leaf);
     }
-    if (retry) {
-      rows[batch.id] = row;
-      fs.writeFileSync(checkpoint+".tmp",JSON.stringify({scope,rows}));
-      fs.renameSync(checkpoint+".tmp",checkpoint);
+    if (retry) pending.push({batch,tasks,fresh});
+  }
+  // Check new postings first so a long historical backfill does not starve live challenges.
+  pending.sort((x,y) => Number(y.fresh)-Number(x.fresh) || y.batch.id-x.batch.id);
+  const started = Date.now();
+  for (const [i,{batch,tasks}] of pending.entries()) {
+    const row = {tx:batch.tx,matched:0,differences:[],unavailable:[]};
+    for (const {leaf,op,operands} of tasks) {
+      try {
+        if (!op || op.result !== leaf.result) throw Error("Missing matching executor event");
+        const recomputed = await replayOperation(op,handle => {
+          if (!operands.has(handle)) throw Error("Missing historical operand");
+          return operands.get(handle);
+        },engine,"http://coprocessor:8701",store);
+        if (recomputed === leaf.digest) row.matched++;
+        else row.differences.push({seq:leaf.seq,op:op.op,posted:leaf.digest,recomputed});
+      } catch (error) {
+        row.unavailable.push({seq:leaf.seq,error:error.message.slice(0,200)});
+      }
+    }
+    rows[batch.id] = row;
+    fs.writeFileSync(checkpoint+".tmp",JSON.stringify({scope,rows}));
+    fs.renameSync(checkpoint+".tmp",checkpoint);
+    if (i+1 < pending.length && Date.now()-started >= 15000 && pending[i+1].fresh) {
+      status.phase = "backfilling";
+      return;
     }
   }
   status.phase = report().unavailable ? "incomplete" : "following";
@@ -91,5 +109,5 @@ async function poll() {
 while (true) {
   try { await poll(); }
   catch (error) {status.phase="retrying"; status.lastError=error.message.slice(0,220);}
-  await delay(15000);
+  await delay(status.phase === "backfilling" ? 1000 : 15000);
 }

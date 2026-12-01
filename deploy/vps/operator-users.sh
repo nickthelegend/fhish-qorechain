@@ -21,5 +21,6 @@ for i in 0 1 2; do
   chmod 0400 "state/$role/signer" "state/$role/keys/"*
   "${compose[@]}" up -d --pull never --no-deps --wait --wait-timeout 150 "$role"
 done
+export FHISH_WATCHTOWER_REVISION=$(sha256sum watchtower.mjs watchtower-replay.mjs | sha256sum | cut -c1-64)
 install -d -o 32113 -g 32113 -m 700 state/watchtower
 "${compose[@]}" up -d --pull never --no-deps --wait --wait-timeout 150 watchtower
