@@ -35,7 +35,14 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   if (!proven && (epoch.input_proof !== undefined || !epoch.params.startsWith("tfhe-rs 1.8.2 default ("))) {
     throw new Error("Unknown input proof parameters for this key set");
   }
-  if (proven) fs.accessSync(path.join(tfheDir, "crs.bin"), fs.constants.R_OK);
+  const scheme = proven ? inputProofScheme : "legacy";
+  if ((dep.inputProofScheme ?? "legacy") !== scheme) throw new Error("Deployment and verifier input schemes differ");
+  if (proven) {
+    for (const [file, pin] of [["public_key.bin", dep.inputKeyHash], ["crs.bin", dep.inputCrsHash]]) {
+      if (keccak256(fs.readFileSync(path.join(tfheDir, file))) !== pin)
+        throw new Error("Verifier public material differs from deployment: " + file);
+    }
+  }
   if (dep.keySetId && dep.keySetId !== epoch.key_set_id) throw new Error("Deployment and verifier key sets differ");
   const chainId = await pub.getChainId();
   if (chainId !== dep.chainId) throw new Error("RPC and input verifier chain IDs differ");
@@ -269,7 +276,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
       if (url.pathname === "/ops") return send(res, 200, s.ops.slice(-200).map(({ posted, ...o }) => o));
       if (url.pathname === "/status") {
         return send(res, 200, {
-          network, inputProofScheme: proven ? inputProofScheme : "legacy", executor: dep.executor, settlement: dep.settlement, coprocessor: account.address, mldsaKeyHash: keccak256(pkHex),
+          network, inputProofScheme: scheme, executor: dep.executor, settlement: dep.settlement, coprocessor: account.address, mldsaKeyHash: keccak256(pkHex),
           ops: s.ops.length, batches: s.batches.filter(Boolean).length, stats, corruptMode: corruptSeq != null,
         });
       }

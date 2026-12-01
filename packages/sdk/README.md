@@ -20,3 +20,21 @@ Supply the operator's trusted relayer URL for the public encryption key and the 
 Keep the recipient's QoreSeal keypair in their wallet. Before the first private read, call generateSealKeys and registerSealKey with the account's chain-registered ML-DSA-87 public key and signing callback. Persist the keypair securely across sessions. To open a request made by an app for its auditor, call openDelivery with the transaction receipt. Both paths verify final settlement, committee identity, envelope signatures, recipient binding and overlapping key shares before combining results.
 
 Browser hosting needs a secure context with Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp for TFHE's shared WebAssembly memory. The create-fhish-app starter configures these headers for Vite development and preview.
+
+
+## Proven encrypted inputs
+
+For a proof-enabled EVM deployment, obtain the key and CRS pins from its deployment manifest. The browser and Node entry points accept the same proof parameters. Fetch the public material once per epoch and produce a new proof for each input.
+
+```js
+import { attestInput, encrypt, fetchProofKeys, verifyInput } from "@fhish/sdk";
+
+const { publicKey, crsBytes } = await fetchProofKeys(relayer, deployment);
+const context = { chainId: deployment.chainId, executor: deployment.executor, app, user, ty: 5 };
+const list = await encrypt(publicKey, 7n, { crsBytes, context });
+const input = await attestInput(relayer, { ...context, list });
+if (!await verifyInput(pub, deployment.executor, context, input)) throw Error("Invalid input attestation");
+// Pass input.handle and input.proof to the consuming contract.
+```
+
+Use type ID 0 for a boolean and 5 for an unsigned 64-bit bigint. The gateway verifies the TFHE knowledge proof against its own chain, executor, user, contract and type before it signs. The two-argument encryption API remains available for the original Diana epoch. A proof-enabled gateway refuses ordinary compact lists.

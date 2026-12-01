@@ -1,7 +1,7 @@
 import type { Account, Address, EIP1193Provider, Hex, PublicClient, WalletClient, TransactionReceipt } from "viem";
 import type { SealKeyPair } from "@qorechain/qoreseal";
 export { generateSealKeys } from "@qorechain/qoreseal";
-export interface Deployment {executor:Address; oracle:Address; settlement:Address; committee:Address; sealKeys:Address}
+export interface Deployment {executor:Address; oracle:Address; settlement:Address; committee:Address; sealKeys:Address; inputProofScheme?:"legacy"|"fhish-tfhe-zkv2-1"; inputKeyHash?:Hex; inputCrsHash?:Hex}
 export interface Input {user:Address; app:Address; ty:0|5}
 export interface Attestation {handle:Hex; proof:Hex; ctDigest:Hex; bytes:number; expandMs:number}
 export interface Claim {seq:number; batchId:number; postedDigest:Hex; proof:Hex[]}
