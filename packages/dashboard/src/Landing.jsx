@@ -1,3 +1,4 @@
+import { InputReceipts } from "./InputReceipts.jsx";
 import { useState } from "react";
 import ProtocolCard from "./cosmos/ProtocolCard.jsx";
 import HeroScene from "./HeroScene.jsx";
@@ -71,7 +72,10 @@ export default function Landing() {
       <div className="hero-actions"><a className="v-action" href="/docs/#quickstart">Build with Fhish <span>→</span></a><a className="v-link" href="#proof">Inspect the proof ↘</a></div>
     </div><HeroScene><Decision {...live}/></HeroScene></section>
     <section className="v-stats" aria-label="Live Diana network statistics"><div className="v-wrap stats-inner"><div className="stats-label"><span className="overline">Network activity</span><small>{error ? "RPC unavailable" : data ? "Live · Diana" : "Reading Diana…"}</small></div>{[["head","Block height"],["operations","Encrypted operations"],["batches","Posted batches"],["requests","Public decryption requests"]].map(([key,label])=><div key={key}><strong>{data?.[key]?.toLocaleString("en-US") ?? "—"}</strong><small>{label}</small></div>)}</div></section>
-    <section id="protocol" className="v-section v-paper"><div className="v-wrap"><div className="overline">How it works</div><h2>From input to <em>answer.</em></h2><ol className="step-grid">{steps.map(([art,title,body],i)=><li key={art} onPointerMove={tiltObject}><div className="object-stage"><img src={"/art/"+art+".webp"} loading="lazy" alt=""/></div><h3><span>0{i+1}</span>{title}</h3><p>{body}</p></li>)}</ol></div></section>
+    <section id="protocol" className="v-section v-paper"><div className="v-wrap"><div className="overline">How it works</div><h2>From input to <em>answer.</em></h2><ol className="step-grid">{steps.map(([art,title,body],i)=><li key={art} onPointerMove={tiltObject}><div className="object-stage"><img src={"/art/"+art+".webp"} loading="lazy" alt=""/></div><h3><span>0{i+1}</span>{title}</h3><p>{body}</p></li>)}</ol>
+      <h3>What a quantum attacker could forge</h3>
+      <p>TFHE/LWE protects encrypted values, ML-DSA-87 signs protocol messages, and hybrid ML-KEM-1024 + X25519 protects delivery. These layers provide post-quantum protection. The input-validity proof uses classical pairings. A future quantum attacker could forge that proof without gaining the ability to read the data. A lattice-based proof of knowledge is on the roadmap.</p>
+      <InputReceipts/></div></section>
     <ProtocolCard/>
     <CaseGallery/>
     <section id="proof" className="v-section proof-ledger"><div className="v-wrap"><div className="overline">Protocol Builders</div><div className="v-title-row"><h2>Follow the <em>evidence.</em></h2><a className="v-link" href={run}>Diana run log ↗</a></div><div className="proof-grid">{proofs.map(([art,title,body,href])=><a key={art} href={href}><img src={"/art/"+art+".webp"} loading="lazy" alt=""/><div><h3>{title}</h3><p>{body}</p></div><span>↗</span></a>)}</div></div></section>

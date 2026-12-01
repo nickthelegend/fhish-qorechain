@@ -4,7 +4,7 @@ The dealer knew the full TFHE secret at setup. Two committee nodes together can 
 
 ## Input and execution trust
 
-Diana's gateway verifies a compact-PKE knowledge proof before signing an input. The executor trusts that signer. The pairing proof, EVM account signature and public metadata qualify any end-to-end post-quantum claim. A batch proof establishes inclusion. Correct computation additionally depends on replay within the challenge window and an honest ruling quorum. Lost ciphertexts, an unavailable evaluator or fewer than two responding nodes can halt progress. [Live input policy](#input-proofs) · [Watchtower](#watchtower)
+Diana's gateway verifies a compact-PKE knowledge proof before signing an input. The executor trusts that signer. A future quantum adversary could forge the pairing-based proof of input validity. This alone would reveal no TFHE plaintext. EVM accounts still use classical signatures. A lattice-based input proof of knowledge is on the roadmap. A batch proof establishes inclusion. Correct computation additionally depends on replay within the challenge window and an honest ruling quorum. Lost ciphertexts, an unavailable evaluator or fewer than two responding nodes can halt progress. [Live input policy](#input-proofs) · [Watchtower](#watchtower)
 
 ## Privacy audit
 

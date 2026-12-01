@@ -6,7 +6,7 @@ Solidity describes the computation. A coprocessor evaluates TFHE operations off-
 
 ## Encryption, signatures and delivery
 
-TFHE protects values during computation, ML-DSA-87 authenticates inputs, batches and committee replies, and ML-KEM-1024 with X25519 protects partial decryptions in transit. Two of three committee nodes can open a value. A trusted dealer created the shares. One operator administers all three Diana nodes and can act for a quorum. Earlier test reports exposed authorized plaintext openings. The input knowledge proof uses pairings and EVM transactions still use a classical account signature inside the chain's authorization window. [Input proofs](#input-proofs) · [Key custody](#decryption/key-custody-on-diana)
+TFHE protects values during computation, ML-DSA-87 authenticates inputs, batches and committee replies, and ML-KEM-1024 with X25519 protects partial decryptions in transit. Two of three committee nodes can open a value. A trusted dealer created the shares. One operator administers all three Diana nodes and can act for a quorum. Earlier test reports exposed authorized plaintext openings. The live input proof uses classical pairings. A future quantum forgery could admit an invalid input while leaving the encrypted data confidential. A lattice-based proof of knowledge is planned. EVM transactions use a classical account signature inside the chain's authorization window. [Input proofs](#input-proofs) · [Key custody](#decryption/key-custody-on-diana)
 
 ## Try a payment
 

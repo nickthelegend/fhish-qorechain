@@ -2,6 +2,8 @@
 
 A lender can publish an eligibility decision while the borrower’s score stays encrypted during computation. Solidity records handles, an off-chain coprocessor evaluates TFHE ciphertexts, and QoreChain’s Diana testnet settles signed batches. [Scoring contract](packages/contracts/src/examples/EncryptedScore.sol#L53) · [Two Diana verdicts](docs/proof/claims-diana-readback.json#L18)
 
+ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCompactCiphertextList` before its ML-DSA-87 signer attests the input to the executor. This input-validity proof uses pairings and has classical security. A future quantum adversary could forge input validity. That forgery alone would reveal no encrypted data. TFHE/LWE confidentiality, ML-DSA-87 protocol signatures and hybrid ML-KEM-1024 + X25519 delivery provide post-quantum protection. A lattice-based proof of knowledge is on the roadmap. [Verifier transcript](docs/proof/input-verifier-diana.json) · [Accepted payment](https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5) · [Cross-account rejection](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input rejection](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
+
 ## Claims and evidence
 
 | What you can check | Evidence and scope |
@@ -21,7 +23,7 @@ A lender can publish an eligibility decision while the borrower’s score stays 
 - **Diana CosmWasm deployment needs governance approval.** Proposal 62 closed December 1 with zero voting weight and was rejected. The released Wasm checksum had no match among 870 listed code records at the audit. [Governance result](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62) · [Readback](docs/proof/claims-diana-readback.json)
 - **npm publication is pending.** The three local 0.1.0 archives matched the recorded external-consumer run. Pack from the checkout to use the current code. [Consumer record](docs/proof/consumer-install.json) · [Package quickstart](https://fhish-qorechain.vercel.app/docs/#quickstart)
 
-The active Pay token is `0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8`. SpendMandate and the historical 1 QOR withdrawal use the legacy token. Payments in batches 72, 73, 79 and 80 predate the gateway proof upgrade. The December 1 whitepaper describes the earlier policy. [Deployment manifest](deployments/diana.json) · [Input policy](docs/COMPAT.md#hosted-diana-input-verification) · [Whitepaper](docs/whitepaper/FHISH-WHITEPAPER.md) · [PDF](docs/whitepaper/fhish-whitepaper.pdf) · [Film](docs/film/fhish.mp4)
+The active Pay token is `0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8`. SpendMandate and the historical 1 QOR withdrawal use the legacy token. Payments in batches 72, 73, 79 and 80 predate the gateway proof upgrade. The revised whitepaper distinguishes the original experiments from the live input policy. [Deployment manifest](deployments/diana.json) · [Input policy](docs/COMPAT.md#hosted-diana-input-verification) · [Whitepaper](docs/whitepaper/FHISH-WHITEPAPER.md) · [PDF](docs/whitepaper/fhish-whitepaper.pdf) · [Film](docs/film/fhish.mp4)
 
 ## QoreChain tech used
 

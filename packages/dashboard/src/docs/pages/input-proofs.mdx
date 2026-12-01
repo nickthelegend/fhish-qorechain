@@ -8,7 +8,7 @@ The SDK binds the proof to the Keccak-256 hash of ABI-encoded scheme string, cha
 
 Fetch the compact public key and common reference string (CRS) with `fetchProofKeys`. It compares their Keccak-256 digests with the trusted deployment. The gateway reconstructs the domain and passes the list to the verifier. The verifier checks parameter conformance, count, encrypted type and proof before expansion. Only after successful verification does the service store the ciphertext and sign its digest and binding with ML-DSA-87.
 
-The executor derives the typed handle and checks the configured signer's attestation on-chain. The TFHE proof itself is checked off-chain. A compromised attestation signer remains a trust assumption. The pairing proof has classical soundness even though TFHE, ML-DSA and ML-KEM are lattice-based. [SDK reference](#sdk) · [Security boundaries](#threat-model)
+The executor derives the typed handle and checks the configured signer's attestation on-chain. The TFHE proof itself is checked off-chain. A compromised attestation signer remains a trust assumption. ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCompactCiphertextList` before its ML-DSA-87 signer attests the input to the executor. This input-validity proof uses pairings and has classical security. A future quantum adversary could forge input validity. That forgery alone would reveal no encrypted data. TFHE/LWE confidentiality, ML-DSA-87 protocol signatures and hybrid ML-KEM-1024 + X25519 delivery provide post-quantum protection. A lattice-based proof of knowledge is on the roadmap. [SDK reference](#sdk) · [Security boundaries](#threat-model)
 
 ## Live Diana policy
 

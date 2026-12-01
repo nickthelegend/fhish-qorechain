@@ -1,0 +1,9 @@
+import evidence from "../../../docs/proof/input-verifier-diana.json";
+import transcript from "../../../docs/proof/input-verifier-diana.json?url&no-inline";
+
+export function InputReceipts() {
+  return <p>ZK input proofs are live on Diana. <a href={transcript}>Verifier transcript</a>
+    {" · "}<a href={evidence.runs[0].explorer}>Accepted payment</a>
+    {" · "}<a href={evidence.rejections.replay.explorer}>Cross-account rejection</a>
+    {" · "}<a href={evidence.rejections.ordinary.explorer}>Unsigned-input rejection</a></p>;
+}

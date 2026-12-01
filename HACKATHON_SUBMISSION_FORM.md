@@ -6,7 +6,7 @@ The fields as they appear on build.qorechain.io. Items marked **Nick** can only 
 |---|---|
 | Name | Fhish on QoreChain |
 | Category | Protocol Builders (team of 2–4) |
-| One line | Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets contracts compute on what’s inside, post-quantum end to end. |
+| One line | Every encrypted app in our QoreChain survey was a locked box the chain could only store. Fhish lets contracts compute on encrypted values and settle signed results on Diana. |
 | Team | Nick (nickthelegend), Manikanta. **Nick**: both register with GitHub + X + a QoreX testnet address |
 | Repository | **Nick**: public GitHub repo (MIT), pushed only on his yes |
 | Video (≤ 3 min) | **Nick**: record from docs/FILM.md |
@@ -20,7 +20,7 @@ The fields as they appear on build.qorechain.io. Items marked **Nick** can only 
 
 Every "encrypted app" we found among the fest's projects stores a locked box the chain can only hand back. Fhish
 lets contracts compute on encrypted values: add, subtract, compare, select, max, and multiply by a public scalar,
-through a Zama-style `FHE.sol`. Each layer is a lattice:
+through a Zama-style `FHE.sol`. Three protocol layers use post-quantum cryptography.
 - TFHE inputs encrypted in the browser;
 - results settled in ML-DSA-87 signed batches that QoreChain verifies with its pqcVerify precompile;
 - decryption by 2 of 3 nodes that never hold the key alone, sealed to the user's ML-KEM-1024 key through QoreSeal.
@@ -56,3 +56,5 @@ Three uses ship in one product:
 3. Say yes to the public push (MIT repo).
 4. Record the video from docs/FILM.md.
 5. Put the qor1 addresses on the project page.
+
+ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCompactCiphertextList` before its ML-DSA-87 signer attests the input to the executor. This input-validity proof uses pairings and has classical security. A future quantum adversary could forge input validity. That forgery alone would reveal no encrypted data. TFHE/LWE confidentiality, ML-DSA-87 protocol signatures and hybrid ML-KEM-1024 + X25519 delivery provide post-quantum protection. A lattice-based proof of knowledge is on the roadmap. [Verifier transcript](docs/proof/input-verifier-diana.json) · [Accepted payment](https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5) · [Cross-account rejection](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input rejection](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
