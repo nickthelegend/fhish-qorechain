@@ -16,6 +16,14 @@ An immediate SQLite transaction claims one unused account, enforcing three new l
 
 The existing session pool lives under `/opt/hk/fhish/demo/state/` (owner UID 1000, mode 0700). Keep `TRAEFIK_IPS` set to the trusted Coolify proxy addresses on the external `coolify` network. The activation command installs the refill worker in this Compose project and updates the gateway. [Activation instructions](../../docs/DEPLOY.md#sponsored-demo-refill-on-the-vps) · [Session and refill health](https://fhish-demo.201-18-198-162.sslip.io/health)
 
+If Pay reports “Cannot verify the client address” after a reboot, use this command on the VPS to check the current proxy addresses.
+
+```sh
+docker inspect --format '{{with index .NetworkSettings.Networks "coolify"}}{{.IPAddress}} {{.GlobalIPv6Address}}{{end}}' coolify-proxy
+```
+
+Update only `TRAEFIK_IPS` in `/opt/hk/fhish/demo/.env` to the comma-separated addresses from that network. Preserve the sealed refill wallet and the file’s 0600 mode. From that directory run `docker compose up -d --no-deps --no-build --pull never --wait sessions`. A signed-out session checks the proxy boundary.
+
 ## Signed-out browser check
 
 From the repository root, run `scripts/privacy/locked.sh node deploy/web/demo-session.mjs /tmp/fhish-demo-receipts.json` with dashboard dependencies installed. The test starts two fresh headless Chromium contexts at 375 and 1440 px against the public Pay page. It spends one sponsored session per width, verifies a finalized balance and its sealed opening, and writes the two public receipts. Reusing the output path skips completed widths. Set `FHISH_CHROMIUM` to the installed Chromium executable when running outside macOS.

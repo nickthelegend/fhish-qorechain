@@ -13,15 +13,7 @@ The web release checks the production alias in Chromium at 375 and 1440 pixels a
 
 ## Worker provisioning
 
-The four signing workers use an amd64 engine built on the VPS from the locked Rust dependencies. Stage only the three entries from `packages/engine` (`Cargo.toml`, `Cargo.lock`, and `src/`) in `/opt/hk/fhish/engine-src`. Copy `build-engine.sh` and `rustc-wrapper.sh` beside that directory. Check available RAM and swap before compiling. The build uses two Cargo jobs and the installed `node:24-alpine` image. The Rust toolchain and its Cargo cache live in the disposable builder.
-
-```sh
-# On the VPS
-cd /opt/hk/fhish
-flock /opt/hk/.build.lock ./build-engine.sh
-# On the workstation, from the repository root
-scripts/privacy/locked.sh deploy/vps/build-runtime.sh
-```
+The hosted services use the installed Linux amd64 images. Build replacement images and run integration tests on the workstation under the shared heavy lock or on a separate memory-limited builder. The 7.8 GiB VPS is for serving traffic. Transfer the finished image with `docker save` and `docker load` and use `docker compose up -d --no-build --pull never` to deploy it. Keep the image tag and verifier digest paired with the release.
 
 For an initial migration, `node deploy/vps/provision.mjs` transfers the original checkpoint, ciphertexts and role-specific credentials through SSH. It checks the signers against the manifest and refuses to overwrite a provisioned store. The `state/public` mount contains only the public TFHE key files. Each worker has one writable data directory, a read-only signing secret and its own read-only ceremony material. A decryption worker opens its QoreSeal envelope on a private pipe to its native engine. Its cgroup disables swap and its core-dump limit is zero.
 
@@ -42,9 +34,7 @@ The public gateway forwards encrypted inputs, status, ciphertext and proof reads
 
 The hosted coprocessor runs two native processes. The input verifier checks the browser’s packed TFHE proof using the public compact key, CRS and request domain. On success the coprocessor signs the expanded ciphertext digest with its registered ML-DSA-87 key. The existing evaluator continues processing settled operations. The deployment policy records the active image, signing-service source hash, both executable hashes and both public parameter pins. [Deployment policy](../docs/proof/input-policy-diana.json) · [Diana commitment](https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5)
 
-To rebuild, stage the policy’s engine revision in `/opt/hk/fhish/proof-release/engine` with its `Cargo.lock`, then place `deploy/vps/rustc-wrapper.sh` beside it as `wrapper.sh`. Check free RAM and swap, then run `build-input-verifier.sh` under the VPS build lock. It tests the CPU build and writes `bin/fhish-input-verifier`. Keep the installed public `crs.bin` and `key_set.json` for this deployment. Restore those public files from this epoch when provisioning a replacement. The manifest pins must match before the service can issue an attestation. [Native build](vps/build-input-verifier.sh) · [Initial CRS generation](vps/prepare-input-crs.sh)
-
-From the workstation, `scripts/privacy/locked.sh deploy/vps/build-runtime.sh --proven-coprocessor` builds the Node service image with the historical evaluator. With the verifier binary, public files and matching manifest installed, apply the service definitions on the VPS.
+For a replacement verifier, compile the policy’s engine revision and locked Cargo dependencies on the separate Linux amd64 builder. Check the executable against the policy’s verifier SHA-256 before installing it in `/opt/hk/fhish/proof-release/bin/`. Preserve this epoch’s public `crs.bin` and `key_set.json`. The manifest pins must match before the service can issue an attestation. With the image, verifier and public files installed, apply the service definitions on the VPS.
 
 ```sh
 cd /opt/hk/fhish
