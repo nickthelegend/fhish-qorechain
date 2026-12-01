@@ -89,6 +89,7 @@ test("upstream applications on the "+(legacy ? "legacy" : "proof-enabled")+" dev
     await assert.rejects(attestInput(relayer,{...ctx,list:await encrypt(pk,7n)}),/HTTP 400/);
     await assert.rejects(attestInput(relayer,{...ctx,ty:0,list}),/HTTP 400/);
     const args = [att.handle,att.proof];
+    await assert.rejects(counter.simulate("add",[att.handle,"0x"]));
     await assert.rejects(counter.simulate("add",args,bob));
     await assert.rejects(token.simulate("mint",args));
     await counter.write("add",args);
