@@ -10,6 +10,9 @@ db.exec(`PRAGMA journal_mode=WAL;
     kem TEXT, xkey TEXT, PRIMARY KEY(day,slot));
   CREATE TABLE IF NOT EXISTS transactions(address TEXT, action TEXT, raw TEXT NOT NULL, hash TEXT NOT NULL,
     PRIMARY KEY(address,action));`);
+if (!db.prepare("PRAGMA table_info(accounts)").all().some(c=>c.name==="swept")) {
+  db.exec("ALTER TABLE accounts ADD COLUMN swept INTEGER NOT NULL DEFAULT 0");
+}
 export const today = () => new Date().toISOString().slice(0,10);
 export function inventory() {
   const day = today();

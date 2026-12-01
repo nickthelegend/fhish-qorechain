@@ -76,7 +76,8 @@ function senderHandle(receipt,account) {
 }
 // The batch poster needs the upfront gas before it can finalize the judge's result.
 const paid = db.prepare(`SELECT a.*, t.hash AS paymentHash FROM accounts a JOIN transactions t
-  ON t.address=a.address AND t.action='pay' WHERE a.ready=1 AND a.lease IS NOT NULL`);
+  ON t.address=a.address AND t.action='pay' WHERE a.lease IS NOT NULL AND (a.ready=1 OR
+  (a.swept=0 AND EXISTS (SELECT 1 FROM transactions r WHERE r.address=a.address AND r.action='read')))`);
 let recycling=false;
 async function recycle() {
   if (recycling) return;
@@ -105,7 +106,7 @@ async function recycle() {
           const value={fromAddress:a.cosmos,toAddress:evmToQor(deployment.coprocessorAccount),amount:[{denom:"uqor",amount:String(balance-reserve)}]};
           await nativeTx(a,[{typeUrl:"/cosmos.bank.v1beta1.MsgSend",value}],{maxFee:Number(maxFee),memo:"Fhish demo settlement reimbursement"});
         }
-        db.prepare("UPDATE accounts SET ready=0 WHERE address=?").run(row.address);
+        db.prepare("UPDATE accounts SET ready=0, swept=? WHERE address=?").run(read ? 1 : 0,row.address);
       } finally {busy.delete(row.lease);}
     }
   } catch(e) { console.error("Settlement reimbursement deferred",e.name,(e.shortMessage ?? e.message).split("\n")[0].slice(0,160)); }
