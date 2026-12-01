@@ -1,0 +1,145 @@
+Fhish claims audit | December 2, 2026 IST
+Contract and test source revision 7e70dc4b318c18e53aef5120860b74d14b89068c
+Forge 1.7.1, solc 0.8.28, Node v26.5.0. The browser checked the hosted site.
+
+Default Foundry profile
+Compiling 61 files with Solc 0.8.28
+Solc 0.8.28 finished in 24.49s
+Compiler run successful!
+
+Ran 1 test for test/production/Accounting.t.sol:AccountingTest
+[SKIP: skipped: run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI] setUp() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 12.65ms (0.00ns CPU time)
+
+Ran 3 tests for test/Pqc.t.sol:PqcTest
+[PASS] test_failsLoudlyWhenThePrecompileIsNotActive() (gas: 19935)
+[PASS] test_realMlDsa87AcceptsAndRejects() (gas: 689417)
+[PASS] test_wrongLengthsAreNotValidSignatures() (gas: 578268)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 300.26ms (292.89ms CPU time)
+
+Ran 3 tests for test/Products.t.sol:MandateTest
+[PASS] test_onlyTheOwnerSetsLimitsAndOnlyTheAgentPays() (gas: 227126)
+[PASS] test_theAgentCannotReuseTheOwnersAttestedInput() (gas: 410361)
+[PASS] test_theAgentSpendsWithoutEverBeingAllowedToReadItsLimit() (gas: 1780275)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 516.21ms (348.39ms CPU time)
+
+Ran 2 tests for test/usecases/Apps.t.sol:MarketsTest
+[PASS] testAuctionClosesOnlyOnceAndBidsStayPrivate() (gas: 4548007)
+[PASS] testTakerAndLenderAuthorization() (gas: 5932887)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 946.97ms (762.81ms CPU time)
+
+Ran 3 tests for test/usecases/Apps.t.sol:PaymentsTest
+[PASS] testMandateHidesAllLimitsFromAgent() (gas: 2904646)
+[PASS] testPayRunAndFundedClaimCannotReplay() (gas: 3135015)
+[PASS] testSalaryOnlyApplicantCanOpen() (gas: 2084830)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 870.39ms (702.19ms CPU time)
+
+Ran 3 tests for test/Products.t.sol:ScoreTest
+[PASS] test_theLenderLearnsOnlyTheDecisionAndOnlyAfterSettlement() (gas: 3463418)
+[PASS] test_theModelRunsAsMulAndAddOnEncryptedFeatures() (gas: 2382234)
+[PASS] test_wrongFeatureCountIsRefused() (gas: 12850)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.05s (888.60ms CPU time)
+
+Ran 1 test for test/usecases/Bridge.t.sol:BridgeTest
+[PASS] testDomainBoundDeliveryReplayAndPullRelease() (gas: 1369079)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 190.57ms (190.49ms CPU time)
+
+Ran 1 test for test/production/Capacity.t.sol:CapacityTest
+[SKIP: run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI] testAggregateWrapCapacityIsRepresentableAfterConsolidation() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 333.42µs (16.50µs CPU time)
+
+Ran 3 tests for test/SealKeyRegistry.t.sol:SealKeyRegistryTest
+[PASS] test_aBindingSignedForSomeoneElseIsRejected() (gas: 605744)
+[PASS] test_onQoreChainTheKeyMustBeTheAccountsRegisteredPqcKey() (gas: 2710340)
+[PASS] test_registersAKemKeyBoundByAnMlDsaSignature() (gas: 716795)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 557.78ms (557.47ms CPU time)
+
+Ran 1 test for test/SecretTally.t.sol:SecretTallyTest
+[PASS] testBallotToClosingReceipt() (gas: 2805366)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 603.98ms (430.84ms CPU time)
+
+Ran 7 tests for test/ConfidentialQOR.t.sol:ConfidentialQORTest
+[PASS] test_anUnwrapTheBalanceCannotCoverPaysNothing() (gas: 2595656)
+[PASS] test_decryptionRequestsNeedAccessAndAPublicFlag() (gas: 368126)
+[PASS] test_fulfilRefusesUnsettledForgedOrReplayedResults() (gas: 2688426)
+[PASS] test_oneNodeAloneCannotDecideAPayout() (gas: 2198521)
+[PASS] test_onlyTheOracleCanSettleAnUnwrap() (gas: 9099)
+[PASS] test_wrapRejectsDustAndZero() (gas: 20388)
+[PASS] test_wrapTransferUnwrapPaysOnlyAgainstASettledThresholdReceipt() (gas: 3897058)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 1.40s (1.21s CPU time)
+
+Ran 8 tests for test/Executor.t.sol:ExecutorTest
+[PASS] test_aclStopsAContractFromUsingAnotherContractsHandle() (gas: 707099)
+[PASS] test_allowAndPublicDecryptionNeedAccess() (gas: 549016)
+[PASS] test_inputBoundToAnotherUserOrAppIsRejected() (gas: 236856)
+[PASS] test_inputSignedByAnotherKeyOrOverAnotherDigestIsRejected() (gas: 284222)
+[PASS] test_inputWithAValidCoprocessorAttestationIsAccepted() (gas: 746058)
+[PASS] test_opsCheckOperandTypes() (gas: 183351)
+[PASS] test_opsGetTypedHandlesAndExtendTheHashChain() (gas: 1238120)
+[PASS] test_trivialBoolIsNormalisedAndUnknownTypesRejected() (gas: 107044)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 614.58ms (441.47ms CPU time)
+
+Ran 8 tests for test/Settlement.t.sol:SettlementTest
+[PASS] test_batchSignedWithMlDsa87SettlesAfterTheWindow() (gas: 1398064)
+[PASS] test_batchesAreContiguousAndCoverOnlyRecordedOps() (gas: 1556352)
+[PASS] test_challengesNeedTheExactBondAValidProofAndAnOpenWindow() (gas: 802042)
+[PASS] test_fraudProofInvalidatesTheBatchRewindsAndPaysTheChallenger() (gas: 2548098)
+[PASS] test_noBondNoBatch() (gas: 1778240)
+[PASS] test_postBatchRejectsStrangersWrongKeysBadSignaturesAndBadLeaves() (gas: 895707)
+[PASS] test_rejectedChallengePaysTheCoprocessorAndTheBatchStillFinalises() (gas: 1753145)
+[PASS] test_verdictsNeedTwoDistinctCommitteeNodesSigningThatExactRuling() (gas: 1436756)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.87s (1.70s CPU time)
+
+Ran 4 tests for test/usecases/Token.t.sol:TokenTest
+[PASS] testAttestedIssueRegistrationAndTypedInput() (gas: 1453622)
+[PASS] testNativeReservePrecisionAndPayoutGate() (gas: 3533263)
+[PASS] testOperatorExpiryAndCallerOwnershipOfComposedAmount() (gas: 1578237)
+[PASS] testSingleReadAndDeliveryRequireMatchingRequestAndDistinctNodes() (gas: 895293)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.26s (1.19s CPU time)
+
+Ran 14 test suites in 5.31s (10.20s CPU time): 46 tests passed, 0 failed, 2 skipped (48 total tests)
+
+Selected Node tests with FHISH_LIVE=1
+✔ one preview and ten distinct UTC grants fit inside the total debit cap (0.379959ms)
+✔ sealed keys retain both signer identities and reject tampering (24.056833ms)
+✔ reopening the journal preserves bytes and rejects a different payee (2.412584ms)
+✔ repeated daily reservations keep the same account and start unissued (9.081542ms)
+✔ pqcVerify accepts a valid ML-DSA-87 signature and rejects a tampered message or key (100.999583ms)
+✔ pqcKeyStatus reports a key only after a valid proof of possession (22.488334ms)
+✔ a signed EIP-1559 transfer is mined with a receipt (31.290542ms)
+✔ live: qorechain-diana's precompile accepts the same @qorechain/pqc signature (554.169917ms)
+✔ official MCP verifies the Fhish coprocessor's hybrid Diana window (1299.887417ms)
+✔ lists the seven read-only Fhish tools, none of which can sign (8.591584ms)
+✔ parallel gas estimates and a mined payment preserve balances and the sender nonce (187.151208ms)
+✔ gas estimation respects the transaction budget including calldata and access-list costs (174.648666ms)
+✔ Diana batch 67 reproduces the signed EVM root and both native RDK messages (3.790208ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5437.827042
+
+Hosted reader
+375px: 6/6 Diana services returned recognized status data
+375px: 45 documentation pages, all contract selectors and 8 site destinations
+1440px: 6/6 Diana services returned recognized status data
+1440px: 45 documentation pages, all contract selectors and 8 site destinations
+246 distinct article links; 636 rendered code samples
+
+Hosted snippets with FHISH_DOCS_LIVE=1
+Diana simulated the compiled Double constructor: 262910 gas
+{
+  Shell: 14,
+  Solidity: 67,
+  'Foundry config': 1,
+  'JavaScript modules': 30,
+  'ABI modules': 261,
+  'TypeScript declarations': 2,
+  'Compose config': 1
+} 497 unique ABI methods compiled
+
+Hosted and index links
+184 HTTP resources, 260 URLs including fragments, 0 errors
