@@ -7,7 +7,14 @@ import { createHmac, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const digestPattern = /^0x[0-9a-f]{64}$/i;
-export const isRedacted = v => v?.redacted===true && digestPattern.test(v.ciphertextDigest ?? v.commitment);
+export const isRedacted = v => {
+  if (v?.redacted !== true) return false;
+  const fields = Object.keys(v);
+  const commitments = fields.filter(k => k === "ciphertextDigest" || k === "commitment");
+  return commitments.length === 1 && digestPattern.test(v[commitments[0]]) &&
+    fields.every(k => k === "redacted" || k === commitments[0] ||
+      k === "sampleCount" && Number.isSafeInteger(v.sampleCount) && v.sampleCount >= 0);
+};
 const prose = [
   [/^alice encrypts [\d.]+ QOR/, "Alice encrypts a private payment amount"],
   [/^alice tries to send [\d.]+ QOR/, "Alice submits an over-balance transfer"],
@@ -42,6 +49,7 @@ export function publicReport(name,input,{check=false,handles={}}={}) {
   }
   function walk(item,loc) {
     if (isRedacted(item)) return item;
+    if (item?.redacted === true) throw Error(name+" has a malformed redaction at "+loc);
     if (typeof item==="string") {
       const note=prose.find(([pattern])=>pattern.test(item));
       if (note) {

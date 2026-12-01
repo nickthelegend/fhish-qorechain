@@ -10,7 +10,8 @@ if (process.argv[2] === "inventory") {
   for (const row of db.prepare("SELECT * FROM accounts WHERE lease IS NULL ORDER BY day,slot").all()) {
     const a = identity(row.signer,row.pq);
     if (await a.pub.getBalance({address:a.account.address}) === 0n) continue;
-    db.prepare("UPDATE accounts SET ready=0 WHERE address=? AND lease IS NULL").run(row.address);
+    const claim = db.prepare("UPDATE accounts SET ready=0 WHERE address=? AND lease IS NULL").run(row.address);
+    if (!claim.changes) continue;
     const query = () => fetchPqcStatus({rest,address:a.cosmos});
     let status = await query();
     if (!status.registered) {

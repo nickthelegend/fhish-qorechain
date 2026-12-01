@@ -2,7 +2,7 @@
 
 Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed batches verified by QoreChain’s `pqcVerify`.
 
-**[Make a fresh encrypted payment on Diana →](https://fhish-qorechain.vercel.app/#/pay)** Connect a funded Diana wallet (chain 9800), wrap test QOR, then choose **Encrypt & send**. The browser encrypts the amount and shows the new transfer receipt. Your signing window must cover the active ConfidentialQOR contract. [Wallet setup](docs/DEPLOY.md) · [Check an existing receipt without a wallet](https://fhish-qorechain.vercel.app/payment/)
+**[Try it without a wallet on Diana →](https://fhish-qorechain.vercel.app/#/pay)** Start a demo session, enter an amount and select **Encrypt & send**. Follow your transaction into a finalized batch, then open your remaining balance in the same tab. The demo sponsors 0.01 wrapped test QOR per session. To use your own funds, select **Connect QoreX** on Diana (chain 9800) and wrap test QOR. [Wallet setup](docs/DEPLOY.md) · [Check an existing receipt](https://fhish-qorechain.vercel.app/payment/)
 
 > **How Fhish runs**
 >

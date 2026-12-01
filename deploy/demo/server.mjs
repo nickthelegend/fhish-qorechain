@@ -39,7 +39,7 @@ async function action(route, row, body) {
   const a = identity(row.signer,row.pq), me = a.account.address;
   if (route === "/session") {
     const targets = [deployment.token,deployment.sealKeys,deployment.oracle].map(a=>a.toLowerCase());
-    const good = w => w.live && w.remainingBlocks > 240n && w.remainingTxs >= 3n && w.allowedTargets.length===3 && targets.every(t=>w.allowedTargets.includes(t));
+    const good = w => w.live && w.remainingBlocks > 240n && w.remainingTxs >= 3n && w.allowedTargets.length===3 && targets.every(t=>w.allowedTargets.some(address=>address.toLowerCase()===t));
     if (!db.prepare("SELECT 1 FROM transactions WHERE address=? AND action='bind'").get(me)) {
       if (!good(await fetchEvmWindow({rest,address:a.cosmos}))) {
         await nativeTx(a,[openEvmWindowMsg({sender:a.cosmos,blocks:17280,maxTxs:3,maxValue:375000,allowedTargets:targets})]);
