@@ -145,7 +145,8 @@ try {
     assert.equal(readReceipt.status,"success");
     const delivered=await opened(handle,row.privateReadTx);
     assert.equal(delivered.digest,row.resultDigest);
-    assert.equal(delivered.value,previous+1n);
+    assert.ok(delivered.value === previous + 1n,
+      "The settled payment did not increase the recipient’s balance by one micro-QOR. Check the sender’s wrapped balance.");
     row.verifiedNodes=delivered.nodes;row.recipientDeltaVerified=true;row.finishedAt=new Date().toISOString();save();
     console.log(width,"verified",row.paymentTx,"batch",row.batch,"nodes",delivered.nodes);
   }
