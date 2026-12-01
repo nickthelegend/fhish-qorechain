@@ -45,6 +45,8 @@ api=/api/fhish
 test -s "$site/.vercel/output/static/index.html"
 test -s "$site/.vercel/output/static/docs/index.html"
 cp -R "$src/deploy/web/payment" "$site/.vercel/output/static/payment"
+mkdir -p "$site/.vercel/output/static/proof"
+cp "$src/docs/proof/"{hosted-payments-original,hosted-payments-capped,custody-diana,custody-ceremony}.json "$site/.vercel/output/static/proof/"
 node "$src/deploy/web/payment-record.mjs" "$src" "$site/.vercel/output/static/payment/transaction.json"
 cp "$src/deploy/web/routes.json" "$site/.vercel/output/config.json"
 cd "$site"

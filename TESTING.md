@@ -55,6 +55,19 @@ On 1 December 2026 (IST), headless Chromium passed on the production deployment 
 
 On December 1, headless Chrome used the production Pay form and a scoped wallet to send two fresh encrypted payments on the original token. The 375 px and 1440 px transactions finalized in batches 54 and 55. Each run encrypted a new 16,883-byte compact ciphertext in the tab, matched its attestation to the mined executor event, and verified the recipient handle’s final Merkle proof on Diana. Bob’s off-page wallet opened the signed responses from nodes 0, 1 and 2 through the Vercel proxy and checked that the private balance rose by exactly one micro-QOR. The public transcript omits the opened balances. [Original-token transcript](docs/proof/hosted-payments-original.json) · [Acceptance test](deploy/web/live-payment.mjs)
 
+On the active, supply-capped token, Alice wrapped 0.000002 test QOR and made two more fresh transfers of 0.000001 QOR. Both widths fit the viewport and showed the mined receipt. Bob again verified a one-unit increase using three signed replies for each transfer. [Initial wrap](https://explore.qore.network/tx/B838A1081122E19EEA62E3D9A6A006681F420CACD0DB567176382118EDBA661B) · [Capped-token transcript](docs/proof/hosted-payments-capped.json)
+
+| Browser width | Payment block | Final batch | Recipient’s private read |
+|---|---:|---:|---|
+| 375 px | [11,079,143](https://explore.qore.network/tx/6CA458A381F9EC92B6472F172B52F2CCF8A35284CC0131DB61B1331F362B4F88) | 57 | [Request](https://explore.qore.network/tx/5493CEADBDB211F74C2EC8E5FBEE660B939E76B872059F4DE65066E3BB916977) |
+| 1440 px | [11,079,235](https://explore.qore.network/tx/DA29FAE1DBE7A933295160AF309430BE7788BC018E2421C09CB78130E0F2BC03) | 58 | [Request](https://explore.qore.network/tx/E575793D747DAB5A4C4F3664EC7B4D3F890C7B58FB7A647419973D0743F4DE80) |
+
+To repeat the payment test, use the funded project wallets, their scoped windows, Alice’s wrapped balance and Bob’s registered opening identity. Supply a fresh output path for a new run. Reusing the existing path resumes the recorded transactions.
+
+```sh
+scripts/privacy/locked.sh node deploy/web/live-payment.mjs /tmp/fhish-new-diana-run.json
+```
+
 The deployment check compared the creation input, constructor arguments, immutable values and full runtime bytecode of the new ConfidentialQOR with the compiler output for main and the sources at `68bef23`. The new token uses the existing executor and oracle. The original token and its balances remain at their previous address. [Creation receipt](https://explore.qore.network/tx/17C6D773D207A0D119347B8DBA223E410464F0192306B7D86CD4C7B89E266E16) · [Deployment record](deployments/diana.json)
 
 The 2-vCPU amd64 VPS reported 7,945 MiB total RAM, 792 MiB free and 2,199 MiB available immediately before the first build. That attempt hit its 2 GiB container limit. Before the successful build, 1,762 MiB was free and 2,515 MiB available. The locked tfhe-rs 1.8.2 release build took 19m55s using `CARGO_BUILD_JOBS=2`. The temporary encrypted build swap and builder were removed. The engine SHA-256 was `a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb`. Provisioning verified the checkpoint and 546 ciphertext files before the four workers resumed. The deployer transferred 3 test QOR to the coprocessor for batch fees. [Fee funding](https://explore.qore.network/tx/80E1DCFE98CAFAD0C3F25731EC02A711E09EBEEAB12AB30C752387801598D6CD) · [Provisioning](deploy/README.md)

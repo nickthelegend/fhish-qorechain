@@ -33,7 +33,7 @@ In the same shell, run `scripts/docker-up.sh down`. The project name selects the
 
 ## Run workers for an existing Diana deployment
 
-Use the gateway and worker overlay in `deploy/vps/`. The gateway serves public reads. Fresh inputs, batch posting and private deliveries require the four workers. Provision the Linux runtime image, original Diana evaluation keys, ciphertext store and per-role state before starting them. Set `FHISH_RELAYER_IMAGE` to the installed image. Supply each worker’s funded signing account in its own mode-600 environment file. The worker checks the address against the deployment manifest.
+Use the gateway and worker overlay in `deploy/vps/`. The gateway serves public reads. Fresh inputs, batch posting and private deliveries require the four workers. Provision the Linux runtime image, original Diana evaluation keys, ciphertext store and per-role state before starting them. Set `FHISH_RELAYER_IMAGE` to the installed image. Provision each worker’s funded signer as a role-specific, read-only file mounted at `/run/secrets/service-signer`. Mount each node’s QoreSeal envelope and its own ML-KEM-1024 credential only in that node. The worker checks the address against the deployment manifest.
 
 On the provisioned host, start the workers and inspect their health.
 
@@ -44,3 +44,5 @@ docker compose -f compose.yml -f compose.relayer.yml ps
 ```
 
 Once the committee keys and workers are verified, set `FHISH_RELAYER_ENABLED=1` in the gateway environment and recreate the gateway. Check its public `/health`, `/status` and `/node0/status` through `/node2/status`. An HTTP 503 on a worker route means the requested service is unavailable. The complete provisioning layout is in `deploy/README.md` in the checkout.
+
+The hosted Diana workers serve the production Pay form. The two browser transcripts record fresh payments and their final settlement proofs. The custody checks record the dealer exit and the live workers’ isolation. [Active token payments](/proof/hosted-payments-capped.json) · [Original token payments](/proof/hosted-payments-original.json) · [Hosted custody audit](/proof/custody-diana.json) · [Dealer ceremony](/proof/custody-ceremony.json)

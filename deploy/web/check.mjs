@@ -60,6 +60,16 @@ try {
       await page.getByRole("button", { name: "Verify", exact: true }).click();
       await page.getByText(/settlement\.verifyResult → true/).waitFor();
       console.log("Live contract inclusion proof passed");
+      const evidenceResponse = await page.request.get(origin + "/proof/hosted-payments-capped.json");
+      assert.equal(evidenceResponse.status(), 200);
+      const evidence = await evidenceResponse.json();
+      const contract = JSON.parse(fs.readFileSync(new URL("../../deployments/diana.json", import.meta.url)));
+      assert.equal(evidence.token, contract.token);
+      assert.deepEqual(evidence.runs.map(run => run.width), [375, 1440]);
+      for (const run of evidence.runs) {
+        assert.ok(run.browserReceipt && run.merkleProofVerified && run.recipientDeltaVerified);
+        assert.deepEqual(run.verifiedNodes, [0, 1, 2]);
+      }
       for (const role of ["", "/node0", "/node1", "/node2"]) {
         const health = await page.request.get(origin + "/api/fhish" + role + "/status");
         assert.equal(health.status(), 200);

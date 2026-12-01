@@ -93,5 +93,9 @@
     "verifiedContentAddressedCiphertexts": 546,
     "ciphertextFilenameSetSha256": "e39b50e536c8eab640cab397d3eb6aa731ee3dff7ee29fbae263fbe1a33c8dee",
     "stateJsonSha256": "bee4f67d7776873700671c3d5ac05923ffc133cff2db479e52720c23c89e85e2"
+  },
+  "postTokenDeploymentRecheck": {
+    "measuredAt": "2026-12-01T09:09:35.618695+00:00",
+    "identicalRoleChecks": true
   }
 }
