@@ -25,3 +25,7 @@ Chromium produced an 18,810-byte list for the live Pay contract. At height 11,09
 The gateway returned HTTP 400 for the archived proof under a different account and for a genuine ordinary compact list. On-chain, the cross-account call reverted with `BadInputHandle()` and the unsigned input with `BadInputSignature()`. Both receipts emitted zero logs. The archived proof, trusted deployment pins and matching digest provide evidence of the gateway check beyond the on-chain signature. [Cross-account receipt](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input receipt](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
 
 <Files paths={["docs/proof/input-verifier-diana.json","docs/proof/input-verifier-diana.json.proven.bin","docs/proof/input-verifier-diana.json.ordinary.bin"]} />
+
+## Rollout verification
+
+The watchtower reproduced all six leaves of batch 83. The release record also covers nine Rust engine and proof tests, two wallet browser tests, a standalone Chromium proof test, four Foundry tests and twelve Node production tests. On the isolated Docker stack the 38-step end-to-end run matched all 81 repaired operations and accepted 128 of 128 precompile checks in 586.2 seconds. [Rollout test record](https://github.com/nickthelegend/fhish-qorechain/blob/main/TESTING.md) · [Primitive latency and batch gas](#performance)
