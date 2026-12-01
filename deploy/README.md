@@ -38,6 +38,22 @@ The workers check their Diana signer address and TFHE key set at startup. The co
 
 The public gateway forwards encrypted inputs, status, ciphertext and proof reads, and sealed user-decryption responses. Committee partials and signature exchange use the private service network. The operator controls the VPS and therefore all four roles.
 
+## Diana input verifier
+
+The hosted coprocessor runs two native processes. The input verifier checks the browser’s packed TFHE proof using the public compact key, CRS and request domain. On success the coprocessor signs the expanded ciphertext digest with its registered ML-DSA-87 key. The existing evaluator continues processing settled operations. The deployment policy records the active image, signing-service source hash, both executable hashes and both public parameter pins. [Deployment policy](../docs/proof/input-policy-diana.json) · [Diana commitment](https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5)
+
+To rebuild, stage the policy’s engine revision in `/opt/hk/fhish/proof-release/engine` with its `Cargo.lock`, then place `deploy/vps/rustc-wrapper.sh` beside it as `wrapper.sh`. Check free RAM and swap, then run `build-input-verifier.sh` under the VPS build lock. It tests the CPU build and writes `bin/fhish-input-verifier`. Keep the installed public `crs.bin` and `key_set.json` for this deployment. Restore those public files from this epoch when provisioning a replacement. The manifest pins must match before the service can issue an attestation. [Native build](vps/build-input-verifier.sh) · [Initial CRS generation](vps/prepare-input-crs.sh)
+
+From the workstation, `scripts/privacy/locked.sh deploy/vps/build-runtime.sh --proven-coprocessor` builds the Node service image with the historical evaluator. With the verifier binary, public files and matching manifest installed, apply the service definitions on the VPS.
+
+```sh
+cd /opt/hk/fhish
+flock /opt/hk/.build.lock docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --no-deps --force-recreate --wait coprocessor gateway
+python3 audit-custody.py
+```
+
+Check the scheme and pins at `/status`. Both `/keys/public` and `/keys/crs` serve binary responses through the Vercel proxy. The browser verifies their hashes before proving. [Live gateway status](https://fhish-qorechain.vercel.app/api/fhish/status)
+
 ## Operator accounts and continuous replay
 
 On the provisioned VPS the release script reconciles non-login accounts `fhish-node0`, `fhish-node1`, and `fhish-node2`. It assigns each worker its existing role directory in place and rolls the containers one at a time. The live UID, read-only mounts, swap limits and sibling-envelope checks are recorded in the [operator audit](../docs/proof/operator-users-diana.json). All three workers share the VPS kernel and its team administrator.
