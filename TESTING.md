@@ -2,6 +2,17 @@
 
 **Fresh Diana settlement is BLOCKED for lack of test QOR.** At 20:00 UTC on December 1 the coprocessor had 0.284650825 test QOR. Diana required 0.4134 upfront for the ten pending operations starting at sequence 1044. The measured shortfall was 0.128749175 test QOR for `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699`. This funding issue predates the public proof log. Proof checking, earlier receipts and replay of settled batches remain available. [Worker status](https://fhish-api.201-18-198-162.sslip.io/status) · [Last verified final batches](docs/proof/public-replay-diana.json)
 
+## Diana public verification release · December 1, 2026 UTC
+
+ZK input proofs are live on Diana. The three recorded cases cover an accepted payment, a rejected cross-account replay and a rejected unsigned input. The public journal starts with fresh checks of those proof bytes. Independent verification reproduced its three signed verdicts. [Input-proof transcript](docs/proof/input-verifier-diana.json) · [Three chain receipts](#live-browser-input-proofs-on-diana) · [Signed checkpoint](docs/proof/proof-checkpoint-diana.json)
+
+| Check | Observed result |
+| --- | --- |
+| Public replay | Starting with an empty data directory on a separate machine, the watcher fetched the evaluation key and all 787 distinct ciphertexts across 87 posted batches. It matched all 69 leaves in final batches 84–86 using the public evaluator. [Replay evidence](docs/proof/public-replay-diana.json) |
+| Rehearsal | All three recipients opened their own bundle and each rejected the other two. The dealer exited and its temporary directory was removed. Diana recorded the transcript digest at height 11,105,359. The production key set continues to serve existing ciphertexts. [Transcript](docs/proof/dealer-rehearsal-diana.json) · [Anchor](docs/proof/dealer-rehearsal-anchor-diana.json) |
+| Production site | Vercel deployed the prebuilt output from `047ad2b` to production. Chromium checked all 45 docs pages at 375 and 1440 px. The six Diana service checks passed at both widths. The reader collected 637 code samples, the snippet checker compiled all 497 unique ABI methods, and the link checker validated 191 HTTP resources with zero failures. The hosted CLI and public evidence files matched their release inputs byte for byte. [Production deployment](https://fhish-qorechain-d678vyyat-nicolas-projects-f497bb7f.vercel.app) |
+| Contract and application regressions | The ordinary Foundry run passed 46 tests. Production passed four Foundry tests and twelve Node tests. Both wallet browser tests, the browser proof and domain checks, all eleven standalone examples, in-process end-to-end, privacy checks and the EVM and Native cross-VM suites passed. The original development key epoch passed all five upstream compatibility scenarios. |
+
 ## Claims-audit production release · December 2, 2026 IST
 
 Vercel reported the production deployment ready with `fhishRevision=33857887600c5d12c60f051145ba7762f53e31f8`. The dashboard was built from that Git revision with the Diana release settings. The static files from `vercel build --prod` matched the staged dashboard and evidence files byte for byte before deployment with the committed Vercel routes and `vercel deploy --prod --prebuilt`. [Deployment](https://fhish-qorechain-25arrb2m3-nicolas-projects-f497bb7f.vercel.app) · [Production alias](https://fhish-qorechain.vercel.app/)
