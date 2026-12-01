@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "origin": "https://fhish-qorechain.vercel.app",
+  "checkedAt": "2026-12-01T21:47:13.390041+00:00",
+  "transport": "curl GET, HTML parsed without JavaScript",
+  "sitemapPages": 47,
+  "documentationPages": 45,
+  "proofPageScripts": 0,
+  "pages": [
+    {
+      "path": "/",
+      "http": 200,
+      "bytes": 10703,
+      "sha256": "dee8b1cea9e3951ec0c66ecaf98cf395e873334556140dc6b8648fbf7dbe43e2",
+      "heading": "Compute on sealed data."
+    },
+    {
+      "path": "/docs",
+      "http": 200,
+      "bytes": 7986,
+      "sha256": "e380eab754efcdcbd9627c6e0cd793e4d640597b58a72b04ab83c91b93301663",
+      "heading": "Introduction"
+    },
+    {
+      "path": "/proof",
+      "http": 200,
+      "bytes": 8695,
+      "sha256": "922c95c4aef4940a9e16476b4cfdddf8f4ad19b8dcee05320f5e3b795a012e41",
+      "heading": "Diana proof index"
+    }
+  ]
+}

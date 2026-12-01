@@ -67,13 +67,19 @@ cp "$work/routes.json" .vercel/output/config.json
 vercel deploy --prod --prebuilt --yes --meta "fhishRevision=$revision"
 # The deployment can be ready a few seconds before the production alias serves its HTML.
 origin=https://fhish-qorechain.vercel.app
+live_pages_match() {
+  local page
+  for page in "" docs proof; do
+    curl --silent --show-error --fail --max-time 10 "$origin/$page" -o "$work/live-page.html" &&
+      cmp -s "$site/public/${page:+$page/}index.html" "$work/live-page.html" || return 1
+  done
+}
 for attempt in {1..12}; do
-  if curl --silent --show-error --fail --max-time 10 "$origin/" -o "$work/live-index.html" &&
-     cmp -s "$site/public/index.html" "$work/live-index.html"; then
+  if live_pages_match; then
     break
   fi
   if [[ $attempt == 12 ]]; then
-    echo "Production alias has not served the deployed index.html" >&2
+    echo "Production alias has not served the deployed landing, docs and proof pages" >&2
     exit 1
   fi
   sleep 3
