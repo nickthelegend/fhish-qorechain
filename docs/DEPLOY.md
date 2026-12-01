@@ -68,7 +68,7 @@ The public QoreChain Core release assets inspected for this run did not include 
 
 ### Restarting the services on the operator Mac
 
-The operator workspace retains the original ceremony, ciphertext store and local Diana service launcher under the gitignored `.data/diana/` directory. The launcher reads the existing account keys inside Node and binds the coprocessor on 8820 and the three nodes on 8821–8823. Run it from the repository root. Stop it with Ctrl-C. Before a new signing session, read the window expiry and remaining value for each service account.
+The hosted Diana services now own the original committee opening material. Each node’s encrypted bundle and KEM credential are mounted only in its container. The source workstation’s opening copies were retired following the custody audit. The historical loopback launcher below requires a locally provisioned ceremony. Use the hosted API to read the active deployment. [VPS operations](../deploy/README.md) · [Custody evidence](proof/custody-diana.json)
 
 ```bash
 FHISH_HOST=127.0.0.1 RAYON_NUM_THREADS=2 \

@@ -1,0 +1,97 @@
+{
+  "measuredAt": "2026-12-01T08:55:50.318784+00:00",
+  "network": "diana",
+  "roles": [
+    {
+      "role": "coprocessor",
+      "healthy": true,
+      "roleOnlySecretMounts": true,
+      "writableMounts": [
+        "data"
+      ],
+      "swapDisabled": true
+    },
+    {
+      "role": "node0",
+      "healthy": true,
+      "roleOnlySecretMounts": true,
+      "writableMounts": [
+        "data"
+      ],
+      "swapDisabled": true,
+      "kemPublicKeyHash": "0xafb3917a6566c736d465b37e5d1a6e179a5141d351b29aaeb4f7f38e6f2848f0",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [],
+      "rejectedSiblingEnvelopes": [
+        "node1",
+        "node2"
+      ]
+    },
+    {
+      "role": "node1",
+      "healthy": true,
+      "roleOnlySecretMounts": true,
+      "writableMounts": [
+        "data"
+      ],
+      "swapDisabled": true,
+      "kemPublicKeyHash": "0x7ece046eaadaa9e145d11e16ab9fbd529ac7bc6f05887949e07c90bbdfa763f3",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [],
+      "rejectedSiblingEnvelopes": [
+        "node0",
+        "node2"
+      ]
+    },
+    {
+      "role": "node2",
+      "healthy": true,
+      "roleOnlySecretMounts": true,
+      "writableMounts": [
+        "data"
+      ],
+      "swapDisabled": true,
+      "kemPublicKeyHash": "0xafe40e158daebde068befc73a23bdb1351d3d31071ec4a0ade0c176f9519abfd",
+      "recipientCount": 1,
+      "mlkemCiphertextBytes": 1568,
+      "wrongKeyRejected": true,
+      "engineValidatedBundle": true,
+      "removedLegacyPlaintext": false,
+      "plaintextPresent": false,
+      "siblingKeyDirectories": [],
+      "rejectedSiblingEnvelopes": [
+        "node0",
+        "node1"
+      ]
+    }
+  ],
+  "mountNamespaces": 4,
+  "plaintextOrClientKeyFiles": [],
+  "independentOperators": 1,
+  "sourceWorkstation": {
+    "dianaOpeningSeedsRemaining": 0,
+    "dianaSealedBundlesRemaining": 0,
+    "legacyPlaintextBundlesVerifiedAndRemoved": {
+      "local": 3,
+      "diana": 3
+    },
+    "colimaOfflineNamedFhishVolumes": 0,
+    "colimaVolumePlaintextFilenameMatches": 0
+  },
+  "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+  "checkpointMigration": {
+    "verifiedContentAddressedCiphertexts": 546,
+    "ciphertextFilenameSetSha256": "e39b50e536c8eab640cab397d3eb6aa731ee3dff7ee29fbae263fbe1a33c8dee",
+    "stateJsonSha256": "bee4f67d7776873700671c3d5ac05923ffc133cff2db479e52720c23c89e85e2"
+  }
+}

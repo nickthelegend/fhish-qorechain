@@ -46,7 +46,7 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 ## Known limits, said plainly
 
 1. **Trusted dealer.** The key ceremony (`setup.mjs`) generates the TFHE key on one machine, splits it, seals each
-   node's shares to that node's ML-KEM key and deletes the plaintext. Distributed key generation for TFHE is future
+   node's shares to its own ML-KEM key over private pipes. The dealer processes exit, and the public file inventory and empty dealer directory are checked. Distributed key generation for TFHE is future
    work. Until then the dealer machine must be trusted during setup.
 2. **No zero-knowledge proof of plaintext knowledge for inputs.** tfhe-rs offers one, but on pairings (not
    post-quantum). Without it, someone who copies a ciphertext from the store and re-randomises it can submit it as
