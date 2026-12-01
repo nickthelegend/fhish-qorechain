@@ -1,5 +1,7 @@
 # Submission handoff
 
+ZK input proofs are live on Diana. For judging, the gateway and public verifier can recheck the accepted payment, replay and unsigned input. [Verifier transcript](proof/input-verifier-diana.json) · [Accepted payment](https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5) · [Cross-account rejection](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input rejection](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
+
 **Fresh Diana settlement is BLOCKED for lack of test QOR.** At 20:00 UTC on December 1 the coprocessor had 0.284650825 test QOR. Diana required 0.4134 upfront for the ten pending operations starting at sequence 1044. The measured shortfall was 0.128749175 test QOR for `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699`. This funding issue predates the public proof log. Proof checking, earlier receipts and replay of settled batches remain available. [Worker status](https://fhish-api.201-18-198-162.sslip.io/status) · [Last verified final batches](proof/public-replay-diana.json)
 
 **December 1 service handoff.** SSH and HTTPS recovered after the VPS reboot. The hosted verifier accepted a new browser-generated proof, and Diana mined the signed-out payment at block 11,103,359. [Post-reboot payment](https://explore.qore.network/tx/F5BB90927FBA63FCAEAED1750777B516D4CE6844447325D9EBEE8F7F23320E40)
