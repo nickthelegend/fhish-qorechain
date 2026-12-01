@@ -5,15 +5,26 @@ import path from "node:path";
 import { timingSafeEqual } from "node:crypto";
 import { createRequire } from "node:module";
 import { nodeSealKeys, openNodeShares } from "../../packages/node/src/custody.mjs";
+import { SEAL_CHAIN } from "../../packages/node/src/shared.mjs";
 import { Engine } from "../../packages/node/src/lib.mjs";
 const require = createRequire(new URL("../../packages/node/package.json", import.meta.url));
-const { parseEnvelope, generateSealKeys } = require("@qorechain/qoreseal");
+const { open, parseEnvelope, generateSealKeys } = require("@qorechain/qoreseal");
 const { keccak256, toHex } = require("viem");
 
 const [network, role, root, mode] = process.argv.slice(2);
 assert.match(role, /^node[012]$/);
 const index = Number(role.slice(-1)), dir = path.join(root, "keys", role);
 const keys = nodeSealKeys(dir);
+if (mode === "--reject-sibling") {
+  const sender = process.argv[6];
+  assert.match(sender,/^node[012]$/);
+  assert.notEqual(sender,role);
+  const envelope = fs.readFileSync(0);
+  assert.equal(parseEnvelope(envelope).mode,"hybrid");
+  assert.throws(() => open({chainId:SEAL_CHAIN[network], purpose:"fhish-key-shares", envelope, keys, aad:new TextEncoder().encode(sender)}));
+  console.log(JSON.stringify({role,rejected:sender}));
+  process.exit(0);
+}
 const envelope = parseEnvelope(fs.readFileSync(path.join(dir, "shares.sealed")));
 assert.equal(envelope.mode, "hybrid");
 assert.equal(envelope.entries.length, 1);

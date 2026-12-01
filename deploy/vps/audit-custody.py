@@ -30,6 +30,12 @@ for role in roles:
     item = {"role":role,"healthy":True,"roleOnlySecretMounts":True,"writableMounts":["data"],"swapDisabled":True}
     if role != "coprocessor":
         item.update(json.loads(run("docker","exec",cid,"node","scripts/privacy/custody-node.mjs","diana",role,"/repo/.data/diana","--isolated")))
+        item["rejectedSiblingEnvelopes"] = []
+        for sibling in [r for r in roles[1:] if r != role]:
+            envelope = (base / "state" / sibling / "keys/shares.sealed").read_bytes()
+            result = subprocess.check_output(["docker","exec","-i",cid,"node","scripts/privacy/custody-node.mjs","diana",role,"/repo/.data/diana","--reject-sibling",sibling], input=envelope)
+            assert json.loads(result) == {"role":role,"rejected":sibling}
+            item["rejectedSiblingEnvelopes"].append(sibling)
     report["roles"].append(item)
 assert len(namespaces) == len(roles)
 assert len({r["kemPublicKeyHash"] for r in report["roles"][1:]}) == 3
