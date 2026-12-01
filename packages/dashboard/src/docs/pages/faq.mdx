@@ -4,7 +4,9 @@ Confirm the handle has been produced, its batch is final and two nodes are reach
 
 ## What does Setup required mean?
 
-The dashboard needs a deployment manifest during the build and a reachable chain at runtime. Start the local stack, build again and restart preview. Compare the network banner with your intended chain. The documentation works with the stack stopped.
+The dashboard needs a deployment manifest during the build and a reachable chain at runtime. For a local checkout, start the stack, build again and restart preview. Compare the network banner with your intended chain.
+
+On the hosted site, check the Diana relayer and committee endpoints. An unreachable gateway prevents new encrypted inputs and a private opening needs two responding nodes. Existing transaction receipts can still be checked through the explorer while a service is offline. [Service endpoints](#relayer/hosted-endpoints) · [Recorded payment and receipt links](#input-proofs/a-proven-payment-on-diana)
 
 ## Why did a payment succeed without moving funds?
 
