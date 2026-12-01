@@ -4,6 +4,8 @@ Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed b
 
 **[Try it without a wallet on Diana →](https://fhish-qorechain.vercel.app/#/pay)** Start a demo session, enter an amount and select **Encrypt & send**. Follow your transaction into a finalized batch, then open your remaining balance in the same tab. The demo sponsors 0.01 wrapped test QOR per session. To use your own funds, select **Connect QoreX** on Diana (chain 9800) and wrap test QOR. [Wallet setup](docs/DEPLOY.md) · [Check an existing receipt](https://fhish-qorechain.vercel.app/payment/)
 
+**Service status, December 1 at 17:33 UTC.** The verifier VPS is timing out, which blocks new payments. The accepted browser proof and both reverted Diana transactions are available for review. [Public transcript](https://fhish-qorechain.vercel.app/proof/input-verifier-diana.json) · [Diana receipts](TESTING.md#live-browser-input-proofs-on-diana)
+
 > **How Fhish runs**
 >
 > Like Zama fhEVM and Fhenix CoFHE, contracts hold ciphertext handles while a coprocessor evaluates TFHE off-chain. On Diana, settlement accepts a batch only after `pqcVerify` verifies the coprocessor’s ML-DSA-87 signature over the batch commitment. During the challenge window a watchtower can replay an operation and post a bonded fraud proof. Two committee members sign the ruling. Confirmed fraud invalidates the batch and pays the challenger. [Settlement contract](packages/contracts/src/FhishSettlement.sol) · [Diana fraud ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Architecture comparison](docs/COMPAT.md)
