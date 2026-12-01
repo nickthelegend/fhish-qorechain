@@ -1,5 +1,13 @@
 # Testing
 
+## Claims-audit production release · December 2, 2026 IST
+
+Vercel reported the production deployment ready with `fhishRevision=33857887600c5d12c60f051145ba7762f53e31f8`. The dashboard was built from that Git revision with the Diana release settings. The static files from `vercel build --prod` matched the staged dashboard and evidence files byte for byte before deployment with the committed Vercel routes and `vercel deploy --prod --prebuilt`. [Deployment](https://fhish-qorechain-25arrb2m3-nicolas-projects-f497bb7f.vercel.app) · [Production alias](https://fhish-qorechain.vercel.app/)
+
+Chromium loaded `/`, `/#/pay` and `/docs/` at 375 and 1440 px on the production alias. All six loads had zero console errors, uncaught page errors or horizontal overflow. The landing page showed the score handle, single-operator custody, public withdrawal and local two-VM wording. Pay showed the signed-out sponsored session entry point. The docs described the operator quorum and the recorded Diana opening in Node.
+
+The production proxy and direct hosted relayer returned matching executor, settlement, input proof scheme and input key hash. Proxied health reported Diana chain 9800 at block 11,104,361. The release check also verified payment receipts at both widths, a final Merkle proof against the settlement contract, and Diana status from the coprocessor and all three nodes. [Proxied status](https://fhish-qorechain.vercel.app/api/fhish/status) · [Hosted relayer](https://fhish-api.201-18-198-162.sslip.io/status)
+
 ## Live browser input proofs on Diana
 
 | Check | Hosted verifier and Diana result |
