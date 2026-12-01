@@ -115,6 +115,12 @@ const server = http.createServer(async (req, res) => {
           const r = await fetch("http://coprocessor:8701/status", { signal: AbortSignal.timeout(6000) });
           body = await r.json();
           status = r.status;
+          if (typeof body.stats?.errors === "number") {
+            body.statsInfo = {
+              scope: "Since the current coprocessor process started",
+              errors: "Failed polling ticks. Each failed attempt to index events, evaluate operations, checkpoint or settle a batch counts once. Retries of the same batch count again.",
+            };
+          }
         } catch { /* The demo pool can still report its health. */ }
       }
       return json(res, status, { ...body, refill: await refill });
