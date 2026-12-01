@@ -18,7 +18,7 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 |---|---|---|---|
 | User | none | Encrypt locally, submit inputs, request their own decryptions | Use another user's attested input (the handle binds user and app); read others' values |
 | App contract | none | Compute on handles it is allowed on | Touch a handle another contract owns (ACL) |
-| Coprocessor | bonded, untrusted for correctness | Evaluate ops, attest inputs, post batches | Get a wrong result settled: the watchtower re-runs it, the committee rules, and its bond is slashed. Decrypt anything (it has no key share) |
+| Coprocessor | bonded, untrusted for correctness | Evaluate operations, attest inputs and post signed batches. A wrong result can finalize if nobody challenges it in time. | Open a ciphertext alone. A timely challenge and two honest committee signatures can invalidate a wrong result. |
 | Decryption node (1 of 3) | honest-majority set | Compute partials for its two shares, sign | Decrypt alone (it lacks one share); settle a payout or a verdict alone (2 signatures needed) |
 | Watchtower | none, anyone | Re-run every op, challenge with a bond | Freeze finality for free (a rejected challenge forfeits the bond to the coprocessor) |
 | Quantum adversary (CRQC) | — | Break ECDSA, RSA, pairings | Break the lattice layers (LWE/TFHE, ML-DSA-87, ML-KEM-1024) as far as current knowledge goes |
@@ -29,10 +29,10 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 |---|---|---|---|
 | T1 | A quantum attacker forges a batch, a decryption or a verdict | Every attestation is ML-DSA-87 (FIPS 204), checked on chain by QoreChain's pqcVerify precompile; keys are pinned by keccak256 hash | `PQC.sol`, `FhishSettlement.postBatch`, `FhishCommittee.verifyQuorum` |
 | T2 | A quantum attacker records sealed decryption results and opens them later | Partials for a user are sealed with ML-KEM-1024 + X25519 (QoreSeal hybrid), so breaking X25519 alone is not enough | `kms-node.mjs` `userDecrypt` |
-| T3 | Harvest-now-decrypt-later on the encrypted state | Ciphertexts are TFHE (LWE, 128-bit parameter set of tfhe-rs 1.8.2, failure probability 2^-128) | `packages/engine` |
-| T4 | The coprocessor posts a wrong result | The op hash chain binds a batch to the ops; leaves go on chain; the watchtower re-runs deterministically and challenges; the committee re-runs and compares the ciphertexts with FHE eq, threshold-decrypting one bit; fraud invalidates that batch and every later one, rewinds, and pays the bond to the challenger | `FhishSettlement.challenge/resolve`, `watchtower.mjs`, `kms-node.mjs` |
-| T5 | The coprocessor withholds data | Leaves are calldata and events, so claims are always on chain. A posted ciphertext the committee cannot fetch is ruled fraud. Missing input ciphertexts stop evaluation, and nothing finalises | `FhishSettlement`, `kms-node.mjs` |
-| T6 | A noise-only difference in a re-run punishes an honest coprocessor | Digests match on the same engine build. If they differ, euint64 results are compared by FHE eq and decided on the decrypted bit, not on bytes | `kms-node.mjs` `handleChallenge` |
+| T3 | Harvest-now-decrypt-later on the encrypted state | Ciphertexts use the tfhe-rs 1.8.2 LWE parameter set. Its documented failure estimate is 2⁻¹²⁹·⁵⁸¹ per programmable bootstrap. | [Parameters and noise budget](PERFORMANCE.md#noise-and-correctness) |
+| T4 | The coprocessor posts a wrong result | The signed operation accumulator and leaves commit to the batch. The hosted watchtower publishes replay differences. A funded watcher can challenge during the window. The committee can compare ciphertexts with encrypted equality and open one bit. Confirmed fraud invalidates the affected batch and its successors and pays the challenger. | `FhishSettlement.challenge/resolve`, `watchtower.mjs`, `kms-node.mjs` |
+| T5 | The coprocessor withholds data | Calldata and events preserve the claims. Missing operands can stall replay. During a challenge, if the committee can reproduce the operation and cannot fetch the posted result, it can rule fraud. An unchallenged batch still reaches finality. | `FhishSettlement`, `kms-node.mjs` |
+| T6 | A noise-only difference in a re-run punishes an honest coprocessor | The committee replays with its pinned evaluator. For available results with differing bytes, it evaluates encrypted equality on either two uint64s or two booleans and opens the equality bit. | `kms-node.mjs` `handleChallenge` |
 | T7 | One decryption node is malicious or breached | It holds two of three shares: the missing share is uniformly random, so its view is independent of the key. It cannot sign a payout or a verdict alone | `engine/src/lib.rs` `deal_shares`, `FhishCommittee` |
 | T8 | Partial decryptions leak key shares over time | Each partial carries uniform smudging noise in ±2^48 (Δ = 2^59 for these parameters), and nodes give partials only for ciphertexts they can justify themselves: an on-chain public request, or the eq ciphertext of a challenge they recomputed | `engine` `partial`, `kms-node.mjs` `mayServe` |
 | T9 | A payout on an unsettled or forged ciphertext | `fulfill` requires a Merkle proof of the digest in a final, unchallenged batch, and 2 distinct node signatures over (request, handle, digest, value). Requests are single-use | `FhishDecryptionOracle.fulfill` |
@@ -48,19 +48,15 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 1. **Trusted dealer.** The key ceremony (`setup.mjs`) generates the TFHE key on one machine, splits it, seals each
    node's shares to its own ML-KEM key over private pipes. The dealer processes exit, and the public file inventory and empty dealer directory are checked. Distributed key generation for TFHE is future
    work. Until then the dealer machine must be trusted during setup.
-2. **No zero-knowledge proof of plaintext knowledge for inputs.** tfhe-rs offers one, but on pairings (not
+2. **Inputs on the deployed Diana key set.** The deployed payment gateway attests inputs without a zero-knowledge proof of plaintext knowledge. tfhe-rs offers one, but on pairings (not
    post-quantum). Without it, someone who copies a ciphertext from the store and re-randomises it can submit it as
    their own input. Mitigation today: inputs are bound to user and app, and decryption only answers handles the
    requester is allowed on. A lattice-based proof of knowledge is the post-quantum fix; it is not built.
-3. **Honest majority of the committee.** Two colluding nodes can decrypt anything and sign anything. The committee is
-   3 keys run by one operator in this build; production needs independent operators, ideally with attested hardware.
-4. **Determinism across machines.** TFHE uses floating-point FFTs; the same engine build gives identical bytes on the
-   same CPU family. The FHE-eq ruling covers euint64 differences, but an ebool result that differs only in noise
-   would be ruled fraud. Pin the engine build (the engine manifest pins the version and the in-process proof records the key-set ID).
+3. **Honest majority of the committee.** Two colluding nodes can decrypt anything and sign anything. Node 0, node 1 and node 2 use three Unix accounts and three containers on the same VPS. One team administers all three. [Verified process identities and mounts](proof/operator-users-diana.json)
+4. **Determinism across machines.** TFHE uses floating-point FFTs. Different evaluator builds can produce different ciphertext bytes for the same value. The committee supports encrypted equality for both uint64 and boolean results. The public watcher reports exact byte differences and records its engine hash. [Engine equality](../packages/engine/src/lib.rs) · [Hosted replay](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
 5. **Smudging is argued, not proven.** 2^48 noise is far below Δ/2 (2^58) and far above the ciphertext noise at rest,
    but there is no formal proof for this parameter set.
-6. **Liveness.** The coprocessor and two nodes must be online for results to settle and for decryptions to happen.
-   Nothing is lost while they are down; things just wait.
+6. **Liveness.** New batches need the coprocessor. Private openings and challenge rulings need two nodes. A posted, unchallenged batch becomes final at its recorded height even if the services go offline.
 7. **Batch and decryption calldata is large.** An ML-DSA-87 signature is 4,627 bytes and a public key is 2,592 bytes,
    so settling one decryption costs about 0.5–0.7 M gas. Measured gas is in TESTING.md.
 8. **The local devchain is not QoreChain.** It has the two PQC precompiles (real ML-DSA-87 via the official library)
