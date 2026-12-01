@@ -1,0 +1,19 @@
+{
+  "chainId": "qorechain-diana",
+  "proposalId": "62",
+  "proposer": "qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+  "title": "Store Fhish Native encrypted payment contracts on Diana",
+  "storeSha256": "c5b880eab5a82013fef7282dfc9da2d1232e9bf46c90e5a302615f9f5c4a6f28",
+  "submitTx": "717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62",
+  "block": "11080070",
+  "gasUsed": "23050901",
+  "feeUqor": "4494851",
+  "depositUqor": "10000000",
+  "balanceBeforeUqor": "37468826",
+  "balanceAfterUqor": "22973975",
+  "submitTime": "2026-12-01T09:30:56.637138521Z",
+  "votingEndTime": "2026-12-01T13:30:56.637138521Z",
+  "explorer": "https://explore.qore.network/tx/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62",
+  "proposalRest": "https://api-testnet.qore.host/cosmos/gov/v1/proposals/62",
+  "txRest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62"
+}

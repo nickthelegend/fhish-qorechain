@@ -11,7 +11,7 @@ The Rust tests use a real compact TFHE input and a freshly generated FIPS 204 ke
 
 Both sides received the same compact ciphertext. Its SHA-256 was `f7ed6e441786f954820698171f1a263b82042faca2bc8be8ea047626cf5804d0`. Cosmos rejected an altered batch signature and a replay. The over-balance transfer moved zero, and the two-member withdrawal paid 1,000,000 units. The two Rust integration tests passed, covering operand ACL and type enforcement, owner-bound input authentication and single use. [Payment evidence](payment.json)
 
-**Diana code upload is BLOCKED pending governance.** The proposal embeds the same Wasm release that these instructions use. [Governance proposal and chain parameters](DEPLOY.md)
+**The deployer submitted the tested release in Diana proposal 62.** [Submission and live status](GOVERNANCE.md) The proposal embeds the same Wasm release that these instructions use. [Governance proposal and chain parameters](DEPLOY.md)
 
 ## Private QoreChain validator
 
