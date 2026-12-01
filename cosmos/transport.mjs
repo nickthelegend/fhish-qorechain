@@ -26,6 +26,7 @@ export async function connectNative({
   chainId,
   account,
   signBytesVersion = "auto",
+  signMode,
   simulationGas = 50000000,
   registry: messageRegistry = registry,
 }) {
@@ -37,6 +38,7 @@ export async function connectNative({
   }
   const signer = new EthNativeSigner(account, {
     registry: messageRegistry,
+    signMode,
     rest,
     signBytesVersion,
   });

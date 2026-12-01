@@ -29,6 +29,10 @@ export default function Proof() {
         <p><a href={api + "/watchtower/status"}>Live watchtower status JSON</a> · <a href={api + "/status"}>Live coprocessor status JSON</a> · <a href="/proof/watchtower-epochs-diana.json">Recorded epoch replay</a></p>
         <p><a href="/proof/challenge-watch.mjs">Download the read-only challenge monitor</a> · <a href="/proof/challenge-watch-diana.json">Local Diana check</a> · <a href="https://github.com/nickthelegend/fhish-qorechain/actions/workflows/challenge-watch.yml">GitHub check history</a></p>
       </section>
+      <section><h2>Native RDK replay · Batch 67</h2>
+        <p>The local QoreChain module committed the six-leaf batch. Diana's native rollup needs 10,000 test QOR of creation stake and 1,000 for layer registration.</p>
+        <p><a href="/proof/rdk-67-payload.bin">736-byte payload</a> · <a href="/proof/rdk-67-native-calldata.json">Native call bytes</a> · <a href="/proof/rdk-67-evm-calldata.hex">Mined EVM calldata</a> · <a href="/proof/rdk-67-local-replay.json">Local native receipt</a></p>
+      </section>
       <section><h2>Key ceremony</h2>
         <p>The active key set has a retrospective custody record. The later rehearsal used disposable keys.</p>
         <p><a href={active.readback}>Active key ceremony transaction at height {active.height}</a> · <a href="/proof/dealer-transcript-diana.json">Active transcript</a></p>

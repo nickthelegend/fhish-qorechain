@@ -19,6 +19,15 @@ test("Diana batch 67 reproduces the signed EVM root and both native RDK messages
   assert.equal(prepared.root, evm.root);
   assert.equal(prepared.dataHash, native.dataHash);
   const registry = createRdkRegistry();
+  const dir = new URL("../../../docs/proof/",import.meta.url);
+  assert.deepEqual(Buffer.from(prepared.post.value.data),readFileSync(new URL("rdk-67-payload.bin",dir)));
+  const archive = JSON.parse(readFileSync(new URL("rdk-67-native-calldata.json",dir)));
+  assert.equal(archive.messages[0].protobufHex,toHex(registry.encode(prepared.post)));
+  const receipt = JSON.parse(readFileSync(new URL("rdk-67-local-replay.json",dir)));
+  assert.equal(receipt.chainId,"qorechain-devnet");
+  assert.equal(receipt.code,0);
+  assert.equal(receipt.dataHash,prepared.dataHash);
+  assert.equal(receipt.stateRoot,prepared.root);
   const wire = registry.encodeAsAny(prepared.post);
   assert.equal(toHex(postedDataHash(wire.value)), native.postMessageSha256);
   const post = registry.decode(wire);

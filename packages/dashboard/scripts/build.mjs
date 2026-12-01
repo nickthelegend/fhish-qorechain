@@ -55,6 +55,7 @@ await fs.copyFile(path.join(repo, "docs/shots/featured.jpg"), path.join(out, "fe
 const proofDir = path.join(out, "proof");
 await fs.copyFile(path.join(repo, "deploy/demo/proof/latency-diana.json"), path.join(proofDir, "latency-diana.json"));
 const files = [
+  "rdk-67-payload.bin", "rdk-67-native-calldata.json", "rdk-67-evm-calldata.hex", "rdk-67-local-replay.json",
   "hosted-payments-original.json", "hosted-payments-capped.json", "custody-diana.json", "custody-ceremony.json",
   "automated-challenge-local.json", "challenge-watch-diana.json", "public-replay-diana.json", "watchtower-epochs-diana.json", "watchtower-workstation-diana.json",
   "dealer-rehearsal-diana.json", "dealer-rehearsal-anchor-diana.json", "proof-checkpoint-diana.json",

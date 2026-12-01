@@ -2,7 +2,26 @@
 
 Batch 67 covers FHE operations 832–837 from a new encrypted Alice-to-Bob payment. The coprocessor signed the Fhish batch digest with ML-DSA-87. Diana accepted its EVM transaction at block 11,082,132. Reading its calldata back reproduces the RDK data payload (736 bytes), its SHA-256 commitment and the exact signed Fhish Merkle root. [Payment](https://explore.qore.network/tx/5C68A7231916840649CE7E494EF26E8CB74AFB8728CB899BAD70622A2584CEBA) · [Final EVM batch](https://explore.qore.network/tx/50386F651A12C064AD3B26D896F17990EDD8190478892CBD31C66124FF5D01AD) · [Public inputs and simulation result](proof/rdk-diana.json)
 
-**Native publication is BLOCKED by the rollup stake.** On December 1 the native module reported a 10,000 test QOR minimum, and the Fhish coprocessor held 0.877904 QOR at the signed simulation. Diana processed the submitted simulation up to message zero and returned `rollup not found`. There is no native DA or RDK settlement receipt for this batch yet. To create the rollup with an anchorable layer, the operator needs 10,000 test QOR of rollup stake, a further 1,000 for layer registration, an available sidechain slot and transaction fees. The creation burn is 1% of the rollup stake. The fest directs operators to request a larger testnet grant for this step. [Live rollup parameters](https://api-testnet.qore.host/qorechain/rdk/v1/params) · [Layer parameters](https://api-testnet.qore.host/qorechain/multilayer/v1/params) · [Creation rules](https://docs.qorechain.io/rollups/deploying-a-rollup) · [Workshop funding instructions](https://docs.qorechain.io/build-before-qday/workshop-4)
+**Diana native publication is BLOCKED.** The `x/rdk` parameter `min_stake_for_rollup` is 10,000,000,000 uqor (10,000 test QOR). The `x/multilayer` parameter `min_sidechain_stake` is 1,000,000,000 uqor (1,000 test QOR). The Fhish coprocessor held 0.877904 QOR at the signed simulation. Diana processed the submitted simulation up to message zero and returned `rollup not found`. There is no native DA or RDK settlement receipt for this batch yet. To create the rollup with an anchorable layer, the operator needs 10,000 test QOR of rollup stake, a further 1,000 for layer registration, an available sidechain slot and transaction fees. The creation burn is 1% of the rollup stake. The fest directs operators to request a larger testnet grant for this step. [Live rollup parameters](https://api-testnet.qore.host/qorechain/rdk/v1/params) · [Layer parameters](https://api-testnet.qore.host/qorechain/multilayer/v1/params) · [Creation rules](https://docs.qorechain.io/rollups/deploying-a-rollup) · [Workshop funding instructions](https://docs.qorechain.io/build-before-qday/workshop-4)
+
+## Exact bytes for batch 67
+
+[Download the 736-byte binary](proof/rdk-67-payload.bin) · [Native message calldata](proof/rdk-67-native-calldata.json) · [Original EVM transaction calldata](proof/rdk-67-evm-calldata.hex) · [Local native module receipt](proof/rdk-67-local-replay.json)
+
+The payload SHA-256 is `cde7335e354a03a679b071d6b9de8cbf309249df57ad63a55e65eeaca2c2f1a4`. The native JSON contains the ordered protobuf values for `MsgPostRollupData` and `MsgSubmitBatch`, including the creator’s ML-DSA-87 anchor signature for Diana, layer `fhish-diana` and native index 0. The publisher compares both encoded messages byte for byte before sending this batch. The outer Cosmos transaction receives its account sequence, fee and signatures at submission.
+
+### Replay on a local native chain
+
+Use the full Linux amd64 Diana v3.2.10 release with its companion libraries. Place `qorechaind` on PATH or set `QORECHAIND` to the executable. From the checkout:
+
+```sh
+pnpm --filter @fhish/node install --frozen-lockfile
+npm ci --prefix cosmos
+node packages/node/src/rdk-export.mjs
+scripts/privacy/locked.sh node packages/node/src/rdk-local.mjs
+```
+
+The export reads the mined EVM calldata and verifies the saved Diana anchor against the public coprocessor key. The replay starts a fresh single-validator `qorechain-devnet`, registers a disposable local hybrid signer, pays the stake from genesis funds, then posts the identical DA bytes and settles index 0 in one native transaction. Its creator address and anchor signature belong to the local chain. At height 8 the real module accepted all six operations and the readback matched the exact bytes, root and data hash. The script shuts down its node and removes the temporary chain. Linux tools and the node ran locally on the judging workstation. [Official testnet build and checksum](https://download.qore.host/testnet/latest.json)
 
 ## What the coprocessor commits
 

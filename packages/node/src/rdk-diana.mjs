@@ -2,6 +2,7 @@
 // post its DA bytes and settle it atomically on the Fhish-owned native rollup.
 import assert from "node:assert/strict";
 import { ECDH } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import {
   anchorSignBytesForBatch,
@@ -228,23 +229,24 @@ if (!native) {
     if (flag === "--publish" || flag === "--simulate") {
       const { signing, pqc } = await nativeSigner();
       try {
-        const anchorSignature = native.layerId
-          ? mldsa87.sign(
-              pqc.secretKey,
-              anchorSignBytesForBatch({
-                chainId: "qorechain-diana",
-                layerId: native.layerId,
-                batchIndex,
-                stateRoot: root,
-                txCount: results.length,
-              }),
-            )
-          : undefined;
-        const submit = settlementMessage(prepared, {
-          batchIndex,
-          anchorSignature,
-          prevStateRoot: previous && decodeWireBytes(previous.stateRoot),
+        const anchorBytes = native.layerId && anchorSignBytesForBatch({
+          chainId:"qorechain-diana",layerId:native.layerId,batchIndex,stateRoot:root,txCount:results.length,
         });
+        const archived = id === 67n && batchIndex === 0n && JSON.parse(fs.readFileSync(
+          new URL("../../../docs/proof/rdk-67-native-calldata.json",import.meta.url)));
+        let anchorSignature;
+        if (archived) {
+          assert.equal(archived.layerId,native.layerId);
+          const message = archived.messages[1];
+          anchorSignature = registry.decode({typeUrl:message.typeUrl,value:hexToBytes(message.protobufHex)}).anchorSignature;
+          assert.ok(mldsa87.verify(pqc.publicKey,anchorBytes,anchorSignature));
+        } else if (anchorBytes) anchorSignature = mldsa87.sign(pqc.secretKey,anchorBytes);
+        const submit = settlementMessage(prepared, {batchIndex,anchorSignature,
+          prevStateRoot:previous && decodeWireBytes(previous.stateRoot)});
+        if (archived) {
+          assert.equal(toHex(registry.encode(prepared.post)),archived.messages[0].protobufHex);
+          assert.equal(toHex(registry.encode(submit)),archived.messages[1].protobufHex);
+        }
         if (flag === "--simulate") {
           report.native.simulation = await signing.transact([prepared.post, submit], { simulateOnly: true });
         } else {

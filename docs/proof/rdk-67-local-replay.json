@@ -1,0 +1,16 @@
+{
+  "chainId": "qorechain-devnet",
+  "rollupId": "fhish-diana",
+  "poster": "qor1jdeayl40e333ct892pvlhjxhj5l3dqddnwe3yx",
+  "registration": "100E70BB5F10274D215ED0C56F71AC2A8CF41859CD78CC583881D6B2D392D82C",
+  "creation": "D69DA204B062521233C868FB78CC83E23F74005178E4A95D8D02B430078241BA",
+  "postAndSubmit": "6D66D55C9D26C5BDDDF0F975189C343C25F3EC2678D96854743040FDB81C8444",
+  "height": 8,
+  "code": 0,
+  "layerId": "fhish-diana",
+  "anchorSignatureBytes": 4627,
+  "payloadBytes": 736,
+  "dataHash": "0xcde7335e354a03a679b071d6b9de8cbf309249df57ad63a55e65eeaca2c2f1a4",
+  "stateRoot": "0x1b200518f34a409e4e341d8bcd16e3389d5682650ea67b6078a940214a867d66",
+  "txCount": 6
+}
