@@ -184,9 +184,42 @@ if (!native) {
     toHex(decodeWireBytes(b.dataHash)) === prepared.dataHash &&
     toHex(decodeWireBytes(b.stateRoot)) === root &&
     b.txCount === results.length;
+  async function readPublication(batch) {
+    assert.ok(matches(batch), "Native index contains a different batch");
+    const rows = await rdk.rest.searchTxs(
+      `tx.height=${batch.submittedAt} AND rdk_data_posted.rollup_id='${rid}'`,
+    );
+    for (const row of rows) {
+      const messages = row.tx?.body?.messages ?? [];
+      const post = messages.find(
+        (m) => m["@type"] === prepared.post.typeUrl && m.rollup_id === rid && m.poster === poster,
+      );
+      const submit = messages.find(
+        (m) =>
+          m["@type"] === report.native.submitType &&
+          m.rollup_id === rid &&
+          BigInt(m.batch_index ?? 0) === batchIndex,
+      );
+      if (Number(row.code) !== 0 || !post || !submit) continue;
+      assert.equal(
+        toHex(Buffer.from(post.data, "base64")),
+        toHex(prepared.post.value.data),
+        "Committed DA bytes differ",
+      );
+      return {
+        tx: row.txhash,
+        explorer: "https://explore.qore.network/tx/" + row.txhash,
+        payloadVerified: true,
+      };
+    }
+    throw Error(
+      "Native batch exists but its atomic DA transaction could not be verified at height " +
+        batch.submittedAt,
+    );
+  }
   const existing = await optional(() => rdk.rest.getBatch(rid, batchIndex));
   if (existing) {
-    assert.ok(matches(existing), "Native index already contains a different batch");
+    Object.assign(report.native, await readPublication(existing));
     report.native.status = "Already published";
   } else {
     const previous = await optional(() => rdk.rest.getLatestBatch(rid));
@@ -218,10 +251,9 @@ if (!native) {
           const receipt = await signing.transact([prepared.post, submit]);
           assert.equal(receipt.code, 0, "Native publication failed: " + receipt.transactionHash);
           report.native.tx = receipt.transactionHash;
-          assert.ok(
-            matches(await rdk.rest.getBatch(rid, batchIndex)),
-            "Native batch differs after inclusion",
-          );
+          const confirmed = await readPublication(await rdk.rest.getBatch(rid, batchIndex));
+          assert.equal(confirmed.tx, receipt.transactionHash);
+          Object.assign(report.native, confirmed);
           report.native.status = "Published";
         }
       } finally {

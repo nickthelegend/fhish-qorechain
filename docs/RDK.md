@@ -35,7 +35,7 @@ The signing modes use the repo's existing Diana coprocessor account and restrict
 | --- | --- |
 | `--simulate` | Hybrid-signs the actual post and settlement messages and asks Diana to simulate them. |
 | `--create` | Creates `fhish-diana` with the enterprise profile and the live minimum stake. This spends test QOR and applies the creation burn. |
-| `--publish` | Checks EVM finality and the native index. Hybrid-signs and submits the DA post and settlement batch in one native transaction, then reads the stored root, data hash and operation count back. A retry at the same index accepts an identical committed batch and refuses a conflicting one. |
+| `--publish` | Checks EVM finality and the native index. Hybrid-signs and submits the DA post and settlement batch in one native transaction, then reads the stored root, data hash and operation count and checks the exact DA bytes in that block’s committed transaction. A retry at the same index accepts an identical committed batch and refuses a conflicting one. |
 
 The RDK transaction client's `postRollupData` and `submitBatch` methods broadcast separately. Fhish uses their RDK message builders and registry together in its existing `EthNativeSigner` transport. This preserves the coprocessor’s registered eth_secp256k1 identity and makes the data post and settlement atomic.
 
