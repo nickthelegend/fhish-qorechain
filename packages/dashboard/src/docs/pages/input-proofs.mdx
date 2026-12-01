@@ -28,4 +28,6 @@ The gateway returned HTTP 400 for the archived proof under a different account a
 
 ## Rollout verification
 
+An independently compiled Linux ARM64 Rust verifier checked the archived bytes in a network-disabled container. It accepted the original payment domain, rejected the same proof for the recipient's account and rejected the ordinary compact list. To repeat the positive check, use the policy-pinned public key and CRS, the transcript's `runs[0].metadata` and type 5 with the engine's `check-input-proof` command. [Offline verification command](https://github.com/nickthelegend/fhish-qorechain/blob/main/TESTING.md#live-browser-input-proofs-on-diana)
+
 The watchtower reproduced all six leaves of batch 83. The release record also covers nine Rust engine and proof tests, two wallet browser tests, a standalone Chromium proof test, four Foundry tests and twelve Node production tests. On the isolated Docker stack the 38-step end-to-end run matched all 81 repaired operations and accepted 128 of 128 precompile checks in 586.2 seconds. [Rollout test record](https://github.com/nickthelegend/fhish-qorechain/blob/main/TESTING.md) · [Primitive latency and batch gas](#performance)
