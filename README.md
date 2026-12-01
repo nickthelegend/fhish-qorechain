@@ -8,7 +8,7 @@ Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed b
 >
 > Like Zama fhEVM and Fhenix CoFHE, contracts hold ciphertext handles while a coprocessor evaluates TFHE off-chain. On Diana, settlement accepts a batch only after `pqcVerify` verifies the coprocessor’s ML-DSA-87 signature over the batch commitment. During the challenge window a watchtower can replay an operation and post a bonded fraud proof. Two committee members sign the ruling. Confirmed fraud invalidates the batch and pays the challenger. [Settlement contract](packages/contracts/src/FhishSettlement.sol) · [Diana fraud ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Architecture comparison](docs/COMPAT.md)
 
-**[Whitepaper (PDF)](docs/whitepaper/fhish-whitepaper.pdf) · [Privacy audit](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Testing](TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)**
+**[Whitepaper (Markdown source)](docs/whitepaper/FHISH-WHITEPAPER.md) · [Download PDF](docs/whitepaper/fhish-whitepaper.pdf) · [Privacy audit](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Testing](TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)**
 
 ## What to verify
 
@@ -18,7 +18,7 @@ Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed b
 | Who can open the result | After a wallet requests an authorized read, two nodes deliver signed partial decryptions in recipient-bound ML-KEM-1024 + X25519 envelopes. The wallet checks signatures, opens the envelopes and combines the shares. [Browser code](packages/dashboard/src/lib/fhish.js) |
 | Confidential withdrawal | The oracle requires a final result proof and two distinct committee signatures. The withdrawal receipt includes the settled public payout. [Verify the 1 QOR withdrawal](https://fhish-qorechain.vercel.app/payment/) |
 | Fraud and recovery | The historical Diana drill challenged an incorrect result, invalidated three batches and paid the challenger. Anyone with the public evaluation key can replay the events. [Diana transcript](docs/proof/diana-e2e.json) · [Live watchtower status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Watchtower CLI](packages/node/src/watchtower.mjs) |
-| Privacy boundary | Setup used a trusted dealer. Any two decryption nodes can open ciphertexts together. Three distinct Unix accounts and containers run on one VPS. The team controls its root account and the quorum. The audit also records values retained by the historical test harness. [Custody evidence and disclosure findings](docs/PRIVACY.md) |
+| Privacy boundary | Setup used a trusted dealer. Any two decryption nodes can open ciphertexts together. Diana custody: three nodes, one operator today; independent operators on the roadmap. The team controls its root account and the quorum. The audit also records values retained by the historical test harness. [Custody evidence and disclosure findings](docs/PRIVACY.md) |
 
 The active supply-capped token is `0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8`. Older receipts and SpendMandate use the original token. [Deployment manifest with addresses and receipts](deployments/diana.json) · [Watch the film](docs/film/fhish.mp4)
 

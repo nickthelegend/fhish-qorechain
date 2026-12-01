@@ -13,7 +13,7 @@ import "./presentation/site.css";
 const steps = [
   ["envelope", "Encrypt on your device", "Your browser seals each input with the network public key. The contract receives its handle and a signed attestation."],
   ["processor", "Compute under seal", "Solidity describes the operation. The coprocessor evaluates it on ciphertext and commits the results in a signed batch."],
-  ["split-key", "Open the result", "Two committee nodes deliver the shares an authorized reader needs. An app can also publish a single decision."],
+  ["split-key", "Open the result", "Two committee nodes deliver the shares an authorized reader needs. Diana custody: three nodes, one operator today; independent operators on the roadmap."],
 ];
 const proofs = [
   ["stamp", "ML-DSA signed batches", "Check the coprocessor’s signature and the Merkle root it committed.", explorerTx(evidence.batch.native)],
