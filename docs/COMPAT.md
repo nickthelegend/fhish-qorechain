@@ -14,6 +14,38 @@ The deployed Diana executor records encrypted operations and checks ML-DSA-87 in
 | SDK and tooling | Browser/Node SDK, React bindings and Foundry fixtures. Old relayer SDK deprecated. [SDK](https://github.com/zama-ai/sdk/blob/7a7f4ef70da0fc8309db73ae509b50b9664da2b2/README.md) · [Migration](https://github.com/zama-ai/relayer-sdk/blob/c09a5bf7ecd097b1a668d4d468e44649b59dd1dc/README.md) | Builder API, typed inputs, workers, permits, Hardhat/Foundry integration. [SDK](https://github.com/FhenixProtocol/cofhesdk/blob/87973a8337e26641f2154feefe8e9893144f4f61/README.md) | Browser/Node encryption, verification and sealed delivery, Foundry helpers. Different wire formats, proof bytes, deployment discovery and client API. No general upstream SDK compatibility. [SDK](../packages/sdk/index.d.ts) |
 | Post-quantum properties | TFHE relies on lattice assumptions. InputVerifier recovers ECDSA signers. [Verifier](https://github.com/zama-ai/zama-protocol/blob/2ad083c3513e79ca4cb2ba70987775ca6d8d1404/contracts/mainnet/ethereum/host-contracts/InputVerifier/contracts/InputVerifier.sol) | TFHE and classical signer authentication, with hardware and cloud attestation in the cited services. [Verifier](https://github.com/FhenixProtocol/zee-k-verifier/blob/91d81d3df5618a01106c2f345a6fa1eab91cc0de/README.md) | Input/batch/committee signatures use ML-DSA-87 and recipient delivery uses hybrid ML-KEM/X25519. EVM transactions use the chain's account window. TFHE compact-PKE knowledge proofs use pairings, whose soundness is classical. An end-to-end post-quantum security claim would overstate these properties. [Precompile binding](../packages/contracts/src/lib/PQC.sol) · [TFHE proof system](https://github.com/zama-ai/tfhe-rs/tree/tfhe-rs-1.8.2/tfhe-zk-pok) |
 
+## Running the upstream applications
+
+The development suite reads each application from its pinned Git object. Solc 0.8.28 receives the original source bytes and the import remappings listed in the test compiler. The runtime uses the network executor, committee and oracle. Contracts on the same deployment link the Solidity symbol `CompatRuntimeAddress` to one runtime address. This lets two contracts see the same transaction-scoped ACL. [Compiler](../examples/compat/compile.mjs) · [Runtime](../packages/solidity/compat/CompatRuntime.sol)
+
+| Upstream application | Scenario and observable result |
+|---|---|
+| Zama Forge ConfidentialCounter | Add an encrypted 7 to uninitialized state, then open 7 with the account's sealed threshold replies. |
+| Zama Forge SampleEncryptedToken | Mint 13, read the private balance, request public disclosure and verify the settled receipt. A mismatched cleartext is rejected. |
+| Fhenix FHERC20_Harness and MockFHERC20Vault | Mint 20, transfer 8 confidentially and deposit 3 through the approved vault. The sender and recipient open balances of 9 and 8. |
+| OpenZeppelin ERC7984MintableBurnable | Mint 30, transfer 8 and burn 2. The two owners open 20 and 8. |
+| OpenZeppelin ERC7984ERC20Wrapper | Wrap 20 underlying units and request withdrawal of 6. Finalization checks the oracle's handle and cleartext. The recipient receives 6 ERC20 units and the holder opens a remaining balance of 14. |
+
+The shim implements the overloads used by these applications. Input and decryption proof bytes are Fhish-specific. A public proof carries one 32-byte Fhish oracle request ID per handle. The oracle records a result only after checking final settlement and a committee quorum. Native operations emitted by the shared runtime identify the runtime as caller. External input verification is invoked directly by the consuming contract so the account and contract binding survives linking. [Facade](../packages/solidity/compat/FHE.sol) · [Oracle](../packages/contracts/src/FhishDecryptionOracle.sol)
+
+## Input proof protocol
+
+Fresh key sets use TFHE-rs 1.8.2 dedicated compact-PKE and casting parameters and a 64-bit CRS. The trusted deployment manifest identifies the public encryption key and CRS by Keccak-256 digest. The verifier loads both from its local key directory. Existing key sets require new key material, a fresh signing identity and a corresponding executor deployment to adopt the proof scheme. Old ciphertexts and signatures belong to their original epoch. The original Diana and development epochs still use legacy input admission. [Key generation](../packages/engine/src/main.rs) · [Verifier](../packages/engine/src/input_proof.rs)
+
+A prover builds one `ProvenCompactCiphertextList` per bool or unsigned 64-bit value. Its metadata is the Keccak-256 hash of Solidity ABI encoding of `(string scheme, uint256 chainId, address executor, address user, address app, uint8 ty)`. The verifier constructs this independently. It checks TFHE parameter conformance, cardinality, proof and encrypted type before storing the expanded ciphertext. The ML-DSA signer then attests its digest using the executor's domain. The executor checks the typed handle and the signature using QoreChain's precompile. Cryptographic verification of the TFHE proof happens off chain. The verifier remains trusted to run that check. [SDK prover](../packages/sdk/src/encrypt.js) · [Input admission](../packages/node/src/coprocessor.mjs) · [Executor](../packages/contracts/src/FhishExecutor.sol)
+
+```js
+import { attestInput, encrypt, fetchProofKeys, verifyInput } from "@fhish/sdk";
+
+const { publicKey, crsBytes } = await fetchProofKeys(relayer, deployment);
+const context = { chainId: deployment.chainId, executor: deployment.executor, app, user, ty: 5 };
+const list = await encrypt(publicKey, 7n, { crsBytes, context });
+const attestation = await attestInput(relayer, { ...context, list });
+if (!await verifyInput(pub, deployment.executor, context, attestation)) throw Error("Invalid attestation");
+```
+
+The proof establishes knowledge of the input and its encryption randomness for the bound domain. Wallet authorization to perform the requested action occurs when the account submits its transaction. Reuse within the same account and app is possible. Applications that need single-use authorizations must track their own nonce or consumed handle. The pairings in this input proof system are a separate assumption from lattice encryption and ML-DSA authentication. [TFHE proof documentation](https://docs.zama.org/tfhe-rs/fhe-computation/advanced-features/zk-pok)
+
 ## Source revisions
 
 Each link identifies the file in the depth-one checkout examined for this comparison. The OpenZeppelin core and wrapper are separate contracts. Zama's Foundry fixture and Fhenix's example are application sources, whereas their cleartext mock executors serve a different purpose.

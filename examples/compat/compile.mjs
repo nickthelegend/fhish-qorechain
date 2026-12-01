@@ -53,9 +53,10 @@ export function compile() {
   return artifacts;
 }
 
-export function linkedBytecode(artifact, runtime) {
-  let code = artifact.evm.bytecode.object;
-  for (const [file, libs] of Object.entries(artifact.evm.bytecode.linkReferences)) {
+export function linkedBytecode(artifact, runtime, deployed = false) {
+  const bytecode = deployed ? artifact.evm.deployedBytecode : artifact.evm.bytecode;
+  let code = bytecode.object;
+  for (const [file, libs] of Object.entries(bytecode.linkReferences)) {
     for (const [name, sites] of Object.entries(libs)) {
       if (!runtime || file !== "fhish/compat/CompatRuntime.sol" || name !== "CompatRuntimeAddress") throw Error("Unknown Solidity link "+file+":"+name);
       for (const {start,length} of sites) {
