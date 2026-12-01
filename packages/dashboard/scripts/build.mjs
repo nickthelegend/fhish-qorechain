@@ -53,6 +53,7 @@ await fs.writeFile(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\nSitem
 
 await fs.copyFile(path.join(repo, "docs/shots/featured.jpg"), path.join(out, "featured.jpg"));
 const proofDir = path.join(out, "proof");
+await fs.copyFile(path.join(repo, "deploy/demo/proof/latency-diana.json"), path.join(proofDir, "latency-diana.json"));
 const files = [
   "hosted-payments-original.json", "hosted-payments-capped.json", "custody-diana.json", "custody-ceremony.json",
   "automated-challenge-local.json", "challenge-watch-diana.json", "public-replay-diana.json", "watchtower-epochs-diana.json", "watchtower-workstation-diana.json",

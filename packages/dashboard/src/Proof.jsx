@@ -1,3 +1,4 @@
+import PaymentTimeline from "./PaymentTimeline.jsx";
 import Brand from "./presentation/Brand.jsx";
 import { contracts } from "./docs/Deployments.jsx";
 import payment from "../../../docs/proof/settlement-recovery-payment-diana.json";
@@ -7,7 +8,7 @@ import "./styles.css";
 import "./presentation/site.css";
 import "./docs/reader.css";
 
-export const proofDescription = "Verify Diana contract addresses, the batch 88 payment, live watchtower and service status, and the anchored key ceremony transcripts.";
+export const proofDescription = "Verify Diana contract addresses, the batch 89 no-wallet payment, live watchtower and service status, and the anchored key ceremony transcripts.";
 const run = payment.runs.find(row => row.batch === 88);
 const api = "/api/fhish";
 const nativePayment = "FBAFFA4F34507BD4630D958DB9BC1EB5FDFA406D71F437878C72056292EAC02C";
@@ -17,6 +18,7 @@ export default function Proof() {
     <header className="doc-mast"><div className="wrap mast"><Brand context="Diana testnet"/><a className="v-open" href="/docs/">Developer docs ↗</a></div></header>
     <main className="wrap"><article className="doc-body">
       <h1>Diana proof index</h1>
+      <section><PaymentTimeline/></section>
       <section><h2>Batch 88 payment</h2>
         <p>Diana finalized the signed-out browser payment in batch 88. The recipient verified replies from nodes {run.verifiedNodes.join(", ")}.</p>
         <p><a href={"https://explore.qore.network/tx/" + nativePayment}>Payment transaction on Diana</a> · <a href={"https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/" + nativePayment}>Native receipt JSON</a></p>

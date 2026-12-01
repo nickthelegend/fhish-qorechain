@@ -96,6 +96,14 @@ for page in (landing, docs, proof, proof_slash):
     assert page.meta["og:url"] == page.canonical and page.meta["og:image"] == canonical_origin + "/featured.jpg"
     assert page.meta["twitter:card"] == "summary_large_image"
 assert proof_slash.meta == proof.meta
+run = json.loads(fetch("/proof/latency-diana.json"))["measurement"]
+for page in (landing, proof, proof_slash):
+    text = "".join(page.parts)
+    assert "No-wallet payment · Batch 89" in text
+    for stamp in [run["clickedAt"], *(run[k]["time"] for k in ("order", "batch", "final", "privateRead")), run["decrypt"]["openedAt"]]:
+        assert stamp[11:23] in text, stamp
+    assert all(run[k]["explorer"] in page.links for k in ("order", "batch", "privateRead"))
+    assert "126.987 s" in text and "/proof/latency-diana.json" in page.links
 assert fetch("/featured.jpg").startswith(b"\xff\xd8\xff")
 topics = {href for href in docs.links if href.startswith("/docs/") and "#" not in href}
 doc_paths = {path for path in paths if path.startswith("/docs/")}
