@@ -66,3 +66,11 @@ and where the protection stops. A limit we know about is stated as a limit, not 
 8. **The local devchain is not QoreChain.** It has the two PQC precompiles (real ML-DSA-87 via the official library)
    but no native lane, no EVM window and no consensus. The same signatures are checked against the live testnet
    precompile in `packages/devchain/test` (FHISH_LIVE=1).
+
+## What the Diana dealer record establishes
+
+The active Diana key set already protects balances. Adding entropy after its creation cannot change who knew that original key. A new distributed ceremony would require a new key set and a migration of those balances. Diana therefore uses the trusted-dealer mitigation for this deployment.
+
+In the current ceremony a short-lived dealer generates the client key, sends each node’s bundle down a private pipe, seals it to that node’s QoreSeal recipient and exits. The production path skips the test-only client-key export. A disposable rehearsal recorded dealer exit, removal of its temporary directory, and each node opening only its intended envelope. The older Diana setup originally wrote plaintext bundles. The migration checked all three against their sealed counterparts, removed the files, and retired the workstation’s opening credentials. Those observations cover the inspected files and processes. Earlier copies, backups, SSD remnants and a dishonest dealer remain outside that evidence. [Dealer implementation](../packages/node/src/dealer.mjs) · [Local rehearsal](proof/custody-ceremony.json) · [Diana custody inspection](proof/custody-diana.json)
+
+The project deployer posted the SHA-256 of the retrospective transcript in a hybrid-signed native transaction at Diana height 11,079,968. The transcript binds the existing key-set ID, each sealed envelope’s digest and both evidence files. For independent verification, hash the exact bytes with `shasum -a 256 docs/proof/dealer-transcript-diana.json` and compare the hex digest with the memo under `tx.body.memo` in the public receipt. [Transcript](proof/dealer-transcript-diana.json) · [Diana transaction](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28)

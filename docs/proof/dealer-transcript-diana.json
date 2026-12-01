@@ -1,0 +1,48 @@
+{
+  "format": "fhish-trusted-dealer-custody-v1",
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+  "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+  "recordedAt": "2026-12-01T09:28:25.841875+00:00",
+  "scope": "Retrospective custody and file-removal record for the existing Diana key set. The original ceremony had one trusted dealer.",
+  "nodeEnvelopes": [
+    {
+      "role": "node0",
+      "kemPublicKeyHash": "0xafb3917a6566c736d465b37e5d1a6e179a5141d351b29aaeb4f7f38e6f2848f0",
+      "sealedEnvelopeSha256": "c302cd03d0a6ef75871ddaa86482f34934c52dddb70af4ae072d07aa168536ff"
+    },
+    {
+      "role": "node1",
+      "kemPublicKeyHash": "0x7ece046eaadaa9e145d11e16ab9fbd529ac7bc6f05887949e07c90bbdfa763f3",
+      "sealedEnvelopeSha256": "c07516133e1ca10c51583fd814d4ee72caf7223b5e4b79abb06d9115ca1a9119"
+    },
+    {
+      "role": "node2",
+      "kemPublicKeyHash": "0xafe40e158daebde068befc73a23bdb1351d3d31071ec4a0ade0c176f9519abfd",
+      "sealedEnvelopeSha256": "cede5cef7946e1a8518f80285d32f5411dcdec9facd603fb9aead41dedaff905"
+    }
+  ],
+  "sourceWorkstationAtMigration": {
+    "dianaOpeningSeedsRemaining": 0,
+    "dianaSealedBundlesRemaining": 0,
+    "legacyPlaintextBundlesVerifiedAndRemoved": {
+      "local": 3,
+      "diana": 3
+    },
+    "colimaOfflineNamedFhishVolumes": 0,
+    "colimaVolumePlaintextFilenameMatches": 0
+  },
+  "vpsPlaintextOrClientKeyFileCount": 0,
+  "ceremonyRehearsal": {
+    "keySetId": "9b08ff879f68c91649c90fd108506c8e59fb8da8f3dc1a9b27b621291d46bba3",
+    "environment": "disposable local rehearsal with a different key set",
+    "dealerExited": true,
+    "dealerDirectoryRemoved": true
+  },
+  "evidence": {
+    "custody-diana.json": "e790970c878a168815508245190fe0b354c22f731a05f612fcae4ac2972955f0",
+    "custody-ceremony.json": "e89d29d2f278fdd95e7482d512783d6ffdb65d2aa3fb0ed0c9b8feb17c5e5e39"
+  },
+  "limits": "No independent witness observed original key generation. File checks do not prove erasure from memory, SSD snapshots, backups or a malicious dealer."
+}

@@ -1,0 +1,11 @@
+{
+  "network": "qorechain-diana",
+  "txHash": "F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28",
+  "height": 11079968,
+  "gasUsed": 189509,
+  "memo": "fhish/dealer-custody/v1 sha256 96c4385074703588f8ab6abc83f830c771ccbabebe6d0d57bcb67db5e0198a41",
+  "transcriptSha256": "96c4385074703588f8ab6abc83f830c771ccbabebe6d0d57bcb67db5e0198a41",
+  "signer": "qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+  "hybridSignatureVerified": true,
+  "readback": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28"
+}
