@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-01T21:57:43.973Z",
+  "statusUrl": "https://fhish-api.201-18-198-162.sslip.io/watchtower/status",
+  "rpc": "https://evm-testnet.qore.host",
+  "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+  "differences": [
+    {
+      "batch": 6,
+      "seq": 103,
+      "posted": "0x4971e46584f0c51f2134987a43522ad984e0d5f50c2ab96af12b308b331d16c5",
+      "recomputed": "0x0d7291f509bb2abfa6ad7960a503bb36c74c3561fe4008652e3b391127ea3a41",
+      "chainStatus": "Invalid",
+      "challengeTx": "0xb70d47aa9eba49e6169d26bf5021e3c82dd5baf3abee68adbcde27db53d33b42"
+    }
+  ],
+  "alerts": [],
+  "chainId": 9800,
+  "block": 11110697,
+  "indexedBlock": 11110695,
+  "batches": 90,
+  "replayedLeaves": 1112,
+  "result": "PASS"
+}

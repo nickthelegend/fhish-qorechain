@@ -45,14 +45,16 @@ await fs.writeFile(path.join(out, "robots.txt"), "User-agent: *\nAllow: /\nSitem
 const proofDir = path.join(out, "proof");
 const files = [
   "hosted-payments-original.json", "hosted-payments-capped.json", "custody-diana.json", "custody-ceremony.json",
-  "public-replay-diana.json", "watchtower-epochs-diana.json", "watchtower-workstation-diana.json",
+  "challenge-watch-diana.json", "public-replay-diana.json", "watchtower-epochs-diana.json", "watchtower-workstation-diana.json",
   "dealer-rehearsal-diana.json", "dealer-rehearsal-anchor-diana.json", "proof-checkpoint-diana.json",
   "input-policy-diana.json", "input-verifier-diana.json", "input-verifier-diana.json.proven.bin",
   "input-verifier-diana.json.ordinary.bin", "settlement-recovery-payment-diana.json",
   "dealer-transcript-diana.json", "ceremony-verification-diana.json",
 ];
 for (const file of files) await fs.copyFile(path.join(repo, "docs/proof", file), path.join(proofDir, file));
-await fs.copyFile(path.join(repo, "scripts/verify-ceremony.mjs"), path.join(proofDir, "verify-ceremony.mjs"));
+for (const script of ["verify-ceremony.mjs", "challenge-watch.mjs"]) {
+  await fs.copyFile(path.join(repo, "scripts", script), path.join(proofDir, script));
+}
 await fs.copyFile(path.join(repo, "deployments/diana.json"), path.join(proofDir, "diana.json"));
 execFileSync(process.execPath, [path.join(repo, "packages/engine/build-input-cli.mjs"), path.join(proofDir, "input_proof.mjs")], { stdio: "inherit" });
 console.log("Rendered " + urls.length + " pages and their sitemap.");

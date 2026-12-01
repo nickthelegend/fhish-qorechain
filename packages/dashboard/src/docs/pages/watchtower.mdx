@@ -1,3 +1,9 @@
+## Check for unchallenged differences
+
+Run `node scripts/challenge-watch.mjs` from the checkout with Node 22 or newer, or download the script and run `node challenge-watch.mjs`. Add `--watch` to repeat every 30 seconds. It reads the hosted replay and checks Diana’s batch count, finality and challenge transactions at a single RPC block. Each challenge must match the settlement, batch, sequence and posted digest. [Download the monitor](/proof/challenge-watch.mjs) · [Recorded local run](/proof/challenge-watch-diana.json)
+
+The monitor exits nonzero on a finalized difference, a missing challenge or an incomplete check. Its replay inputs come from the hosted watcher. For an independent recomputation, use the epoch instructions below. The GitHub Actions workflow schedules this read-only check twice an hour. Submitting a bonded challenge during the 60-block window requires a separately funded watcher.
+
 ## Run a read-only scan
 
 Use the relayer’s evaluator revision, CPU family and Rayon thread count. Give the watcher access to the network server key, contract deployment and RPC. A scan prints mismatches and exits with status 3 if it finds any.

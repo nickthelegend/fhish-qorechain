@@ -15,7 +15,7 @@ if ! git merge-base --is-ancestor FETCH_HEAD "$revision"; then
   echo "Release stopped: origin/main contains commits outside this checkout" >&2
   exit 1
 fi
-inputs=(deploy/web scripts/verify-ceremony.mjs docs/OPERATORS.md packages/dashboard packages/sdk/src packages/engine/build-input-cli.mjs packages/engine/input_proof.mjs packages/node/src/{lib,shared,proof-log}.mjs packages/contracts/src packages/solidity deployments/diana.json deployments/diana-original.json docs/use-cases TESTING.md packages/node/src/usecases/scenarios.mjs docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
+inputs=(deploy/web scripts/verify-ceremony.mjs scripts/challenge-watch.mjs docs/OPERATORS.md packages/dashboard packages/sdk/src packages/engine/build-input-cli.mjs packages/engine/input_proof.mjs packages/node/src/{lib,shared,proof-log}.mjs packages/contracts/src packages/solidity deployments/diana.json deployments/diana-original.json docs/use-cases TESTING.md packages/node/src/usecases/scenarios.mjs docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
 for optional in cross-vm docs/whitepaper; do
   if git cat-file -e "$revision:$optional" 2>/dev/null; then inputs+=("$optional"); fi
 done
