@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Fhish on QoreChain</title>
+<style>*{box-sizing:border-box}html,body{margin:0;background:#111c16}#film{position:relative;width:1920px;height:1080px;overflow:hidden}.screen{position:absolute;inset:0 auto auto 0;width:1920px;height:864px;object-fit:contain}#commentary{position:absolute;inset:0;z-index:2;pointer-events:none}</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script></head>
+<body>
+  <main id="film" data-composition-id="film" data-start="0" data-width="1920" data-height="1080" data-fps="30" data-duration="120.9">
+    <video id="screen-open" class="clip screen" src="assets/open.mp4" data-start="0" data-duration="8" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-receipt" class="clip screen" src="assets/receipt.mp4" data-start="8" data-duration="7.633333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-send" class="clip screen" src="assets/send.mp4" data-start="15.633333" data-duration="7.733333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-ct" class="clip screen" src="assets/ct.mp4" data-start="23.366667" data-duration="7.133333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-explorer-head" class="clip screen" src="assets/explorer-head.mp4" data-start="30.5" data-duration="4.8" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-explorer-digest" class="clip screen" src="assets/explorer-digest.mp4" data-start="35.3" data-duration="5.8" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-pqc" class="clip screen" src="assets/pqc.mp4" data-start="41.1" data-duration="10.433333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-fraud" class="clip screen" src="assets/fraud.mp4" data-start="51.533333" data-duration="7.3" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-ruling" class="clip screen" src="assets/ruling.mp4" data-start="58.833333" data-duration="7.9" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-open-balance" class="clip screen" src="assets/open-balance.mp4" data-start="66.733333" data-duration="5.1" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-shares" class="clip screen" src="assets/shares.mp4" data-start="71.833333" data-duration="7.1" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-install" class="clip screen" src="assets/install.mp4" data-start="78.933333" data-duration="11.533333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-contract" class="clip screen" src="assets/contract.mp4" data-start="90.466667" data-duration="7.1" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-docs" class="clip screen" src="assets/docs.mp4" data-start="97.566667" data-duration="6.733333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-native" class="clip screen" src="assets/native.mp4" data-start="104.3" data-duration="7.766667" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <video id="screen-paper" class="clip screen" src="assets/paper.mp4" data-start="112.066667" data-duration="8.833333" data-track-index="0" data-track-kind="video" muted playsinline></video>
+    <div id="commentary" class="clip" data-composition-id="commentary" data-composition-src="compositions/commentary.html" data-track-index="1" data-track-kind="captions" data-start="0" data-duration="120.9" data-width="1920" data-height="1080"></div>
+  </main>
+  <script>window.__timelines = window.__timelines || {}; window.__timelines.film = gsap.timeline({paused:true});</script>
+</body></html>

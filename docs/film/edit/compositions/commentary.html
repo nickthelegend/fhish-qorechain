@@ -1,0 +1,83 @@
+<template><style>
+@font-face{font-family:FilmGeist;src:url("assets/fonts/geist-latin-wght-normal.woff2");font-weight:100 900}
+@font-face{font-family:FilmMono;src:url("assets/fonts/geist-mono-latin-wght-normal.woff2");font-weight:100 900}
+#root{position:absolute;inset:0;font-family:FilmGeist,sans-serif;color:#eff6ec}
+.rail{position:absolute;left:0;top:864px;width:1920px;height:216px;background:#101d17;border-top:2px solid #658a70}
+.line{position:absolute;top:890px;left:192px;right:192px}
+.line header{height:33px;display:flex;align-items:center;gap:18px;color:#bfcec3;font:500 21px/1 FilmGeist,sans-serif}
+.source{font:550 19px/1 FilmMono,monospace;letter-spacing:.065em;color:#a9f4c6}
+.divider{width:1px;height:17px;background:#698271}
+.location{margin-left:auto;font:420 18px/1 FilmMono,monospace;color:#adc0b4}
+.line p{margin:10px 0 0;font:480 39px/1.16 FilmGeist,sans-serif;letter-spacing:-.028em;max-width:1600px}
+.progress{position:absolute;top:864px;left:0;width:1920px;height:3px;background:#abf4c4;transform-origin:left}
+</style>
+<div id="root" data-composition-id="commentary" data-width="1920" data-height="1080"><div class="rail"></div>
+    <section id="caption-open" class="clip line" data-track-index="0" data-start="0" data-duration="8">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Payment receipts</span><span class="location">fhish-qorechain.vercel.app/payment/</span></header>
+      <p>Every encrypted app on QoreChain is a locked box the chain can only store.</p>
+    </section>
+    <section id="caption-receipt" class="clip line" data-track-index="0" data-start="8" data-duration="7.633333">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Payment receipts</span><span class="location">fhish-qorechain.vercel.app/payment/</span></header>
+      <p>Fhish lets a contract move money while the amount stays encrypted. Here is Alice’s mined payment to Bob.</p>
+    </section>
+    <section id="caption-send" class="clip line" data-track-index="0" data-start="15.633333" data-duration="7.733333">
+      <header><span class="source">LOCAL DEVCHAIN</span><span class="divider"></span><span>Private payment</span><span class="location">Fhish console  /  chain 98000</span></header>
+      <p>Now send 0.5 QOR to Bob on the local chain. Alice’s browser encrypts the amount before it leaves her tab.</p>
+    </section>
+    <section id="caption-ct" class="clip line" data-track-index="0" data-start="23.366667" data-duration="7.133333">
+      <header><span class="source">LOCAL DEVCHAIN</span><span class="divider"></span><span>Ciphertext store</span><span class="location">Local coprocessor  /  SHA3-256</span></header>
+      <p>These are the stored ciphertext bytes from that payment. Hashing them reproduces the signed commitment.</p>
+    </section>
+    <section id="caption-explorer-head" class="clip line" data-track-index="0" data-start="30.5" data-duration="4.8">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Public transaction</span><span class="location">explore.qore.network</span></header>
+      <p>Back on Diana, anyone can inspect Alice’s earlier transfer in block 11,050,558.</p>
+    </section>
+    <section id="caption-explorer-digest" class="clip line" data-track-index="0" data-start="35.3" data-duration="5.8">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Public transaction</span><span class="location">explore.qore.network</span></header>
+      <p>The highlighted bytes are the ciphertext commitment. The chain records it alongside the handle and signature.</p>
+    </section>
+    <section id="caption-pqc" class="clip line" data-track-index="0" data-start="41.1" data-duration="10.433333">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Signature check</span><span class="location">Diana RPC  /  0x0A01</span></header>
+      <p>Diana’s pqcVerify accepts the original post-quantum signature. Change one bit of the message and it returns false.</p>
+    </section>
+    <section id="caption-fraud" class="clip line" data-track-index="0" data-start="51.533333" data-duration="7.3">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Watchtower ruling</span><span class="location">Fhish console  /  chain 9800</span></header>
+      <p>A watchtower replayed the work and found a wrong result. Follow its challenge against operation 103 in batch 6.</p>
+    </section>
+    <section id="caption-ruling" class="clip line" data-track-index="0" data-start="58.833333" data-duration="7.9">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Ruling and payout</span><span class="location">Diana RPC  /  settlement contract</span></header>
+      <p>The ruling invalidated batches 6 through 8. The challenger received 1.5 test QOR, including the returned challenge bond.</p>
+    </section>
+    <section id="caption-open-balance" class="clip line" data-track-index="0" data-start="66.733333" data-duration="5.1">
+      <header><span class="source">LOCAL DEVCHAIN</span><span class="divider"></span><span>Private balance</span><span class="location">Fhish console  /  chain 98000</span></header>
+      <p>Alice asks to open her balance. One of three committee nodes is offline.</p>
+    </section>
+    <section id="caption-shares" class="clip line" data-track-index="0" data-start="71.833333" data-duration="7.1">
+      <header><span class="source">LOCAL DEVCHAIN</span><span class="divider"></span><span>Threshold decryption</span><span class="location">Fhish console  /  chain 98000</span></header>
+      <p>Alice verifies two signatures and opens two sealed replies. Her browser combines the shares to recover 1.5 QOR.</p>
+    </section>
+    <section id="caption-install" class="clip line" data-track-index="0" data-start="78.933333" data-duration="11.533333">
+      <header><span class="source">LOCAL SHELL</span><span class="divider"></span><span>Package installation</span><span class="location">npm  /  packed release 0.1.0</span></header>
+      <p>Start a new project by installing the Solidity library and SDK from the release archives.</p>
+    </section>
+    <section id="caption-contract" class="clip line" data-track-index="0" data-start="90.466667" data-duration="7.1">
+      <header><span class="source">DEVELOPER GUIDE</span><span class="divider"></span><span>Ten-line contract</span><span class="location">fhish-qorechain.vercel.app</span></header>
+      <p>Double accepts a sealed number, multiplies it by two and gives the sender permission to open the result.</p>
+    </section>
+    <section id="caption-docs" class="clip line" data-track-index="0" data-start="97.566667" data-duration="6.733333">
+      <header><span class="source">DEVELOPER GUIDE</span><span class="divider"></span><span>Quickstart</span><span class="location">fhish-qorechain.vercel.app/docs/</span></header>
+      <p>The quickstart walks from installation through compilation, deployment on Diana and opening the result.</p>
+    </section>
+    <section id="caption-native" class="clip line" data-track-index="0" data-start="104.3" data-duration="7.766667">
+      <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Cross-VM receipt</span><span class="location">Diana native API  /  CosmWasm</span></header>
+      <p>An EVM credit approval crossed into the native receipt book. Receipt 84 records the decision at block 11,054,883.</p>
+    </section>
+    <section id="caption-paper" class="clip line" data-track-index="0" data-start="112.066667" data-duration="8.833333">
+      <header><span class="source">WHITEPAPER</span><span class="divider"></span><span>Protocol and trust assumptions</span><span class="location">docs/whitepaper/fhish-whitepaper.pdf</span></header>
+      <p>The whitepaper follows the payment through the protocol and explains the trust placed in the dealer, watchtower and committee.</p>
+    </section>
+<div class="progress"></div></div><script>
+const timeline=gsap.timeline({paused:true});
+timeline.fromTo(".progress",{scaleX:0},{scaleX:1,duration:120.9,ease:"none"},0);
+window.__timelines=window.__timelines||{};window.__timelines.commentary=timeline;
+</script></template>

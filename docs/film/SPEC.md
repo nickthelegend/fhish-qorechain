@@ -2,7 +2,7 @@
 
 Follow half a QOR from a browser to a recipient, then inspect what a public observer can verify. Open on a working product. The story follows a payment, a skeptical observer and a developer rebuilding the computation.
 
-Film at 1920 × 1080, 30 fps. Reserve the upper 864 pixels for the complete 1200 × 540 browser viewport, uniformly enlarged at export to fill the width. Keep the camera fixed at 1.00× throughout. Scroll and use the application's controls to change what the viewer sees. Keep editorial text in its own 216-pixel band. Use the application's pale mint, forest black and Geist typography. Hard cuts separate distinct environments and elapsed time.
+Film at 1920 × 1080, 30 fps. Reserve the upper 864 pixels for the complete 1440 × 648 browser viewport, uniformly enlarged at export to fill the width. Keep the camera fixed at 1.00× throughout. Scroll and use the application's controls to change what the viewer sees. Keep editorial text in its own 216-pixel band. Use the application's pale mint, forest black and Geist typography. Hard cuts separate distinct environments and elapsed time.
 
 | Sequence | Action | Evidence |
 | --- | --- | --- |
