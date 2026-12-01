@@ -1,0 +1,64 @@
+{
+  "network": "isolated fhish-devchain on macOS with Linux VPS worker containers",
+  "source": "dd28bfb with settlement fix 091c1e1 and committee fix 36ef3ba",
+  "startedAt": "2026-12-01T12:28:54.363Z",
+  "finishedAt": "2026-12-01T12:44:20.370Z",
+  "seconds": 926,
+  "result": "pass",
+  "steps": 38,
+  "devchain": {
+    "blocks": 391,
+    "txs": 215,
+    "logs": 1253,
+    "pqcVerifyCalls": 134,
+    "pqcVerifyTrue": 134,
+    "pqcKeys": 3
+  },
+  "coprocessor": {
+    "evaluated": 616,
+    "inputs": 63,
+    "batches": 35,
+    "evalMs": 604554,
+    "errors": 0
+  },
+  "wrongResult": {
+    "challengedSeq": 81,
+    "fraud": true,
+    "repairedReplay": {
+      "opsChecked": 81,
+      "ok": 81,
+      "mismatches": 0
+    }
+  },
+  "crossBuild": {
+    "opsChecked": 83,
+    "ok": 35,
+    "mismatches": 48,
+    "challenges": 1,
+    "ruling": "not fraud",
+    "watcherLostWei": "500163207000000000"
+  },
+  "committeeCgroup": {
+    "sampledAt": "2026-12-01T12:32:20Z",
+    "nodes": [
+      {
+        "node": 0,
+        "restarts": 0,
+        "peakBytes": 618577920,
+        "currentBytesAfterRepair": 89640960
+      },
+      {
+        "node": 1,
+        "restarts": 0,
+        "peakBytes": 586182656,
+        "currentBytesAfterRepair": 85438464
+      },
+      {
+        "node": 2,
+        "restarts": 0,
+        "peakBytes": 512442368,
+        "currentBytesAfterRepair": 88137728
+      }
+    ]
+  }
+}
