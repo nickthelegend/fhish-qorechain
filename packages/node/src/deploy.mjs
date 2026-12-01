@@ -33,8 +33,8 @@ const PARAMS = {
   diana: { challengeWindow: 60n, challengeBond: parseEther("0.5"), coprocessorBond: parseEther("1"), requireChainPqcKey: true },
 };
 
-export async function deploy(network, { writeManifest = true } = {}) {
-  const pub = JSON.parse(fs.readFileSync(path.join(ROOT, ".data", network, "keys", "public.json"), "utf8"));
+export async function deploy(network, { writeManifest = true, keyDir = path.join(ROOT, ".data", network, "keys") } = {}) {
+  const pub = JSON.parse(fs.readFileSync(path.join(keyDir, "public.json"), "utf8"));
   const keys = accountKeys(network);
   const { pub: client, wallet } = clients(network, keys.deployer);
   const cop = clients(network, keys.coprocessor);
@@ -63,6 +63,12 @@ export async function deploy(network, { writeManifest = true } = {}) {
   out.score = await create("EncryptedScore", [out.executor, out.oracle, roles.lender, SCORE_MODEL.weights, SCORE_MODEL.bias, SCORE_MODEL.threshold]);
   out.scoreModel = { weights: SCORE_MODEL.weights.map(String), bias: String(SCORE_MODEL.bias), threshold: String(SCORE_MODEL.threshold) };
   out.roles = roles;
+  out.keySetId = pub.keySetId;
+  out.inputProofScheme = pub.tfhe.input_proof ?? "legacy";
+  if (pub.tfhe.input_proof) {
+    out.inputKeyHash = pub.tfhe.compact_key_keccak256;
+    out.inputCrsHash = pub.tfhe.crs_keccak256;
+  }
   out.coprocessorKeyHash = pub.coprocessor.mldsaKeyHash;
   out.coprocessorBondWei = p.coprocessorBond.toString();
 

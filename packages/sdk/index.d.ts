@@ -10,7 +10,12 @@ export interface Recipient extends Reader {wallet:WalletClient; nodeUrls:string[
 export interface Delivery {requestId:bigint; value:bigint; digest:Hex; nodes:number[]; tx:Hex; envelopes:{node:number; envelopeHash:Hex; publicKey:Hex; signature:Hex}[]}
 export function viemClients(options:{chainId?:9800|98000; rpcUrl?:string; account:Account|Address; provider?:EIP1193Provider}):{pub:PublicClient; wallet:WalletClient};
 export function fetchPublicKey(relayer:string):Promise<Uint8Array>;
-export function encrypt(publicKey:Uint8Array,value:bigint|boolean):Promise<Hex>;
+export interface ProofDeployment {inputProofScheme:string; inputKeyHash:Hex; inputCrsHash:Hex}
+export function fetchProofKeys(relayer:string,deployment:ProofDeployment):Promise<{publicKey:Uint8Array;crsBytes:Uint8Array}>;
+export const inputProofScheme: "fhish-tfhe-zkv2-1";
+export function fetchInputCrs(relayer:string):Promise<Uint8Array>;
+export interface InputProofParameters {crsBytes:Uint8Array; context:Input & {chainId:number|bigint; executor:Address}}
+export function encrypt(publicKey:Uint8Array,value:bigint|boolean,proofParameters?:InputProofParameters):Promise<Hex>;
 export function attestInput(relayer:string,input:Input & {list:Hex}):Promise<Attestation>;
 export function verifyInput(pub:PublicClient,executor:Address,input:Input,attestation:Attestation):Promise<boolean>;
 export function mined(pub:PublicClient,hash:Hex):Promise<TransactionReceipt>;

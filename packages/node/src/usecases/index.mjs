@@ -2,7 +2,7 @@
 import * as wasm from "node-tfhe";
 import { decodeEventLog } from "viem";
 import { abi, artifact } from "../lib.mjs";
-import { encryptWasm, fetchPublicKey, openDelivery, registerSealKey, submitInput, userDecrypt } from "../client.mjs";
+import { inputEncryptor, openDelivery, registerSealKey, submitInput, userDecrypt } from "../client.mjs";
 
 export function events(receipt, name, address, eventName) {
   const event = abi(name).find(item => item.type === "event" && item.name === eventName);
@@ -13,14 +13,14 @@ export function events(receipt, name, address, eventName) {
 
 export function useCases({ pub, wallet, network, dep, relayer, nodeUrls, committeeKeyHashes, sealKeys, gas }) {
   const reader = { pub, wallet, network, dep, nodeUrls, committeeKeyHashes, sealKeys };
-  let key;
+  let encrypt;
   async function input(app, value, ty = 5) {
     if (ty === 0 && typeof value !== "boolean") throw new TypeError("ballot must be boolean");
     if (ty === 5 && (typeof value === "number" && !Number.isSafeInteger(value) || BigInt(value) < 0n || BigInt(value) >= 2n ** 64n)) {
       throw new RangeError("amount must fit uint64 exactly");
     }
-    key ??= await fetchPublicKey(relayer);
-    const list = await encryptWasm(wasm, key, ty, value);
+    encrypt ??= await inputEncryptor(wasm, relayer, dep);
+    const list = await encrypt(ty, value, wallet.account.address, app);
     const { handle, proof } = await submitInput(relayer, { list, ty, user: wallet.account.address, app });
     return { handle, proof };
   }

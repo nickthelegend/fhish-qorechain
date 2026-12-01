@@ -25,7 +25,7 @@ export async function waitFor(what, fn, ms = 180_000) {
   throw new Error("timed out waiting for " + what);
 }
 
-export async function stack(t, { nodes = true } = {}) {
+export async function stack(t, { nodes = true, keyDir = path.join(ROOT, ".data/local/keys") } = {}) {
   const dir = scratch("production-chain-");
   const children = new Map();
   const reservations = [];
@@ -46,12 +46,11 @@ export async function stack(t, { nodes = true } = {}) {
     NETWORKS.local.rpc = oldRpc;
     fs.rmSync(dir, { recursive: true, force: true });
   });
-  const keyDir = path.join(ROOT, ".data/local/keys");
   fs.symlinkSync(keyDir, path.join(dir, "keys"));
   chain = await startDevchain({ port: 0, log: () => onBlock?.() });
   const rpc = "http://127.0.0.1:" + chain.server.address().port;
   NETWORKS.local.rpc = rpc;
-  const dep = await deploy("local", { writeManifest: false });
+  const dep = await deploy("local", { writeManifest: false, keyDir });
   const keys = accountKeys("local");
   const { pub } = clients("local");
   const roles = ["coprocessor", ...(nodes ? ["node0", "node1", "node2"] : [])];

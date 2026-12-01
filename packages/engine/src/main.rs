@@ -16,6 +16,8 @@ use anyhow::{anyhow, bail, Context, Result};
 use fhish_engine::*;
 use rand::{Rng, SeedableRng};
 use serde_json::{json, Value};
+use sha3::{Digest, Keccak256};
+use tfhe::zk::CompactPkeCrs;
 use tfhe::{ClientKey, CompactPublicKey, ServerKey};
 
 fn arg(args: &[String], name: &str) -> Option<String> {
@@ -43,11 +45,17 @@ fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
 fn keygen(out: &Path, keep_client_key: bool, share_pipes: bool) -> Result<()> {
     fs::create_dir_all(out)?;
     let t = Instant::now();
-    let (ck, sk, pk) = generate();
+    let config = input_proof::config();
+    let crs = CompactPkeCrs::from_config(config, 64)?;
+    let (ck, sk) = tfhe::generate_keys(config);
+    let pk = CompactPublicKey::try_new(&ck)?;
+    let crs_bytes = ser(&crs)?;
+    let pk_bytes = ser(&pk)?;
+    fs::write(out.join("crs.bin"), &crs_bytes)?;
     let sk_bytes = ser(&sk)?;
     let key_set_id = hex::encode(digest(&sk_bytes));
     fs::write(out.join("server_key.bin"), &sk_bytes)?;
-    fs::write(out.join("public_key.bin"), ser(&pk)?)?;
+    fs::write(out.join("public_key.bin"), &pk_bytes)?;
     let mut rng = rand_chacha::ChaCha20Rng::from_entropy();
     if share_pipes {
         for node in deal_shares(&ck, &key_set_id, &mut rng) {
@@ -63,7 +71,10 @@ fn keygen(out: &Path, keep_client_key: bool, share_pipes: bool) -> Result<()> {
     }
     let meta = json!({
         "key_set_id": key_set_id,
-        "params": "tfhe-rs 1.8.2 default (2_2 radix blocks, KS-PBS, TUniform, 2^-128 failure)",
+        "input_proof": input_proof::SCHEME,
+        "compact_key_keccak256": format!("0x{:x}", Keccak256::digest(&pk_bytes)),
+        "crs_keccak256": format!("0x{:x}", Keccak256::digest(&crs_bytes)),
+        "params": "tfhe-rs 1.8.2 dedicated compact PKE ZKV2 (2_2 radix blocks, KS-PBS, TUniform, 2^-128 failure)",
         "lwe_dimension": lwe_key(&ck).len(),
         "shares": SHARES, "threshold": 2, "smudge_bits": SMUDGE_BITS,
         "server_key_bytes": sk_bytes.len(),
@@ -78,6 +89,7 @@ fn keygen(out: &Path, keep_client_key: bool, share_pipes: bool) -> Result<()> {
 struct Server {
     keys: PathBuf,
     server_key_loaded: bool,
+    proof_keys: Option<(CompactPublicKey, CompactPkeCrs)>,
     store: PathBuf,
     shares: Option<NodeShares>,
     ck: Option<ClientKey>,
@@ -126,13 +138,28 @@ impl Server {
 
     fn handle(&mut self, req: &Value) -> Result<Value> {
         let cmd = req["cmd"].as_str().ok_or_else(|| anyhow!("missing cmd"))?;
-        if matches!(cmd, "input" | "trivial" | "op") {
+        if matches!(cmd, "verify-input" | "input" | "trivial" | "op") {
             self.ensure_server_key()?;
         }
         let ty = || -> Result<FheType> { FheType::from_id(req["ty"].as_u64().ok_or_else(|| anyhow!("missing ty"))? as u8) };
         let t = Instant::now();
         let out = match cmd {
             "ping" => json!({ "ok": true }),
+            "verify-input" => {
+                let metadata = hex::decode(req["metadata"].as_str().context("missing metadata")?.trim_start_matches("0x"))?;
+                let metadata = metadata.try_into().map_err(|_| anyhow!("expected a 32-byte proof domain"))?;
+                let list = hex::decode(req["list"].as_str().context("missing proven input")?.trim_start_matches("0x"))?;
+                if self.proof_keys.is_none() {
+                    self.proof_keys = Some((
+                        de(&fs::read(self.keys.join("public_key.bin"))?)?,
+                        de(&fs::read(self.keys.join("crs.bin"))?)?,
+                    ));
+                }
+                let (pk, crs) = self.proof_keys.as_ref().unwrap();
+                let ct = input_proof::verify(&list, ty()?, &metadata, pk, crs)?;
+                let (d, n) = self.put(&ct)?;
+                json!({ "digest": d, "bytes": n })
+            }
             "input" => {
                 let list = hex::decode(req["list"].as_str().ok_or_else(|| anyhow!("missing list"))?.trim_start_matches("0x"))?;
                 let ct = expand_input(&list, ty()?)?;
@@ -241,7 +268,7 @@ fn serve(args: &[String]) -> Result<()> {
         Some(p) => Some(de::<ClientKey>(&fs::read(p)?)?),
         None => None,
     };
-    let mut server = Server { keys, server_key_loaded: !lazy, store, shares, ck, cache: HashMap::new() };
+    let mut server = Server { keys, proof_keys: None, server_key_loaded: !lazy, store, shares, ck, cache: HashMap::new() };
     let stdout = io::stdout();
     let mut out = stdout.lock();
     writeln!(out, "{}", json!({ "ready": true, "load_ms": t.elapsed().as_millis() as u64 }))?;

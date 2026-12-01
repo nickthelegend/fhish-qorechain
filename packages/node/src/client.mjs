@@ -10,7 +10,7 @@ import { encodeAbiParameters, hexToBytes, keccak256, toHex } from "viem";
 import { open as sealOpen, envelopeFromText } from "@qorechain/qoreseal";
 import { ROOT, abi, combinePartials, engineBinary, verifyDigest, signDigest } from "./lib.mjs";
 
-import { mergePartials } from "./shared.mjs";
+import { inputProofDomain, inputProofScheme, mergePartials } from "./shared.mjs";
 
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
 const CHAIN_ID = { local: 98000, diana: 9800 };
@@ -24,20 +24,26 @@ export function encrypt(network, ty, value) {
  * Encrypt with Zama's tfhe WASM (the same build the browser runs) under the network public key served by the
  * relayer. `wasm` is the `tfhe` (browser) or `node-tfhe` (Node) module, already initialised.
  */
-export async function encryptWasm(wasm, publicKeyBytes, ty, value) {
+export async function encryptWasm(wasm, publicKeyBytes, ty, value, proofParameters) {
   const LIMIT = 1n << 30n;
   const pk = wasm.TfheCompactPublicKey.safe_deserialize(publicKeyBytes, LIMIT);
   let builder;
-  let list;
+  let list, crs;
   try {
     builder = wasm.CompactCiphertextList.builder(pk);
     if (ty === 0) builder.push_boolean(Boolean(value));
     else builder.push_u64(BigInt(value));
-    list = builder.build();
+    if (proofParameters) {
+      crs = wasm.CompactPkeCrs.safe_deserialize(proofParameters.crsBytes, LIMIT);
+      list = builder.build_with_proof_packed(crs, hexToBytes(inputProofDomain({...proofParameters.context, ty})), wasm.ZkComputeLoad.Verify);
+    } else {
+      list = builder.build();
+    }
     return "0x" + Buffer.from(list.safe_serialize(LIMIT)).toString("hex");
   } finally {
     list?.free();
     builder?.free();
+    crs?.free();
     pk.free();
   }
 }
@@ -46,6 +52,21 @@ export async function fetchPublicKey(relayerUrl) {
   const r = await fetch(`${relayerUrl}/keys/public`);
   if (!r.ok) throw new Error(`relayer has no public key (${r.status})`);
   return new Uint8Array(await r.arrayBuffer());
+}
+
+export async function inputEncryptor(wasm, relayer, deployment) {
+  const key = await fetchPublicKey(relayer);
+  const scheme = deployment.inputProofScheme ?? "legacy";
+  if (scheme === "legacy") return (ty, value) => encryptWasm(wasm, key, ty, value);
+  if (scheme !== inputProofScheme) throw new Error("Unknown input proof scheme");
+  const res = await fetch(relayer + "/keys/crs");
+  if (!res.ok) throw new Error("Missing input proof CRS");
+  const crsBytes = new Uint8Array(await res.arrayBuffer());
+  if (keccak256(key) !== deployment.inputKeyHash || keccak256(crsBytes) !== deployment.inputCrsHash)
+    throw new Error("Input key or CRS differs from deployment");
+  return (ty, value, user, app) => encryptWasm(wasm, key, ty, value, {
+    crsBytes, context: {chainId:deployment.chainId, executor:deployment.executor, user, app}
+  });
 }
 
 export async function submitInput(coprocessorUrl, { ty, list, user, app }) {

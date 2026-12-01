@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { privateKeyToAccount } from "viem/accounts";
 import { parseAbi, parseEventLogs, zeroAddress, toHex } from "viem";
 import { sealKeysFromSeed } from "@qorechain/qoreseal";
-import { encrypt, fetchPublicKey, attestInput, verifyInput, mined, openDelivery, userDecrypt, viemClients } from "./node.js";
+import { encrypt, fetchPublicKey, fetchProofKeys, inputProofScheme, attestInput, verifyInput, mined, openDelivery, userDecrypt, viemClients } from "./node.js";
 
 const oracle = parseAbi(["event DecryptionRequested(uint256 indexed id,bytes32 indexed handle,address indexed requester,bytes4 callback)",
   "function receipts(uint256) view returns (bytes32,uint64,bytes32,uint64,uint64,uint256,uint64,bytes32)"]);
@@ -14,7 +14,10 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export async function exampleSession({pub, users, deployment, relayer, nodeUrls, out = "out"}) {
   const chainId = await pub.getChainId();
   if (chainId !== deployment.chainId) throw new Error("Deployment and RPC chain IDs differ");
-  const key = await fetchPublicKey(relayer);
+  const scheme = deployment.inputProofScheme ?? "legacy";
+  if (scheme !== "legacy" && scheme !== inputProofScheme) throw Error("Unknown input proof scheme");
+  const {publicKey:key, crsBytes} = scheme === inputProofScheme
+    ? await fetchProofKeys(relayer, deployment) : {publicKey:await fetchPublicKey(relayer)};
   const core = [deployment.executor, deployment.oracle], transactions = [];
   const artifact = name => JSON.parse(readFileSync(join(out, name + ".sol", name + ".json")));
   async function receipt(hash) {
@@ -27,7 +30,7 @@ export async function exampleSession({pub, users, deployment, relayer, nodeUrls,
     const reader = {pub,wallet,deployment,sealKeys,relayer,nodeUrls};
     async function input(app,value) {
       const spec = {user:address,app,ty:typeof value === "boolean" ? 0 : 5};
-      const proof = await attestInput(relayer,{...spec,list:await encrypt(key,value)});
+      const proof = await attestInput(relayer,{...spec,list:await encrypt(key,value,crsBytes && {crsBytes, context:{...spec,chainId,executor:deployment.executor}})});
       if (!await verifyInput(pub,deployment.executor,spec,proof)) throw new Error("Invalid input attestation");
       return {handle:proof.handle,proof:proof.proof};
     }

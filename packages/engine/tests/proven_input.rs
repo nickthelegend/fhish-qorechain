@@ -1,0 +1,33 @@
+use fhish_engine::{decrypt_with_client_key, encrypt_input, input_proof, ser, FheType};
+use tfhe::zk::{CompactPkeCrs, ZkComputeLoad};
+use tfhe::{CompactPublicKey, ProvenCompactCiphertextList};
+
+#[test]
+fn verifier_checks_domain_cardinality_and_encrypted_type() {
+    let config = input_proof::config();
+    let (ck, sk) = tfhe::generate_keys(config);
+    let pk = CompactPublicKey::new(&ck);
+    let crs = CompactPkeCrs::from_config(config, 64).unwrap();
+    tfhe::set_server_key(sk);
+    let metadata = [17; 32];
+    let list = ProvenCompactCiphertextList::builder(&pk)
+        .push(true)
+        .build_with_proof_packed(&crs, &metadata, ZkComputeLoad::Verify)
+        .unwrap();
+    let bytes = ser(&list).unwrap();
+    let check = |bytes: &[u8], ty, domain| input_proof::verify(bytes, ty, domain, &pk, &crs);
+    assert_eq!(
+        decrypt_with_client_key(&ck, &check(&bytes, FheType::Bool, &metadata).unwrap()),
+        1
+    );
+    assert!(check(&bytes, FheType::Bool, &[18; 32]).is_err());
+    assert!(check(&bytes, FheType::Uint64, &metadata).is_err());
+    let ordinary = encrypt_input(&pk, FheType::Bool, 1).unwrap();
+    assert!(check(&ordinary, FheType::Bool, &metadata).is_err());
+    let two = ProvenCompactCiphertextList::builder(&pk)
+        .push(true)
+        .push(false)
+        .build_with_proof_packed(&crs, &metadata, ZkComputeLoad::Verify)
+        .unwrap();
+    assert!(check(&ser(&two).unwrap(), FheType::Bool, &metadata).is_err());
+}

@@ -25,8 +25,8 @@ export const CONTRACTS_OUT = path.join(ROOT, "packages/contracts/out");
 export function engineBinary() {
   const candidates = [
     process.env.FHISH_ENGINE,
-    path.join(os.homedir(), "Library/Caches/fhish-target/release/fhish-engine"),
     path.join(ROOT, "packages/engine/target/release/fhish-engine"),
+    path.join(os.homedir(), "Library/Caches/fhish-target/release/fhish-engine"),
   ].filter(Boolean);
   const found = candidates.find((p) => fs.existsSync(p));
   if (!found) throw new Error(`fhish-engine binary not found (build packages/engine, or set FHISH_ENGINE). Tried: ${candidates.join(", ")}`);

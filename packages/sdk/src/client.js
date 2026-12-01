@@ -1,3 +1,4 @@
+import { inputProofScheme } from "./input-domain.js";
 import { createPublicClient, custom, createWalletClient, decodeAbiParameters, defineChain, encodeAbiParameters,
   hexToBytes, http, keccak256, parseAbi, parseEventLogs, toHex } from "viem";
 import { generateSealKeys, envelopeFromText, open as unseal } from "@qorechain/qoreseal";
@@ -31,6 +32,19 @@ async function response(url, body) {
   return r;
 }
 export async function fetchPublicKey(relayer) { return new Uint8Array(await (await response(relayer + "/keys/public")).arrayBuffer()); }
+/** Fetch the verifier's public CRS. A strict client treats a missing CRS as an error. */
+export async function fetchInputCrs(relayer) {
+  return new Uint8Array(await (await response(relayer + "/keys/crs")).arrayBuffer());
+}
+/** Pins come from the application's trusted deployment manifest, independent of the relayer. */
+export async function fetchProofKeys(relayer, deployment) {
+  if (deployment.inputProofScheme !== inputProofScheme) throw new Error("Deployment does not require TFHE input proofs");
+  const [publicKey, crsBytes] = await Promise.all([fetchPublicKey(relayer), fetchInputCrs(relayer)]);
+  if (keccak256(publicKey) !== deployment.inputKeyHash || keccak256(crsBytes) !== deployment.inputCrsHash)
+    throw new Error("Input key or CRS differs from deployment");
+  return {publicKey, crsBytes};
+}
+export { inputProofScheme };
 export async function attestInput(relayer, input) { return (await response(relayer + "/input", input)).json(); }
 
 export async function verifyInput(pub, executor, {user, app, ty}, {handle, proof, ctDigest}) {

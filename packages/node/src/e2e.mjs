@@ -20,7 +20,7 @@ import { deploy, accountKeys } from "./deploy.mjs";
 import { startCoprocessor } from "./coprocessor.mjs";
 import { startNode } from "./kms-node.mjs";
 import { scan } from "./watchtower.mjs";
-import { encryptWasm, fetchPublicKey, submitInput, registerSealKey, userDecrypt } from "./client.mjs";
+import { inputEncryptor, submitInput, registerSealKey, userDecrypt } from "./client.mjs";
 import * as wasm from "node-tfhe";
 import { execFileSync } from "node:child_process";
 
@@ -98,9 +98,8 @@ try {
       get stats() { return null; },
     };
   }
-  const networkKey = await fetchPublicKey(RELAYER);
-  const encrypt = (_network, ty, value) => encryptWasm(wasm, networkKey, ty, value);
-  step("network public key fetched from the relayer for client-side WASM encryption", { bytes: networkKey.length });
+  const encrypt = await inputEncryptor(wasm, RELAYER, dep);
+  step("network input parameters fetched for client-side WASM encryption", {scheme: dep.inputProofScheme ?? "legacy"});
 
   const A = clients(network, keys.alice);
   const B = clients(network, keys.bob);
@@ -151,7 +150,7 @@ try {
 
   // 2. encrypted transfer of 1.5 QOR
   let t = Date.now();
-  const list = await encrypt(network, 5, 1_500_000n);
+  const list = await encrypt(5, 1_500_000n, A.account.address, dep.token);
   const encMs = Date.now() - t;
   const input = await submitInput(RELAYER, { ty: 5, list, user: A.account.address, app: dep.token });
   step("alice encrypts 1.5 QOR client-side (tfhe WASM, as in the browser) and gets an ML-DSA-87 input attestation", { ciphertextBytes: (list.length - 2) / 2, encryptMs: encMs, handle: input.handle, expandMs: input.expandMs });
@@ -159,7 +158,7 @@ try {
   step("alice sends the encrypted amount to bob", { tx: rc.transactionHash, gas: rc.gasUsed.toString() });
 
   // 3. an over-balance transfer moves nothing
-  const big = await submitInput(RELAYER, { ty: 5, list: await encrypt(network, 5, 9_000_000n), user: A.account.address, app: dep.token });
+  const big = await submitInput(RELAYER, { ty: 5, list: await encrypt(5, 9_000_000n, A.account.address, dep.token), user: A.account.address, app: dep.token });
   rc = await send(A, "confidentialTransfer", [B.account.address, big.handle, big.proof]);
   step("alice tries to send 9 QOR she does not have", { tx: rc.transactionHash, gas: rc.gasUsed.toString() });
   await settled();
@@ -196,12 +195,12 @@ try {
     return r;
   };
   await mdSend(A, "fund", [], parseEther("2"));
-  const lim = await submitInput(RELAYER, { ty: 5, list: await encrypt(network, 5, 1_000_000n), user: A.account.address, app: dep.mandate });
+  const lim = await submitInput(RELAYER, { ty: 5, list: await encrypt(5, 1_000_000n, A.account.address, dep.mandate), user: A.account.address, app: dep.mandate });
   rc = await mdSend(A, "setLimit", [lim.handle, lim.proof]);
   step("mandate: alice funds 2 QOR and sets an encrypted 1 QOR limit for her agent", { tx: rc.transactionHash });
   const pays = [];
   for (const amt of [400_000n, 800_000n, 500_000n]) {
-    const inp = await submitInput(RELAYER, { ty: 5, list: await encrypt(network, 5, amt), user: AG.account.address, app: dep.mandate });
+    const inp = await submitInput(RELAYER, { ty: 5, list: await encrypt(5, amt, AG.account.address, dep.mandate), user: AG.account.address, app: dep.mandate });
     rc = await mdSend(AG, "pay", [B.account.address, inp.handle, inp.proof]);
     pays.push({ asked: amt.toString(), tx: rc.transactionHash, gas: rc.gasUsed.toString() });
   }
@@ -226,7 +225,7 @@ try {
   const decisions = {};
   for (const [name, c, features] of applicants) {
     const ins = [];
-    for (const x of features) ins.push(await submitInput(RELAYER, { ty: 5, list: await encrypt(network, 5, x), user: c.account.address, app: dep.score }));
+    for (const x of features) ins.push(await submitInput(RELAYER, { ty: 5, list: await encrypt(5, x, c.account.address, dep.score), user: c.account.address, app: dep.score }));
     const hash = await c.wallet.writeContract({ address: dep.score, abi: sc, functionName: "submit", args: [ins.map((i) => i.handle), ins.map((i) => i.proof)], gas: 12_000_000n });
     const r = await pub.waitForTransactionReceipt({ hash });
     if (r.status !== "success") throw new Error(`score.submit reverted (${hash})`);

@@ -1,5 +1,12 @@
 // Browser-safe pieces shared by the services and the dashboard (no Node built-ins).
-import { concat, encodeAbiParameters, keccak256 } from "viem";
+import { concat, encodeAbiParameters, keccak256, parseAbiParameters } from "viem";
+
+// The verifier reconstructs the SDK transcript from its own chain connection and deployment.
+export const inputProofScheme = "fhish-tfhe-zkv2-1";
+const inputDomainFields = parseAbiParameters("string,uint256,address,address,address,uint8");
+export function inputProofDomain({chainId, executor, user, app, ty}) {
+  return keccak256(encodeAbiParameters(inputDomainFields, [inputProofScheme, BigInt(chainId), executor, user, app, ty]));
+}
 
 export const OPS = ["add", "sub", "le", "select", "max", "eq", "trivial", "input", "mulscalar"];
 

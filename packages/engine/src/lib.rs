@@ -11,6 +11,8 @@
 //!
 //! Credits: TFHE evaluation is Zama's tfhe-rs (BSD-3-Clause-Clear), used as a library.
 
+pub mod input_proof;
+
 use anyhow::{anyhow, bail, Context, Result};
 use rand::{Rng, RngCore, SeedableRng};
 use serde::{Deserialize, Serialize};

@@ -9,7 +9,7 @@ description = "Fhish FHE engine: TFHE (LWE) evaluation with tfhe-rs, determinist
 # experimental-force_fft_algo_dif4: tfhe-fft otherwise picks its FFT algorithm by timing (Method::Measure), and
 # different algorithms round differently in the noise bits, so two processes could produce different ciphertext
 # bytes for the same operation. Forcing one algorithm makes digests reproducible: the watchtower depends on that.
-tfhe = { version = "=1.8.2", features = ["integer", "experimental-force_fft_algo_dif4"] }
+tfhe = { version = "=1.8.2", features = ["integer", "experimental-force_fft_algo_dif4", "zk-pok"] }
 sha3 = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

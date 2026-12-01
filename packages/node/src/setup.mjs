@@ -62,8 +62,9 @@ export function setup(network, { force = false, dataRoot = path.join(ROOT, ".dat
     // rmdir fails the ceremony if the dealer retained any other output.
     fs.rmdirSync(dealer);
     const files = fs.readdirSync(tfhe).sort();
-    if (files.join(",") !== "key_set.json,public_key.bin,server_key.bin") throw Error("Unexpected dealer output");
     out.tfhe = JSON.parse(fs.readFileSync(path.join(tfhe, "key_set.json")));
+    if (out.tfhe.input_proof !== "fhish-tfhe-zkv2-1") throw Error("Fresh deployments require a proof-enabled fhish-engine");
+    if (files.join(",") !== "crs.bin,key_set.json,public_key.bin,server_key.bin") throw Error("Unexpected dealer output");
     if (out.tfhe.client_key_kept) throw Error("Dealer retained a client key");
     out.keySetId = out.tfhe.key_set_id;
     out.custody = { dealerExited: true, dealerDirectoryRemoved: true, dealerFiles: files };

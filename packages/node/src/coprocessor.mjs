@@ -9,6 +9,7 @@
 //
 // FHISH_CORRUPT_SEQ=<n> makes it post a real ciphertext of a wrong value (result + 7) for euint64 operation n. It exists only for the fraud-proof drill
 // (scripts/e2e.mjs) and is printed loudly at startup.
+import { inputProofDomain, inputProofScheme } from "./shared.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +29,17 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   const pkHex = toHex(keys.publicKey);
   if (keccak256(pkHex) !== dep.coprocessorKeyHash) throw new Error("coprocessor ML-DSA key does not match the deployed executor");
   const { pub, wallet, account } = connection ?? clients(network, privateKey);
-  const engine = new Engine({ keys: path.join(dir, "keys", "tfhe"), store, name: "coprocessor-engine" });
+  const tfheDir = path.join(dir, "keys", "tfhe");
+  const epoch = JSON.parse(fs.readFileSync(path.join(tfheDir, "key_set.json"), "utf8"));
+  const proven = epoch.input_proof === inputProofScheme;
+  if (!proven && (epoch.input_proof !== undefined || !epoch.params.startsWith("tfhe-rs 1.8.2 default ("))) {
+    throw new Error("Unknown input proof parameters for this key set");
+  }
+  if (proven) fs.accessSync(path.join(tfheDir, "crs.bin"), fs.constants.R_OK);
+  if (dep.keySetId && dep.keySetId !== epoch.key_set_id) throw new Error("Deployment and verifier key sets differ");
+  const chainId = await pub.getChainId();
+  if (chainId !== dep.chainId) throw new Error("RPC and input verifier chain IDs differ");
+  const engine = new Engine({ keys: tfheDir, store, name: "coprocessor-engine" });
   await engine.start();
   if (corruptSeq != null) log("coprocessor", `!!! CORRUPT MODE: will post a wrong digest for op ${corruptSeq} (fraud-proof drill only)`);
 
@@ -184,7 +195,13 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   }
 
   async function attestInput({ ty, list, user, app }) {
-    const r = await engine.request({ cmd: "input", ty, list });
+    const metadata = inputProofDomain({chainId, executor:dep.executor, user, app, ty});
+    let r;
+    try {
+      r = await engine.request(proven ? { cmd: "verify-input", ty, list, metadata } : { cmd: "input", ty, list });
+    } catch (cause) {
+      throw Object.assign(new Error("Input verification failed", {cause}), {statusCode: 400});
+    }
     const ctDigest = hx(r.digest);
     const handle = await pub.readContract({ address: dep.executor, abi: exAbi, functionName: "inputHandleOf", args: [ctDigest, user, app, ty] });
     const d = await pub.readContract({ address: dep.executor, abi: exAbi, functionName: "inputAttestationDigest", args: [handle, ctDigest, user, app] });
@@ -240,6 +257,10 @@ export async function startCoprocessor({ network = "local", port = 8701, private
         log("coprocessor", `!!! CORRUPT MODE armed for op ${corruptSeq} (fraud-proof drill)`);
         return send(res, 200, { armed: corruptSeq });
       }
+      if (url.pathname === "/keys/crs" && proven) {
+        res.writeHead(200, { "content-type": "application/octet-stream", "access-control-allow-origin": "*" });
+        return fs.createReadStream(path.join(tfheDir, "crs.bin")).pipe(res);
+      }
       if (url.pathname === "/keys/public") {
         // the network's compact public key, for client-side (browser WASM) encryption
         res.writeHead(200, { "content-type": "application/octet-stream", "access-control-allow-origin": "*" });
@@ -248,13 +269,13 @@ export async function startCoprocessor({ network = "local", port = 8701, private
       if (url.pathname === "/ops") return send(res, 200, s.ops.slice(-200).map(({ posted, ...o }) => o));
       if (url.pathname === "/status") {
         return send(res, 200, {
-          network, executor: dep.executor, settlement: dep.settlement, coprocessor: account.address, mldsaKeyHash: keccak256(pkHex),
+          network, inputProofScheme: proven ? inputProofScheme : "legacy", executor: dep.executor, settlement: dep.settlement, coprocessor: account.address, mldsaKeyHash: keccak256(pkHex),
           ops: s.ops.length, batches: s.batches.filter(Boolean).length, stats, corruptMode: corruptSeq != null,
         });
       }
       return send(res, 404, { error: "not found" });
     } catch (e) {
-      return send(res, 500, { error: e.message });
+      return send(res, e.statusCode ?? 500, { error: e.message });
     }
   });
   await new Promise((r) => server.listen(port, process.env.FHISH_HOST ?? "127.0.0.1", r));
