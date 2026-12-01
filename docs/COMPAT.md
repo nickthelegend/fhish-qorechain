@@ -1,6 +1,6 @@
 # Confidential contract compatibility
 
-The deployed Diana executor records encrypted operations and checks ML-DSA-87 input attestations. Its original input gateway expands an ordinary compact ciphertext list. A successful historical payment on this deployment establishes neither plaintext knowledge nor compatibility with an upstream token. [Deployment](../deployments/diana.json) · [Payment evidence](proof/hosted-payments-capped.json)
+Zama and Fhenix contracts run on the QoreChain devchain with post-quantum input attestations. OpenZeppelin's ERC7984 token also runs on Diana, where a recipient privately opened an encrypted transfer. All three libraries use the same Fhish executor. Diana's current input gateway accepts ordinary compact ciphertext lists. [Development scenarios](../examples/compat/scenarios.test.mjs) · [Live token and transfer](#live-erc7984-on-diana)
 
 | Surface | Zama fhEVM | Fhenix CoFHE | Fhish on Diana and remaining gaps |
 |---|---|---|---|
@@ -17,6 +17,8 @@ The deployed Diana executor records encrypted operations and checks ML-DSA-87 in
 ## Running the upstream applications
 
 The development suite reads each application from its pinned Git object. Solc 0.8.28 receives the original source bytes and the import remappings listed in the test compiler. The runtime uses the network executor, committee and oracle. Contracts on the same deployment link the Solidity symbol `CompatRuntimeAddress` to one runtime address. This lets two contracts see the same transaction-scoped ACL. [Compiler](../examples/compat/compile.mjs) · [Runtime](../packages/solidity/compat/CompatRuntime.sol)
+
+The shared build uses OpenZeppelin Contracts and Contracts Upgradeable 5.6.1. Zama's Forge fixture pins 5.4.0 for those two transitive dependencies. [Compiler dependency lock](../examples/compat/package-lock.json) · [Upstream fixture remappings](https://github.com/zama-ai/forge-fhevm/blob/062a5f037618206179addae3ef86f7d47a38ce18/fixtures/consumer/remappings.txt)
 
 | Upstream application | Scenario and observable result |
 |---|---|

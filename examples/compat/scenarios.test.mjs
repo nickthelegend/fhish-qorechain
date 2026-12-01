@@ -17,6 +17,7 @@ const ids = id => encodeAbiParameters(parseAbiParameters("uint256"),[id]);
 const legacy = process.env.FHISH_COMPAT_LEGACY === "1";
 test("upstream applications on the "+(legacy ? "legacy" : "proof-enabled")+" devchain", async t => {
   const artifacts = compile();
+  fs.mkdirSync(path.join(ROOT,".data"), {recursive:true,mode:0o700});
   const dataRoot = fs.mkdtempSync(path.join(ROOT,".data/compat-"));
   const cleanup = [];
   t.after(async () => {
