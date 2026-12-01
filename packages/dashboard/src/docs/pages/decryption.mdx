@@ -4,7 +4,7 @@ Setup splits the TFHE secret into three additive shares. Each node holds a diffe
 
 ## Deliver a result with QoreSeal
 
-Grant the recipient permission on the result. Register their ML-KEM-1024 and X25519 public keys with an ML-DSA-87 binding. After finality, requestUserDecryption checks the handle ACL. Each node seals its partials to that recipient and signs the envelope. The client verifies committee identity and signature, opens each envelope with request, handle and recipient as associated data, checks that the ciphertext bodies agree, then combines locally.
+Grant the recipient permission on the result. Register their ML-KEM-1024 and X25519 public keys with an ML-DSA-87 binding. The oracle checks the handle ACL when `requestUserDecryption` is mined. The SDK waits for a final result before accepting delivery. Each node seals its partials to that recipient and signs the envelope. The client verifies committee identity and signature, opens each envelope with request, handle and recipient as associated data, checks that the ciphertext bodies agree, then combines locally.
 
 ## Authorize one private delivery
 
@@ -18,6 +18,6 @@ Make only the intended final handle publicly decryptable and request a callback.
 
 ## Key custody on Diana
 
-A trusted dealer knew the full secret at setup. The production ceremony seals each bundle to its node; workers open their own bundles in memory. Diana's original plaintext share files were migrated to sealed envelopes. The audit checked mounted files, Unix identities and container isolation. One team controls root on the host and can act for a quorum. Independent operators and distributed key generation would change that trust boundary.
+A trusted dealer knew the full secret at setup. The production ceremony seals each bundle to its node. Workers open their own bundles in memory. Diana's original plaintext share files were migrated to sealed envelopes. The audit checked mounted files, Unix identities and container isolation. One team controls root on the host and can act for a quorum. Independent operators and distributed key generation would change that trust boundary.
 
 The retrospective dealer transcript commits to the key-set ID and sealed envelope digests. Historical backups and copies fall outside the inspection. Ordinary private reads can finish without a public delivery confirmation. [Dealer anchor on Diana](https://explore.qore.network/tx/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28) · [Privacy audit](#threat-model/privacy-audit)
