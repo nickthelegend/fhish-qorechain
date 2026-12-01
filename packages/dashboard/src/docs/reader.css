@@ -43,8 +43,11 @@
 
 .doc-body table { width:100%; border-collapse:collapse; font-size:.94rem; text-align:left }
 .doc-body caption { text-align:left; font-weight:600; margin-block:12px }
-.doc-body th,.doc-body td { padding:8px; vertical-align:top; border-bottom:1px solid #c5d3c5; overflow-wrap:anywhere }
+.doc-body th,.doc-body td { padding:8px; vertical-align:top; white-space:normal; border-bottom:1px solid #c5d3c5; overflow-wrap:anywhere }
 .doc-body dl.contract-addresses { margin-block:16px }
 .contract-addresses dt { font-weight:600; margin-top:14px }
 .contract-addresses dd { margin:0; overflow-wrap:anywhere }
 .contract-addresses a { display:flex; align-items:center; min-height:44px }
+
+.matrix-scroll { max-width:100%; overflow-x:auto }
+.matrix-scroll table { min-width:38rem }
