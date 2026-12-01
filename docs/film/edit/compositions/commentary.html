@@ -8,7 +8,7 @@
 .source{font:550 19px/1 FilmMono,monospace;letter-spacing:.065em;color:#a9f4c6}
 .divider{width:1px;height:17px;background:#698271}
 .location{margin-left:auto;font:420 18px/1 FilmMono,monospace;color:#adc0b4}
-.line p{margin:10px 0 0;font:480 39px/1.16 FilmGeist,sans-serif;letter-spacing:-.028em;max-width:1600px}
+.line p{margin:10px 0 0;font:480 49px/1.08 FilmGeist,sans-serif;letter-spacing:-.028em;max-width:1600px}
 .progress{position:absolute;top:864px;left:0;width:1920px;height:3px;background:#abf4c4;transform-origin:left}
 </style>
 <div id="root" data-composition-id="commentary" data-width="1920" data-height="1080"><div class="rail"></div>
@@ -18,11 +18,11 @@
     </section>
     <section id="caption-receipt" class="clip line" data-track-index="0" data-start="8" data-duration="7.633333">
       <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Payment receipts</span><span class="location">fhish-qorechain.vercel.app/payment/</span></header>
-      <p>Fhish lets a contract move money while the amount stays encrypted. Here is Alice’s mined payment to Bob.</p>
+      <p>Fhish lets a contract debit Alice and credit Bob while the amount stays encrypted. Diana recorded this transfer.</p>
     </section>
     <section id="caption-send" class="clip line" data-track-index="0" data-start="15.633333" data-duration="7.733333">
       <header><span class="source">LOCAL DEVCHAIN</span><span class="divider"></span><span>Private payment</span><span class="location">Fhish console  /  chain 98000</span></header>
-      <p>Now send 0.5 QOR to Bob on the local chain. Alice’s browser encrypts the amount before it leaves her tab.</p>
+      <p>Alice starts with 2 QOR on the local chain. She sends Bob 0.5 QOR. Her browser encrypts the amount.</p>
     </section>
     <section id="caption-ct" class="clip line" data-track-index="0" data-start="23.366667" data-duration="7.133333">
       <header><span class="source">LOCAL DEVCHAIN</span><span class="divider"></span><span>Ciphertext store</span><span class="location">Local coprocessor  /  SHA3-256</span></header>
@@ -34,7 +34,7 @@
     </section>
     <section id="caption-explorer-digest" class="clip line" data-track-index="0" data-start="35.3" data-duration="5.8">
       <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Public transaction</span><span class="location">explore.qore.network</span></header>
-      <p>The highlighted bytes are the ciphertext commitment. The chain records it alongside the handle and signature.</p>
+      <p>The highlighted bytes, 7aad…849d, match the input digest on Alice’s payment receipt.</p>
     </section>
     <section id="caption-pqc" class="clip line" data-track-index="0" data-start="41.1" data-duration="10.433333">
       <header><span class="source">DIANA TESTNET</span><span class="divider"></span><span>Signature check</span><span class="location">Diana RPC  /  0x0A01</span></header>
@@ -74,7 +74,7 @@
     </section>
     <section id="caption-paper" class="clip line" data-track-index="0" data-start="112.066667" data-duration="8.833333">
       <header><span class="source">WHITEPAPER</span><span class="divider"></span><span>Protocol and trust assumptions</span><span class="location">docs/whitepaper/fhish-whitepaper.pdf</span></header>
-      <p>The whitepaper follows the payment through the protocol and explains the trust placed in the dealer, watchtower and committee.</p>
+      <p>The whitepaper explains who must be trusted. This demonstration ran all three committee nodes under one operator.</p>
     </section>
 <div class="progress"></div></div><script>
 const timeline=gsap.timeline({paused:true});
