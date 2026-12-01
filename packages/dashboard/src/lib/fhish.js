@@ -25,7 +25,7 @@ export const chain = defineChain({
   nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 },
   rpcUrls: { default: { http: [RPC] } },
 });
-export const pub = createPublicClient({ chain, transport: http(RPC), pollingInterval: 400, cacheTime: 0 });
+export const pub = createPublicClient({ chain, transport: http(RPC, { batch: {batchSize:20} }), pollingInterval: 400, cacheTime: 0 });
 
 // ---------------------------------------------------------------- accounts
 
@@ -190,7 +190,9 @@ export async function encryptAndAttest(value, user, app, step) {
 // ---------------------------------------------------------------- transactions
 
 export async function send(wallet, address, abi, functionName, args = [], value) {
-  const hash = await wallet.writeContract({ address, abi, functionName, args, value, gas: 12_000_000n });
+  const call = {address, abi, functionName, args, value};
+  const gas = NETWORK === "diana" ? (await pub.estimateContractGas({...call, account:wallet.account})) * 12n / 10n + 5000n : 12_000_000n;
+  const hash = await wallet.writeContract({ ...call, gas });
   const rc = await pub.waitForTransactionReceipt({ hash });
   if (rc.status !== "success") throw new Error(`${functionName} reverted (${hash.slice(0, 10)}…)`);
   return rc;
