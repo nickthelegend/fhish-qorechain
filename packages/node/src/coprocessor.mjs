@@ -229,7 +229,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     const { encodeAbiParameters } = await import("viem");
     const proof = encodeAbiParameters([{ type: "bytes32" }, { type: "bytes" }, { type: "bytes" }], [ctDigest, pkHex, sig]);
     stats.inputs++;
-    return { handle, proof, ctDigest, bytes: r.bytes, expandMs: r.ms };
+    return { handle, proof, ctDigest, scheme, bytes: r.bytes, expandMs: r.ms };
   }
 
   function handleInfo(h) {
@@ -252,6 +252,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
       const url = new URL(req.url, "http://x");
       if (req.method === "POST" && url.pathname === "/input") {
         const body = await readJsonBody(req, 8 * 1024 * 1024);
+        if (proven && body?.scheme !== inputProofScheme) return send(res,400,{error:"Expected input proof scheme " + inputProofScheme});
         if (![0, 5].includes(body.ty) || !/^0x[0-9a-fA-F]{40}$/.test(body.user ?? "") || !/^0x[0-9a-fA-F]{40}$/.test(body.app ?? "")) {
           return send(res, 400, { error: "need ty (0 or 5), user and app addresses, and list (hex)" });
         }

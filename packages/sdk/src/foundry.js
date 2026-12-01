@@ -30,7 +30,7 @@ export async function exampleSession({pub, users, deployment, relayer, nodeUrls,
     const reader = {pub,wallet,deployment,sealKeys,relayer,nodeUrls};
     async function input(app,value) {
       const spec = {user:address,app,ty:typeof value === "boolean" ? 0 : 5};
-      const proof = await attestInput(relayer,{...spec,list:await encrypt(key,value,crsBytes && {crsBytes, context:{...spec,chainId,executor:deployment.executor}})});
+      const proof = await attestInput(relayer,{...spec,scheme,list:await encrypt(key,value,crsBytes && {crsBytes, context:{...spec,chainId,executor:deployment.executor}})});
       if (!await verifyInput(pub,deployment.executor,spec,proof)) throw new Error("Invalid input attestation");
       return {handle:proof.handle,proof:proof.proof};
     }

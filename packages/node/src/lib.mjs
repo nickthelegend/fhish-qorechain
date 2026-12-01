@@ -197,11 +197,7 @@ export function engineRequestFor(op, digestOf) {
 }
 
 /** Operand handles whose ciphertexts an op reads. */
-export function operandHandles(op) {
-  if (op.op === "trivial" || op.op === "input") return [];
-  if (op.op === "mulscalar") return [op.a];
-  return op.op === "select" ? [op.a, op.b, op.c] : [op.a, op.b];
-}
+export { operandHandles } from "./shared.mjs";
 
 export const hx = (digest) => (digest.startsWith("0x") ? digest : `0x${digest}`);
 export const raw = (digest) => digest.replace(/^0x/, "").toLowerCase();

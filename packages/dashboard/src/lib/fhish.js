@@ -1,5 +1,6 @@
 // Everything the dashboard does with the chain, the relayer and the post-quantum crypto. All encryption and
 // decryption happens in this browser tab: plaintext values never leave it.
+import { inputPolicy } from "./receipt-inputs.js";
 import { createPublicClient, createWalletClient, custom, decodeAbiParameters, decodeEventLog, defineChain, encodeAbiParameters, hexToBytes, http, keccak256, toHex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 import { mldsa87 } from "@qorechain/pqc";
@@ -169,7 +170,7 @@ export async function encryptInBrowser(ty, value, user, app) {
 }
 
 export async function attestInput({ ty, list, user, app }) {
-  const r = await fetch(`${RELAYER}/input`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ty, list, user, app }) });
+  const r = await fetch(`${RELAYER}/input`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ty, list, user, app, scheme: dep.inputProofScheme ?? "legacy" }) });
   const j = await r.json();
   if (!r.ok) throw new Error(`the relayer refused the input: ${j.error}`);
   return j;
@@ -181,6 +182,7 @@ export async function encryptAndAttest(value, user, app, step) {
   step(`Encrypted ${ciphertext.bytes.toLocaleString()} bytes in ${ciphertext.ms} ms · ${short(ciphertext.hex, 10)}`);
   const input = await attestInput({ ty: 5, list: ciphertext.hex, user, app });
   const [, , signature] = decodeAbiParameters([{ type: "bytes32" }, { type: "bytes" }, { type: "bytes" }], input.proof);
+  step(inputPolicy(dep));
   step(`ML-DSA-87 attestation · ${(signature.length - 2) / 2} bytes · digest ${short(input.ctDigest, 10)}`);
   return input;
 }

@@ -47,8 +47,8 @@ export async function fetchProofKeys(relayer, deployment) {
   return {publicKey, crsBytes};
 }
 export { inputProofScheme };
-export async function attestInput(relayer, {user, app, ty, list}) {
-  const input = {user, app, ty, list};
+export async function attestInput(relayer, {user, app, ty, list, scheme = inputProofScheme}) {
+  const input = {user, app, ty, list, scheme};
   const requestAttestation = async () => (await response(relayer + "/input", input)).json();
   try {
     return await requestAttestation();

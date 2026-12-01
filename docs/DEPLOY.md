@@ -123,3 +123,10 @@ During lending verification, two scenarios submitted decryption requests from Bo
   message (`FHISH_LIVE=1 node --test packages/devchain/test/*.test.mjs`, an `eth_call`: no funds needed).
 - PUSH0, TLOAD and MCOPY execute on diana (the contracts target Cancun); BLOBBASEFEE crashes the node's RPC, and
   nothing in Fhish uses it.
+
+
+## Diana input admission at ingress
+
+Current clients send the JSON field `scheme` with the exact value `fhish-tfhe-zkv2-1` to `POST /input`. The Vercel proxy and direct API share the same Diana ingress. A small Python service on the private Coolify bridge checks the declaration before Traefik forwards a proof to the existing verifier. The verifier still checks the compact-PKE proof and signs its journal record. Only the verifier can accept the proof. Traefik rejects the request if the admission service is unavailable.
+
+On the Diana host, install the two files from `deploy/vps/input-admission.py` and `deploy/vps/install-input-admission.sh` together and run the installer. It installs a 48 MiB-limited systemd unit, checks its response, and activates a file-provider route for this host's POST /input. All Fhish containers continue to run through the update. The gateway and proof-checker source also enforce the same declaration when released.

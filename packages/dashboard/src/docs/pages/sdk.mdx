@@ -59,7 +59,7 @@ export const inputProofScheme: "fhish-tfhe-zkv2-1";
 export function fetchInputCrs(relayer:string):Promise<Uint8Array>;
 export interface InputProofParameters {crsBytes:Uint8Array; context:Input & {chainId:number|bigint; executor:Address}}
 export function encrypt(publicKey:Uint8Array,value:bigint|boolean,proofParameters?:InputProofParameters):Promise<Hex>;
-export function attestInput(relayer:string,input:Input & {list:Hex}):Promise<Attestation>;
+export function attestInput(relayer:string,input:Input & {list:Hex; scheme?:"fhish-tfhe-zkv2-1"|"legacy"}):Promise<Attestation>;
 export function verifyInput(pub:PublicClient,executor:Address,input:Input,attestation:Attestation):Promise<boolean>;
 export function mined(pub:PublicClient,hash:Hex):Promise<TransactionReceipt>;
 export function waitForResult(options:Reader):Promise<Claim>;

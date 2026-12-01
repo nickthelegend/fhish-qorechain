@@ -8,7 +8,7 @@ The ML-DSA-87 signature binds the chain, settlement contract, batch ID, sequence
 
 ## Verify a receipt
 
-verifyResult checks finality, range, producer and inclusion. For public decryption the oracle also checks signatures from two distinct committee members over the request-bound result. Its receipt contains the ciphertext digest, value, batch, signer bitmap and receipt hash. An app’s onlyOracle callback can now release funds or record an outcome.
+verifyResult checks finality, range, producer and inclusion. For public decryption the oracle also checks signatures from two distinct committee members over the request-bound result. Its receipt contains the ciphertext digest, value, batch, signer bitmap and receipt hash. The receipt reader follows the result handle back through executor events and lists each admitted input and its gateway policy at inclusion. Current Diana admissions carry the label **input proof: tfhe-rs compact-PKE (pairing, classical)**. Earlier inputs retain their historical label. The oracle receipt hash commits to the original settlement fields. An app’s onlyOracle callback can now release funds or record an outcome.
 
 ```solidity
 bool valid = settlement.verifyResult(batchId, seq, handle, digest, proof);

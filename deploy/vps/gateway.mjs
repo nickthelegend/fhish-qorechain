@@ -1,5 +1,5 @@
 import http from "node:http";
-import { network, payment } from "./diana.mjs";
+import { network, payment, admitsInput, pinnedInputScheme } from "./diana.mjs";
 import fs from "node:fs";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -80,6 +80,12 @@ async function forward(req, res, target) {
       }
       options.headers = { "content-type": "application/json" };
       options.body = Buffer.concat(chunks);
+      if (target === "http://proof-checks:8720/input") {
+        let input;
+        try { input = JSON.parse(options.body); }
+        catch { return json(res, 400, {error:"Invalid input JSON"}); }
+        if (!admitsInput(input)) return json(res, 400, {error:"Expected input proof scheme " + pinnedInputScheme});
+      }
     }
     const upstream = await fetch(target, options);
     res.writeHead(upstream.status, { ...cors, "content-type": upstream.headers.get("content-type") || "application/octet-stream", "cache-control": "no-store" });

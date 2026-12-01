@@ -65,9 +65,9 @@ assert.equal(repeated.ctDigest,attestation.ctDigest);
 assert.equal(repeated.handle,attestation.handle);
 const verify = async (user, list) => {
   const r = await fetch(gateway+"/input", {method:"POST", headers:{"content-type":"application/json"},
-    body:JSON.stringify({...context,user,list})});
+    body:JSON.stringify({...context,user,list,scheme:dep.inputProofScheme})});
   assert.equal(r.status, 400);
-  assert.deepEqual(await r.json(), {error:"Input verification failed"});
+  assert.equal((await r.json()).error, "Input verification failed");
   return r.status;
 };
 const ordinaryFile = file+".ordinary.bin";

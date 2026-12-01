@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { decodeEventLog, toHex } from "viem";
 import { generateSealKeys } from "@qorechain/qoreseal";
 import { A, dep, encryptAndAttest, fmtQor, openSealedReceipt, pub, RELAYER, short } from "./lib/fhish.js";
+import { provenInputLabel } from "../../../deploy/web/payment/diana.mjs";
 import "./demo-pay.css";
 
 const api = "https://fhish-demo.201-18-198-162.sslip.io";
@@ -71,7 +72,7 @@ export default function DemoPay() {
   }
   return <section className="demo-pay card" aria-labelledby="demo-heading">
     <div className="demo-intro"><div><h2 id="demo-heading">Try it without a wallet</h2>
-      <p>Send part of a sponsored 0.01 test QOR balance and open what’s left. Your browser holds the key to the sealed replies.</p></div>
+      <p>Send part of a sponsored 0.01 test QOR balance and open what’s left. Your browser holds the key to the sealed replies.</p><p>{provenInputLabel}</p></div>
       {!session && <button className="btn" disabled={!!busy} onClick={()=>run("Preparing account…",start)}>{busy || "Start demo session"}</button>}
     </div>
     {session && <><p className="demo-account">Diana account <code title={session.address}>{short(session.address,8)}</code> · Keep this tab open.</p>
@@ -79,7 +80,7 @@ export default function DemoPay() {
       <div className="row"><input id="demo-amount" inputMode="decimal" placeholder="0.001" autoComplete="off" value={amount} disabled={!!busy||!!session.input} onChange={e=>setAmount(e.target.value)}/>
       <button className="btn" disabled={!!busy||!!progress.opened}>{busy || (progress.opened?"Payment complete":session.input?"Resume payment":"Encrypt & send")}</button></div></form>
       <ol className="demo-progress" aria-live="polite">{[["encryption","Encryption"],["payment","Diana transaction"],["batch","Settlement"],["read","Sealed decryption"]].map(([key,label])=><li key={key} data-active={!!progress[key]}><strong>{label}</strong><span>{progress[key]||"Waiting"}</span></li>)}</ol>
-      {session.payment && <details><summary>Transaction evidence</summary><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
+      {session.payment && <details><summary>Transaction evidence</summary><p>{provenInputLabel} · <code>{short(session.input.handle)}</code></p><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
       {progress.opened && <p className="demo-result">Your remaining balance <strong>{progress.opened}</strong></p>}</>}
     {error && <p className="setup" role="alert">{error}</p>}
   </section>;

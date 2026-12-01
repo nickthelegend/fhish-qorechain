@@ -69,8 +69,8 @@ export async function inputEncryptor(wasm, relayer, deployment) {
   });
 }
 
-export async function submitInput(coprocessorUrl, { ty, list, user, app }) {
-  const r = await fetch(`${coprocessorUrl}/input`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ty, list, user, app }) });
+export async function submitInput(coprocessorUrl, { ty, list, user, app, scheme = inputProofScheme }) {
+  const r = await fetch(`${coprocessorUrl}/input`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ty, list, user, app, scheme }) });
   const j = await r.json();
   if (!r.ok) throw new Error(`coprocessor refused the input: ${j.error}`);
   return j;

@@ -10,13 +10,14 @@
   <main>
     <section class="intro"><div><p class="network">QoreChain Diana · Testnet</p><h1>Follow a private <em>payment.</em></h1>
       <p>Check the encrypted input Alice sent, Bob’s private balance request and the amount the committee released when he withdrew.</p>
+      <p>Current Diana payments use input proof: tfhe-rs compact-PKE (pairing, classical). The original payment below used the earlier attestation policy. <a href="/proof/">See batch 89</a>.</p>
       <button id="check" type="button">Check receipts on Diana</button><p id="status" role="status">No wallet required. Reads the original transactions.</p>
     </div><img class="art" src="/art/envelope.webp" alt=""></section>
     <section id="results" hidden aria-labelledby="heading"><h2 id="heading">Payment receipts</h2><ol>
-      <li><h3>Encrypted input</h3><p>The executor accepted the coprocessor’s signed ciphertext commitment.</p><dl><dt>Input digest</dt><dd id="digest"></dd><dt>Operation</dt><dd id="seq"></dd></dl></li>
+      <li><h3>Encrypted input</h3><p>The executor accepted the coprocessor’s signed ciphertext commitment.</p><dl><dt>Input soundness</dt><dd id="input-proof"></dd><dt>Input digest</dt><dd id="digest"></dd><dt>Operation</dt><dd id="seq"></dd></dl></li>
       <li><h3>Transfer</h3><p>The token recorded Alice’s payment to Bob. The amount stays encrypted.</p><dl><dt>Call replay</dt><dd id="replay"></dd><dt>Recipient</dt><dd id="recipient"></dd><dt>Block</dt><dd id="transfer"></dd></dl></li>
       <li><h3>Private balance request</h3><p>After a second transfer attempt, Bob requested his updated balance. The committee’s replies are sealed to his registered key.</p><dl><dt>Balance handle</dt><dd id="handle"></dd><dt>Request block</dt><dd id="request"></dd></dl></li>
-      <li><h3>Withdrawal settled</h3><p>The committee published the amount Bob could withdraw.</p><dl><dt>Amount</dt><dd id="amount"></dd><dt>Committee signers</dt><dd id="signers"></dd><dt>Receipt hash</dt><dd id="receipt"></dd></dl></li>
+      <li><h3>Withdrawal settled</h3><p>The committee published the amount Bob could withdraw.</p><dl><dt>Amount</dt><dd id="amount"></dd><dt>Committee signers</dt><dd id="signers"></dd><dt>Input soundness</dt><dd id="settlement-proof"></dd><dt>Receipt hash</dt><dd id="receipt"></dd></dl></li>
     </ol><a class="action" href="/#/verify">Verify a batch in the console ↗</a></section>
   </main>
   <script type="module" src="./payment.js"></script>

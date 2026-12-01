@@ -1,3 +1,11 @@
+export const pinnedInputScheme = "fhish-tfhe-zkv2-1";
+export const provenInputLabel = "input proof: tfhe-rs compact-PKE (pairing, classical)";
+export const legacyInputLabel = "input proof: legacy ciphertext attestation only";
+
+export function admitsInput(body) {
+  return body?.scheme === pinnedInputScheme;
+}
+
 const rpc = "https://evm-testnet.qore.host";
 
 async function read(method, params = []) {
@@ -57,9 +65,9 @@ export async function payment(deployment, pay) {
   const before = sent.block - 1;
   const simulation = await read("eth_call", [{ from: transaction.from, to: token, data: transaction.input }, "0x" + before.toString(16)])
     .then(result => result === "0x" ? "accepted" : "unavailable", () => "unavailable");
-  return { ...chain, transferReplay: { state: simulation, atBlock: before }, encryptedInput: { sequence: Number(input.topics[1]), handle: input.topics[2], digest: "0x" + input.data.slice(66, 130) },
+  return { ...chain, transferReplay: { state: simulation, atBlock: before }, encryptedInput: { scheme:"legacy", inputProof:legacyInputLabel, sequence: Number(input.topics[1]), handle: input.topics[2], digest: "0x" + input.data.slice(66, 130) },
     transfer: { transaction: sent.transaction, block: sent.block, recipient: bob },
     privateReadRequest: { transaction: opened.transaction, block: opened.block, handle: opened.log.topics[2] },
-    publicSettlement: { transaction: withdrawal.transaction, block: withdrawal.block, amountBaseUnits: pay.withdrawal.units,
+    publicSettlement: { inputProof:legacyInputLabel, transaction: withdrawal.transaction, block: withdrawal.block, amountBaseUnits: pay.withdrawal.units,
       signerBitmap: pay.withdrawal.signerBitmap, receiptHash: pay.withdrawal.receiptHash } };
 }

@@ -1,3 +1,4 @@
+import { inputPolicy, receiptInputs } from "./lib/receipt-inputs.js";
 import { operatorNotice } from "./presentation/diana.js";
 import DemoPay from "./DemoPay.jsx";
 import Fingerprint from "./Fingerprint.jsx";
@@ -257,7 +258,7 @@ function Pay({ wallet, accounts }) {
         <Reveal key={bal} wallet={wallet} handle={bal} />
       </div>
       <div className="card">
-        <h2>Send privately</h2>
+        <h2>Send privately</h2><p className="sub">{inputPolicy(dep)}</p>
         <p className="sub">The amount is encrypted in this tab. If it exceeds your balance, nothing moves and nobody learns that.</p>
         <div className="field"><label htmlFor="recipient">Recipient</label>
           {accounts.length ? <select id="recipient" value={to} onChange={(e) => setTo(e.target.value)}>
@@ -307,6 +308,9 @@ function Pay({ wallet, accounts }) {
               if (r[6] > 0n) {
                 const after = await pub.getBalance({ address: me });
                 step(`settled: ${fmtQor(r[1])} QOR paid · signers ${[0, 1, 2].filter((j) => (r[5] >> BigInt(j)) & 1n).join(" + ")} · receipt ${short(r[7])}`);
+                const inputs = receiptInputs((await chainIndex()).ops,r[0],dep);
+                if (inputs) for (const input of inputs) step(`Input #${input.seq} · ${input.proof}`);
+                else step("Input history unavailable");
                 step(`your QOR balance changed by ${formatEther(after - before)} (after gas)`);
                 await refresh();
                 return;
@@ -465,6 +469,14 @@ function Score({ wallet }) {
 
 // ------------------------------------------------------------------ Verify
 
+function ReceiptInputs({index,handle}) {
+  const inputs = index && receiptInputs(index.ops,handle,dep);
+  if (!inputs) return <p>Input history unavailable.</p>;
+  if (!inputs.length) return <p>Public constants only.</p>;
+  return <div>Gateway policy at input inclusion<ul>{inputs.map(input =>
+    <li key={input.seq}>#{input.seq} · <code title={input.handle}>{short(input.handle)}</code> · {input.proof}</li>)}</ul></div>;
+}
+
 function Verify({ index, rc, ch }) {
   const [h, setH] = useState("");
   const a = useAction();
@@ -538,7 +550,7 @@ function Verify({ index, rc, ch }) {
               <tbody>
                 {!rc?.length && <tr><td colSpan={3} className="empty"><Empty art="stamp">No public decryptions yet.</Empty></td></tr>}
                 {rc?.map((r) => (
-                  <tr key={r.id.toString()}><td className="mono">#{r.id.toString()}</td><td><span className="tag amber">{r.plaintext.toString()}</span></td><td className="mono">{[0, 1, 2].filter((j) => (r.signers >> BigInt(j)) & 1n).map((j) => `node ${j}`).join(" + ")}</td><td><details className="receipt"><summary>Receipt</summary><div>Batch #{r.batchId.toString()}</div><div>Digest <code>{r.ctDigest}</code></div><div>Receipt <code>{r.receiptHash}</code></div></details></td></tr>
+                  <tr key={r.id.toString()}><td className="mono">#{r.id.toString()}</td><td><span className="tag amber">{r.plaintext.toString()}</span></td><td className="mono">{[0, 1, 2].filter((j) => (r.signers >> BigInt(j)) & 1n).map((j) => `node ${j}`).join(" + ")}</td><td><details className="receipt"><summary>Receipt</summary><div>Batch #{r.batchId.toString()}</div><div>Digest <code>{r.ctDigest}</code></div><div>Receipt <code>{r.receiptHash}</code></div><ReceiptInputs index={index} handle={r.handle}/></details></td></tr>
                 ))}
               </tbody>
             </table>

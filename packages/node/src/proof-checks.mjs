@@ -4,11 +4,12 @@ import http from "node:http";
 import {DatabaseSync} from "node:sqlite";
 import {keccak256,toHex} from "viem";
 import {mldsaKeys, readSecret, signDigest, readJsonBody, send} from "./lib.mjs";
-import {inputProofDomain} from "./shared.mjs";
+import {inputProofDomain, inputProofScheme} from "./shared.mjs";
 import {genesis, sha256, recordDigest, verifyRecord, checkPins, checkProof} from "./proof-log.mjs";
 
 const dep = JSON.parse(fs.readFileSync("/public/diana.json"));
 const dir = "/public/keys";
+if (dep.inputProofScheme !== inputProofScheme) throw Error("Unsupported input scheme in manifest");
 checkPins(dir, dep);
 const binary = "/usr/local/bin/fhish-input-verifier";
 const keys = mldsaKeys(readSecret("/run/secrets/log.seed"));
@@ -76,6 +77,7 @@ http.createServer(async (req,res) => {
     }
     if (req.method !== "POST" || req.url !== "/input") return send(res,404,{error:"Unknown route"});
     const body = await readJsonBody(req,1024*1024);
+    if (body?.scheme !== inputProofScheme) return send(res,400,{error:"Expected input proof scheme " + inputProofScheme});
     if (!address.test(body?.user) || !address.test(body?.app) || ![0,5].includes(body.ty) ||
         typeof body.list !== "string" || body.list.length > 131074 || !/^0x(?:[0-9a-fA-F]{2})+$/.test(body.list)) {
       return send(res,400,{error:"Expected a hex proof (up to 64 KiB), user, app and supported type"});
@@ -83,8 +85,8 @@ http.createServer(async (req,res) => {
     const row = append(Buffer.from(body.list.slice(2),"hex"),body.user,body.app,body.ty);
     if (row.verdict === "rejected") return send(res,400,{error:"Input verification failed",proofCheck:row.sequence});
     const upstream = await fetch("http://coprocessor:8701/input",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({ty:body.ty,user:body.user,app:body.app,list:body.list}),signal:AbortSignal.timeout(30000)});
-    return send(res,upstream.status,{...await upstream.json(),proofCheck:row.sequence});
+      body:JSON.stringify({scheme:inputProofScheme,ty:body.ty,user:body.user,app:body.app,list:body.list}),signal:AbortSignal.timeout(30000)});
+    return send(res,upstream.status,{...await upstream.json(),scheme:row.scheme,proofCheck:row.sequence});
   } catch (error) {
     return send(res,error.statusCode ?? 503,{error:"Proof check or attestation unavailable"});
   }

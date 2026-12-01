@@ -21,7 +21,7 @@ export function useCases({ pub, wallet, network, dep, relayer, nodeUrls, committ
     }
     encrypt ??= await inputEncryptor(wasm, relayer, dep);
     const list = await encrypt(ty, value, wallet.account.address, app);
-    const { handle, proof } = await submitInput(relayer, { list, ty, user: wallet.account.address, app });
+    const { handle, proof } = await submitInput(relayer, { list, ty, scheme: dep.inputProofScheme ?? "legacy", user: wallet.account.address, app });
     return { handle, proof };
   }
   async function mined(hash) {

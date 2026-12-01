@@ -99,3 +99,9 @@ export function combinePartials({ bodies, encoding, ty }, partialsByShare) {
 
 export const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
 export const CHAIN_ID = { local: 98000, diana: 9800 };
+
+export function operandHandles(op) {
+  if (op.op === "trivial" || op.op === "input") return [];
+  if (op.op === "mulscalar") return [op.a];
+  return op.op === "select" ? [op.a, op.b, op.c] : [op.a, op.b];
+}

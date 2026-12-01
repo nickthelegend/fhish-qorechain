@@ -15,6 +15,7 @@ export default function PaymentTimeline() {
       <li><a href={"https://rpc-testnet.qore.host/block?height="+run.final.block}>Finality block {run.final.block.toLocaleString("en-US")}</a> at {time(run.final.time)}, {seconds(run.durationsMs.postedToFinal)} after posting.</li>
       <li><a href={run.privateRead.explorer}>Private read request</a> mined at {time(run.privateRead.time)}. The browser verified replies from nodes {run.decrypt.verifiedNodes.join(", ")} and opened the balance at {time(run.decrypt.openedAt)}.</li>
     </ol>
+    {run.inputAdmission.inputs.map(input => <p key={input.seq}>Amount input #{input.seq} · {input.soundness}.</p>)}
     <p>Click to verified decryption took {seconds(run.durationsMs.clickToOpening)}. <a href="/proof/latency-diana.json">Browser and block timing record</a> · <a href="/#/pay">Try it without a wallet</a></p>
   </div>;
 }
