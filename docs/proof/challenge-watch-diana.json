@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-01T21:57:43.973Z",
+  "checkedAt": "2026-12-01T22:16:27.663Z",
   "statusUrl": "https://fhish-api.201-18-198-162.sslip.io/watchtower/status",
   "rpc": "https://evm-testnet.qore.host",
   "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
@@ -15,9 +15,10 @@
   ],
   "alerts": [],
   "chainId": 9800,
-  "block": 11110697,
-  "indexedBlock": 11110695,
+  "block": 11111465,
+  "indexedBlock": 11111454,
   "batches": 90,
   "replayedLeaves": 1112,
+  "actions": [],
   "result": "PASS"
 }

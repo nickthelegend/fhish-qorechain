@@ -5,8 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { envelopeFromText, open as openSeal } from "@qorechain/qoreseal";
 import { decodeFunctionData, parseAbi, decodeAbiParameters } from "viem";
+import { challengeDifference } from "../../src/auto-challenge.mjs";
 import { scan } from "../../src/watchtower.mjs";
-import { abi, chainIndex, leaf, merkleRoot, verifyProof } from "../../src/lib.mjs";
+import { abi, chainIndex, clients, leaf, merkleRoot, verifyProof } from "../../src/lib.mjs";
 import { openDelivery } from "../../src/client.mjs";
 import { events } from "../../src/usecases/index.mjs";
 import { runUseCases } from "../../src/usecases/scenarios.mjs";
@@ -236,7 +237,7 @@ test("gas", async t => {
   assert.fail("no single mined batch reached 90% of block gas: " + JSON.stringify(trials));
 });
 
-test("watchtower", async t => {
+for (const automated of [false,true]) test(automated ? "automated challenger" : "watchtower", async t => {
   const s = await stack(t);
   const a = s.users.alice.account;
   const executor = s.sdk.alice.contract("FhishExecutor", s.dep.executor);
@@ -258,11 +259,23 @@ test("watchtower", async t => {
   const watcher = s.dep.roles.watcher;
   const before = await s.pub.getBalance({ address: watcher });
   const bond = await settlement.read("coprocessorBond");
-  const report = await scan({ ...scanFixture, challenge: true, privateKey: s.keys.watcher });
+  const report = await scan({ ...scanFixture, challenge: !automated, privateKey: s.keys.watcher });
   assert.deepEqual(report.unavailable, []);
   assert.deepEqual(report.mismatches.map(m => m.seq), [seq]);
-  assert.deepEqual(report.challenges.map(c => c.status), ["success"]);
-  const [challenge] = report.challenges;
+  let [challenge] = report.challenges;
+  if (automated) {
+    const [mismatch] = report.mismatches;
+    const posting = (await chainIndex(s.pub,s.dep)).batches[mismatch.batch];
+    const options = {pub:s.pub, deployment:{...s.dep,automatedChallenger:{address:watcher}},
+      difference:{...mismatch,postingTx:posting.tx}};
+    const preview = await challengeDifference(options);
+    assert.equal(preview.status,"dry-run");
+    assert.equal(await settlement.read("challengeCount"),0n);
+    challenge = await challengeDifference({...options,wallet:clients("local",s.keys.watcher).wallet});
+    assert.equal(challenge.status,"confirmed");
+    assert.equal((await challengeDifference(options)).status,"window closed");
+    t.diagnostic(JSON.stringify({network:"fhish-devchain",chainId:s.dep.chainId,settlement:s.dep.settlement,watcher,preview,challenge}));
+  } else assert.deepEqual(report.challenges.map(c => c.status), ["success"]);
   const ruling = await waitFor("committee ruling", async () => {
     const c = await settlement.read("challenges", [0n]);
     return c[6] && c;

@@ -1,0 +1,27 @@
+{
+  "network": "fhish-devchain",
+  "chainId": 98000,
+  "settlement": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+  "watcher": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955",
+  "preview": {
+    "status": "dry-run",
+    "batch": 1,
+    "seq": 3,
+    "postingTx": "0x25e0e6ec6d08f49d2e8e7aa8472adb273205fe94932f1d17012f22304fa13626",
+    "bondWei": "500000000000000000"
+  },
+  "challenge": {
+    "status": "confirmed",
+    "batch": 1,
+    "seq": 3,
+    "postingTx": "0x25e0e6ec6d08f49d2e8e7aa8472adb273205fe94932f1d17012f22304fa13626",
+    "tx": "0xac0eeeb5875f14e01a7893c5f60b9fb1e12e4605b03868fee9f263c1b6a9053e",
+    "block": 22,
+    "bondWei": "500000000000000000"
+  },
+  "ruling": {
+    "challengedSeq": 3,
+    "rechecked": 3,
+    "slashedWei": "2000000000000000000"
+  }
+}

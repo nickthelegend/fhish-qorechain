@@ -55,7 +55,7 @@ await fs.copyFile(path.join(repo, "docs/shots/featured.jpg"), path.join(out, "fe
 const proofDir = path.join(out, "proof");
 const files = [
   "hosted-payments-original.json", "hosted-payments-capped.json", "custody-diana.json", "custody-ceremony.json",
-  "challenge-watch-diana.json", "public-replay-diana.json", "watchtower-epochs-diana.json", "watchtower-workstation-diana.json",
+  "automated-challenge-local.json", "challenge-watch-diana.json", "public-replay-diana.json", "watchtower-epochs-diana.json", "watchtower-workstation-diana.json",
   "dealer-rehearsal-diana.json", "dealer-rehearsal-anchor-diana.json", "proof-checkpoint-diana.json",
   "input-policy-diana.json", "input-verifier-diana.json", "input-verifier-diana.json.proven.bin",
   "input-verifier-diana.json.ordinary.bin", "settlement-recovery-payment-diana.json",

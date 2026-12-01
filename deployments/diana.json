@@ -1,6 +1,13 @@
 {
   "network": "diana",
   "chainId": 9800,
+  "automatedChallenger": {
+    "address": "0x15cB057110137BEa691d551D816FDCF87159100b",
+    "nativeAddress": "qor1zh9s2ugszda756ga25wczm7ulpc4jyqtug8dhr",
+    "fundingUqor": "800000",
+    "fundingTx": "8ABA4F386C69F85E9A57A28E37026F12EC823F929097164BE86F508464B33FAC",
+    "initialWindowTx": "D41B19F66E331B7C51E440E174B79E1D755C152891CB3D4323DF92E6A50FCE66"
+  },
   "evaluatorEpochs": {
     "workstation-replay": {
       "fromBatch": 0,

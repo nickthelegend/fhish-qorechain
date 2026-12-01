@@ -1,5 +1,10 @@
 # Testing
 
+## Automated challenger
+
+The local devchain fraud drill passed for both the independent CLI watcher and the Actions submission path. The latter detected the corrupted maximum at sequence 3, simulated the 0.5 QOR challenge with no transaction, mined the same call at block 22, and observed the committee invalidate the batch. The watcher received the 2 QOR coprocessor bond less gas. All three operations matched after repair. Reproduce with `scripts/privacy/locked.sh node --test --test-name-pattern='automated challenger|^watchtower$' packages/node/test/production/stack.test.mjs`. The Diana dry-run checked 1,112 leaves across 90 batches and found only the already-challenged historical drill. [Local submission evidence](docs/proof/automated-challenge-local.json) · [Diana dry-run](docs/proof/challenge-watch-diana.json)
+
+
 ## Settlement recovery · December 2, 2026 IST
 
 Diana finalized the ten stalled operations (sequences 1044–1053) in batch 87 after the deployer transferred 2.0 test QOR to the coprocessor. [Funding receipt](https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D) · [Batch 87](https://fhish-api.201-18-198-162.sslip.io/batch/87)

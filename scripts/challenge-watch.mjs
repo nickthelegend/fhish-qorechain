@@ -65,7 +65,7 @@ async function checkBatch(row, head, report) {
   }
 }
 
-async function scan() {
+async function scan(mode) {
   const report = { checkedAt: new Date().toISOString(),
     statusUrl: process.env.FHISH_WATCHTOWER_STATUS ? new URL(statusUrl).origin : statusUrl,
     rpc: new URL(rpcUrl).origin, settlement, differences: [], alerts: [] };
@@ -97,6 +97,17 @@ async function scan() {
     assert.ok(coverage.length === 0 && status.history.length === report.batches && status.observedBatches === report.batches &&
       differences === status.differences && leaves === status.leaves && leaves === report.replayedLeaves &&
       status.unavailable === 0 && status.pendingLeaves === 0 && !status.lastError, "Incomplete or inconsistent replay coverage");
+    if (mode) {
+      if (process.env.FHISH_WATCHTOWER_STATUS || process.env.FHISH_DIANA_RPC || process.env.FHISH_RPC) {
+        throw Error("Automated challenges require the pinned public endpoints");
+      }
+      const {challengeDiana} = await import("../packages/node/src/auto-challenge.mjs");
+      report.actions = await challengeDiana(status,report.differences,mode === "--submit");
+      for (const action of report.actions.filter(a => a.status === "confirmed")) {
+        report.differences.find(d => d.batch === action.batch && d.seq === action.seq).challengeTx = action.tx;
+        report.alerts = report.alerts.filter(a => a !== `No matching Diana challenge transaction for batch ${action.batch}, sequence ${action.seq}.`);
+      }
+    }
   } catch (error) {
     report.error = error.message;
   }
@@ -106,9 +117,14 @@ async function scan() {
 }
 
 const args = process.argv.slice(2);
-assert.ok(!args.length || (args.length === 1 && args[0] === "--watch"), "Usage: node challenge-watch.mjs [--watch]");
+const mode = args.find(a => ["--submit","--dry-run"].includes(a));
+const watch = args.includes("--watch");
+const scheduled = args.includes("--scheduled");
+assert.ok(args.length === Number(Boolean(mode)) + Number(watch) + Number(scheduled) && !(watch && scheduled),
+  "Usage: node challenge-watch.mjs [--dry-run|--submit] [--watch|--scheduled]");
+const until = Date.now() + 5*60*1000;
 do {
-  process.exitCode = await scan();
-  if (!args.length) break;
-  await delay(30000);
+  if (await scan(mode)) process.exitCode = 1;
+  if (!watch && (!scheduled || Date.now() >= until)) break;
+  await delay(15000);
 } while (true);

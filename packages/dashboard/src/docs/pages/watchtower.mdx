@@ -1,8 +1,17 @@
 ## Check for unchallenged differences
 
-Run `node scripts/challenge-watch.mjs` from the checkout with Node 22 or newer, or download the script and run `node challenge-watch.mjs`. Add `--watch` to repeat every 30 seconds. It reads the hosted replay and checks Diana’s batch count, finality and challenge transactions at a single RPC block. Each challenge must match the settlement, batch, sequence and posted digest. [Download the monitor](/proof/challenge-watch.mjs) · [Recorded local run](/proof/challenge-watch-diana.json)
+Run `node scripts/challenge-watch.mjs` from the checkout with Node 22 or newer, or download the script and run `node challenge-watch.mjs`. Add `--watch` to repeat every 15 seconds. It reads the hosted replay and checks Diana’s batch count, finality and challenge transactions at a single RPC block. Each challenge must match the settlement, batch, sequence and posted digest. [Download the monitor](/proof/challenge-watch.mjs) · [Recorded local run](/proof/challenge-watch-diana.json)
 
-The monitor exits nonzero on a finalized difference, a missing challenge or an incomplete check. Its replay inputs come from the hosted watcher. For an independent recomputation, use the epoch instructions below. The GitHub Actions workflow schedules this read-only check twice an hour. Submitting a bonded challenge during the 60-block window requires a separately funded watcher. [GitHub check history](https://github.com/nickthelegend/fhish-qorechain/actions/workflows/challenge-watch.yml)
+The monitor exits nonzero on a finalized difference, a missing challenge or an incomplete check. Its replay inputs come from the hosted watcher. For an independent recomputation, use the epoch instructions below. The scheduled challenger in this release polls every 15 seconds for five minutes per job. GitHub queues runs and can leave gaps between them. A challenge must land before block `finalAt`. After that height the monitor raises an alert. [GitHub check history](https://github.com/nickthelegend/fhish-qorechain/actions/workflows/challenge-watch.yml)
+
+## Automated submission
+
+From a checkout with the Node workspace dependencies installed, run `node scripts/challenge-watch.mjs --dry-run`. Manual Actions dispatch defaults to dry-run. It simulates eligible challenges from the dedicated watcher address without using a signing key. Scheduled submission additionally requires the native dependencies (`npm ci --prefix cosmos`) and the repository Actions secret `DIANA_CHALLENGER_KEY`. GitHub starts running the new workflow when its revision reaches the default branch.
+
+Only complete, recent replay data from the pinned Linux evaluator for batches 49 onward can trigger submission. The earlier deliberate fraud at batch 6 remains in the audit. The runner checks the on-chain posting transaction, reconstructs the Merkle root and proof, simulates the challenge, and verifies the mined event. The recomputed digest comes from the hosted watchtower. The committee decides whether the difference warrants slashing. An honest ruling can cost the watcher its 0.5 test QOR bond.
+
+The dedicated watcher received 0.8 test QOR from the operator. It can open a one-transaction EVM window scoped to settlement. Its classical and ML-DSA signing material resides in one Actions secret. A disposable devchain run simulated the call, submitted the bond, and recovered all three leaves after the fraud ruling. [Diana funding](https://explore.qore.network/tx/8ABA4F386C69F85E9A57A28E37026F12EC823F929097164BE86F508464B33FAC) · [Scoped window](https://explore.qore.network/tx/D41B19F66E331B7C51E440E174B79E1D755C152891CB3D4323DF92E6A50FCE66) · [Local challenge receipt](/proof/automated-challenge-local.json)
+
 
 ## Run a read-only scan
 
