@@ -14,3 +14,20 @@ Fhish lets contracts compute on private values and choose which outputs a person
 | Verify a release | [Diana deployments](https://fhish-qorechain.vercel.app/docs/#deployments) · [Changelog](https://fhish-qorechain.vercel.app/docs/#changelog) · [FAQ](https://fhish-qorechain.vercel.app/docs/#faq) | [Test results](../TESTING.md) · [Public evidence](proof/README.md) |
 
 Read the whitepaper in [Markdown](whitepaper/FHISH-WHITEPAPER.md) or [download the PDF](whitepaper/fhish-whitepaper.pdf).
+
+## Verify the hosted reader
+
+From a checkout with workspace dependencies, Chromium, Foundry and Docker Compose installed, run `forge build --root packages/contracts` and `node packages/dashboard/scripts/gen.mjs` to prepare the current ABIs. The browser checks below visit each route at 375 and 1440 px and extract the displayed examples. The link checker verifies the native transaction hashes behind Diana explorer links. The compiler checks code against the installed packages and simulates the Double constructor on Diana. Commands that need an operator host or funded signer receive shell syntax checks. Set `FHISH_CHROMIUM` to use a specific Chrome executable.
+
+```sh
+(
+  set -eu
+  output=$(mktemp -d)
+  trap 'rm -r "$output"' EXIT
+  site=https://fhish-qorechain.vercel.app
+  checks=packages/dashboard/src/docs/checks
+  node "$checks/reader.mjs" "$site" "$output"
+  python3 "$checks/links.py" "$site" "$output/links.json"
+  FHISH_DOCS_LIVE=1 node "$checks/snippets.mjs" "$output/snippets.json"
+)
+```
