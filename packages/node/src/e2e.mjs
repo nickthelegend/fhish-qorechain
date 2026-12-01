@@ -50,6 +50,10 @@ const step = (name, data = {}) => {
   proof.steps.push(s);
   log("e2e", name, data);
 };
+const settlementWaitMs = Number(process.env.FHISH_E2E_SETTLEMENT_TIMEOUT_MS ?? 120_000);
+if (!Number.isSafeInteger(settlementWaitMs) || settlementWaitMs <= 0) {
+  throw new Error("FHISH_E2E_SETTLEMENT_TIMEOUT_MS must be a positive integer");
+}
 const waitFor = async (what, fn, ms = 120_000) => {
   const end = Date.now() + ms;
   for (;;) {
@@ -113,7 +117,7 @@ try {
       const seq = await pub.readContract({ address: dep.executor, abi: abi("FhishExecutor"), functionName: "seq" });
       const next = await pub.readContract({ address: dep.settlement, abi: abi("FhishSettlement"), functionName: "nextSeq" });
       return next > seq;
-    });
+    }, settlementWaitMs);
     await mine(Number(dep.params.challengeWindow) + 1);
   };
   const send = async (who, fn, args, value) => {
