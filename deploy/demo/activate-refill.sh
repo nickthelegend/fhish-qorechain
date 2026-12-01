@@ -19,6 +19,7 @@ chmod 0644 "$stage"/code/*.mjs "$stage/gateway.mjs"
 docker compose --project-directory "$PWD" -f "$stage/compose.yml" config --quiet
 install -d -m 0700 -o 1000 -g 1000 refill-state
 flock .refill-init.lock docker run --rm --network none --pull never --log-driver none \
+  --memory 192m --memory-swap 192m \
   --user 0 --ulimit core=0 --mount type=bind,src="$PWD",dst=/install \
   --mount type=bind,src="$stage/code",dst=/repo/deploy/demo,readonly \
   fhish-diana:local node /repo/deploy/demo/provision-refill.mjs
