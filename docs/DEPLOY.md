@@ -26,7 +26,7 @@ The deployer received 100 test QOR. The nine role transfers below committed toge
 
 ### Sponsored demo refill on the VPS
 
-**BLOCKED on December 1.** SSH timed out before the VPS presented its banner, and the public demo health endpoint timed out during TLS. Activation stopped before key generation or funding. Restore the VPS through the provider console, then run the activation command below. A confirmed refill hash and block height are the acceptance criteria.
+**Active since December 1, 2026 UTC.** The deployer funded `0xd8d310D1cD47c4324f83fd6CA6F1AC6a1B6fcf64` once at Diana block 11,103,235. The worker's first refill at block 11,103,262 sent 0.375 test QOR to the preview account and 0.100 to the coprocessor. The worker confirmed account preparation and reported 5.386192 QOR remaining against the 5.25 QOR reserve for December 6–15. Use the read-only verification command below for this installation. [One-time funding](https://explore.qore.network/tx/287AED86155713CDC2585B26F15A04F2E410D191A8115B2EBACE74FF4418A972) · [First refill](https://explore.qore.network/tx/66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085)
 
 The existing demo Compose project in `/opt/hk/fhish/demo` has a `refill` worker alongside `sessions`. The worker checks every five minutes. Before December 6 it can prepare one account for verification. From December 6 through 15, 2026 it can add one single-use account per UTC day. Unclaimed accounts carry over. After December 15 it can finish an interrupted reservation and stops opening new ones.
 
