@@ -19,6 +19,7 @@
     "interfaces",
     "usecases",
     "examples",
+    "compat",
     "networks.*",
     "testing"
   ],
