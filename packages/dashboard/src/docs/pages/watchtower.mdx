@@ -21,3 +21,21 @@ A two-signature fraud verdict invalidates the batch and later batches, rewinds n
 The hosted watchtower is read-only. Its status reports the indexed block, scanned batches, matching and differing digests, unavailable inputs and the last error. Differences across historical engine builds can reflect ciphertext noise. A difference alone does not establish a fraudulent plaintext. Funding and submitting a bonded challenge is a separate action.
 
 In the recorded Diana drill the ruling invalidated batches 6–8 and returned 1.5 QOR to the challenger, including its bond. Batch 9 replaced the affected range. [Live watchtower status](#relayer/hosted-endpoints) · [Diana ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)
+
+## Replay final Diana batches from public data
+
+On Linux x86-64 with musl, libgcc, Node 22+ and Foundry, build the contract ABIs from a checkout. The historical evaluator uses platform-specific floating-point arithmetic. Its SHA-256 is pinned in the Diana input policy. Use the direct API for the 180,610,891-byte evaluation key. The archive streams public files behind Traefik, allows four simultaneous transfers, caps each key at 192 MiB and each ciphertext at 1 MiB. Anyone can read a settled ciphertext at `/replay/ct/<digest>`.
+
+```sh
+pnpm install --frozen-lockfile
+forge build --root packages/contracts
+api=https://fhish-api.201-18-198-162.sslip.io
+curl -fsS "$api/replay/evaluator" -o /tmp/fhish-diana-evaluator
+echo 'a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb  /tmp/fhish-diana-evaluator' | sha256sum -c -
+chmod +x /tmp/fhish-diana-evaluator
+FHISH_ENGINE=/tmp/fhish-diana-evaluator node packages/node/src/watchtower.mjs --public 3
+```
+
+The watcher starts with an empty temporary directory, downloads the server key and checks its SHA3-256 against the production key-set ID. It reconstructs batch roots from Diana RPC, fetches the selected final results and their operands by digest, then evaluates the operations independently. Add `--inventory` to download and hash every distinct ciphertext referenced by posted leaves, including invalidated batches. The command reports missing objects and mismatching outputs and exits nonzero for either. [Hosted watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Pinned deployment](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/input-policy-diana.json)
+
+At Diana block 11,105,521 the public-only run downloaded and hashed all 787 distinct ciphertexts referenced by 87 posted batches. The three latest final batches were 84, 85 and 86. All 69 operations reproduced their posted digests. [Replay transcript](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/public-replay-diana.json)

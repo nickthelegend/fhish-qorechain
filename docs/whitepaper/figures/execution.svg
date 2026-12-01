@@ -11,9 +11,9 @@
   <text class="lane" x="24" y="31">WALLET</text><text class="lane" x="291" y="31">OFF CHAIN</text><text class="lane" x="548" y="31">QORECHAIN EVM</text>
   <g>
     <rect class="box" x="20" y="51" width="199" height="70" rx="8"/>
-    <text class="name" x="34" y="80">Encrypt input</text><text class="sub" x="34" y="103">Compact public key</text>
+    <text class="name" x="34" y="80">Encrypt input</text><text class="sub" x="34" y="103">Compact key + proof</text>
     <rect class="box" x="282" y="51" width="204" height="70" rx="8"/>
-    <text class="name" x="297" y="80">Expand &amp; attest</text><text class="sub" x="297" y="103">Store ciphertext bytes</text>
+    <text class="name" x="297" y="80">Verify &amp; attest</text><text class="sub" x="297" y="103">Store ciphertext bytes</text>
     <rect class="box" x="541" y="51" width="199" height="70" rx="8"/>
     <text class="name" x="555" y="80">App &amp; executor</text><text class="sub" x="555" y="103">Check input and ACL</text>
     <rect class="box" x="282" y="171" width="204" height="70" rx="8"/>

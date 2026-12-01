@@ -89,3 +89,32 @@ Each link identifies the file in the depth-one checkout examined for this compar
 - [FhenixProtocol/teecryptor — README.md](https://github.com/FhenixProtocol/teecryptor/blob/9dc9c1258dd40b3ef00d6018965e97a11e8a3c19/README.md)
 - [zama-ai/zama-protocol — README.md](https://github.com/zama-ai/zama-protocol/blob/2ad083c3513e79ca4cb2ba70987775ca6d8d1404/README.md)
 - [FhenixProtocol/zee-k-verifier — README.md](https://github.com/FhenixProtocol/zee-k-verifier/blob/91d81d3df5618a01106c2f345a6fa1eab91cc0de/README.md)
+
+## Replay the signed proof-check log
+
+Each admitted proof submission to the public Diana input endpoint goes through a proof-only checker. It runs the pinned Rust verifier, appends its result in a SQLite transaction and signs the record with a dedicated ML-DSA-87 key. Accepted proofs are then sent to the existing on-chain attestor for expansion and its own verification. An accepted log entry can exist even if the subsequent attestation or payment fails. The public endpoint accepts one hex list up to 64 KiB. Transport limits, malformed requests, verifier outages and journal failures produce no proof verdict. The journal retains the exact submitted bytes for both verdicts.
+
+| Public material | Digest |
+| --- | --- |
+| [Compact public key](https://fhish-api.201-18-198-162.sslip.io/keys/public), Keccak-256 | `0x893619348b196f65ad60dba4779de88b8c3804dec8dd56d87a91d8a4fc5e8e3f` |
+| [64-bit CRS](https://fhish-api.201-18-198-162.sslip.io/keys/crs), Keccak-256 | `0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6` |
+| [Deployed Linux x86-64 musl verifier](https://fhish-api.201-18-198-162.sslip.io/replay/input-verifier), SHA-256 | `950ebbb0bb78e1100b4e2b77883ddb35839cf46683cb2d3ef67dff6d4a56f945` |
+| [Log signing key](https://fhish-api.201-18-198-162.sslip.io/proof-checks), Keccak-256 | `0x08075df2f953fdfdfef2f8ad20db1f4a5e1ab06ef8ad8aa1ad622f68df2a17d0` |
+
+On Linux x86-64 with musl, libgcc and Node 22.18+, run the following from an empty directory. The standalone JavaScript CLI embeds the deployment pins and the signed-log checkpoint.
+
+```sh
+api=https://fhish-api.201-18-198-162.sslip.io
+curl -fsS "$api/replay/input-verifier" -o input-verifier
+echo '950ebbb0bb78e1100b4e2b77883ddb35839cf46683cb2d3ef67dff6d4a56f945  input-verifier' | sha256sum -c -
+chmod +x input-verifier
+curl -fsS https://fhish-qorechain.vercel.app/proof/input_proof.mjs -o input_proof.mjs
+echo '434439f8e8f79a1ccc3d9dd7674a4bd66ec2f99586fb753f8f3e4bc248a858ae  input_proof.mjs' | sha256sum -c -
+node input_proof.mjs ./input-verifier
+```
+
+From a checkout, install dependencies with `pnpm install --frozen-lockfile` and run `node packages/engine/build-input-cli.mjs input_proof.mjs` to reproduce the standalone CLI. To build the Rust checker independently on a development machine, use `packages/engine/build-input-proof.sh /absolute/output/dir` with the specified Rust builder image already installed. That recipe fixes the Linux/amd64 image by digest, architecture, compiler flags, paths and Cargo.lock. Its glibc build is a separate verifier of the same proofs. The deployed musl binary has the archived policy's SHA-256. [Native input-proof implementation](https://github.com/nickthelegend/fhish-qorechain/blob/main/packages/engine/src/input_proof.rs) · [Native build recipe](https://github.com/nickthelegend/fhish-qorechain/blob/main/packages/engine/build-input-proof.sh)
+
+`GET /proof-checks` gives the head sequence, digest and public key. `GET /proof-checks/N` gives the numbered signed record. `GET /proof-blobs/0x<SHA256>` serves its exact input bytes. The CLI checks every link from genesis, verifies each signature, reconstructs the chain/executor/user/app/type domain, hashes the downloaded proof and reruns the native pairing check. Withdraw a verdict or alter a signed field and these checks fail against the saved checkpoint. Cache subsequent verified heads to detect later truncation or equivocation. The chain cannot prove that an operator logged every private action outside this public endpoint.
+
+Logging began with fresh rechecks of the three archived cases. The first three records contain one acceptance and two rejections. Their head is bound into the rehearsal transcript anchored at height **11,105,359**. The original payment and rejection receipts predate the log. [Signed head](https://fhish-api.201-18-198-162.sslip.io/proof-checks) · [Saved checkpoint](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/proof-checkpoint-diana.json) · [Diana anchor](https://explore.qore.network/tx/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6)

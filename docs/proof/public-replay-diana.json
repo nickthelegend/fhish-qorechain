@@ -1,0 +1,59 @@
+{
+  "network": "diana",
+  "at": "2026-12-01T19:51:44.154Z",
+  "batches": 3,
+  "opsChecked": 69,
+  "ok": 69,
+  "mismatches": [],
+  "challenges": [],
+  "unavailable": [],
+  "head": 11105521,
+  "observedBatches": 87,
+  "archive": {
+    "distinctCiphertexts": 787,
+    "available": 787,
+    "missing": []
+  },
+  "selected": [
+    {
+      "id": 84,
+      "tx": "0xf1d3e15042731ec05e4e5d788824a7abd2bb05f5b601fa25387fffa8b88652bb",
+      "fromSeq": 975,
+      "toSeq": 977,
+      "leaves": 3,
+      "root": "0x2e48d5d7588de268e5501f0bf980c1a0dd42c8ae0aaba430d1a02a75f1c7a997"
+    },
+    {
+      "id": 85,
+      "tx": "0x13f62434440ef5932447823b6f64207fc985d0a7db83e17486f8bf1b8e897477",
+      "fromSeq": 978,
+      "toSeq": 983,
+      "leaves": 6,
+      "root": "0x8d565f55d3299d3a1402ac5e4460c1f3a744bfc8696f405d39b349026b872a9a"
+    },
+    {
+      "id": 86,
+      "tx": "0x81ebdb203ed6c95f43d8faa52d631e9e082a29b4d28d78663847e76e505de62d",
+      "fromSeq": 984,
+      "toSeq": 1043,
+      "leaves": 60,
+      "root": "0xc7c423b71528cff4dd329e886d996624fe335a6c2c65b0f20d9e219f0c3e104e"
+    }
+  ],
+  "archiveUrl": "https://fhish-api.201-18-198-162.sslip.io/replay",
+  "rpc": "https://evm-testnet.qore.host",
+  "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+  "evaluationKeyBytes": 180610891,
+  "execution": {
+    "command": "node packages/node/src/watchtower.mjs --public 3 --inventory",
+    "environment": "Local Linux container on a separate Mac with the x86-64 musl evaluator under Rosetta, empty temporary data directory, no operator credentials or data mounts",
+    "evaluatorSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb"
+  },
+  "independentInputVerifier": {
+    "publicKeyHash": "0x08075df2f953fdfdfef2f8ad20db1f4a5e1ab06ef8ad8aa1ad622f68df2a17d0",
+    "sequence": 3,
+    "digest": "0x764594662eb32a1217c172f78cbc903f921645d356c1792452de4c242f92c7cc",
+    "accepted": 1,
+    "rejected": 2
+  }
+}

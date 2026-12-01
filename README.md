@@ -4,6 +4,8 @@ A lender can publish an eligibility decision while the borrower’s score stays 
 
 ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCompactCiphertextList` before its ML-DSA-87 signer attests the input to the executor. This input-validity proof uses pairings and has classical security. A future quantum adversary could forge input validity. That forgery alone would reveal no encrypted data. TFHE/LWE confidentiality, ML-DSA-87 protocol signatures and hybrid ML-KEM-1024 + X25519 delivery provide post-quantum protection. A lattice-based proof of knowledge is on the roadmap. [Verifier transcript](docs/proof/input-verifier-diana.json) · [Accepted payment](https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5) · [Cross-account rejection](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input rejection](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
 
+To check a proof yourself, use the [public verifier and signed log](docs/COMPAT.md#replay-the-signed-proof-check-log). For settlement, the [public watchtower](packages/dashboard/src/docs/pages/watchtower.mdx) downloads the evaluation key and ciphertexts without an operator account. A [clean replay](docs/proof/public-replay-diana.json) matched all 69 results in batches 84–86 and verified all 787 distinct ciphertexts from 87 posted batches. The [fresh dealer rehearsal](https://explore.qore.network/tx/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6) used disposable shares and committed its transcript hash to Diana.
+
 ## Claims and evidence
 
 | What you can check | Evidence and scope |
