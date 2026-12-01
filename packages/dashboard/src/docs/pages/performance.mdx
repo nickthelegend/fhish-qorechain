@@ -1,3 +1,7 @@
+## Evaluator builds
+
+Batches 0–48 have an Apple M4 replay build with two Rayon threads. From batch 49, the producer and watcher use the same Linux/amd64 binary with one Rayon thread. The manifest records the engine SHA-256, source revision, Rust toolchain, target and build steps for each epoch, including the Linux image and package pins. [Download the manifest](/proof/diana.json) · [Reproduce the replay](#watchtower/reproduce-the-workstation-epoch)
+
 ## Evaluation latency
 
 These measurements use Diana's TFHE key set on an Apple M4, Darwin arm64, four Rayon threads and tfhe-rs 1.8.2. The evaluator warmed each operation and ran seven interleaved rounds. Timing includes decode, evaluation, serialization and digesting. Browser proving, transport and block finality have separate costs.

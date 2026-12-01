@@ -33,6 +33,55 @@ The worker flushes pending operations on an eligible poll, with a nine-second mi
 
 The transfer landed at block **11,109,862**, batch 89 at **11,109,871**, and finality at **11,109,931**. Diana's `pqcVerify` accepted the recorded 4,627-byte signature. The settlement contract rejected the result proof one block before finality and accepted it at the final block. The watchtower independently matched all six leaves and reported **zero finalized differences** after finality. [Payment](https://explore.qore.network/tx/CAED7E2C9BBAEC052C38A9E38C1D9D26105E826096B55E46C7E69183379A550C) · [Private read](https://explore.qore.network/tx/89B2F20EF7214284D0850B2CE4E15094E3209F28AD08858E162393EAEA6D5DB2) · [Watchtower](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
 
+## Evaluator builds by posting epoch
+
+Settlement V1 records ciphertext digests. It does not record the evaluator that produced them. Use the batch ID to select the engine and the Rayon thread count for replay. Both builds use tfhe-rs 1.8.2 and the revision’s Cargo.lock (SHA-256 `2c01b82f6d299736ece5fff83d22e5b048e2f7eb36d3d270ed9e284fd477397a`). [Machine-readable recipes](../deployments/diana.json) · [Epoch evidence](proof/watchtower-epochs-diana.json)
+
+| Batches | Executable and SHA-256 | Source revision | Native build and replay |
+| --- | --- | --- | --- |
+| 0–48 | Workstation **replay** · `8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c` | `87193a1038ad2c2ebe4daeda91e27b9b196d2e50` | Apple M4, `aarch64-apple-darwin`, Rust/Cargo 1.94.0, Xcode 26.5, macOS SDK 26.5, ld 1267.0. Native build without Docker. Two Rayon threads for replay. |
+| 49 onward | VPS **producer and replay** · `a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb` | `b80a968ac233f4420cef0bd9b7eb4b05511bf678` | `x86_64-alpine-linux-musl`, Alpine 3.24.4 Rust/Cargo 1.96.1-r0, GCC 15.2.0-r5, binutils 2.45.1-r1. AMD EPYC 9355P, one Rayon thread for replay. |
+
+**Workstation replay.** A clean release build on Apple M4 reproduced the replay binary byte-for-byte. The original workstation posting executable has no recorded SHA-256. The binary embeds Cargo registry paths, so use the original absolute Cargo home on the reproduction machine. Start in the repository root with Rust 1.94.0 and Xcode 26.5 selected. Use Cargo’s native default target and release profile with no extra Rust flags or stripping.
+
+```sh
+work=$(mktemp -d)
+epoch=87193a1038ad2c2ebe4daeda91e27b9b196d2e50
+git archive "$epoch" packages/engine | tar -xf - -C "$work"
+(
+  cd "$work"
+  export CARGO_HOME=/Users/jaibajrang/.cargo CARGO_TARGET_DIR="$work/target"
+  cargo +1.94.0 fetch --locked --manifest-path packages/engine/Cargo.toml
+  cargo +1.94.0 build --manifest-path packages/engine/Cargo.toml --locked --offline --release --jobs 1
+  printf '%s  %s\n' 8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c \
+    target/release/fhish-engine | shasum -a 256 -c -
+)
+```
+
+**VPS epoch.** Use a separate Linux/amd64 builder. The base image was `node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8`. Its amd64 manifest is `sha256:ec318aabf188af4e5488847eea4b24452650b9917140563e140762526a37f1df`. The successful build installed the 39 Alpine packages pinned in the manifest. Its compiler wrapper dropped tfhe’s staticlib and cdylib outputs. The deployed engine source, wrapper, successful build log and public binary were checked for this record. The executable is also available for direct hash verification. [Download the evaluator](https://fhish-api.201-18-198-162.sslip.io/replay/evaluator) · [Historical build script](../deploy/vps/build-engine.sh)
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/out"
+manifest=deployments/diana.json
+epoch=$(jq -r '.evaluatorEpochs.vps.sourceRevision' "$manifest")
+git archive "$epoch" packages/engine | tar -xf - -C "$work"
+git show f7ec97f7c31b85117935902075dbb03573f9b739:deploy/vps/rustc-wrapper.sh > "$work/wrapper.sh"
+chmod +x "$work/wrapper.sh"
+jq -r '.evaluatorEpochs.vps.build.apkPackages[]' "$manifest" > "$work/packages.txt"
+image=$(jq -r '.evaluatorEpochs.vps | .dockerImage + "@" + .dockerImageDigest' "$manifest")
+docker run --rm --platform linux/amd64 --cpus=2 -e CARGO_BUILD_JOBS=2 \
+  -v "$work/packages/engine:/src:ro" -v "$work/wrapper.sh:/rustc-wrapper.sh:ro" \
+  -v "$work/packages.txt:/packages.txt:ro" -v "$work/out:/out" "$image" sh -ec '
+    xargs apk add --no-cache < /packages.txt
+    cd /src
+    RUSTC_WRAPPER=/rustc-wrapper.sh CARGO_TARGET_DIR=/build cargo build --release --locked
+    strip /build/release/fhish-engine -o /out/fhish-engine
+  '
+printf '%s  %s\n' a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb \
+  "$work/out/fhish-engine" | sha256sum -c -
+```
+
 ## Workstation evaluation latency
 
 Darwin 25.5.0 arm64, Apple M4, four Rayon threads, tfhe-rs 1.8.2 release engine, TFHE optimized at level 2. The runner generated two fresh compact encryptions with the deployed public key and expanded them before timing. It loaded the evaluation key once, warmed up every operation, then ran seven interleaved rounds. Times come from the engine’s request timer and include operand decoding, evaluation, serialization and digesting. The output store was warm. Wallet encryption, network requests and block finality fall outside this timer. [Runner](../scripts/load/latency.mjs)

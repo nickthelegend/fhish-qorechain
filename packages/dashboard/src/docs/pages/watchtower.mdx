@@ -34,13 +34,14 @@ The status lists `epochs` with their replay hashes and counts. Each early batch 
 
 ## Reproduce the workstation epoch
 
-On Apple M4, use a checkout with the Node dependencies and compiled contract ABIs installed. Build the historical revision with its locked dependencies and point the replay at the directory containing the public Diana evaluation key. The script pins two Rayon threads, checks the key hash and rebuilds each posted root from Diana. Compare the output arrays of all 49 batches with the published transcript. The run records a new block height and timestamp. [Published outputs](/proof/watchtower-workstation-diana.json)
+On Apple M4, use Rust 1.94.0 and Xcode 26.5 (macOS SDK 26.5) with the Node dependencies and compiled contract ABIs installed. The replay executable embeds the Cargo registry path. Use the absolute Cargo home from the [deployment manifest](/proof/diana.json) to reproduce its SHA-256. The original posting binary has no recorded hash. Build the historical revision with its locked dependencies and point the replay at the directory containing the public Diana evaluation key. The script pins two Rayon threads, checks the key hash and rebuilds each posted root from Diana. Compare the output arrays of all 49 batches with the published transcript. The run records a new block height and timestamp. [Published outputs](/proof/watchtower-workstation-diana.json)
 
 ```sh
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git archive 87193a1 packages/engine | tar -x -C "$work"
-cargo build --manifest-path "$work/packages/engine/Cargo.toml" --target-dir "$work/target" --release --locked -j 1
+CARGO_HOME=/Users/jaibajrang/.cargo cargo +1.94.0 build --manifest-path "$work/packages/engine/Cargo.toml" --target-dir "$work/target" --release --locked -j 1
+printf '%s  %s\n' 8623e0d05fbcc4561a47e888e660f71cacaa5852d86a6b2c9db51954de7a116c "$work/target/release/fhish-engine" | shasum -a 256 -c -
 curl -fsS https://fhish-api.201-18-198-162.sslip.io/replay/server_key.bin -o "$work/server_key.bin"
 FHISH_ENGINE="$work/target/release/fhish-engine" node deploy/vps/replay-workstation.mjs "$work" "$work/replay.json"
 jq -e -s '.[0].rows == .[1].rows' "$work/replay.json" docs/proof/watchtower-workstation-diana.json
