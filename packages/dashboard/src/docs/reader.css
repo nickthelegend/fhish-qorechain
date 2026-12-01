@@ -51,4 +51,4 @@
 
 .matrix-scroll { max-width:100%; overflow-x:auto }
 .matrix-scroll table { min-width:38rem }
-.topics a { overflow-wrap:anywhere }
+.topics a,.doc-body li { overflow-wrap:anywhere }
