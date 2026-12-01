@@ -1,0 +1,31 @@
+{
+  "source": "dd28bfb",
+  "network": "isolated fhish-devchain",
+  "mode": "in-process",
+  "startedAt": "2026-12-01T09:40:57.623Z",
+  "finishedAt": "2026-12-01T09:45:06.047Z",
+  "seconds": 248.4,
+  "result": "pass",
+  "steps": 39,
+  "devchain": {
+    "blocks": 374,
+    "txs": 204,
+    "logs": 1231,
+    "pqcVerifyCalls": 125,
+    "pqcVerifyTrue": 125,
+    "pqcKeys": 3
+  },
+  "coprocessor": {
+    "evaluated": 614,
+    "inputs": 63,
+    "batches": 28,
+    "evalMs": 158349,
+    "errors": 0
+  },
+  "committeeFraudRuling": true,
+  "afterRepair": {
+    "opsChecked": 81,
+    "ok": 81,
+    "mismatches": 0
+  }
+}
