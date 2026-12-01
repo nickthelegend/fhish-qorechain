@@ -2,9 +2,9 @@
 
 For judging, open the payment page and choose **Check receipts on Diana**. Then open the console to verify a posted result against settlement. The gateway’s health endpoint reports the current EVM block. [Verify a payment](https://fhish-qorechain.vercel.app/payment/) · [Dashboard](https://fhish-qorechain.vercel.app/) · [Docs](https://fhish-qorechain.vercel.app/docs/) · [Gateway](https://fhish-api.201-18-198-162.sslip.io/health)
 
-**BLOCKED for a new hosted encrypt → pay → decrypt run.** Provision the original Diana service identities and per-node ceremony material, the persistent ciphertext store and checkpoint, and an amd64 TFHE relayer image on the VPS. New writes also need a funded, scoped Diana wallet with a matching registered seal identity. [Deployment handoff](../deploy/README.md)
+For a fresh transfer, connect a funded Diana wallet to Pay, wrap test QOR on the active token, then encrypt and send. The signing window must cover the active token. A private read requires the oracle and the recipient’s registered seal identity. The VPS runs the coprocessor and three isolated nodes. Each holds its own sealed share bundle. One operator administers all three, and independent operators are the roadmap. [Open Pay](https://fhish-qorechain.vercel.app/#/pay) · [Browser evidence](../TESTING.md#public-diana-demo) · [Custody audit](PRIVACY.md)
 
-Fhish has 22 live contract instances on Diana. Fourteen scenarios passed, including a fraud challenge that invalidated three batches and paid the challenger 1.5 QOR. The bridge round trip still needs a second live network. [Committee ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Live run evidence](proof/diana-e2e.json)
+Fhish has 23 deployed contract instances on Diana, including the original token. Pay uses the supply-capped ConfidentialQOR deployed at block 11,079,044. SpendMandate and the original payment receipts reference the older token. Fourteen scenarios passed, including a fraud challenge that invalidated three batches and paid the challenger 1.5 QOR. The bridge round trip still needs a second live network. [Committee ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Live run evidence](proof/diana-e2e.json)
 
 The deployer received 100 test QOR and funded the nine other roles at Diana block 11,050,314. All ten accounts registered their signing and encryption keys. [Funding transaction](https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620)
 
@@ -38,7 +38,8 @@ These addresses identify the deployed contracts in the same native address forma
 | FhishSettlement | [`qor1crmec3reesujvv6df2pkpq8pm2k79ud2dv3htf`](https://explore.qore.network/address/qor1crmec3reesujvv6df2pkpq8pm2k79ud2dv3htf) |
 | SealKeyRegistry | [`qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu`](https://explore.qore.network/address/qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu) |
 | FhishDecryptionOracle | [`qor1qt586vsfmy6jvrgzwqdp7xqf46wqm7h9ta6867`](https://explore.qore.network/address/qor1qt586vsfmy6jvrgzwqdp7xqf46wqm7h9ta6867) |
-| ConfidentialQOR | [`qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al`](https://explore.qore.network/address/qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al) |
+| ConfidentialQOR (active, supply cap) | [`qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg`](https://explore.qore.network/address/qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg) |
+| ConfidentialQOR (original) | [`qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al`](https://explore.qore.network/address/qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al) |
 | SpendMandate | [`qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg`](https://explore.qore.network/address/qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg) |
 | EncryptedScore | [`qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr`](https://explore.qore.network/address/qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr) |
 | Cash | [`qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll`](https://explore.qore.network/address/qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll) |

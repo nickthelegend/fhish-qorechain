@@ -11,7 +11,7 @@ The fields as they appear on build.qorechain.io. Items marked **Nick** can only 
 | Repository | **Nick**: public GitHub repo (MIT), pushed only on his yes |
 | Video (≤ 3 min) | **Nick**: record from docs/FILM.md |
 | Cover image (16:9, ≥ 1200 × 675) | [Featured image, 1440 × 810](docs/shots/featured.jpg) · the live dashboard reading a local signed batch |
-| Testnet addresses (qor1…) | **BLOCKED until funded**. Deployer `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz`, coprocessor `qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`, nodes `qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd`, `qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy`, `qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5` (full list and amounts in docs/DEPLOY.md) |
+| Testnet addresses (qor1…) | Funded on Diana. [Contract and account addresses](docs/NICK.md#qor1-addresses-for-the-project-page). Deployer `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz`, coprocessor `qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`, nodes `qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd`, `qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy`, `qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5` (full list and amounts in docs/DEPLOY.md) |
 | Country / region | **Nick** |
 | Kits used (verified from the repo) | `@qorechain/pqc` (qorechain-pqc), `@qorechain/qoreseal` (QoreSeal); the pqcVerify and pqcKeyStatus precompiles; the EVM authorisation window flow (docs/DEPLOY.md) |
 | Special awards | Best AI-Native Build (AI_USAGE.md), Top-Quality, People's Choice |

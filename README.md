@@ -35,7 +35,7 @@ The landing reads the deployed score contract and network counters directly from
 
 Open **Check receipts on Diana** to inspect the signed encrypted input, replay Alice’s original transfer, and verify Bob’s private read request and the committee’s 1 QOR withdrawal settlement. The page reads the deployed contracts’ transactions on chain 9800. [Verify the payment](https://fhish-qorechain.vercel.app/payment/) · [Live dashboard](https://fhish-qorechain.vercel.app/) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)
 
-**BLOCKED for new hosted private payments.** The VPS needs a Linux amd64 Fhish runtime, the four matching service signers and ceremony material, and the Diana checkpoint and ciphertext store. The payment receipt check and console’s final-batch proof are available without a wallet. [VPS provisioning](deploy/README.md)
+**Pay accepts fresh encrypted payments on Diana.** Connect a funded Diana wallet with a signing window scoped to the active token. Wrap test QOR, enter the recipient and amount, and choose **Encrypt & send**. The VPS coprocessor attests the input and posts the evaluated result. A private read also needs a window for the oracle and the recipient’s matching registered QoreSeal identity. The three nodes hold separately sealed shares. One operator controls the demo VPS. [Open Pay](https://fhish-qorechain.vercel.app/#/pay) · [Browser runs](TESTING.md#public-diana-demo) · [Custody audit](docs/PRIVACY.md)
 
 ## Diana deployment
 

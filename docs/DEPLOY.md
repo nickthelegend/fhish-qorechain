@@ -79,7 +79,9 @@ With the services running, `curl -fsS http://127.0.0.1:8820/status` returns the 
 
 ### Source revision and bridge peer
 
-The source tree in the manifest is the one used to check the compiler artifacts before creation, at commit `7776f24`. During the live run, commit `68bef23` added a supply-cap check to ConfidentialQOR. The token address in this deployment identifies the earlier bytecode. The native bridge escrow, destination receipt token and ERC-20 wrapper are deployed, and the converter binding succeeded. Both endpoints require a different peer chain ID. The committed local example uses peer 98001. A real round trip requires a live peer there and transactions on both chains. [Bridge design](use-cases/bridge.md)
+The original creation receipts use commit `7776f24`. The active ConfidentialQOR at `0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8` includes the supply cap from `68bef23`. Its verified source revision appears in its own transaction record. SpendMandate and the historical payment verifier use the original token. [Capped token receipt](https://explore.qore.network/tx/17C6D773D207A0D119347B8DBA223E410464F0192306B7D86CD4C7B89E266E16) · [Original deployment](../deployments/diana-original.json)
+
+The native bridge escrow, destination receipt token and ERC-20 wrapper are deployed, and the converter binding succeeded. Both endpoints require a different peer chain ID. The committed local example uses peer 98001. A real round trip requires a live peer there and transactions on both chains. [Bridge design](use-cases/bridge.md)
 
 ### Live transaction troubleshooting
 

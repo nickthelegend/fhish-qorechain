@@ -22,7 +22,9 @@
         2
       ],
       "recipientDeltaVerified": true,
-      "finishedAt": "2026-12-01T09:01:58.167Z"
+      "finishedAt": "2026-12-01T09:01:58.167Z",
+      "paymentExplorer": "https://explore.qore.network/tx/7B4C7880A3FA9596D0B572779152BC543B21F236F5B966991FF30ABB8B889797",
+      "privateReadExplorer": "https://explore.qore.network/tx/CDE58B8706C840482D3FC67029E4E7332D09B47A93D590D469F329F3A1F203C8"
     },
     {
       "width": 1440,
@@ -43,7 +45,9 @@
         2
       ],
       "recipientDeltaVerified": true,
-      "finishedAt": "2026-12-01T09:04:15.790Z"
+      "finishedAt": "2026-12-01T09:04:15.790Z",
+      "paymentExplorer": "https://explore.qore.network/tx/0CC75BBADAA5487F8B66160502E8BAD749A81D5887FFB0A9C2C47808B89E8347",
+      "privateReadExplorer": "https://explore.qore.network/tx/D9CD05593EF124C8462A3BDDA6AF687DB1F7F2928A7170F4AFBBE27921F68CB9"
     }
   ]
 }
