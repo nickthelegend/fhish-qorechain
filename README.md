@@ -8,7 +8,7 @@ Solidity contracts that compute on encrypted data, settled in ML-DSA-87-signed b
 >
 > Like Zama fhEVM and Fhenix CoFHE, contracts hold ciphertext handles while a coprocessor evaluates TFHE off-chain. On Diana, settlement accepts a batch only after `pqcVerify` verifies the coprocessor’s ML-DSA-87 signature over the batch commitment. During the challenge window a watchtower can replay an operation and post a bonded fraud proof. Two committee members sign the ruling. Confirmed fraud invalidates the batch and pays the challenger. [Settlement contract](packages/contracts/src/FhishSettlement.sol) · [Diana fraud ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B) · [Architecture comparison](docs/COMPAT.md)
 
-**[Whitepaper (Markdown source)](docs/whitepaper/FHISH-WHITEPAPER.md) · [Download PDF](docs/whitepaper/fhish-whitepaper.pdf) · [Privacy audit](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Testing](TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Developer docs](https://fhish-qorechain.vercel.app/docs/)**
+**[Whitepaper (Markdown source)](docs/whitepaper/FHISH-WHITEPAPER.md) · [Download PDF](docs/whitepaper/fhish-whitepaper.pdf) · [Privacy audit](docs/PRIVACY.md) · [Threat model](docs/THREAT_MODEL.md) · [Testing](TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Developer docs](https://fhish-qorechain.vercel.app/docs/) · [Documentation index](docs/README.md)**
 
 ## What to verify
 

@@ -1,6 +1,7 @@
 import { useCasePages } from "./use-case-guides.jsx";
 import { contracts } from "./Deployments.jsx";
-import interfaces from "../generated/interfaces.json";
+import { interfaces } from "./contract-api.js";
+import { libraryMethods } from "./library-methods.js";
 import { cases } from "../presentation/cases.js";
 const content = import.meta.glob("./pages/*.mdx", { eager:true, import:"default" });
 const sources = import.meta.glob("./pages/*.mdx", { eager:true, query:"?raw", import:"default" });
@@ -39,6 +40,11 @@ export const pages = catalog.map(([id,group,title,intro,art]) => {
   if (!raw || !content[path]) throw Error("Missing MDX page: "+id);
   const headings = [...raw.matchAll(/^## (.+)$/gm)].map(m => ({label:m[1],id:slug(m[1]),index:m.index}));
   const sections = headings.map((h,i)=>({...h,text:raw.slice(h.index,headings[i+1]?.index).toLowerCase()}));
+  for (const section of sections) {
+    const methods = section.id === "compatibility-facade" ? libraryMethods.compatibility
+      : section.id === "pqc-library" ? libraryMethods.pqc : [];
+    section.text += " " + methods.map(method => method.signature).join(" ").toLowerCase();
+  }
   if (id === "deployments") {
     sections[0].text += " " + contracts.map(([name, record]) => name + " " + record.address).join(" ").toLowerCase();
   }

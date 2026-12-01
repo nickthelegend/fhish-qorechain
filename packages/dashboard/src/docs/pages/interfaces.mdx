@@ -2,6 +2,6 @@ import Interfaces from "../Interfaces.jsx"
 
 ## Contract calls
 
-Select a deployed contract to inspect every public function, including overloads and generated getters. Each example carries its full ABI signature. Import `parseAbi` from viem, use a public client for reads and a connected wallet for writes. Supply the deployed address, named arguments and, for payable calls, a bigint value in wei.
+Select a deployed contract to inspect every public function, including overloads and generated getters. Each example carries its full ABI signature. Each copyable module imports its own ABI parser. Pass a viem public client for reads or a connected wallet client for writes, the contract address, and an array of arguments in signature order. Pass tuple arguments as arrays in component order. Payable functions take an additional bigint value in wei. Reads return the decoded result and writes return a transaction hash.
 
 <Interfaces />

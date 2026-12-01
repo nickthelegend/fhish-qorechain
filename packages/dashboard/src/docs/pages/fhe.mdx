@@ -1,3 +1,5 @@
+import LibraryMethods from "../LibraryMethods.jsx"
+
 ## The four handle types
 
 euint64 wraps a bytes32 handle to an unsigned encrypted integer. ebool wraps a bytes32 handle to a boolean. externalEuint64 and externalEbool wrap input handles from the gateway, before the app imports them using the matching proof. The type tags are 5 for uint64 and 0 for bool.
@@ -295,3 +297,15 @@ FhishDecryptionOracle oracle = app.oracle();
 ```
 
 <Files paths={["packages/solidity/FHE.sol","packages/solidity/FhishConfig.sol"]} />
+
+## PQC library
+
+Import `PQC` from `@fhish/solidity/lib/PQC.sol`. Its verification calls check the precompile return data. Check both registration and possession before trusting an account key. These forwarding functions can be placed inside a Solidity library.
+
+<LibraryMethods library="pqc" />
+
+## Compatibility facade
+
+The import remappings for upstream projects select `@fhish/solidity/compat/FHE.sol`. These signatures and forwarding examples use that library's own types and permissions. Link the shared runtime before deployment. Place the examples in a library that imports `FHE`, `sharedEuint64` and `sharedEbool` from the compatibility file, `CompatRuntime` from its sibling runtime file, and `ebool`, `euint64` and `externalEuint64` from the native FHE file. [Compatibility matrix and build](#compatibility)
+
+<LibraryMethods library="compatibility" />
