@@ -81,8 +81,9 @@ if (process.env.FHISH_PROOF_CHECKER) {
     const check=(list,metadata)=>execFileSync(process.env.FHISH_PROOF_CHECKER,
       ["check-input-proof","--public-key",pk,"--crs",crs,"--list",list,"--metadata",metadata,"--ty","5"],{stdio:"pipe"});
     check(file+".proven.bin",row.metadata);
-    assert.throws(()=>check(file+".proven.bin",inputProofDomain({...context,user:bob,chainId:dep.chainId,executor:dep.executor})));
-    assert.throws(()=>check(ordinaryFile,row.metadata));
+    const rejectedFor = reason => error => error.status === 1 && reason.test(String(error.stderr));
+    assert.throws(()=>check(file+".proven.bin",inputProofDomain({...context,user:bob,chainId:dep.chainId,executor:dep.executor})),rejectedFor(/invalid compact-PKE proof/));
+    assert.throws(()=>check(ordinaryFile,row.metadata),rejectedFor(/invalid proven input/));
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 }
 
