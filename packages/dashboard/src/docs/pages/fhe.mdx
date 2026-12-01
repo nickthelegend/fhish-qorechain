@@ -309,3 +309,59 @@ Import `PQC` from `@fhish/solidity/lib/PQC.sol`. Its verification calls check th
 The import remappings for upstream projects select `@fhish/solidity/compat/FHE.sol`. These signatures and forwarding examples use that library's own types and permissions. Link the shared runtime before deployment. Place the examples in a library that imports `FHE`, `sharedEuint64` and `sharedEbool` from the compatibility file, `CompatRuntime` from its sibling runtime file, and `ebool`, `euint64` and `externalEuint64` from the native FHE file. [Compatibility matrix and build](#compatibility)
 
 <LibraryMethods library="compatibility" />
+
+## Token application helpers
+
+Inherit `TokenApp(FhishToken token_)` to use the token's executor and oracle. The base exposes five internal helpers. The returned transfer handle identifies the amount actually moved. The holder must authorize the application to pull funds.
+
+- `_input(Input calldata i) internal returns (euint64)` imports the caller's handle and proof.
+- `_pull(FhishToken asset, address from, address to, euint64 amount) internal returns (euint64)` authorizes the token and calls its transfer-from overload.
+- `_send(FhishToken asset, address to, euint64 amount) internal returns (euint64)` transfers from the application's holdings.
+- `_pair(FhishToken other) internal view` requires distinct tokens with the same oracle.
+- `_zero() internal returns (euint64)` creates a handle for public zero.
+
+```solidity
+import {TokenApp} from "@fhish/solidity/usecases/TokenApp.sol";
+import {FhishToken} from "@fhish/solidity/usecases/FhishToken.sol";
+import {euint64} from "@fhish/solidity/FHE.sol";
+
+abstract contract TokenHelpers is TokenApp {
+    constructor(FhishToken cash) TokenApp(cash) {}
+
+    function collect(Input calldata input) internal returns (euint64) {
+        return _pull(token, msg.sender, address(this), _input(input));
+    }
+
+    function payFromReserve(FhishToken goods, address to, euint64 amount)
+        internal returns (euint64)
+    {
+        _pair(goods);
+        return _send(goods, to, amount);
+    }
+
+    function initialTotal() internal returns (euint64) { return _zero(); }
+}
+```
+
+## Foundry application tests
+
+Inherit `ApplicationTest` from the Solidity package. Foundry calls `setUp() public` before each test to deploy an executor, committee, settlement, oracle and local seal registry. Call `asset() internal returns (FhishToken)` for a new standalone token issued by the test contract. The included `TestVm` interface exposes `deployCode(string calldata artifact, bytes calldata args) external returns (address)`, `prank(address sender) external`, `roll(uint256 height) external` and `expectRevert(bytes calldata reason) external`. Run the following contract with `forge test`. The SDK example runners exercise ciphertext evaluation and committee delivery with the network services.
+
+```solidity
+import {ApplicationTest} from "@fhish/solidity/testing/ApplicationTest.sol";
+import {FhishCommittee} from "@fhish/solidity/FhishCommittee.sol";
+import {FhishToken} from "@fhish/solidity/usecases/FhishToken.sol";
+
+contract TokenPermissionsTest is ApplicationTest {
+    function testIssuerPermission() public {
+        FhishToken token = asset();
+        bytes memory args = abi.encode(new bytes32[](3), uint8(2));
+        address deployed = vm.deployCode("FhishCommittee.sol:FhishCommittee", args);
+        require(FhishCommittee(deployed).threshold() == 2);
+        vm.roll(block.number + 1);
+        vm.prank(address(123));
+        vm.expectRevert(bytes("issuer only"));
+        token.setAuditor(address(0));
+    }
+}
+```
