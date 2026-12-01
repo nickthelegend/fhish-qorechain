@@ -1,0 +1,1125 @@
+{
+  "checkedAtUTC": "2026-12-01T19:07:44.568Z",
+  "chainId": 9800,
+  "evmRPC": "https://evm-testnet.qore.host",
+  "cosmosREST": "https://api-testnet.qore.host",
+  "head": 11103711,
+  "contractReads": {
+    "operations": "1043",
+    "postedBatches": "86",
+    "publicRequests": "24",
+    "scoreThreshold": "700",
+    "committeeSize": "3",
+    "quorum": 2,
+    "mandateToken": "0x1E5E59AB07BB5F03E453e68A25D6B9aAa36fb6c6",
+    "token": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+    "tokenRuntimeKeccak": "0xdb6fd561f311d67f7bede408513228ad4987f4d2ecaa91169ef1688fadcf80c1"
+  },
+  "decisions": [
+    {
+      "id": "1",
+      "scoreHandle": "0x6d197b7ebd424180aa42b05db023f89e02fb2f0b92319d86d2ef5a8658050501",
+      "decided": true,
+      "approved": true,
+      "verdictEvm": "0xf33cacc5672cb47a430f226497ad1251f590eeae45f82659f1c19acfc132f646"
+    },
+    {
+      "id": "2",
+      "scoreHandle": "0x0dcbaafcc331e6d978bb8cdaa1bfd5d2ba3869696f36a775e2607ff11aeb0501",
+      "decided": true,
+      "approved": false,
+      "verdictEvm": "0x72ba3a3562e3a157eea3c5b38803101c46d1fe4c4fe1efd4563ea0f9cdb730c5"
+    }
+  ],
+  "transactions": [
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085",
+      "height": 11103262,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.bank.v1beta1.MsgSend",
+        "/cosmos.bank.v1beta1.MsgSend"
+      ],
+      "events": [
+        "pqc_verify",
+        "pqc_hybrid_verify",
+        "ai_anomaly_check"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/F5BB90927FBA63FCAEAED1750777B516D4CE6844447325D9EBEE8F7F23320E40",
+      "height": 11103359,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x2167730028e41445e63195eb4e6c8f5526e690c690551b162ac71b7de3d718ca",
+      "status": "success",
+      "from": "0x18d33a7bb8ef8fd004de12f73055965978ddd7b1",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit",
+        "landing ruling",
+        "dispute"
+      ],
+      "explorer": "https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B",
+      "height": 11050750,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xb1d5ebc3b83d44160e295291e4b02ba8cd63119283ea3b82223df6e003fd875e",
+      "status": "success",
+      "from": "0x24658ee3521371945b11b8efa8e49e1d9bc49736",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "events": [
+        "BatchesInvalidated",
+        "FraudProven"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit",
+        "input policy",
+        "input-verifier-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5",
+      "height": 11097398,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x704318862e58e36847964cc46daec06ce1fc6074be4a247859669148fac7aaab",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit",
+        "input policy",
+        "input-verifier-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367",
+      "height": 11097491,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xa890687630886d58d1b8dee03e498742be6c093081599748fefb3f0fbe1db713",
+      "status": "reverted",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": []
+    },
+    {
+      "purpose": [
+        "README before audit",
+        "input policy",
+        "input-verifier-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C",
+      "height": 11097494,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x5e6b0b0797bb4a71558c87171f49a24e2faaefee76159f7cb5529394d79b4753",
+      "status": "reverted",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": []
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/5C68A7231916840649CE7E494EF26E8CB74AFB8728CB899BAD70622A2584CEBA",
+      "height": 11082125,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x8ea2b18b8281815a55509d018fe1796a6294fe1c15c4ae7294518ed1122ddbc8",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/B65619EE0B16A52C5BF2723983BFE328C3C5DEF951D4755581432C2CDBFE593B",
+      "height": 11050325,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/qorechain.pqc.v1.MsgRegisterPQCKeyV2"
+      ],
+      "events": [
+        "pqc_hybrid_classical_only",
+        "ai_anomaly_check",
+        "pqc_key_registered"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/C8C7420421C1DA3E93E87570177DD8386B0153B8740E69D43089CC470F8814CC",
+      "height": 11050477,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/qorechain.pqc.v1.MsgOpenEVMWindow"
+      ],
+      "events": [
+        "pqc_verify",
+        "pqc_hybrid_verify",
+        "ai_anomaly_check",
+        "pqc_evm_window_opened"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/50386F651A12C064AD3B26D896F17990EDD8190478892CBD31C66124FF5D01AD",
+      "height": 11082132,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x22a07cac90c86b201f878b98b4db2684bad689746ecd79091deb883a7cef8209",
+      "status": "success",
+      "from": "0xe4684b2b81e73c4505f0375f10b6a514e9fdf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "events": [
+        "BatchPosted",
+        "BatchLeaves"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit",
+        "landing receipt"
+      ],
+      "explorer": "https://explore.qore.network/tx/4EB02A4EC342D990DC9558612889CBEFAA976C86790A635D5AC6B28E52510A39",
+      "height": 11050668,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x79dbe2ba6818a3a810228e47c58d38f6ab425442a8c1b24f9887db5fd380a080",
+      "status": "success",
+      "from": "0x24658ee3521371945b11b8efa8e49e1d9bc49736",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "DecryptionSettled",
+        "Unwrapped",
+        "CallbackResult"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/5997AF17F5165A3801DFB8336CC00A3443875491280FD7ACDA1322AF6BC5F3CA",
+      "height": 11050359,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/qorechain.pqc.v1.MsgRegisterKEMKey"
+      ],
+      "events": [
+        "pqc_verify",
+        "pqc_hybrid_verify",
+        "ai_anomaly_check",
+        "pqc_kem_key_registered"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/15B884B27D393183242B750C1820885AEC9EABDED9C642A324A6DE727347E0C3",
+      "height": 11050542,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x21cf3a5c7305d0c2f827144f18c0951bd8a413bbc3aba3bd4739f8969109187f",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
+      "events": [
+        "SealKeyRegistered"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/48F87FBB9885CEFA4DF9AB10F8E7D9922922A4A065E78C5E9CC380D3EF121F31",
+      "height": 11050913,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x9b23f402d1ebf570807ebcaf71e854d81333a8be3c4657a9f214c04bb6c11468",
+      "status": "success",
+      "from": "0xd659ea3ba310863a23c97b36f5a6a930658a687d",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "PrivateDelivery"
+      ]
+    },
+    {
+      "purpose": [
+        "README before audit",
+        "cross-vm"
+      ],
+      "explorer": "https://explore.qore.network/tx/DFC0895B286D65F25203EDF2A1000AB4083B7B9D7FF649AFBBA36AF14944B9FE",
+      "height": 11054883,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xb2b4e860a1f4646bbac5547e984d86674893f1a11b692409cf6194468fc73933",
+      "status": "success",
+      "from": "0x3bbd1b4b1e0a867893b01720718ac02cd65c1efe",
+      "to": "0x9d2e1bcd53fb49316a822aa960eaca73c463f972",
+      "events": []
+    },
+    {
+      "purpose": [
+        "README before audit"
+      ],
+      "explorer": "https://explore.qore.network/tx/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62",
+      "height": 11080070,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.gov.v1.MsgSubmitProposal"
+      ],
+      "events": [
+        "pqc_verify",
+        "pqc_hybrid_verify",
+        "ai_anomaly_check",
+        "submit_proposal",
+        "proposal_deposit"
+      ]
+    },
+    {
+      "purpose": [
+        "token"
+      ],
+      "explorer": "https://explore.qore.network/tx/13BFB2E1CD97FA8C9A93D568A5B667AA3B9B559D1330F10C397892DA00DC46AB",
+      "height": 11050929,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xf710525f5f6bf07962f2e4bdd2e0b96ad21843b2d05a95c26462a59951480b7a",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "UserDecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "auction"
+      ],
+      "explorer": "https://explore.qore.network/tx/AB316C2CBA54BA5DA63C97ABED71429BA4EA8E3DDD109F53D982607E4B9A2AE9",
+      "height": 11050878,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x831fb5dd2bca07152cfef6f9c0bf20d51f26a02ebfdf4c4ccb122c2677709ceb",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "payroll"
+      ],
+      "explorer": "https://explore.qore.network/tx/748F0381AC91665661F3425F4CD867AC50A6617161A53F9F8EC636BFB9CB0E04",
+      "height": 11050946,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x093e1de8285fc7599af79e10f0ecd911b39ad11cd16b316adffd0026413d128f",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x20a8cb6cc3069b6a22cd165b2ee2bf0a590c0b82",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer",
+        "Payslip"
+      ]
+    },
+    {
+      "purpose": [
+        "swap"
+      ],
+      "explorer": "https://explore.qore.network/tx/4BE29A04C7DCF42F9C4BB14DA961840BB33F5DA26A339FB399D9C0EED0801E85",
+      "height": 11051429,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x1afae606f6d2ec0829644a8848c44f940247f6d52e2bcdbe7fd15ff2b8f08b1a",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x3632c85a0d0020aca75666572d07dde25eee9f43",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "Approval",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "lending"
+      ],
+      "explorer": "https://explore.qore.network/tx/0052AD385DB2D0BF3B26865AF3880630104D26923736F0AD56009D6F2F60C64D",
+      "height": 11051683,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xad896021fcdbb02fc98793696e7149eeadecf6432047854078e30dcaa6c2aac4",
+      "status": "success",
+      "from": "0xd659ea3ba310863a23c97b36f5a6a930658a687d",
+      "to": "0x025e524648acfdbfab79ca92113399474b401afe",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "voting"
+      ],
+      "explorer": "https://explore.qore.network/tx/853132347C9A92366C87A7AA449775CFFE57EA8D870C36495082661BADE743C7",
+      "height": 11056182,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x089bd9fb144116bf2bad94a41461fbec19dfbb605ff834714a2c26c2238de406",
+      "status": "success",
+      "from": "0x3bbd1b4b1e0a867893b01720718ac02cd65c1efe",
+      "to": "0xbfb36cdd000ed756a367caaf0a6657be630ffb95",
+      "events": [
+        "MadePubliclyDecryptable",
+        "DecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "airdrop"
+      ],
+      "explorer": "https://explore.qore.network/tx/2BEB39F756AB89EAF1DCE4BEC811F6133A6DF8C39BC3042D75114F902ADA5AE1",
+      "height": 11051635,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x07828a4e04acdfc0fcce6bcbfa0a4f8f763083853a7a51e8c586ffd1a5fcc37c",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x474d0f38248ba36162b9d739ed7fda0385f37648",
+      "events": [
+        "Allowed",
+        "FheOp",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "mandate"
+      ],
+      "explorer": "https://explore.qore.network/tx/222FC2BC352ADA134A4412FF75775743CFBE2DABB16AC3F676A8752D6C66969C",
+      "height": 11051653,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x0487775e544e614f4b3342138ab5ceb928ef019b9cf23a9e45d630a95057259a",
+      "status": "success",
+      "from": "0xd659ea3ba310863a23c97b36f5a6a930658a687d",
+      "to": "0xc7cd5c8a8b2fb399edc0d5c763dab7a266908191",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "score"
+      ],
+      "explorer": "https://explore.qore.network/tx/B233F7D10F8C412047C6182C7114046375404029BCB2227A8CBC8C3CFAE27056",
+      "height": 11055858,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xd5a9fd15cd18629bd6394d22d642327879f586daa013440ce0ad4dd5308cf980",
+      "status": "success",
+      "from": "0x3bbd1b4b1e0a867893b01720718ac02cd65c1efe",
+      "to": "0x329f9f0bbb410d6fa809bf89b38207da638a9cfc",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "MadePubliclyDecryptable",
+        "DecryptionRequested",
+        "Applied"
+      ]
+    },
+    {
+      "purpose": [
+        "bridge"
+      ],
+      "explorer": "https://explore.qore.network/tx/AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111",
+      "height": 11050452,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x3851b5ad91715057817cac0f12099b1ae9a39b744f720e9a808a6d54403256a4",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": null,
+      "events": []
+    },
+    {
+      "purpose": [
+        "bridge"
+      ],
+      "explorer": "https://explore.qore.network/tx/0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F",
+      "height": 11050454,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xe2c4b880d69126891e246481f965c29ff04a030fb9b6a4893553c3b58255a48d",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": null,
+      "events": []
+    },
+    {
+      "purpose": [
+        "quickstart",
+        "demo-sessions-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/F2610A6EA42F885647DE37B40B7867249052C6BB077AAD9E91EFDE8E6A78FC1B",
+      "height": 11095807,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x59f5dff7696d00bfeeafdde98c5d99d47b65cb473628f7a1c7bc2c68452bb2c5",
+      "status": "success",
+      "from": "0xc34b9d6779b5b572ae3195c78bac2e359b4f2c89",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "quickstart"
+      ],
+      "explorer": "https://explore.qore.network/tx/FC895220C2029A13258F35848BDA4ADF17F55B9D3F7F4B903F1132898FAE2FF5",
+      "height": 11054509,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x30b7f2c0b0c2f607e27182afd262326231e9c6e1d522624cee2539566a03c209",
+      "status": "success",
+      "from": "0x3bbd1b4b1e0a867893b01720718ac02cd65c1efe",
+      "to": "0x45c92352d1e1671f1b85472c99676bd00208e011",
+      "events": [
+        "FheOp",
+        "Allowed"
+      ]
+    },
+    {
+      "purpose": [
+        "salary-band"
+      ],
+      "explorer": "https://explore.qore.network/tx/AC62FF7E34D50281251275EAC95307ABFDB5BB9E50741792B0539DAC0827CAC1",
+      "height": 11056073,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xd63edc4114e9f64504134d1f9dae8b046b837ab14fe2bd2cf71a7180eb053d39",
+      "status": "success",
+      "from": "0x3bbd1b4b1e0a867893b01720718ac02cd65c1efe",
+      "to": "0x19ebe7ec1b35403142f559f0834eadca4777ad0c",
+      "events": [
+        "FheOp",
+        "MadePubliclyDecryptable",
+        "DecryptionRequested",
+        "Allowed",
+        "Applied"
+      ]
+    },
+    {
+      "purpose": [
+        "application 1 applied"
+      ],
+      "explorer": "https://explore.qore.network/tx/8F008FA00BE8CAD582E5AE0D27A3FA841E7A1B945DC76CEB3A3673A7F129BA49",
+      "height": 11050587,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x0a82c06047358ac6eda268987c76391f6d0516fba267babb99e3ff086d4562e8",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "MadePubliclyDecryptable",
+        "DecryptionRequested",
+        "Applied"
+      ]
+    },
+    {
+      "purpose": [
+        "application 1 decision"
+      ],
+      "explorer": "https://explore.qore.network/tx/0EA8B9F06D3FA35903B8E8B522115141CF360E17C78557D65E5380DF82D4BADF",
+      "height": 11050709,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xf33cacc5672cb47a430f226497ad1251f590eeae45f82659f1c19acfc132f646",
+      "status": "success",
+      "from": "0x2aa108e51a850d8d51c002d5f8ff4980fb9b37c1",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "DecryptionSettled",
+        "Decided",
+        "CallbackResult"
+      ]
+    },
+    {
+      "purpose": [
+        "application 2 applied"
+      ],
+      "explorer": "https://explore.qore.network/tx/80FD9426C22484AE6270DB6740E7F534FCC5AE68911A45A377DD5F2559AEE901",
+      "height": 11050595,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xdbd0510808b0c3c1ab3ef200afba6cdb1d10169a0b5eb2a5493d0acd45c860a3",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "MadePubliclyDecryptable",
+        "DecryptionRequested",
+        "Applied"
+      ]
+    },
+    {
+      "purpose": [
+        "application 2 decision"
+      ],
+      "explorer": "https://explore.qore.network/tx/91D8372F702FB4EB8DD2FAE41F09AAE5B299D08DBEA8B0FD241B50A07DFAA40D",
+      "height": 11050693,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x72ba3a3562e3a157eea3c5b38803101c46d1fe4c4fe1efd4563ea0f9cdb730c5",
+      "status": "success",
+      "from": "0x88b794dafbb6f97b5090305fbd71ec06297a11af",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "DecryptionSettled",
+        "Decided",
+        "CallbackResult"
+      ]
+    },
+    {
+      "purpose": [
+        "landing batch"
+      ],
+      "explorer": "https://explore.qore.network/tx/A235CBD564B64A0F0981FEC16C7F70DB90E69EE0F3CE9D69B69E23222866029D",
+      "height": 11050493,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xb656fca2cc71a4fc0bf5e4427be543e8b8f2d09418ac413837340fd7ffca51d5",
+      "status": "success",
+      "from": "0xe4684b2b81e73c4505f0375f10b6a514e9fdf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "events": [
+        "BatchPosted",
+        "BatchLeaves"
+      ]
+    },
+    {
+      "purpose": [
+        "landing withdrawal"
+      ],
+      "explorer": "https://explore.qore.network/tx/2F1CA74BB24B43F188E4F61D6DD7EA67E755477DF0C8BB0854DF566833C67871",
+      "height": 11050565,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xa1703f0fe51b7d6489afd886725d5baffc0857c48092418f1f2b4f9571588542",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "MadePubliclyDecryptable",
+        "DecryptionRequested",
+        "UnwrapRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "landing delivery"
+      ],
+      "explorer": "https://explore.qore.network/tx/9541BF0F7487273936A02B73CA477D4F03BF8F76EC00AE8417CB4EB552C6C6A6",
+      "height": 11050653,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x0d048265811e1dc288fd4ace523ad49c8f6b9aa49faaec28b1ef0df904ef9274",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "UserDecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "input policy"
+      ],
+      "explorer": "https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5",
+      "height": 11096043,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.bank.v1beta1.MsgSend"
+      ],
+      "events": [
+        "pqc_verify",
+        "pqc_hybrid_verify",
+        "ai_anomaly_check"
+      ]
+    },
+    {
+      "purpose": [
+        "hosted-payments-worker-update"
+      ],
+      "explorer": "https://explore.qore.network/tx/2C1841D79197833BB292C7DD9755FFD3740CCA84CF772294B0354E8B5280F295",
+      "height": 11090167,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xee8b1e831ae61a6128c0261f279979014e52fd5a8556859b40a50ee363cdbc28",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "hosted-payments-worker-update"
+      ],
+      "explorer": "https://explore.qore.network/tx/AF0C82CA5DDDB23C0232B2F25F31F421F96C65380F8DB5568A01492F1ECF5471",
+      "height": 11090402,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x54ab55459b02d2386442eb1e58f273431e65080f45ca66ad7e692383a891591e",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "UserDecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "hosted-payments-worker-update"
+      ],
+      "explorer": "https://explore.qore.network/tx/C3D9904603CC53E00DD1B47A487776081CCC9FBD809B98DC6AB585800FC648B4",
+      "height": 11090420,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xac75e90a90f3e7633ba8cf4f8a8635e4dd0555cbfe1b87210940b65e246ac901",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "hosted-payments-worker-update"
+      ],
+      "explorer": "https://explore.qore.network/tx/ACE44BBE5295680BBB6B960695693BAF64934A7DF67A718521AF8CD4B30E9E8B",
+      "height": 11090503,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x72390cf3c2cc80cbbaa4fad1b13c85bbff3c3851acca058f918668ecc866ef30",
+      "status": "success",
+      "from": "0x125144c9c2260c76d2582b729cc4be6c48b49408",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "UserDecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "hosted-payments-worker-update"
+      ],
+      "explorer": "https://explore.qore.network/tx/1BCD9B3EDE0F13924536FCF8E18258C3D7BC6BD42200987A750B646366BA4758",
+      "height": 11090153,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x389164fafe82f9e6d0efca0e9c59b360aa92a43154a9dc4c47773791def66a19",
+      "status": "success",
+      "from": "0x5fbba7f0829e78a31f1fe695244deeffb9f0159b",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "Wrapped"
+      ]
+    },
+    {
+      "purpose": [
+        "demo-sessions-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/6C27C9E15317AECE6CB9029C5CA93C1845562B426FAA85E66755D116DC1AD695",
+      "height": 11095647,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x9627e20cace201c5b4910985873e417df2ca16c16f3e14b18b8a129895e53d5c",
+      "status": "success",
+      "from": "0x8e7be53d7872c92747e4e9c660275c382b17543d",
+      "to": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "events": [
+        "FheOp",
+        "Allowed",
+        "ConfidentialTransfer"
+      ]
+    },
+    {
+      "purpose": [
+        "demo-sessions-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/4F416A3E75EBE2928FA94CA40DD4BA0F35B7CA46217EB17C94BAAAE7EFB7C584",
+      "height": 11095792,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x1948fb2d7aa4ea69a05095f763fb97ae93bdc84cef92c5bb553f4dd292a67acf",
+      "status": "success",
+      "from": "0x8e7be53d7872c92747e4e9c660275c382b17543d",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "UserDecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "demo-sessions-diana"
+      ],
+      "explorer": "https://explore.qore.network/tx/156118D5C62F2550451FC43CA624A004D59FE9DEED2C4FC4C52740CBAB1E9CF2",
+      "height": 11095999,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0x084a8ec1ce767352aab727c9d7156a400b9fc3d40f2f0bf022a16c0154acd3e1",
+      "status": "success",
+      "from": "0xc34b9d6779b5b572ae3195c78bac2e359b4f2c89",
+      "to": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
+      "events": [
+        "UserDecryptionRequested"
+      ]
+    },
+    {
+      "purpose": [
+        "dispute"
+      ],
+      "explorer": "https://explore.qore.network/tx/3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071",
+      "height": 11050732,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xb70d47aa9eba49e6169d26bf5021e3c82dd5baf3abee68adbcde27db53d33b42",
+      "status": "success",
+      "from": "0xa0abd6f3ea4abe83f8002a217bbc3e766666f8e9",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "events": [
+        "BatchChallenged"
+      ]
+    },
+    {
+      "purpose": [
+        "dispute"
+      ],
+      "explorer": "https://explore.qore.network/tx/77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1",
+      "height": 11050763,
+      "nativeCode": 0,
+      "messageTypes": [
+        "/cosmos.evm.vm.v1.MsgEthereumTx"
+      ],
+      "evm": "0xacbb7e1428f2a57806012db3202bfb03ce3e16132d963cb6c3035665bf00974f",
+      "status": "success",
+      "from": "0xe4684b2b81e73c4505f0375f10b6a514e9fdf699",
+      "to": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+      "events": [
+        "BatchPosted",
+        "BatchLeaves"
+      ]
+    }
+  ],
+  "paymentBatches": [
+    {
+      "report": "hosted-payments-worker-update",
+      "batch": 72,
+      "payment": "0xee8b1e831ae61a6128c0261f279979014e52fd5a8556859b40a50ee363cdbc28",
+      "paymentBlock": 11090167,
+      "privateRequest": "0x54ab55459b02d2386442eb1e58f273431e65080f45ca66ad7e692383a891591e",
+      "resultHandle": "0x5e20b7d3e904c5a8f4f51aa4d1a41af23c9bded7051b12ac5d3da0f4156b0501",
+      "resultDigest": "0xb1a860b322a33012bde3eb92bc08bcd4bcad4fe57cd80aa07e184da8d049775c",
+      "posting": "0x7b5286f6e6f2a14dc631197d861e98daa3bf140342ef704896cdc4418476eda0",
+      "root": "0xe9b5a33766903df3b4170baab5d7f1919fde249f1b09e7d500b63ed5c3dc04ae",
+      "verifyResult": true
+    },
+    {
+      "report": "hosted-payments-worker-update",
+      "batch": 73,
+      "payment": "0xac75e90a90f3e7633ba8cf4f8a8635e4dd0555cbfe1b87210940b65e246ac901",
+      "paymentBlock": 11090420,
+      "privateRequest": "0x72390cf3c2cc80cbbaa4fad1b13c85bbff3c3851acca058f918668ecc866ef30",
+      "resultHandle": "0xa2b0627034351f0731312cfb6bdf1dd84b1709d38b8c076b355c1e1e0dc40501",
+      "resultDigest": "0xfc69c204aa150d1ce2b218aeb3f7d0725db852ddc202021d994793dbff245a23",
+      "posting": "0xeb9e34dd9ef4e65e547043230cba5902a2d262915a27cd969993ef40e9ecdb6f",
+      "root": "0xe9fd0241dbcc9919eb277f6ab86cf2c993cd665e02b1d80c939eb989a18b38bc",
+      "verifyResult": true
+    },
+    {
+      "report": "demo-sessions-diana",
+      "batch": 79,
+      "payment": "0x9627e20cace201c5b4910985873e417df2ca16c16f3e14b18b8a129895e53d5c",
+      "paymentBlock": 11095647,
+      "privateRequest": "0x1948fb2d7aa4ea69a05095f763fb97ae93bdc84cef92c5bb553f4dd292a67acf",
+      "resultHandle": "0x9c6ded8ec0bf92f2e018d807cd700601f4098f3e837e33feca4baf3f2d320501",
+      "resultDigest": "0x6b85179873a977d5a85cab45d2fc1b8768afd9b2b567019d247bb525ec7478b2",
+      "posting": "0xe6c5713007099dba596488322d63c259667db4abef439e049c36306bea5dce1f",
+      "root": "0x26b7bb550cc56dacb782a3b99a917a71bab1aff372e418c9ad19793cf3b576a7",
+      "verifyResult": true
+    },
+    {
+      "report": "demo-sessions-diana",
+      "batch": 80,
+      "payment": "0x59f5dff7696d00bfeeafdde98c5d99d47b65cb473628f7a1c7bc2c68452bb2c5",
+      "paymentBlock": 11095807,
+      "privateRequest": "0x084a8ec1ce767352aab727c9d7156a400b9fc3d40f2f0bf022a16c0154acd3e1",
+      "resultHandle": "0xf59cc74aacf7320212bf21b17dba418131b09a201556348a22a8d27cba470501",
+      "resultDigest": "0x77d7824cd354c11507634de16e65e1c750faaabdaaeb85016e11f2d078b684d1",
+      "posting": "0xf01611710f477096ec6caf81fae8ebc44f2fe93aa1e84a282c1799fe3f4ec328",
+      "root": "0x3238d2d51f069c9a5d4cdf916fe7aba8750ce4a93301a1f048e73867a4848547",
+      "verifyResult": true
+    },
+    {
+      "report": "input-verifier-diana",
+      "batch": 83,
+      "payment": "0x704318862e58e36847964cc46daec06ce1fc6074be4a247859669148fac7aaab",
+      "paymentBlock": 11097398,
+      "privateRequest": "0xbca53b54fc82f021b713dad17e704d0cd8127468d7cc616cd74116cd612b7e83",
+      "resultHandle": "0x1701b9daabc8493a07174f346a3e21b755215e466311e7caed689cc6d0c50501",
+      "resultDigest": "0x8528e2df79e5f87ce1259ad747e5cb8b79da818f589f13b2ddf56a506829f7c9",
+      "posting": "0xe3b2225f78e22f67439877a19f705c02eff7092667f762b1aa1acecfe27f65dc",
+      "root": "0x7a403ae1a326f9bb5b4ae1b64d1853013fc66cf03aba1f21bb4cc69d3a476ea4",
+      "verifyResult": true
+    },
+    {
+      "report": "post-reboot-payment-diana",
+      "batch": 85,
+      "payment": "0x2167730028e41445e63195eb4e6c8f5526e690c690551b162ac71b7de3d718ca",
+      "paymentBlock": 11103359,
+      "privateRequest": "0x6383742104d4f5d4ab3a62a282d960c5a6c50d40ac066f9ac4e8485971682991",
+      "resultHandle": "0xb8e8531bbc5be2f938ce64c7c3aaa4d9c038ee39b5b9c4548737b43a36130501",
+      "resultDigest": "0xa3ca5dbb4693661cca604fda19ab37707447a0652f217812baeee9fa498a713f",
+      "posting": "0x13f62434440ef5932447823b6f64207fc985d0a7db83e17486f8bf1b8e897477",
+      "root": "0x8d565f55d3299d3a1402ac5e4460c1f3a744bfc8696f405d39b349026b872a9a",
+      "verifyResult": true
+    }
+  ],
+  "proposal62": {
+    "status": "PROPOSAL_STATUS_REJECTED",
+    "votingEndTime": "2026-12-01T13:30:56.637138521Z",
+    "finalTally": {
+      "yes_count": "0",
+      "abstain_count": "0",
+      "no_count": "0",
+      "no_with_veto_count": "0"
+    }
+  },
+  "nativeReceipt": {
+    "id": 84,
+    "sender": "qor1n5hphn2nldynz65z925kp6k2w0zx87tj8eqcsr",
+    "note": "Fhish threshold approval",
+    "height": 11054883
+  },
+  "gateway": {
+    "network": "diana",
+    "inputProofScheme": "fhish-tfhe-zkv2-1",
+    "refillState": "ok",
+    "refillSampleAt": "2026-12-01T19:07:05.620Z",
+    "lastRefillTx": "66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085"
+  },
+  "legacyWithdrawal": {
+    "transaction": "0x79dbe2ba6818a3a810228e47c58d38f6ab425442a8c1b24f9887db5fd380a080",
+    "block": 11050668,
+    "amountBaseUnits": "1000000",
+    "signerBitmap": "3",
+    "receiptHash": "0xcad05cf72b2bd519a7c9229b99cfb2b3db8353f6930c39f4704d9447fcba8372"
+  },
+  "receipt84Gate": {
+    "gate": "0x9d2e1bcd53fb49316a822aa960eaca73c463f972",
+    "payout": false,
+    "evm": "0xb2b4e860a1f4646bbac5547e984d86674893f1a11b692409cf6194468fc73933"
+  },
+  "nativeCode": {
+    "artifactSha256": "c5b880eab5a82013fef7282dfc9da2d1232e9bf46c90e5a302615f9f5c4a6f28",
+    "listed": 870,
+    "matchingCodeIds": []
+  },
+  "rdk": {
+    "batchId": "67",
+    "tx": "0x22a07cac90c86b201f878b98b4db2684bad689746ecd79091deb883a7cef8209",
+    "root": "0x1b200518f34a409e4e341d8bcd16e3389d5682650ea67b6078a940214a867d66",
+    "signatureVerified": true,
+    "final": true,
+    "leaves": 6,
+    "rollupId": "fhish-diana",
+    "rollupExists": false,
+    "minStakeUqor": "10000000000",
+    "payloadBytes": 736,
+    "minSidechainStakeUqor": "1000000000"
+  },
+  "packages": [
+    {
+      "name": "create-fhish-app",
+      "recordedVersion": "0.1.0",
+      "registryHTTP": 404,
+      "localArchiveMatchesRecordedSha256": true
+    },
+    {
+      "name": "@fhish/sdk",
+      "recordedVersion": "0.1.0",
+      "registryHTTP": 404,
+      "localArchiveMatchesRecordedSha256": true
+    },
+    {
+      "name": "@fhish/solidity",
+      "recordedVersion": "0.1.0",
+      "registryHTTP": 404,
+      "localArchiveMatchesRecordedSha256": true
+    }
+  ],
+  "refillTransfers": [
+    {
+      "sender": "qor1mrf3p5wdglzrynurl4k2dudvdgdklnmyku4sel",
+      "recipient": "qor1rrfn57aca78aqpx7ztmnq4vkt9udm4a3c5ftp0",
+      "amount": [
+        {
+          "denom": "uqor",
+          "amount": "375000"
+        }
+      ]
+    },
+    {
+      "sender": "qor1mrf3p5wdglzrynurl4k2dudvdgdklnmyku4sel",
+      "recipient": "qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk",
+      "amount": [
+        {
+          "denom": "uqor",
+          "amount": "100000"
+        }
+      ]
+    }
+  ]
+}
