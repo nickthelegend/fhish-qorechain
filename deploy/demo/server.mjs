@@ -62,10 +62,17 @@ async function action(route, row, body) {
   const pay = db.prepare("SELECT hash FROM transactions WHERE address=? AND action='pay'").get(me);
   if (!pay) fail(409,"Make a payment first.");
   const rc = await a.pub.getTransactionReceipt({hash:pay.hash});
-  const evt = rc.logs.filter(l=>l.address.toLowerCase()===deployment.token.toLowerCase()).map(l=>{try{return decodeEventLog({abi:tokenAbi,...l});}catch{return null;}}).find(e=>e?.eventName==="ConfidentialTransfer" && e.args.from===me);
-  if (!evt) fail(409,"Waiting for a mined payment.");
-  const read = await submitOnce(a,"read",{address:deployment.oracle,abi:oracle,functionName:"requestUserDecryption",args:[evt.args.fromBalance]});
+  const handle=senderHandle(rc,me);
+  const read = await submitOnce(a,"read",{address:deployment.oracle,abi:oracle,functionName:"requestUserDecryption",args:[handle]});
   return {hash:read.transactionHash};
+}
+function senderHandle(receipt,account) {
+  for (const log of receipt.logs.filter(l=>l.address.toLowerCase()===deployment.token.toLowerCase())) {
+    let event;
+    try {event=decodeEventLog({abi:tokenAbi,...log});} catch {continue;}
+    if (event.eventName==="ConfidentialTransfer" && event.args.from.toLowerCase()===account.toLowerCase()) return event.args.fromBalance;
+  }
+  fail(409,"Waiting for a mined payment.");
 }
 // The batch poster needs the upfront gas before it can finalize the judge's result.
 const paid = db.prepare(`SELECT a.*, t.hash AS paymentHash FROM accounts a JOIN transactions t
@@ -87,7 +94,13 @@ async function recycle() {
         const balance=await a.pub.getBalance({address:row.address}) / 10n**12n;
         // Keep gas for the oracle read and a capped native transfer fee. Balance-based
         // accounting also bounds retries if the process exits immediately after broadcast.
-        const maxFee=40000n, reserve=maxFee+(read ? 0n : 60000n);
+        const maxFee=30000n;
+        let reserve=maxFee;
+        if (!read) {
+          const gas=await a.pub.estimateContractGas({address:deployment.oracle,abi:oracle,functionName:"requestUserDecryption",args:[senderHandle(pay,row.address)],account:a.account});
+          // Match submitOnce's gas cushion at the maximum supported gas price.
+          reserve+=((gas*12n/10n+5000n)*150000000000n+999999999999n)/1000000000000n;
+        }
         if (balance>reserve) {
           const value={fromAddress:a.cosmos,toAddress:evmToQor(deployment.coprocessorAccount),amount:[{denom:"uqor",amount:String(balance-reserve)}]};
           await nativeTx(a,[{typeUrl:"/cosmos.bank.v1beta1.MsgSend",value}],{maxFee:Number(maxFee),memo:"Fhish demo settlement reimbursement"});
