@@ -89,8 +89,11 @@ doc_paths = {path for path in paths if path.startswith("/docs/")}
 assert topics == doc_paths and len(doc_paths) > 1
 assert all(pages[path][0].current_link == path and pages[path][0].article for path in doc_paths)
 assert len({tuple(pages[path][0].article) for path in doc_paths}) == len(doc_paths)
-notice = "Testnet demo: one operator runs all three decryption nodes and the coprocessor"
-assert notice in " ".join(landing.parts) and "/proof" in landing.links
+notice = ("TFHE (LWE), ML-DSA-87 and ML-KEM-1024 are the post-quantum layers. "
+          "Input proofs use classical pairings. One operator runs all three testnet committee nodes.")
+for page in (landing, docs):
+    assert " ".join(page.parts).count(notice) == 1
+    assert "/proof/input-verifier-diana.json" in page.links and "/proof" in page.links
 assert "How Fhish runs" in docs.parts and "/proof" in docs.links
 assert proof.scripts == 0 and "/proof/input_proof.mjs" in proof.links
 assert {"/api/fhish/watchtower/status", "/api/fhish/status", "/api/fhish/batch/88",

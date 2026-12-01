@@ -1,6 +1,6 @@
 # Fhish threat model
 
-ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCompactCiphertextList` before its ML-DSA-87 signer attests the input to the executor. This input-validity proof uses pairings and has classical security. A future quantum adversary could forge input validity. That forgery alone would reveal no encrypted data. TFHE/LWE confidentiality, ML-DSA-87 protocol signatures and hybrid ML-KEM-1024 + X25519 delivery provide post-quantum protection. A lattice-based proof of knowledge is on the roadmap. [Verifier transcript](proof/input-verifier-diana.json) · [Accepted payment](https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5) · [Cross-account rejection](https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367) · [Unsigned-input rejection](https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C)
+> **Diana testnet** · TFHE (LWE), ML-DSA-87 and ML-KEM-1024 are the post-quantum layers. Input proofs use classical pairings. One operator runs all three testnet committee nodes. [Verifier transcript](proof/input-verifier-diana.json)
 
 Fhish lets contracts on QoreChain compute on encrypted data. This page lists what it protects, from whom, how,
 and where the protection stops. A limit we know about is stated as a limit, not left out.
@@ -15,14 +15,14 @@ The same administrator runs the coprocessor, all three committee workers and the
 | Censor | Decline input attestations, omit service responses or withhold ciphertexts or sealed replies. | Posted operations and commitments remain visible to independent readers. |
 | Stall | Stop posting batches, withhold a decryption quorum or leave a challenged batch unresolved. | Unchallenged posted batches reach finality at the recorded height. New work and disputed batches depend on service availability. |
 | Forge a batch signature | A party without the registered ML-DSA-87 private key cannot forge a valid batch signature under the signature scheme's assumptions. This operator controls that signer and can sign a false result. | Settlement checks the signer, signature, execution range and Merkle root. A valid signature authenticates the posting. [Batch checks](../packages/contracts/src/FhishSettlement.sol) |
-| Hide a wrong result | The operator cannot make a wrong leaf reproduce on an independent matching evaluator with the original inputs and ciphertexts. It can withhold data, disable its watcher, or use its quorum to obstruct an honest ruling. | Independent replay can show a discrepancy or missing data. A successful **on-chain** fraud ruling requires a funded challenge inside 60 blocks and two honest signatures. Without them a wrong result can finalize. Batch 6 is the recorded example. [Diana ruling and replay](proof/watchtower-epochs-diana.json) |
+| Hide a wrong result | The operator cannot make a wrong leaf reproduce on an independent matching evaluator with the original inputs and ciphertexts. It can withhold data, disable its watcher, or use its quorum to obstruct an honest ruling. | Independent replay can show a discrepancy or missing data. A successful **on-chain** fraud ruling requires a funded challenge inside 60 blocks and two honest signatures. Without them a wrong result can finalize. A timely challenge invalidated batch 6. [Diana ruling and replay](proof/watchtower-epochs-diana.json) |
 
 ## Assets
 
 | Asset | Where it lives | Who may learn it |
 |---|---|---|
 | Encrypted values (balances, amounts) | TFHE ciphertexts in the coprocessor store; handles on chain | The accounts the contract allows (ACL), via user decryption |
-| The TFHE secret key | The trusted dealer generates it at setup and splits it into three additive shares. Each running node holds two shares. | The dealer during setup. Two colluding nodes can reconstruct it. |
+| The TFHE secret key | The trusted dealer generates it at setup and splits it into three additive shares. Each running node holds two shares. | The dealer during setup. The Diana operator can reconstruct it with two workers. |
 | Correctness of results | Batches (digests) on chain, ciphertexts in the store | Everyone can check |
 | Funds wrapped in cQOR | The ConfidentialQOR contract | Paid out only against a 2-of-3 signed, settlement-proven decryption |
 
@@ -33,7 +33,7 @@ The same administrator runs the coprocessor, all three committee workers and the
 | User | none | Encrypt locally, submit inputs, request their own decryptions | Use another user's attested input (the handle binds user and app); read others' values |
 | App contract | none | Compute on handles it is allowed on | Touch a handle another contract owns (ACL) |
 | Coprocessor | bonded, untrusted for correctness | Evaluate operations, attest inputs and post signed batches. A wrong result can finalize if nobody challenges it in time. | Open a ciphertext alone. A timely challenge and two honest committee signatures can invalidate a wrong result. |
-| Decryption node (1 of 3) | honest-majority set | Compute partials for its two shares, sign | Decrypt alone (it lacks one share); settle a payout or a verdict alone (2 signatures needed) |
+| Decryption node (1 of 3) | all three workers under one administrator on Diana | Compute partials for its two shares, sign | Decrypt alone (it lacks one share); settle a payout or a verdict alone (2 signatures needed) |
 | Watchtower | none, anyone | Re-run every op, challenge with a bond | Freeze finality for free (a rejected challenge forfeits the bond to the coprocessor) |
 | Quantum adversary (CRQC) | — | Break ECDSA, RSA, pairings | Break the lattice layers (LWE/TFHE, ML-DSA-87, ML-KEM-1024) as far as current knowledge goes |
 
@@ -63,7 +63,7 @@ The same administrator runs the coprocessor, all three committee workers and the
    node's shares to its own ML-KEM key over private pipes. The dealer processes exit, and the public file inventory and empty dealer directory are checked. Distributed key generation for TFHE is future
    work. Until then the dealer machine must be trusted during setup.
 2. **Input proofs and the attestor.** The hosted Diana gateway verifies a domain-bound compact-PKE proof before signing each new input. The proof uses classical pairing assumptions. A single ML-DSA-87 signer remains trusted to perform this check, and previously issued attestations retain their original scope. The user authorizes the payment in their wallet. [Live input checks](COMPAT.md#hosted-diana-input-verification)
-3. **Honest majority of the committee.** Two colluding nodes can decrypt anything and sign anything. Node 0, node 1 and node 2 use three Unix accounts and three containers on the same VPS. One team administers all three. [Verified process identities and mounts](proof/operator-users-diana.json)
+3. **Committee custody.** Two nodes can decrypt any value and authorize a ruling. Today the Diana operator controls all three Unix accounts and containers on one VPS. Splitting those seats among independent operators is on the roadmap. [Verified process identities and mounts](proof/operator-users-diana.json)
 4. **Determinism across machines.** TFHE uses floating-point FFTs. Different evaluator builds can produce different ciphertext bytes for the same value. The committee supports encrypted equality for both uint64 and boolean results. The public watcher reports exact byte differences and records its engine hash. [Engine equality](../packages/engine/src/lib.rs) · [Hosted replay](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
 5. **Smudging is argued, not proven.** 2^48 noise is far below Δ/2 (2^58) and far above the ciphertext noise at rest,
    but there is no formal proof for this parameter set.

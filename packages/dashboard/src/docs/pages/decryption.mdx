@@ -1,6 +1,6 @@
 ## Three shares across three nodes
 
-Setup splits the TFHE secret into three additive shares. Each node holds a different pair. Any two nodes cover all three shares, and one node lacks a share. Nodes compute partial decryptions with smudging noise. The recipient combines each distinct share once.
+Setup splits the TFHE secret into three additive shares. On Diana, one operator runs all three nodes. Each node holds a different pair. Any two nodes cover all three shares, and one node lacks a share. Nodes compute partial decryptions with smudging noise. The recipient combines each distinct share once.
 
 ## Deliver a result with QoreSeal
 
@@ -8,7 +8,7 @@ Grant the recipient permission on the result. Register their ML-KEM-1024 and X25
 
 ## Authorize one private delivery
 
-A contract with handle access can call requestUserDecryptionFor(handle, reader) for a reader with a registered seal key. The oracle commits to the handle, reader and KEM key hash. Once two distinct nodes have signed envelopes for the request, confirmDelivery can record their signer bitmap on chain. This receipt proves the nodes signed the envelopes. The private value stays with the recipient.
+A contract with handle access can call requestUserDecryptionFor(handle, reader) for a reader with a registered seal key. The oracle commits to the handle, reader and KEM key hash. Once two distinct nodes have signed envelopes for the request, confirmDelivery can record their signer bitmap on chain. This receipt proves the nodes signed the envelopes. The recipient opens the value locally. The committee operator also controls enough shares to open it.
 
 ## Publish an outcome
 
@@ -18,7 +18,7 @@ Make only the intended final handle publicly decryptable and request a callback.
 
 ## Key custody on Diana
 
-A trusted dealer knew the full secret at setup. The production ceremony seals each bundle to its node. Workers open their own bundles in memory. Diana's original plaintext share files were migrated to sealed envelopes. The audit checked mounted files, Unix identities and container isolation. One team controls root on the host and can act for a quorum. Independent operators and distributed key generation would change that trust boundary.
+A trusted dealer knew the full secret at setup. The production ceremony seals each bundle to its node. Workers open their own bundles in memory. Diana's original plaintext share files were migrated to sealed envelopes. The audit checked mounted files, Unix identities and container isolation. Root access on the shared host gives the operator a quorum. Independent operators and distributed key generation are on the roadmap.
 
 The retrospective dealer transcript commits to the key-set ID and sealed envelope digests. Historical backups and copies fall outside the inspection. Ordinary private reads can finish without a public delivery confirmation. [Dealer anchor on Diana](https://explore.qore.network/tx/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28) · [Privacy audit](#threat-model/privacy-audit)
 

@@ -1,11 +1,11 @@
-import { InputReceipts } from "./InputReceipts.jsx";
+import { InputReceipts, SecurityNotice } from "./InputReceipts.jsx";
 import { useState } from "react";
 import ProtocolCard from "./cosmos/ProtocolCard.jsx";
 import HeroScene from "./HeroScene.jsx";
 import Brand from "./presentation/Brand.jsx";
 import { Code } from "./presentation/Code.jsx";
 import { cases } from "./presentation/cases.js";
-import { explorerTx, operatorNotice, useDiana } from "./presentation/diana.js";
+import { explorerTx, useDiana } from "./presentation/diana.js";
 import evidence from "./presentation/evidence.json";
 import contract from "./presentation/Double.sol?raw";
 import run from "../../../docs/proof/diana-e2e.json?url&no-inline";
@@ -14,7 +14,7 @@ import "./presentation/site.css";
 const steps = [
   ["envelope", "Encrypt on your device", "Your browser encrypts the amount. The gateway checks the input proof and signs an attestation for the contract."],
   ["processor", "Compute under seal", "Solidity describes the operation. The coprocessor evaluates it on ciphertext and commits the results in a signed batch."],
-  ["split-key", "Open the result", "An authorized reader combines replies from two nodes. A trusted dealer set up the keys. " + operatorNotice],
+  ["split-key", "Open the result", "An authorized reader combines replies from two nodes. A trusted dealer set up the keys."],
 ];
 const proofs = [
   ["stamp", "ML-DSA signed batches", "Check the coprocessor’s signature and the Merkle root it committed.", explorerTx(evidence.batch.native)],
@@ -65,7 +65,7 @@ export default function Landing() {
   const {data, error} = live;
   return <div className="v-site">
     <header className="v-nav v-wrap"><Brand/><nav aria-label="Site"><a href="#protocol">How it works</a><a href="#applications">Applications</a><a href="/proof">Proof</a><a href="/docs/">Docs</a></nav><a className="v-open" href="#/overview">Open console ↗</a></header>
-    <main><section className="v-hero v-wrap"><div className="hero-message">
+    <main><div className="v-wrap"><SecurityNotice/></div><section className="v-hero v-wrap"><div className="hero-message">
       <div className="chain-label"><i className={data ? "connected" : ""}/>qorechain-diana <span>/</span> Testnet</div>
       <h1>Compute on<br/><em>sealed data.</em></h1>
       <p>Check a borrower’s eligibility. The contract stores a handle to the encrypted score and publishes the decision.</p>
@@ -73,8 +73,6 @@ export default function Landing() {
     </div><HeroScene><Decision {...live}/></HeroScene></section>
     <section className="v-stats" aria-label="Live Diana network statistics"><div className="v-wrap stats-inner"><div className="stats-label"><span className="overline">Network activity</span><small>{error ? "RPC unavailable" : data ? "Live · Diana" : "Reading Diana…"}</small></div>{[["head","Block height"],["operations","Encrypted operations"],["batches","Posted batches"],["requests","Public decryption requests"]].map(([key,label])=><div key={key}><strong>{data?.[key]?.toLocaleString("en-US") ?? "—"}</strong><small>{label}</small></div>)}</div></section>
     <section id="protocol" className="v-section v-paper"><div className="v-wrap"><div className="overline">How it works</div><h2>From input to <em>answer.</em></h2><ol className="step-grid">{steps.map(([art,title,body],i)=><li key={art} onPointerMove={tiltObject}><div className="object-stage"><img src={"/art/"+art+".webp"} loading="lazy" alt=""/></div><h3><span>0{i+1}</span>{title}</h3><p>{body}</p></li>)}</ol>
-      <h3>What a quantum attacker could forge</h3>
-      <p>TFHE/LWE protects encrypted values, ML-DSA-87 signs protocol messages, and hybrid ML-KEM-1024 + X25519 protects delivery. These layers provide post-quantum protection. The input-validity proof uses classical pairings. A future quantum attacker could forge that proof without gaining the ability to read the data. A lattice-based proof of knowledge is on the roadmap.</p>
       <InputReceipts/></div></section>
     <ProtocolCard/>
     <CaseGallery/>

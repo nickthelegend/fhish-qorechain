@@ -1,4 +1,4 @@
-import { InputReceipts } from "../InputReceipts.jsx";
+import { InputReceipts, SecurityNotice } from "../InputReceipts.jsx";
 import { useEffect, useRef, useState } from "react";
 import { articleHref, docUrl } from "./urls.js";
 import { pages, slug } from "./guide.js";
@@ -53,6 +53,6 @@ export default function Reader({ id }) {
   return <div className="docs"><header className="doc-mast"><div className="wrap mast"><Brand context="Developer docs"/><a className="v-open" href="/#/overview">Open console ↗</a></div></header><div className="wrap doc-layout">
     <button className="topic-toggle" aria-expanded={open} aria-controls="topic-panel" onClick={()=>setOpen(!open)}>{open ? "Close topics":"Browse & search docs"} <span>{open ? "−":"+"}</span></button>
     <aside id="topic-panel" className={"topic-panel "+(open?"open":"")}><DocNav active={page?.id} onSelect={()=>setOpen(false)}/></aside>
-    {page ? <main className="doc-main" key={page.id}><header className="doc-hero"><div><div className="doc-group">{page.group}</div><h1 ref={heading} tabIndex="-1">{page.title}</h1><p>{page.intro}</p></div><img src={"/art/"+page.art+".webp"} alt=""/></header><article className="doc-body"><page.Body anchor={anchor} key={anchor} components={components}/><InputReceipts/>{next && <footer><a className="doc-next" href={docUrl(next.id)}>Next <strong>{next.title} →</strong></a></footer>}</article></main>
+    {page ? <main className="doc-main" key={page.id}><header className="doc-hero"><div><div className="doc-group">{page.group}</div><h1 ref={heading} tabIndex="-1">{page.title}</h1><p>{page.intro}</p></div><img src={"/art/"+page.art+".webp"} alt=""/></header><article className="doc-body">{page.id === "overview" && <SecurityNotice/>}<page.Body anchor={anchor} key={anchor} components={components}/><InputReceipts/>{next && <footer><a className="doc-next" href={docUrl(next.id)}>Next <strong>{next.title} →</strong></a></footer>}</article></main>
     : <main className="doc-main"><h1>Page not found</h1><a href={docUrl()}>Return to Introduction →</a></main>}</div></div>;
 }
