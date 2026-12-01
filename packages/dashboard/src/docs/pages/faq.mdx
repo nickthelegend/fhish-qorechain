@@ -21,3 +21,11 @@ Solidity conditionals take a public bool. Use FHE.le or FHE.eq to produce an ebo
 Keep the mined request receipt and the matching recipient seal keypair. Call `openDelivery` with that receipt. The SDK waits for final settlement and retries committee nodes that are still indexing the request, up to `timeoutMs`. A successful delivery contains the request ID and at least two distinct verified replies.
 
 [Open an existing delivery](#sdk/settlement-and-delivery)
+
+## Why did the gateway reject my input?
+
+Check chain 9800, executor, connected account, consuming app and type. Fetch the pinned public key and CRS, then create a new proven list for that context. A legacy compact list will fail at today's gateway. Verify the returned signature before spending gas. [Input proofs](#input-proofs)
+
+## Can I try Pay without a browser wallet?
+
+Select **Try without a wallet** on Pay. A session receives a limited test balance and covers the transaction costs. Keep the tab open through the private read. If the session pool or quota is exhausted, Pay reports that state. The QoreX path uses your funded Diana account. [Open Pay](/#/pay)

@@ -15,3 +15,9 @@ A funded watcher can submit the exact challenge bond, the disputed sequence and 
 A two-signature fraud verdict invalidates the batch and later batches, rewinds nextSeq and pays both bonds to the challenger. Rejection returns the batch to Pending and pays the challenge bond to the coprocessor. Inspect the recorded fraud ruling and subsequent clean replay in the Diana evidence.
 
 <Files paths={["docs/proof/diana-e2e.json"]} />
+
+## Follow the hosted watcher
+
+The hosted watchtower is read-only. Its status reports the indexed block, scanned batches, matching and differing digests, unavailable inputs and the last error. Differences across historical engine builds can reflect ciphertext noise. A difference alone does not establish a fraudulent plaintext. Funding and submitting a bonded challenge is a separate action.
+
+In the recorded Diana drill the ruling invalidated batches 6–8 and returned 1.5 QOR to the challenger, including its bond. Batch 9 replaced the affected range. [Live watchtower status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Diana ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)

@@ -1,15 +1,23 @@
-## Confidentiality
+## Who can open a value
 
-The dealer sees the full TFHE secret at setup. Two colluding committee nodes can reconstruct it. The demo runs three keys under one operator. The implementation lacks a lattice proof of plaintext knowledge for inputs, and the chosen partial-decryption smudging parameters have no formal proof here.
+The dealer knew the full TFHE secret at setup. Two committee nodes together can decrypt any ciphertext. The hosted workers have separate sealed shares and Unix accounts on one VPS administered by one operator. Honest nodes check the oracle request and ACL before sealing their replies. Partial-decryption noise has no formal bound for this threshold construction. [Custody and delivery](#decryption)
 
-## Correctness and availability
+## Input and execution trust
 
-Correctness depends on a watcher checking before the challenge window expires and an honest quorum ruling. A Merkle proof establishes what was committed. Missing inputs can stop evaluation. Losing the coprocessor or a quorum delays openings. FFT noise can differ across builds, especially for boolean results.
+Diana's gateway verifies a compact-PKE knowledge proof before signing an input. The executor trusts that signer. The pairing proof, EVM account signature and public metadata qualify any end-to-end post-quantum claim. A batch proof establishes inclusion. Correct computation additionally depends on replay within the challenge window and an honest ruling quorum. Lost ciphertexts, an unavailable evaluator or fewer than two responding nodes can halt progress. [Live input policy](#input-proofs) · [Watchtower](#watchtower)
 
-## Visible metadata
+## Privacy audit
 
-Addresses, contract calls, operation order, handles, batch ranges and public callbacks are observable. Wraps and withdrawals reveal public amounts. Large PQ signatures increase gas and calldata. The local demonstration exercises a single-machine deployment.
+The historical Diana review covered 198 receipts, 1,195 logs and 601 final results. All 601 matched typed ciphertexts. The scan found zero distinctive plaintext marker matches on the inspected surfaces, and 122 signature checks rejected their one-bit mutations. Of 33 private read requests, three had public confirmations. Traffic, timing, addresses, grants, public decisions, wrap amounts and withdrawal amounts remain observable.
 
-## Full assessment
+Authorized decryption also creates plaintext at the reader. Four operator journals retained 37 entries corresponding to 27 distinct requests. An early public report exposed the 27 openings. The published evidence was redacted. Git history and earlier copies may retain them. These measurements apply to the examined epoch and surfaces. [Privacy measurements and scope](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/PRIVACY.md)
+
+## Solidity audit
+
+Across 26 Solidity files, Slither reported 102 findings (2 high, 43 medium, 45 low, 11 informational, 1 optimization). Solhint reported 27 warnings. The two high findings concern before/after ERC-20 balance snapshots in the guarded converter. Accounting assumes the immutable backing token reports truthful balances. A rejecting bond recipient, a failed payout callback and a long settlement rewind remain liveness risks. The reports cover the Solidity source. Independent QCAI Stage 1 and Stage 2 reports require an authenticated dashboard review and have not been published.
+
+[Reviewed findings](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/audit/README.md) · [Slither JSON](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/audit/slither.json) · [Solhint JSON](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/audit/solhint.json) · [Signature audit](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/AUDIT.md)
+
+## Full threat model
 
 <Files paths={["docs/THREAT_MODEL.md"]} />

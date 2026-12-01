@@ -1,17 +1,17 @@
-## What the chain can learn
+## How Fhish runs
 
-Imagine a lender who needs to know whether an applicant qualifies. The borrower encrypts three inputs in the browser. The contract computes a weighted score and compares it with a public threshold. The lender sees the decision. Only the applicant can request the score itself.
+A lender can ask whether a borrower qualifies and publish the answer while the borrower's financial inputs stay encrypted. The borrower encrypts in the browser. Solidity receives handles, builds a calculation and grants readers access to selected outputs. [See two settled decisions](/)
 
-[Inspect two settled applications on Diana](/)
+Fhish uses the same execution model as Zama fhEVM and Fhenix CoFHE. A coprocessor evaluates TFHE operations off-chain with a public evaluation key. On Diana, settlement checks its ML-DSA-87 batch signature with QoreChain's `pqcVerify`. A watchtower can replay the work and challenge a result during the bond window. A final Merkle proof ties the output handle to the ciphertext digest. [Follow a batch](#settlement) · [Compare the three stacks](#compatibility)
 
-## Build your first contract
+## Encryption, signatures and delivery
 
-Start with a single private number. The Quickstart takes you through a sender-bound input, a Solidity computation and a sealed response from the committee.
+The data path uses lattice cryptography from input to private delivery. TFHE protects values during computation, ML-DSA-87 authenticates inputs, batches and committee replies, and ML-KEM-1024 with X25519 protects partial decryptions in transit. Two of three committee nodes can open a value. One operator administers all three on Diana. The input knowledge proof uses pairings and EVM transactions still use a classical account signature inside the chain's authorization window. [Input proofs](#input-proofs) · [Key custody](#decryption/key-custody-on-diana)
 
-[Open the Quickstart →](#quickstart)
+## Try a payment
 
-## Pick a disclosure policy
+Start a sponsored session on Pay to send an encrypted amount and reveal your remaining balance in the same tab. Or connect a funded QoreX account on Diana. Developers can deploy a contract that doubles a private integer, then check the result in their own browser. [Try without a wallet](/#/pay) · [Build Double](#quickstart)
 
-A payroll app can let an employee and an auditor read a payslip. A poll can publish its final tally. A mandate can let an agent spend against a limit it cannot open. Each newly produced handle has its own access list.
+## Choose what becomes public
 
-[Learn how permissions follow a handle](#concepts)
+A payroll contract can grant an auditor a payslip. A poll can publish its final count. A spending mandate can let an agent pay without revealing the budget to the agent. Deposits, addresses and public callbacks are visible. Each newly produced handle has its own permissions. [Application guides](#use-cases) · [Threat model and audit](#threat-model) · [Read the whitepaper](#whitepaper)

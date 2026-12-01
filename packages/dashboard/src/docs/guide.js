@@ -5,9 +5,10 @@ const content = import.meta.glob("./pages/*.mdx", { eager:true, import:"default"
 const sources = import.meta.glob("./pages/*.mdx", { eager:true, query:"?raw", import:"default" });
 
 const catalog = [
-  ["overview","Start here","Introduction","Build contracts that can answer questions about data while the inputs stay encrypted.","vault"],
+  ["overview","Start here","Introduction","Let a contract calculate with private data and reveal only the result its users need.","vault"],
   ["quickstart","Start here","Quickstart","Deploy a Solidity contract on Diana, double an encrypted integer and open the result in the sender’s browser.","processor"],
   ["concepts","Protocol","Core concepts","Follow a handle from the browser through computation, settlement and authorized disclosure.","crystal"],
+  ["input-proofs","Protocol","ZK input proofs","Verify a browser-encrypted input and trace the attestation accepted by Diana.","stamp"],
   ["settlement","Protocol","Batches and settlement","Check the commitment that ties an encrypted computation to its result.","wafers"],
   ["watchtower","Protocol","The watchtower","Replay operations before the challenge window closes.","tower"],
   ["decryption","Protocol","Threshold decryption","Recover an authorized private result through QoreSeal, or publish a decision through the oracle.","split-key"],
