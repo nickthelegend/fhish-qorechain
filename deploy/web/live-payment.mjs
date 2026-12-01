@@ -63,7 +63,13 @@ try {
       page.setDefaultTimeout(90000);
       let attestation;
       page.on("response",async response=>{
-        if(response.url()===gateway+"/input" && response.status()===200) attestation=await response.json();
+        if (response.url()===gateway+"/input" && response.status()===200) {
+          const input=response.request().postDataJSON();
+          if (input.user.toLowerCase()!==alice.account.address.toLowerCase() || input.app.toLowerCase()!==dep.token || input.ty!==5) return;
+          if (!/^0x[0-9a-f]+$/i.test(input.list)) return;
+          row.compactCiphertextBytes=(input.list.length-2)/2;
+          attestation=await response.json();
+        }
       });
       await page.exposeBinding("requestFromWallet",async ({frame},request)=>{
         assert.equal(frame,page.mainFrame());
@@ -106,6 +112,10 @@ try {
     const transfer=receipt.logs.filter(l=>l.address.toLowerCase()===dep.token).map(l=>{try{return decodeEventLog({abi:token,...l});}catch{return null;}}).find(e=>e?.eventName==="ConfidentialTransfer");
     assert.equal(transfer.args.to,bob.account.address);
     assert.equal(transfer.args.from,alice.account.address);
+    const ops=receipt.logs.filter(l=>l.address.toLowerCase()===dep.executor.toLowerCase()).map(l=>{
+      try{return decodeEventLog({abi:abi("FhishExecutor"),...l});}catch{return null;}
+    }).filter(e=>e?.eventName==="FheOp");
+    assert.ok(ops.some(e=>Number(e.args.op)===7 && e.args.a===row.inputDigest && e.args.c===row.inputHandle));
     const handle=transfer.args.toBalance;
     assert.equal(await readBalance(receipt.blockNumber),handle);
     row.block=Number(receipt.blockNumber);row.outputHandle=handle;save();
