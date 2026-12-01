@@ -45,7 +45,9 @@ export async function fetchProofKeys(relayer, deployment) {
   return {publicKey, crsBytes};
 }
 export { inputProofScheme };
-export async function attestInput(relayer, input) { return (await response(relayer + "/input", input)).json(); }
+export async function attestInput(relayer, {user, app, ty, list}) {
+  return (await response(relayer + "/input", {user, app, ty, list})).json();
+}
 
 export async function verifyInput(pub, executor, {user, app, ty}, {handle, proof, ctDigest}) {
   const [digest, key, signature] = decodeAbiParameters([{type:"bytes32"},{type:"bytes"},{type:"bytes"}], proof);
