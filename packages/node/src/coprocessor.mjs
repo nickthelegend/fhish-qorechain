@@ -252,7 +252,18 @@ export async function startCoprocessor({ network = "local", port = 8701, private
         res.writeHead(200, { "content-type": "application/octet-stream", "access-control-allow-origin": "*" });
         return fs.createReadStream(f).pipe(res);
       }
-      if ((m = url.pathname.match(/^\/batch\/(\d+)$/))) return send(res, s.batches[+m[1]] ? 200 : 404, s.batches[+m[1]] ?? { error: "unknown batch" });
+      if ((m = url.pathname.match(/^\/batch\/(\d+)$/))) {
+        const batch = s.batches[+m[1]];
+        if (!batch) return send(res, 404, { error: "unknown batch" });
+        // Older checkpoints and event-log recovery contain the signed leaves but no RDK commitment.
+        if (!batch.rdkDataHash) {
+          const prepared = prepareBatch(dep, batch.id, batch.fromSeq,
+            batch.leaves.map((l) => l.result), batch.leaves.map((l) => l.digest));
+          if (prepared.root !== batch.root) throw new Error("Stored leaves differ from the signed batch root");
+          batch.rdkDataHash = prepared.dataHash;
+        }
+        return send(res, 200, batch);
+      }
       if ((m = url.pathname.match(/^\/handle\/(0x[0-9a-f]{64})$/))) {
         const info = handleInfo(m[1]);
         return send(res, info ? 200 : 404, info ?? { error: "unknown handle" });
