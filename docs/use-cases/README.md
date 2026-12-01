@@ -15,8 +15,8 @@ A payroll clerk can pay a team, a bidder can compete for a lot, and a borrower c
 | [Salary band and credit check](score.md) | Model parameters, applicant addresses and decision bits |
 | [Private airdrop](airdrop.md) | Recipient list and which addresses claimed |
 | [Agent spend mandate](mandate.md) | Agent, approved payees and payment attempts |
-| [Private inheritance](https://fhish-qorechain.vercel.app/docs/#inheritance) | Named heir, maturity block and claim. The packaged claim ran on the devchain |
-| [Salary band runner](https://fhish-qorechain.vercel.app/docs/#salary-band) | Public bounds and an inclusive yes/no decision on Diana |
+| [Private inheritance](https://fhish-qorechain.vercel.app/docs/inheritance/) | Named heir, maturity block and claim. The packaged claim ran on the devchain |
+| [Salary band runner](https://fhish-qorechain.vercel.app/docs/salary-band/) | Public bounds and an inclusive yes/no decision on Diana |
 | [Two-chain bridge](bridge.md) | Source deposits, destination issuance and redemptions |
 
 ## Connect a wallet
@@ -50,7 +50,7 @@ The Diana verification covers the confidential token and all eight applications.
 
 The full harness deploys each application, checks exact threshold-decrypted values and verifies settlement receipts. It uses a second local EVM for the bridge. Docker startup resets the local demo stack. Follow the relayer guide in a disposable checkout to configure the public TFHE volume override, start the services with the drill enabled and check their status. Set `FHISH_ENABLE_DRILL=1` before bootstrap. Keep the same Compose project variables for the commands below.
 
-[Local relayer setup](https://fhish-qorechain.vercel.app/docs/#relayer/start-a-local-deployment)
+[Local relayer setup](https://fhish-qorechain.vercel.app/docs/relayer/#start-a-local-deployment)
 
 ```sh
 FHISH_E2E_EXTERNAL=1 node packages/node/src/e2e.mjs

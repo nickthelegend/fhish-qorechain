@@ -14,6 +14,6 @@ await keeper.voting(poll).close();
 const count = await keeper.contract("SecretTally", poll).read("yesVotes");
 ```
 
-Open the full Build Secret Tally tutorial at /docs/#secret-tally on the running dashboard. The participation list is public. Each ballot and every intermediate count stay private. A poll with few voters or unanimous results can reveal individual preferences by inference. Enforcing one person per address would require an eligibility system.
+Open the full Build Secret Tally tutorial at /docs/voting/ on the running dashboard. The participation list is public. Each ballot and every intermediate count stay private. A poll with few voters or unanimous results can reveal individual preferences by inference. Enforcing one person per address would require an eligibility system.
 
 [Secret Tally application and walkthrough](../../packages/dashboard/src/docs/guide.js) · [SecretTally source](../../packages/contracts/src/examples/SecretTally.sol)
