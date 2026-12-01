@@ -1,6 +1,7 @@
 import { inputProofScheme } from "./input-domain.js";
 import { createPublicClient, custom, createWalletClient, decodeAbiParameters, defineChain, encodeAbiParameters,
   hexToBytes, http, keccak256, parseAbi, parseEventLogs, toHex } from "viem";
+import { qorechainTestnet } from "@qorechain/evm";
 import { generateSealKeys, envelopeFromText, open as unseal } from "@qorechain/qoreseal";
 import { mldsa87 } from "@qorechain/pqc";
 import { combinePartials, mergePartials } from "./threshold.js";
@@ -21,8 +22,9 @@ const domain = ["string","uint256","address","uint256","bytes32"].map(type => ({
 
 export function viemClients({ chainId = 9800, rpcUrl, account, provider }) {
   if (!names[chainId]) throw new Error("Unsupported Fhish chain");
-  const url = rpcUrl ?? (chainId === 9800 ? "https://evm-testnet.qore.host" : "http://127.0.0.1:8645");
-  const chain = defineChain({ id: chainId, name: names[chainId], nativeCurrency: {name:"QOR",symbol:"QOR",decimals:18}, rpcUrls:{default:{http:[url]}} });
+  const url = rpcUrl ?? (chainId === qorechainTestnet.id ? qorechainTestnet.rpcUrls.default.http[0] : "http://127.0.0.1:8645");
+  const preset = chainId === qorechainTestnet.id ? qorechainTestnet : { id: chainId, name: names[chainId], nativeCurrency: qorechainTestnet.nativeCurrency };
+  const chain = defineChain({ ...preset, rpcUrls: { default: { http: [url] } } });
   return { pub: createPublicClient({chain, transport:http(url), pollingInterval:500, cacheTime:0}),
     wallet:createWalletClient({chain, transport:provider ? custom(provider) : http(url), account}) };
 }

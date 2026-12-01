@@ -5,6 +5,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "test:qorex": "playwright test --config test/qorex.config.mjs",
     "gen": "node scripts/gen.mjs",
     "capture": "node scripts/capture.mjs",
     "build": "node scripts/gen.mjs && vite build",
@@ -12,6 +13,8 @@
     "test": "node scripts/gen.mjs --check"
   },
   "dependencies": {
+    "@qorechain/react": "0.14.0",
+    "@qorechain/qorex-types": "0.1.0",
     "@qorechain/pqc": "0.2.3",
     "@qorechain/qoreseal": "0.1.0",
     "react": "19.2.0",
@@ -20,6 +23,9 @@
     "viem": "2.37.9"
   },
   "devDependencies": {
+    "@qorechain/qorex-wallet-mock": "0.1.0",
+    "@qorechain/qorex-synpress": "0.1.0",
+    "@playwright/test": "1.62.1",
     "@mdx-js/rollup": "3.1.1",
     "@vitejs/plugin-react": "5.1.0",
     "playwright": "1.62.1",

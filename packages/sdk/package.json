@@ -29,6 +29,7 @@
     }
   },
   "dependencies": {
+    "@qorechain/evm": "0.14.0",
     "@qorechain/pqc": "0.2.3",
     "@qorechain/qoreseal": "0.1.0",
     "node-tfhe": "1.8.2",
