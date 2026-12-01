@@ -1,8 +1,16 @@
 # Diana proposal 62
 
-The Fhish deployer submitted **Store Fhish Native encrypted payment contracts on Diana** on December 1, 2026. Diana committed the submission at height **11,080,070** and verified the deployer's hybrid signature. Voting opened at 09:30:56 UTC and closes at **13:30:56 UTC on December 1**. [Live proposal and outcome](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62) · [Live tally](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62/tally)
+The Fhish deployer submitted **Store Fhish Native encrypted payment contracts on Diana** on December 1, 2026. Diana committed the submission at height **11,080,070** and verified the deployer's hybrid signature. Voting ran from 09:30:56 UTC to 13:30:56 UTC on December 1. [Live proposal and outcome](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62) · [Live tally](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62/tally)
+
+## Final outcome
+
+**Diana rejected proposal 62 at block 11,089,902**, at 13:30:58 UTC on December 1. Yes, No, Abstain and NoWithVeto each had zero voting power. Participation fell short of the 33.4% quorum. The block contains both the rejection and a transfer of **10,000,000 uqor** from governance back to the proposer. The submission fee was **4.494851 QOR**. [Final proposal](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62) · [Finalization and deposit refund](https://rpc-testnet.qore.host/block_results?height=11089902)
+
+A paginated read of all 870 Diana Wasm code records immediately after the vote found zero entries with the release checksum. Instantiation and the native confidential payment therefore remain blocked on a governance-approved code ID. The private-validator payment and public cross-VM receipt 84 remain independently verifiable. [Code inventory](https://api-testnet.qore.host/cosmwasm/wasm/v1/code) · [Private validator receipts](qore-local.json) · [Diana receipt 84](https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8/smart/eyJyZWNlaXB0Ijp7ImlkIjo4NH19)
 
 ## Message for Nick to post in Telegram or Discord
+
+Archived copy prepared for the voting period, which has now closed.
 
 > Diana validators, please vote **YES on proposal 62** to store Fhish Native. It lets CosmWasm contracts process encrypted QOR payments with the TFHE keys and coprocessor Fhish uses for Solidity. In our private validator test, both VMs processed the same encrypted 1.5 QOR payment and produced the same balances.
 >

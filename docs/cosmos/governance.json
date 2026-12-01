@@ -15,5 +15,22 @@
   "votingEndTime": "2026-12-01T13:30:56.637138521Z",
   "explorer": "https://explore.qore.network/tx/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62",
   "proposalRest": "https://api-testnet.qore.host/cosmos/gov/v1/proposals/62",
-  "txRest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62"
+  "txRest": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62",
+  "outcome": {
+    "status": "PROPOSAL_STATUS_REJECTED",
+    "height": "11089902",
+    "time": "2026-12-01T13:30:58.081303696Z",
+    "tally": {
+      "yes_count": "0",
+      "abstain_count": "0",
+      "no_count": "0",
+      "no_with_veto_count": "0"
+    },
+    "blockResults": "https://rpc-testnet.qore.host/block_results?height=11089902",
+    "proposalResult": "proposal_rejected",
+    "returnedDepositUqor": "10000000",
+    "reason": "proposal did not get enough votes to pass",
+    "codeRecordsScanned": 870,
+    "matchingCodeIds": []
+  }
 }
