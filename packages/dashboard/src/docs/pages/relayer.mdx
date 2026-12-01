@@ -62,7 +62,9 @@ The hosted Diana workers serve the production Pay form. Historical funded-wallet
 
 The SDK's HTTPS gateway is `https://fhish-api.201-18-198-162.sslip.io`. Append the paths below to this base URL. Node clients can use it directly. The hosted site proxies the same services under `/api/fhish`. The gateway restricts browser CORS to the dashboard origin. Configure the same-origin proxy from the Quickstart for your own browser app.
 
-The last operator report, December 1 at 17:33 UTC, recorded a VPS timeout that blocked new payments and sealed deliveries. Check each endpoint below for its current response. The watchtower reports its replay height and differences when available. The three delivery services accept a request ID at `POST /nodeN/user-decrypt`. A private read needs two distinct valid replies. [Previously settled payment and archived proof](#input-proofs/a-proven-payment-on-diana)
+The December 1, 17:44 UTC release verified existing Diana receipts, but the verifier VPS remained unreachable. New inputs and sealed deliveries require the host to return. The operator recorded that recovery needs access to the VPS provider console. [Service handoff](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/NICK.md)
+
+Check each endpoint below for its current response. The watchtower reports its replay height and differences when available. The three delivery services accept a request ID at `POST /nodeN/user-decrypt`. A private read needs two distinct valid replies. [Previously settled payment and archived proof](#input-proofs/a-proven-payment-on-diana)
 
 <ServiceStatus />
 
