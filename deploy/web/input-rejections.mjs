@@ -2,6 +2,7 @@
 // Pass --broadcast to mine the two expected reverts from the funded demo accounts.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -26,6 +27,25 @@ const {alice, bob} = dep.roles;
 const {pub} = clients("diana");
 assert.equal(await pub.getChainId(), 9800);
 assert.equal(record.token, dep.token);
+if (dep.inputVerification) {
+  const {policy, sha256, anchor, height} = dep.inputVerification;
+  const bytes = fs.readFileSync(new URL("../../" + policy, import.meta.url));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256);
+  const parameters = JSON.parse(bytes);
+  for (const field of ["chainId", "executor", "coprocessorKeyHash", "keySetId", "inputProofScheme", "inputKeyHash", "inputCrsHash"]) {
+    assert.equal(parameters[field], dep[field]);
+  }
+  const response = await fetch("https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/" + anchor);
+  assert.ok(response.ok, "Diana policy transaction unavailable");
+  const {tx, tx_response:receipt} = await response.json();
+  const accounts = JSON.parse(fs.readFileSync(new URL("../../deployments/diana-accounts.json", import.meta.url)));
+  assert.equal(receipt.txhash, anchor);
+  assert.equal(Number(receipt.height), height);
+  assert.equal(receipt.code, 0);
+  assert.equal(tx.body.memo, "fhish/input-verifier/v1 sha256 " + sha256);
+  assert.equal(tx.body.messages[0].from_address, accounts.deployer.qor1);
+  assert.ok(receipt.events.some(e => e.type === "pqc_hybrid_verify" && e.attributes.some(a => a.key === "status" && a.value === "verified")));
+}
 const {publicKey,crsBytes} = await fetchProofKeys(gateway, dep);
 const context = {app:dep.token, user:alice, ty:5};
 row.metadata=inputProofDomain({...context,chainId:dep.chainId,executor:dep.executor});
