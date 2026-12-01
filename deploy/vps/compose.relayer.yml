@@ -1,9 +1,14 @@
 # Combine with compose.yml after provisioning the existing Diana ceremony on this host.
 x-worker: &worker
-  image: ${FHISH_RELAYER_IMAGE:-fhish-relayer:local}
+  image: ${FHISH_RELAYER_IMAGE:-fhish-diana:local}
   pull_policy: never
   command: ["node", "deploy/vps/worker.mjs"]
   restart: unless-stopped
+  user: node
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  ulimits: { core: 0 }
+  memswap_limit: 384m
   cap_drop: [ALL]
   networks: [relayer]
   cpus: 0.8
@@ -26,33 +31,38 @@ services:
   coprocessor:
     <<: *worker
     mem_limit: 900m
-    env_file: .env.coprocessor
+    memswap_limit: 900m
     environment: { <<: *worker-env, FHISH_ROLE: coprocessor, PORT: "8701" }
     volumes:
-      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
       - ./diana.json:/repo/deployments/diana.json:ro
-      - ./state/coprocessor:/repo/.data/diana
+      - ./state/public:/repo/.data/diana/keys/tfhe:ro
+      - ./state/coprocessor/signer:/run/secrets/service-signer:ro
+      - ./state/coprocessor/coprocessor.mldsa.seed:/repo/.data/diana/keys/coprocessor.mldsa.seed:ro
+      - ./state/coprocessor/data:/repo/.data/diana/coprocessor
   node0:
     <<: *worker
-    env_file: .env.node0
     environment: { <<: *worker-env, FHISH_ROLE: node0, PORT: "8710" }
     volumes:
-      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
       - ./diana.json:/repo/deployments/diana.json:ro
-      - ./state/node0:/repo/.data/diana
+      - ./state/public:/repo/.data/diana/keys/tfhe:ro
+      - ./state/node0/signer:/run/secrets/service-signer:ro
+      - ./state/node0/keys:/repo/.data/diana/keys/node0:ro
+      - ./state/node0/data:/repo/.data/diana/node0
   node1:
     <<: *worker
-    env_file: .env.node1
     environment: { <<: *worker-env, FHISH_ROLE: node1, PORT: "8711" }
     volumes:
-      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
       - ./diana.json:/repo/deployments/diana.json:ro
-      - ./state/node1:/repo/.data/diana
+      - ./state/public:/repo/.data/diana/keys/tfhe:ro
+      - ./state/node1/signer:/run/secrets/service-signer:ro
+      - ./state/node1/keys:/repo/.data/diana/keys/node1:ro
+      - ./state/node1/data:/repo/.data/diana/node1
   node2:
     <<: *worker
-    env_file: .env.node2
     environment: { <<: *worker-env, FHISH_ROLE: node2, PORT: "8712" }
     volumes:
-      - ./worker.mjs:/repo/deploy/vps/worker.mjs:ro
       - ./diana.json:/repo/deployments/diana.json:ro
-      - ./state/node2:/repo/.data/diana
+      - ./state/public:/repo/.data/diana/keys/tfhe:ro
+      - ./state/node2/signer:/run/secrets/service-signer:ro
+      - ./state/node2/keys:/repo/.data/diana/keys/node2:ro
+      - ./state/node2/data:/repo/.data/diana/node2

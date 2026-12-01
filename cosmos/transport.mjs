@@ -26,6 +26,7 @@ export async function connectNative({
   chainId,
   account,
   signBytesVersion = "auto",
+  simulationGas = 50000000,
 }) {
   rest = rest.replace(/\/$/, "");
   const transport = await StargateClient.connect(rpc);
@@ -64,7 +65,7 @@ export async function connectNative({
       gas: String(gas),
       amount: [{ denom: "uqor", amount: String(Math.ceil(gas * 0.15)) }],
     });
-    const trial = signer.sign({ ...common, fee: fee(50000000) });
+    const trial = signer.sign({ ...common, fee: fee(simulationGas) });
     const sim = await json(rest + "/cosmos/tx/v1beta1/simulate", {
       method: "POST",
       headers: { "content-type": "application/json" },

@@ -30,14 +30,14 @@ import { mergePartials } from "./shared.mjs";
 
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
 
-export async function startNode({ network = "local", index, port, peers, coprocessorUrl, privateKey, dataDir, pollMs = 1500, deployment }) {
+export async function startNode({ network = "local", index, port, peers, coprocessorUrl, privateKey, connection, dataDir, pollMs = 1500, deployment }) {
   const dep = deployment ?? loadDeployment(network);
   const dir = dataDir ?? path.join(ROOT, ".data", network);
   const me = path.join(dir, "keys", `node${index}`);
   const mldsa = mldsaKeys(readSecret(path.join(me, "mldsa.seed")));
   const pkHex = toHex(mldsa.publicKey);
   const kem = nodeSealKeys(me);
-  const { pub, wallet, account } = clients(network, privateKey);
+  const { pub, wallet, account } = connection ?? clients(network, privateKey);
   const cm = abi("FhishCommittee");
   const onchainKey = await pub.readContract({ address: dep.committee, abi: cm, functionName: "nodeKeyHash", args: [BigInt(index)] });
   if (onchainKey !== keccak256(pkHex)) throw new Error(`node ${index}: ML-DSA key is not the committee's key ${index}`);

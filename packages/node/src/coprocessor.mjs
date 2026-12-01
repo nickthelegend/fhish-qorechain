@@ -18,7 +18,7 @@ import {
   readJsonBody, readSecret, send, signDigest, ROOT,
 } from "./lib.mjs";
 
-export async function startCoprocessor({ network = "local", port = 8701, privateKey, dataDir, batchEveryMs = 3000, corruptSeq = null, deployment }) {
+export async function startCoprocessor({ network = "local", port = 8701, privateKey, connection, dataDir, batchEveryMs = 3000, corruptSeq = null, deployment }) {
   const dep = deployment ?? loadDeployment(network);
   const dir = dataDir ?? path.join(ROOT, ".data", network);
   const store = path.join(dir, "coprocessor", "ct");
@@ -27,7 +27,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   const keys = mldsaKeys(readSecret(path.join(dir, "keys", "coprocessor.mldsa.seed")));
   const pkHex = toHex(keys.publicKey);
   if (keccak256(pkHex) !== dep.coprocessorKeyHash) throw new Error("coprocessor ML-DSA key does not match the deployed executor");
-  const { pub, wallet, account } = clients(network, privateKey);
+  const { pub, wallet, account } = connection ?? clients(network, privateKey);
   const engine = new Engine({ keys: path.join(dir, "keys", "tfhe"), store, name: "coprocessor-engine" });
   await engine.start();
   if (corruptSeq != null) log("coprocessor", `!!! CORRUPT MODE: will post a wrong digest for op ${corruptSeq} (fraud-proof drill only)`);

@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import { clients, loadDeployment } from "../../packages/node/src/lib.mjs";
+import { serviceWindow } from "../../cosmos/window.mjs";
+import { clients, loadDeployment, readSecret } from "../../packages/node/src/lib.mjs";
 import { startCoprocessor } from "../../packages/node/src/coprocessor.mjs";
 import { startNode } from "../../packages/node/src/kms-node.mjs";
 
@@ -7,13 +8,17 @@ const role = process.env.FHISH_ROLE;
 if (!/^(coprocessor|node[012])$/.test(role ?? "")) throw Error("Unknown Fhish service role");
 const network = "diana";
 const deployment = loadDeployment(network);
-const privateKey = process.env.FHISH_SIGNER_KEY;
-if (!privateKey) throw Error("Setup required · missing service signer");
-const { pub, account } = clients(network, privateKey);
+const signerFile = "/run/secrets/service-signer";
+const connection = clients(network, readSecret(signerFile));
+const { pub, account, wallet } = connection;
 if (await pub.getChainId() !== deployment.chainId || account.address.toLowerCase() !== deployment.roles[role].toLowerCase()) {
   throw Error("Setup required · check the Diana RPC and service signer");
 }
-const options = { network, deployment, privateKey };
+const keyDir = "/repo/.data/diana/keys";
+const ensureWindow = serviceWindow(role, deployment, signerFile, role === "coprocessor" ? keyDir + "/coprocessor.mldsa.seed" : keyDir + "/" + role + "/mldsa.seed");
+await ensureWindow();
+connection.wallet = { ...wallet, async writeContract(call) { await ensureWindow(); return wallet.writeContract(call); } };
+const options = { network, deployment, connection };
 let service;
 if (role === "coprocessor") {
   // Existing encrypted balances depend on the original input ciphertexts.

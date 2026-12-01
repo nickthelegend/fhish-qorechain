@@ -161,7 +161,8 @@ export function chainFor(network) {
 export function clients(network, privateKey) {
   const chain = chainFor(network);
   const transport = http(NETWORKS[network].rpc, { timeout: 60_000 });
-  const pub = createPublicClient({ chain, transport, pollingInterval: 250, cacheTime: 0 });
+  const reads = network === "diana" ? http(NETWORKS.diana.rpc, { batch: { batchSize: 20 }, timeout: 60_000 }) : transport;
+  const pub = createPublicClient({ chain, transport: reads, pollingInterval: 250, cacheTime: 0 });
   if (!privateKey) return { chain, pub };
   const account = privateKeyToAccount(privateKey);
   const wallet = createWalletClient({ chain, transport, account });
@@ -238,24 +239,23 @@ export async function chainIndex(pub, dep) {
   const ex = abi("FhishExecutor");
   const ev = (a, n) => a.find((x) => x.type === "event" && x.name === n);
   const from = BigInt(dep.deployedAt);
-  const [posted, leavesLogs, opLogs] = await Promise.all([
-    getLogsChunked(pub, { address: dep.settlement, event: ev(st, "BatchPosted"), fromBlock: from }),
-    getLogsChunked(pub, { address: dep.settlement, event: ev(st, "BatchLeaves"), fromBlock: from }),
-    getLogsChunked(pub, { address: dep.executor, event: ev(ex, "FheOp"), fromBlock: from }),
-  ]);
   const head = await pub.getBlockNumber();
-  const batches = [];
-  for (const p of posted) {
+  const [posted, leavesLogs, opLogs] = await Promise.all([
+    getLogsChunked(pub, { address: dep.settlement, event: ev(st, "BatchPosted"), fromBlock: from, toBlock: head }),
+    getLogsChunked(pub, { address: dep.settlement, event: ev(st, "BatchLeaves"), fromBlock: from, toBlock: head }),
+    getLogsChunked(pub, { address: dep.executor, event: ev(ex, "FheOp"), fromBlock: from, toBlock: head }),
+  ]);
+  const batches = await Promise.all(posted.map(async p => {
     const id = Number(p.args.batchId);
     const l = leavesLogs.find((x) => Number(x.args.batchId) === id);
-    const b = await pub.readContract({ address: dep.settlement, abi: st, functionName: "batches", args: [BigInt(id)] });
+    const b = await pub.readContract({ address: dep.settlement, abi: st, functionName: "batches", blockNumber: head, args: [BigInt(id)] });
     const status = ["None", "Pending", "Challenged", "Invalid"][b[6]];
     const leaves = l.args.results.map((r, i) => ({ seq: Number(p.args.fromSeq) + i, result: r, digest: l.args.digests[i] }));
-    batches.push({
+    return {
       id, fromSeq: Number(p.args.fromSeq), toSeq: Number(p.args.toSeq), root: p.args.resultsRoot, finalAt: Number(p.args.finalAt),
       status, final: status === "Pending" && head >= p.args.finalAt, leaves, tx: p.transactionHash, block: Number(p.blockNumber),
-    });
-  }
+    };
+  }));
   const ops = opLogs.map((o) => ({
     seq: Number(o.args.seq), op: OPS[o.args.op], a: o.args.a, b: o.args.b, c: o.args.c, result: o.args.result,
     caller: o.args.caller, block: Number(o.blockNumber), tx: o.transactionHash,
