@@ -8,6 +8,8 @@ Import from `@fhish/sdk`. Browser bundlers select TFHE WASM. Node 22+ selects no
 
 [Complete browser example](#quickstart/encrypt-in-the-browser)
 
+If Node reports `UND_ERR_SOCKET` during input attestation, `attestInput` retries once with the identical list, account, application and type. That input commits to the same handle. A proof rejection from the gateway is returned to the caller.
+
 ## Public keys and proof scheme
 
 `inputProofScheme` exports the literal `fhish-tfhe-zkv2-1`. `fetchPublicKey(relayer)` and `fetchInputCrs(relayer)` download raw bytes. `fetchProofKeys(relayer, deployment)` also checks the scheme and both hashes. Use it on Diana. Calling `encrypt` without proof parameters produces a legacy list. The active Diana gateway rejects that format.
