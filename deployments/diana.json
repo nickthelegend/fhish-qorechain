@@ -146,20 +146,21 @@
     },
     "ConfidentialQOR": {
       "contract": "ConfidentialQOR",
-      "address": "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6",
-      "hash": "0xca0946cc7a29a631ebd4c08200d1a17b1c38c80ee53b4122511bba386c88186a",
-      "block": 11050421,
-      "gasUsed": "874552",
+      "address": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
+      "hash": "0x127add82c6c1c3bca39c113a1d113ab1c66d26cd5ef971199fb7c5a99fc44422",
+      "block": 11079044,
+      "gasUsed": "879510",
       "effectiveGasPriceWei": "112500000000",
-      "runtimeCodeHash": "0x84a3ea08ced39ce856c89a15524a8003a82dd316e288ac20ac8d9d87c55df3b9",
+      "runtimeCodeHash": "0xdb6fd561f311d67f7bede408513228ad4987f4d2ecaa91169ef1688fadcf80c1",
       "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
-      "nativeHash": "9C82F0D3798292A41E3CC6D2DA7EBFF9A7753593C8CF2242E6DABAA8D20A5AB0",
-      "explorer": "https://explore.qore.network/tx/9C82F0D3798292A41E3CC6D2DA7EBFF9A7753593C8CF2242E6DABAA8D20A5AB0",
-      "creationBytecodeHash": "0x0bef2f28a8470c26b184445dc80bf208be8e74313a31e459451934baffbbe75e",
+      "nativeHash": "17C6D773D207A0D119347B8DBA223E410464F0192306B7D86CD4C7B89E266E16",
+      "explorer": "https://explore.qore.network/tx/17C6D773D207A0D119347B8DBA223E410464F0192306B7D86CD4C7B89E266E16",
+      "creationBytecodeHash": "0x0883a40be3e28b03904e36413e1c75296b9d162dbf4058fa39afb71ea4ea6d12",
       "constructorArguments": [
-        "0x837f8277C539211AB45316381C61dC2F372A4B76",
-        "0x02e87d3209D935260d02701a1F1809AE9c0dfAe5"
-      ]
+        "0x837f8277c539211ab45316381c61dc2f372a4b76",
+        "0x02e87d3209d935260d02701a1f1809ae9c0dfae5"
+      ],
+      "sourceCommit": "68bef239a70d83b6244819f9a9c9549d7e76dd1d"
     },
     "SpendMandate": {
       "contract": "SpendMandate",
@@ -506,7 +507,7 @@
   "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
   "sealKeys": "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
   "oracle": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
-  "token": "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6",
+  "token": "0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8",
   "mandate": "0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1",
   "score": "0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189",
   "bridge": {
@@ -516,5 +517,6 @@
   },
   "closesAt": 11051207,
   "sourceCommit": "7776f2400ab530d029a706fd7a9a927c173329ba",
-  "bytecodeVerification": "For every creation receipt, the signed input matches the compiled creation bytecode plus the ABI-encoded constructor arguments. The runtime at the creation block matches the compiler output after masking only the compiler-declared immutable slots. runtimeCodeHash covers all bytes including immutable values."
+  "bytecodeVerification": "For every creation receipt, the signed input matches the compiled creation bytecode plus the ABI-encoded constructor arguments. The runtime at the creation block matches the compiler output after masking only the compiler-declared immutable slots. runtimeCodeHash covers all bytes including immutable values.",
+  "legacyToken": "0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6"
 }
