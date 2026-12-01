@@ -11,13 +11,13 @@ import run from "../../../docs/proof/diana-e2e.json?url&no-inline";
 import "./presentation/site.css";
 
 const steps = [
-  ["envelope", "Encrypt on your device", "Your browser seals each input with the network public key. The contract receives its handle and a signed attestation."],
+  ["envelope", "Encrypt on your device", "Your browser encrypts the amount. The gateway checks the input proof and signs an attestation for the contract."],
   ["processor", "Compute under seal", "Solidity describes the operation. The coprocessor evaluates it on ciphertext and commits the results in a signed batch."],
-  ["split-key", "Open the result", "Two committee nodes deliver the shares an authorized reader needs. Diana custody: three nodes, one operator today; independent operators on the roadmap."],
+  ["split-key", "Open the result", "An authorized reader combines replies from two nodes. A trusted dealer set up the keys. One operator controls all three Diana nodes and can open values."],
 ];
 const proofs = [
   ["stamp", "ML-DSA signed batches", "Check the coprocessor’s signature and the Merkle root it committed.", explorerTx(evidence.batch.native)],
-  ["coin", "Confidential withdrawal", "Follow an unwrap request against an encrypted balance.", explorerTx(evidence.withdrawal.native)],
+  ["coin", "Public withdrawal", "Follow the original token’s public unwrap request against an encrypted balance.", explorerTx(evidence.withdrawal.native)],
   ["permits", "Settlement receipts", "Inspect the final payout, ciphertext digest and signer bitmap.", explorerTx(evidence.receipt.native)],
   ["tower", "Watchtower challenge", "See the committee invalidate a faulty batch and slash the bond.", explorerTx(evidence.ruling)],
   ["nodes", "ML-KEM delivery", "Inspect the private read request and its two-node delivery in the Diana run.", run],
@@ -67,7 +67,7 @@ export default function Landing() {
     <main><section className="v-hero v-wrap"><div className="hero-message">
       <div className="chain-label"><i className={data ? "connected" : ""}/>qorechain-diana <span>/</span> Testnet</div>
       <h1>Compute on<br/><em>sealed data.</em></h1>
-      <p>Check a borrower’s eligibility while their score stays encrypted on chain. Fhish lets the contract publish the lending decision.</p>
+      <p>Check a borrower’s eligibility. The contract stores a handle to the encrypted score and publishes the decision.</p>
       <div className="hero-actions"><a className="v-action" href="/docs/#quickstart">Build with Fhish <span>→</span></a><a className="v-link" href="#proof">Inspect the proof ↘</a></div>
     </div><HeroScene><Decision {...live}/></HeroScene></section>
     <section className="v-stats" aria-label="Live Diana network statistics"><div className="v-wrap stats-inner"><div className="stats-label"><span className="overline">Network activity</span><small>{error ? "RPC unavailable" : data ? "Live · Diana" : "Reading Diana…"}</small></div>{[["head","Block height"],["operations","Encrypted operations"],["batches","Posted batches"],["requests","Public decryption requests"]].map(([key,label])=><div key={key}><strong>{data?.[key]?.toLocaleString("en-US") ?? "—"}</strong><small>{label}</small></div>)}</div></section>
@@ -75,7 +75,7 @@ export default function Landing() {
     <ProtocolCard/>
     <CaseGallery/>
     <section id="proof" className="v-section proof-ledger"><div className="v-wrap"><div className="overline">Protocol Builders</div><div className="v-title-row"><h2>Follow the <em>evidence.</em></h2><a className="v-link" href={run}>Diana run log ↗</a></div><div className="proof-grid">{proofs.map(([art,title,body,href])=><a key={art} href={href}><img src={"/art/"+art+".webp"} loading="lazy" alt=""/><div><h3>{title}</h3><p>{body}</p></div><span>↗</span></a>)}</div></div></section>
-    <section className="v-section v-paper"><div className="v-wrap build-layout"><div><div className="overline">Solidity quickstart</div><h2>Double a <em>secret.</em></h2><p>Accept an encrypted integer, multiply it by two and let its sender open the result.</p><a className="v-link" href="/docs/#quickstart">Deploy this contract →</a></div><div><Code label="Shell">npm install @fhish/solidity</Code><Code label="Double.sol">{contract.trim().split("\n").slice(1).join("\n")}</Code></div></div></section>
+    <section className="v-section v-paper"><div className="v-wrap build-layout"><div><div className="overline">Solidity quickstart</div><h2>Double a <em>secret.</em></h2><p>Accept an encrypted integer, multiply it by two and let its sender open the result.</p><a className="v-link" href="/docs/#quickstart">Deploy this contract →</a></div><div><Code label="From the repository root">npm pack ./packages/solidity</Code><Code label="Double.sol">{contract.trim().split("\n").slice(1).join("\n")}</Code></div></div></section>
     <footer className="v-footer"><div className="v-wrap"><div><h2>Build your first<br/><em>encrypted app.</em></h2><a className="v-action" href="/docs/">Read the docs →</a></div><img src="/art/rings.webp" alt="" loading="lazy"/></div><div className="v-wrap colophon"><Brand/><span>MIT · © 2026 Nivesh Gajengi</span></div></footer>
     </main></div>;
 }
