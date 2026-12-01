@@ -27,6 +27,7 @@ export async function connectNative({
   account,
   signBytesVersion = "auto",
   simulationGas = 50000000,
+  registry: messageRegistry = registry,
 }) {
   rest = rest.replace(/\/$/, "");
   const transport = await StargateClient.connect(rpc);
@@ -35,7 +36,7 @@ export async function connectNative({
     throw new Error("CometBFT chain ID mismatch");
   }
   const signer = new EthNativeSigner(account, {
-    registry,
+    registry: messageRegistry,
     rest,
     signBytesVersion,
   });
@@ -49,7 +50,7 @@ export async function connectNative({
       )
     ).data;
   };
-  async function transact(messages) {
+  async function transact(messages, { simulateOnly = false } = {}) {
     const res = await json(
       rest + "/cosmos/auth/v1beta1/accounts/" + account.cosmos,
     );
@@ -76,6 +77,7 @@ export async function connectNative({
     const gas = Math.ceil(Number(sim.gas_info.gas_used) * 1.3);
     if (!Number.isSafeInteger(gas) || gas < 1 || gas > 50000000)
       throw new Error("Simulation exceeds the Cosmos gas limit");
+    if (simulateOnly) return { gasUsed: sim.gas_info.gas_used };
     return signer.signAndBroadcast(transport, { ...common, fee: fee(gas) });
   }
   async function subscribe(source, wake, onError) {

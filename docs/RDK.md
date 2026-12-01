@@ -1,0 +1,40 @@
+# Publishing a Fhish batch on Diana
+
+Batch 67 covers FHE operations 832–837 from a new encrypted Alice-to-Bob payment. The coprocessor signed the Fhish batch digest with ML-DSA-87. Diana accepted its EVM transaction at block 11,082,132. Reading its calldata back reproduces the RDK data payload (736 bytes), its SHA-256 commitment and the exact signed Fhish Merkle root. [Payment](https://explore.qore.network/tx/5C68A7231916840649CE7E494EF26E8CB74AFB8728CB899BAD70622A2584CEBA) · [Final EVM batch](https://explore.qore.network/tx/50386F651A12C064AD3B26D896F17990EDD8190478892CBD31C66124FF5D01AD) · [Public inputs and simulation result](proof/rdk-diana.json)
+
+**Native publication is BLOCKED by the rollup stake.** On December 1 the native module reported a 10,000 test QOR minimum, and the Fhish coprocessor held 0.877904 QOR at the signed simulation. Diana processed the submitted simulation up to message zero and returned `rollup not found`. There is no native DA or RDK settlement receipt for this batch yet. To create the rollup with an anchorable layer, the operator needs 10,000 test QOR of rollup stake, a further 1,000 for layer registration, an available sidechain slot and transaction fees. The creation burn is 1% of the rollup stake. The fest directs operators to request a larger testnet grant for this step. [Live rollup parameters](https://api-testnet.qore.host/qorechain/rdk/v1/params) · [Layer parameters](https://api-testnet.qore.host/qorechain/multilayer/v1/params) · [Creation rules](https://docs.qorechain.io/rollups/deploying-a-rollup) · [Workshop funding instructions](https://docs.qorechain.io/build-before-qday/workshop-4)
+
+## What the coprocessor commits
+
+The coprocessor prepares the RDK post and Fhish root from the same ordered leaves before signing `FHISH_BATCH_V1`. On Diana it bounds the operation count using the live native data-post limit. The payload is ABI encoding of the following fields in order. Sequence numbers are contiguous.
+
+| Field | Solidity type |
+| --- | --- |
+| `FHISH_RDK_DA_V1` padded on the right | `bytes16` |
+| EVM chain ID, settlement contract, EVM batch index | `uint256, address, uint256` |
+| First and last FHE operation sequences | `uint64, uint64` |
+| Fhish results root | `bytes32` |
+| Ordered result handles, ordered ciphertext digests | `bytes32[], bytes32[]` |
+
+The ciphertext bytes remain in the Fhish store. Diana's v3.2.8+ posted-data inbox commits to **SHA-256** of the published bytes. The RDK's `postRollupDataMsg` and `postedDataHash` implement this path. Its older `buildDaBlob` helper computes a SHAKE-256 commitment for the separate blob store. An enterprise rollup supports native DA and sequencer-authorized settlement. Creating it with empty `sequencing` lets the batch reference one retained post by SHA-256. A based inbox would instead require its range hash and inbox end. [Implementation](../packages/node/src/rdk-batch.mjs) · [Posted-data and inbox semantics](https://docs.qorechain.io/rollups/rdk-v328)
+
+Fhish still evaluates TFHE and adjudicates fraud on its EVM settlement contract. The native optimistic profiles require `qledger-v1`, whose execution rules cover its own transfers and withdrawals. It cannot replay Fhish TFHE operations. The enterprise profile anchors an already-final Fhish result. Its native anchor uses the creator's registered ML-DSA key over **RDK anchor sign bytes**. The original EVM signature covers Fhish's chain, contract, range, accumulator and results root. The RDK publisher verifies that signature against the locally pinned deployment before it can submit anything.
+
+## Readback and operator commands
+
+From the repository root with workspace dependencies and compiled contract ABIs, run the public proof check. Its two indices are independent. Here 67 is the finalized EVM batch, and 0 is its intended native index on a new rollup.
+
+```sh
+node packages/node/src/rdk-diana.mjs 67 0
+node --test packages/node/test/rdk-batch.test.mjs
+```
+
+The signing modes use the repo's existing Diana coprocessor account and restricted ML-DSA key file. Install the native transport with `npm ci --prefix cosmos`. The normal readback needs neither signer. The only operator for this configuration is `qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk`.
+
+| Command suffix | Effect |
+| --- | --- |
+| `--simulate` | Hybrid-signs the actual post and settlement messages and asks Diana to simulate them. |
+| `--create` | Creates `fhish-diana` with the enterprise profile and the live minimum stake. This spends test QOR and applies the creation burn. |
+| `--publish` | Checks EVM finality and the native index. Hybrid-signs and submits the DA post and settlement batch in one native transaction, then reads the stored root, data hash and operation count back. A retry at the same index accepts an identical committed batch and refuses a conflicting one. |
+
+Use the same batch and native index when retrying. The coprocessor's EVM posting loop proceeds independently of native funding. [Diana publisher](../packages/node/src/rdk-diana.mjs)

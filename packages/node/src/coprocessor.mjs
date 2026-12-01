@@ -9,18 +9,20 @@
 //
 // FHISH_CORRUPT_SEQ=<n> makes it post a real ciphertext of a wrong value (result + 7) for euint64 operation n. It exists only for the fraud-proof drill
 // (scripts/e2e.mjs) and is printed loudly at startup.
+import { dianaBatchCapacity, prepareBatch } from "./rdk-batch.mjs";
 import { inputProofDomain, inputProofScheme } from "./shared.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { keccak256, toHex } from "viem";
 import {
-  Engine, OPS, abi, chainIndex, engineRequestFor, clients, getLogsChunked, hx, leaf, loadDeployment, log, merkleProof, merkleRoot, mldsaKeys, raw,
+  Engine, OPS, abi, chainIndex, engineRequestFor, clients, getLogsChunked, hx, leaf, loadDeployment, log, merkleProof, mldsaKeys, raw,
   readJsonBody, readSecret, send, signDigest, ROOT,
 } from "./lib.mjs";
 
 export async function startCoprocessor({ network = "local", port = 8701, privateKey, connection, dataDir, batchEveryMs = 3000, corruptSeq = null, deployment }) {
   const dep = deployment ?? loadDeployment(network);
+  const daCapacity = network === "diana" ? await dianaBatchCapacity() : Infinity;
   const dir = dataDir ?? path.join(ROOT, ".data", network);
   const store = path.join(dir, "coprocessor", "ct");
   fs.mkdirSync(store, { recursive: true });
@@ -140,14 +142,15 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     if (!pending.length || Date.now() - lastPost < batchEveryMs) return;
     const { gasLimit } = await pub.getBlock();
     // Even the event alone costs 512 gas per pair of bytes32 values. Bound work before hashing and signing.
-    const todo = pending.slice(0, Math.min(retrySize ?? Infinity, Math.max(1, Number(gasLimit / 512n))));
+    const todo = pending.slice(0, Math.min(daCapacity, retrySize ?? Infinity, Math.max(1, Number(gasLimit / 512n))));
 
     // After a fraud proof the chain rewinds nextSeq; from then on only honest digests are posted.
     const digestOf = (o) => (s.honest ? o.digest : o.posted);
-    const leaves = todo.map((o) => leaf(o.seq, o.result, digestOf(o)));
-    const root = merkleRoot(leaves);
+    const results = todo.map((o) => o.result);
+    const digests = todo.map(digestOf);
     const toSeq = todo[todo.length - 1].seq;
     const batchId = Number(await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "batchCount" }));
+    const { root, dataHash } = prepareBatch(dep, batchId, nextSeq, results, digests);
     const opsAcc = await pub.readContract({ address: dep.executor, abi: exAbi, functionName: "accAt", args: [BigInt(toSeq)] });
     const digest = await pub.readContract({ address: dep.settlement, abi: stAbi, functionName: "batchDigest", args: [BigInt(batchId), BigInt(nextSeq), BigInt(toSeq), opsAcc, root] });
     const sig = signDigest(keys.secretKey, digest);
@@ -157,8 +160,6 @@ export async function startCoprocessor({ network = "local", port = 8701, private
       const h = await wallet.writeContract({ address: dep.settlement, abi: stAbi, functionName: "postBond", value: BigInt(dep.coprocessorBondWei) });
       await pub.waitForTransactionReceipt({ hash: h });
     }
-    const results = todo.map((o) => o.result);
-    const digests = todo.map((o) => digestOf(o));
     const call = { address: dep.settlement, abi: stAbi, functionName: "postBatch", args: [BigInt(toSeq), results, digests, pkHex, sig] };
     let gas = 3_000_000n + 12_000n * BigInt(todo.length);
     if (gas > gasLimit) {
@@ -179,7 +180,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     }
     retrySize = undefined;
     const usedLeaves = todo.map((o) => ({ seq: o.seq, result: o.result, digest: digestOf(o) }));
-    s.batches[batchId] = { id: batchId, fromSeq: nextSeq, toSeq, root, leaves: usedLeaves, tx: hash, block: Number(rc.blockNumber), gasUsed: rc.gasUsed.toString() };
+    s.batches[batchId] = { id: batchId, fromSeq: nextSeq, toSeq, root, rdkDataHash: dataHash, leaves: usedLeaves, tx: hash, block: Number(rc.blockNumber), gasUsed: rc.gasUsed.toString() };
     save();
     stats.batches++;
     lastPost = Date.now();
@@ -289,7 +290,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   const loop = setInterval(tick, network === "diana" ? 5000 : 1000);
   log("coprocessor", "listening", { port, network, account: account.address });
   return {
-    port, stats, state: s, pkHex,
+    port: server.address().port, stats, state: s, pkHex,
     /** Fraud-proof drill only: post a wrong digest for operation `seq`. */
     setCorruptSeq: (seq) => {
       corruptSeq = seq;

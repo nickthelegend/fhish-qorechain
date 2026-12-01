@@ -1,0 +1,58 @@
+{
+  "chainId": "qorechain-diana",
+  "evm": {
+    "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+    "batchId": "67",
+    "block": "11082132",
+    "tx": "0x22a07cac90c86b201f878b98b4db2684bad689746ecd79091deb883a7cef8209",
+    "sender": "0xe4684b2b81e73c4505f0375f10b6a514e9fdf699",
+    "fromSeq": "832",
+    "toSeq": "837",
+    "results": [
+      "0x58f5dc15c4aed0a045c73945060e449d48d5fb17a0ee4e9a63b0dfa7403a0501",
+      "0xdb5521c812c683291fec2f15a0cf958ee2a5018e8f98711abac04273deca0001",
+      "0xab962c50ca62487133c79d8790e3c32b915063828a55ab46494b4dd0d71e0501",
+      "0xda27d3ae227dde955cec5605cef48a789192fd3c916c8cd331e6f9e5b5350501",
+      "0x3955dd11898957f1b97ff04ddbed66bdeb31a2b13bcfbc8f2bd392b4a80e0501",
+      "0xea5d89666fd9c9dafee09b8bb726ac2b7efd4cce10a1e38730ea6ae2b59f0501"
+    ],
+    "digests": [
+      "0xbbad70eeb2c6e13b1c60aaae66db79431353a2ec2bed8c14f1b56f125ce09644",
+      "0x3c91b55b5eac170a3e81566130ce1a7339866db8c7ec5f73dc5caf86df3921ca",
+      "0x9ab22969bd667a9dcf1dfee7f06ef9c77f5f6759ae5e40c6197646c262ba2599",
+      "0x58de1d8ef1abbd44d2a91be365b9fffd7f583a745b74872ed94d6f234cb43fa6",
+      "0x97896b999a68a1ae6be65b8af702fa994d81d3d93465d1e6170626797e3d7c7e",
+      "0xf430377435e3478cf26cee71136d2770de1a0049bba6838d02b4b6aa8eb83219"
+    ],
+    "root": "0x1b200518f34a409e4e341d8bcd16e3389d5682650ea67b6078a940214a867d66",
+    "signingDigest": "0xcc073df77d3ec4114d64600cb5e024acb4f029e694edbe39da9a7b2776a58a09",
+    "publicKeyHash": "0xa5554bd7907a596866a21190ac675f8aeae95c233dcd5b784eba2e9a43bca57e",
+    "signatureVerified": true,
+    "final": true,
+    "explorer": "https://explore.qore.network/tx/50386F651A12C064AD3B26D896F17990EDD8190478892CBD31C66124FF5D01AD"
+  },
+  "native": {
+    "rollupId": "fhish-diana",
+    "profile": "enterprise",
+    "poster": "qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk",
+    "batchIndex": "0",
+    "dataHash": "0xcde7335e354a03a679b071d6b9de8cbf309249df57ad63a55e65eeaca2c2f1a4",
+    "payloadBytes": 736,
+    "postType": "/qorechain.rdk.v1.MsgPostRollupData",
+    "submitType": "/qorechain.rdk.v1.MsgSubmitBatch",
+    "postMessageSha256": "0x47387365f28cfce1a59d2d0dfda333a9d879932f9e6ee09d34d3fc91a052f193",
+    "operatorBalanceUqor": "877904",
+    "minStakeUqor": "10000000000",
+    "rollupExists": false,
+    "status": "BLOCKED: Fhish rollup requires creation stake and fees",
+    "simulationRefusal": "failed to execute message; message index: 0: rollup not found [cosmos/cosmos-sdk@v0.53.8/baseapp/baseapp.go:1057] with gas used: '179732'"
+  },
+  "payment": {
+    "tx": "0x8ea2b18b8281815a55509d018fe1796a6294fe1c15c4ae7294518ed1122ddbc8",
+    "block": 11082125,
+    "inputHandle": "0x587e5076a439a5d628cc50a6ef56f2fb2bca092a8ff01112e6e79801b9b10501",
+    "outputHandle": "0xea5d89666fd9c9dafee09b8bb726ac2b7efd4cce10a1e38730ea6ae2b59f0501",
+    "explorer": "https://explore.qore.network/tx/5C68A7231916840649CE7E494EF26E8CB74AFB8728CB899BAD70622A2584CEBA"
+  },
+  "checkedAt": "2026-12-01T10:29:53.434753+00:00"
+}
