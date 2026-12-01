@@ -1,0 +1,48 @@
+{
+  "network": "isolated fhish-devchain",
+  "keyScope": "disposable operator key set",
+  "baseline": "dd28bfb",
+  "fix": "091c1e1",
+  "before": {
+    "workerEvents": [
+      {
+        "t": "2026-12-01T11:44:00.062Z",
+        "msg": "batch posted",
+        "batchId": 7,
+        "tx": "0x9f08c2cb4542523b6a132fbeee9511017b7fb3e42e2fa9b721af15b081d7ef3d"
+      },
+      {
+        "t": "2026-12-01T11:44:00.244Z",
+        "msg": "batches invalidated by a fraud proof: re-posting honest results",
+        "batchId": null,
+        "tx": null
+      }
+    ],
+    "replay": {
+      "opsChecked": 81,
+      "ok": 80,
+      "mismatches": 1
+    }
+  },
+  "after": {
+    "workerEvents": [
+      {
+        "t": "2026-12-01T11:58:13.137Z",
+        "msg": "batches invalidated by a fraud proof: re-posting honest results",
+        "batchId": null,
+        "tx": null
+      },
+      {
+        "t": "2026-12-01T11:58:13.947Z",
+        "msg": "batch posted",
+        "batchId": 7,
+        "tx": "0xa078246838c22c36daea2bd52b7ed51a3084848e2adf0a581697908fa74b4fe6"
+      }
+    ],
+    "replay": {
+      "opsChecked": 81,
+      "ok": 81,
+      "mismatches": 0
+    }
+  }
+}

@@ -19,6 +19,12 @@ The hosted Diana privacy reader reconciled 198 transactions, replayed 28 applica
 
 [Measured latency, sizes and mined batch gas](docs/PERFORMANCE.md) · [Hosted custody evidence](docs/proof/operator-users-diana.json) · [Dealer transcript on Diana](docs/proof/dealer-anchor-diana.json) · [Packed release checks](#packed-consumer-and-cross-vm-release-checks)
 
+### Committee memory and batch repair
+
+The first VPS container drill exhausted a 320 MiB test-node limit while the committee compared an incorrect encrypted addition. The two recovering nodes peaked at 552 and 566 MiB. The live committee now has 768 MiB per node with swap disabled. A failure to distinguish two observations of chain state also allowed the old digest to be posted immediately after a rewind. The repaired coprocessor reads the invalidation events, next sequence and batch count at the same block and waits for the old range to be marked invalid. The faulty run matched 80 of 81 leaves after repair. The fixed run matched all 81. The service recovery and watchtower regression tests passed. [Before and after replay](docs/proof/settlement-repair-rerun.json) · [Memory measurements and live limits](docs/proof/committee-memory-diana.json)
+
+The additional Chromium proof test passed using actual TFHE WASM. The two QoreX integration tests passed using QoreChain’s wallet test fixture. The hosted payments above used a funded signer on public Diana. [Proof assertions](examples/compat/sdk-proof.test.mjs) · [Wallet integration assertions](packages/dashboard/test/qorex.spec.mjs)
+
 ## Earlier release evidence
 
 No test mocks a chain, a key or a cipher:
