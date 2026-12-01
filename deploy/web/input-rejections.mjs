@@ -124,16 +124,20 @@ for (const [name, actor, data, error] of [
   assert.equal(rpc.error?.data, toFunctionSelector(error), "Expected the input check to revert");
   Object.assign(check,{from:call.from,to:call.to,calldataHash:keccak256(data),error,revertData:rpc.error.data});
   save();
-  if (!check.hash && broadcast) {
+  if (broadcast && (!check.hash || !await pub.request({method:"eth_getTransactionByHash",params:[check.hash]}))) {
     const role=name === "replay" ? "bob" : "alice";
     const signer=clients("diana",accountKeys("diana")[role]);
     assert.equal(signer.account.address.toLowerCase(),actor.toLowerCase());
-    const gasPrice = await pub.getGasPrice();
+    const gasPrice=check.gasPriceWei ? BigInt(check.gasPriceWei) : await pub.getGasPrice();
     assert.ok(gasPrice<=150000000000n);
-    const signed = await signer.wallet.signTransaction({to:call.to,data,gas:350000n,gasPrice,type:"legacy",
-      nonce:await pub.getTransactionCount({address:call.from,blockTag:"pending"})});
-    check.hash=keccak256(signed);save();
-    assert.equal(await signer.wallet.sendRawTransaction({serializedTransaction:signed}),check.hash);
+    const nonce=await pub.getTransactionCount({address:call.from,blockTag:"pending"});
+    assert.equal(check.nonce ?? nonce,nonce,"An outstanding rejection transaction needs reconciliation");
+    const signed=await signer.wallet.signTransaction({to:call.to,data,gas:350000n,gasPrice,type:"legacy",nonce});
+    const hash=keccak256(signed);
+    assert.equal(check.hash ?? hash,hash);
+    Object.assign(check,{hash,nonce,gasPriceWei:String(gasPrice)});
+    save();
+    assert.equal(await signer.wallet.sendRawTransaction({serializedTransaction:signed}),hash);
   }
   if (check.hash) {
     const receipt = await pub.waitForTransactionReceipt({hash:check.hash,timeout:60000});
