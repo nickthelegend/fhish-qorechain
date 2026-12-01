@@ -69,10 +69,10 @@ async function run() {
   const proof = {mint:mint.transactionHash,transfer:transfer.transactionHash,openRequest:receipt.transactionHash,
     recipientHandle:handle,batchId:claim.batchId,signingNodes:delivery.nodes,privateAmountMatched:true};
   proof.receipts = {};
-  for (const [label, receipt] of Object.entries({mint,transfer,openRequest:receipt})) {
-    const query = new URLSearchParams({query:"ethereum_tx.ethereumTxHash='"+receipt.transactionHash+"'"});
+  for (const [label, minedReceipt] of Object.entries({mint,transfer,openRequest:receipt})) {
+    const query = new URLSearchParams({query:"ethereum_tx.ethereumTxHash='"+minedReceipt.transactionHash+"'"});
     const native = (await fetch("https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?"+query).then(r=>r.json())).tx_responses?.[0];
-    assert.ok(native && Number(native.code) === 0 && BigInt(native.height) === receipt.blockNumber);
+    assert.ok(native && Number(native.code) === 0 && BigInt(native.height) === minedReceipt.blockNumber);
     proof.receipts[label] = {block:Number(native.height),nativeHash:native.txhash,explorer:"https://explore.qore.network/tx/"+native.txhash};
   }
   const latest = JSON.parse(fs.readFileSync(manifest));
