@@ -19,3 +19,5 @@ The existing session pool lives under `/opt/hk/fhish/demo/state/` (owner UID 100
 ## Signed-out browser check
 
 From the repository root, run `scripts/privacy/locked.sh node deploy/web/demo-session.mjs /tmp/fhish-demo-receipts.json` with dashboard dependencies installed. The test starts two fresh headless Chromium contexts at 375 and 1440 px against the public Pay page. It spends one sponsored session per width, verifies a finalized balance and its sealed opening, and writes the two public receipts. Reusing the output path skips completed widths. Set `FHISH_CHROMIUM` to the installed Chromium executable when running outside macOS.
+
+For one post-deployment payment, use a fresh output path and pass `1440` or `375` after it. Only that viewport claims a session.

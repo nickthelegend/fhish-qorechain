@@ -7,10 +7,12 @@ const { chromium }=createRequire(new URL("../../packages/dashboard/package.json"
 const root="https://fhish-qorechain.vercel.app", service="https://fhish-demo.201-18-198-162.sslip.io";
 const output=process.argv[2];
 assert.ok(output,"Provide a path for the public receipt record");
+const widths=process.argv[3] ? [Number(process.argv[3])] : [375,1440];
+assert.ok(widths.every(width=>[375,1440].includes(width)),"Choose 375 or 1440 pixels");
 const record=fs.existsSync(output)?JSON.parse(fs.readFileSync(output)):{origin:root,chainId:9800,runs:[]};
 const browser=await chromium.launch({executablePath:process.env.FHISH_CHROMIUM??"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true});
 try {
-  for (const width of [375,1440]) {
+  for (const width of widths) {
     if (record.runs.some(r=>r.width===width && r.openingVerified)) continue;
     const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
     try {
