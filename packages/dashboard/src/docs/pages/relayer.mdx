@@ -1,3 +1,5 @@
+import ServiceStatus from "../ServiceStatus.jsx"
+
 ## Start a local deployment
 
 From a disposable checkout, use Docker Compose, Node 22+, pnpm, Foundry and the release engine binary. The bootstrap script creates a fresh devchain, deploys the contracts and provisions separate volumes for the coprocessor and three committee nodes. Running it again resets that project’s demo state. Choose a dedicated Compose project name.
@@ -58,9 +60,11 @@ The hosted Diana workers serve the production Pay form. Historical funded-wallet
 
 ## Hosted endpoints
 
-Use the HTTPS gateway as the SDK's relayer base. The hosted dashboard proxies the same service under `/api/fhish`. The gateway restricts browser CORS to the dashboard origin. Use a same-origin reverse proxy for your own browser app. For Node, use the HTTPS base directly. [Gateway health](https://fhish-api.201-18-198-162.sslip.io/health) · [Coprocessor status](https://fhish-api.201-18-198-162.sslip.io/status) · [Watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
+The SDK's HTTPS gateway is `https://fhish-api.201-18-198-162.sslip.io`. Append the paths below to this base URL. Node clients can use it directly. The hosted site proxies the same services under `/api/fhish`. The gateway restricts browser CORS to the dashboard origin. Configure the same-origin proxy from the Quickstart for your own browser app.
 
-The three delivery services accept a request ID at `POST /nodeN/user-decrypt`. Check the per-node status before opening. A private read needs two distinct valid replies. [Node 0](https://fhish-api.201-18-198-162.sslip.io/node0/status) · [Node 1](https://fhish-api.201-18-198-162.sslip.io/node1/status) · [Node 2](https://fhish-api.201-18-198-162.sslip.io/node2/status)
+The last operator report, December 1 at 17:33 UTC, recorded a VPS timeout that blocked new payments and sealed deliveries. Check each endpoint below for its current response. The watchtower reports its replay height and differences when available. The three delivery services accept a request ID at `POST /nodeN/user-decrypt`. A private read needs two distinct valid replies. [Previously settled payment and archived proof](#input-proofs/a-proven-payment-on-diana)
+
+<ServiceStatus />
 
 ## Provision the Diana input verifier
 

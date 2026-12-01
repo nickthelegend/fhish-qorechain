@@ -74,6 +74,14 @@ try {
           await collect(page,id);
         }
       }
+      if (id === "relayer") {
+        await page.getByRole("button",{name:"Check Diana services"}).click();
+        await page.getByRole("status").filter({hasText:/^Checked /}).waitFor();
+        assert.equal(await page.locator(".contract-addresses dd").count(),6);
+        const responding = await page.getByRole("link",{name:"Open status JSON"}).count();
+        console.log(width+"px: "+responding+"/6 Diana services returned recognized status data");
+        await collect(page,id);
+      }
     }
     if (width === 375) await page.getByRole("button", {name:"Browse & search docs"}).click();
     for (const [term,destination] of [["ProvenCompactCiphertextList","input-proofs"],["verifyDecryptResultSafe","fhe"],["CompatRuntime","deployments"],["fetchInputCrs","sdk"]]) {
