@@ -13,21 +13,26 @@ The web release checks the production alias in Chromium at 375 and 1440 pixels a
 
 ## Worker provisioning
 
-The gateway returns HTTP 503 for relayer routes until the service operator provisions the signing roles. A new payment needs the native TFHE engine, the original ciphertexts and matching Diana keys. A fresh ceremony produces a different key set. A user reveal also requires a funded wallet with a valid scoped Diana EVM window and an ML-DSA identity matching the native registration and seal-key binding.
+The four workers use an amd64 engine built on the VPS from the locked Rust dependencies. Stage only the three entries from `packages/engine` (`Cargo.toml`, `Cargo.lock`, and `src/`) in `/opt/hk/fhish/engine-src`. Copy `build-engine.sh` and `rustc-wrapper.sh` beside that directory. Check available RAM and swap before compiling. The build uses two Cargo jobs and the installed `node:24-alpine` image. The Rust toolchain and its Cargo cache live in the disposable builder.
 
-The deployment overlay expects the following on the VPS:
+```sh
+# On the VPS
+cd /opt/hk/fhish
+flock /opt/hk/.build.lock ./build-engine.sh
+# On the workstation, from the repository root
+scripts/privacy/locked.sh deploy/vps/build-runtime.sh
+```
 
-- A Linux amd64 Fhish runtime image containing the native engine, Node services and contract ABIs. Set `FHISH_RELAYER_IMAGE` in `.env` to its local tag or immutable image ID.
-- One mode-600 `.env.coprocessor`, `.env.node0`, `.env.node1` and `.env.node2`. Each contains only that role’s `FHISH_SIGNER_KEY`. The worker checks its derived address against the live deployment manifest.
-- `state/coprocessor/` with the original `keys/tfhe/` evaluation and public encryption material, `keys/coprocessor.mldsa.seed`, `coprocessor/state.json` and `coprocessor/ct/`.
-- Each `state/nodeN/` with its own `keys/nodeN/` ceremony files, the shared evaluation material under `keys/tfhe/` and writable `nodeN/` state. Each container mounts only its role directory. Worker ports are private to the Compose network.
-
-With those prerequisites provisioned, start the workers under the server build lock. Confirm that the four containers report healthy, the committee hashes match Diana, and the workers stay within host memory under a payment. Enable routing by setting `FHISH_RELAYER_ENABLED=1` in the mode-600 gateway `.env` and recreating the gateway. The overlay limits are starting limits. The read-only gateway’s memory measurement does not measure the TFHE workload.
+For an initial migration, `node deploy/vps/provision.mjs` transfers the original checkpoint, ciphertexts and role-specific credentials through SSH. It checks the signers against the manifest and refuses to overwrite a provisioned store. The `state/public` mount contains only the public TFHE key files. Each worker has one writable data directory, a read-only signing secret and its own read-only ceremony material. A decryption worker opens its QoreSeal envelope on a private pipe to its native engine. Its cgroup disables swap and its core-dump limit is zero.
 
 ```sh
 cd /opt/hk/fhish
-flock /opt/hk/.build.lock docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --wait coprocessor node0 node1 node2
-docker compose -f compose.yml up -d --pull never --force-recreate gateway
+docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --wait coprocessor node0 node1 node2
+# Set FHISH_RELAYER_ENABLED=1 in .env, then apply the gateway configuration.
+docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --wait gateway
+python3 audit-custody.py
 ```
 
-The public gateway permits the browser input, status, ciphertext and proof reads, and sealed user decryption routes. Peer partials, committee signature exchange and the local fault drill stay off its public routing table. The web check reads real receipts and runs the settlement contract’s inclusion check. A new signed payment and delivery require the four provisioned services above.
+The workers check their Diana signer address and TFHE key set at startup. The coprocessor opens a hybrid-signed window scoped to settlement. The nodes scope theirs to settlement and the oracle. Each checks its window before writing and renews an expired or insufficient window with its own credentials. Native and EVM fees come from the corresponding testnet account.
+
+The public gateway forwards encrypted inputs, status, ciphertext and proof reads, and sealed user-decryption responses. Committee partials and signature exchange use the private service network. The operator controls the VPS and therefore all four roles.
