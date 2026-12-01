@@ -1,6 +1,23 @@
 # Testing
 
-The 0.1.0 consumer runs, cross-VM receipt and release-suite counts are in the [packed release checks](#packed-consumer-and-cross-vm-release-checks).
+## December 1 judge rerun on the deployed Diana key set
+
+Chrome sent a new encrypted payment from the public Pay form at each viewport. Both transfers finalized on the active token. At 375 px the result landed in batch 63 and at 1440 px in batch 64. For each, Bob verified three signed deliveries and a one-micro-QOR balance increase. The hosted watchtower independently reproduced every leaf in both batches. [Fresh payment receipts](docs/proof/hosted-payments-operator-users.json) · [Live replay status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
+
+The release checks below used a clean copy of `dd28bfb`, the completed Diana release, with the hosted replay and privacy-reader changes under test. The compatibility work added afterwards has its own [verification record](#compat).
+
+| Rerun | Observed result |
+| --- | --- |
+| Contract, Rust and workspace suites | 46 ordinary Foundry tests passed. The production run exercised the FFI cases skipped by the ordinary command. Seven Rust engine tests, three node tests, four devchain tests including live Diana signature rejection, and one MCP test passed. A fresh local key set passed all 72 threshold self-checks. |
+| Production and application examples | Four production Foundry tests and 12 Node tests passed, including restart recovery, gas limits and full application scenarios. All 11 example contracts passed their Foundry checks and all 11 example applications ran. |
+| In-process end to end | The node stack detected the deliberately wrong result, repaired the affected batches and matched 81 of 81 operations on replay. |
+| Cosmos and cross-VM | Two native payment tests, three EVM parity tests, two native payout tests and two EVM gate tests passed. The wasmvm meter measured 2,871,667,662 internal gas for the valid three-result batch and 2,854,653,154 for a rejected signature. The native receipt for Diana request 84 was read back. |
+| Release packages and public UI | A clean external npm consumer installed the three packed archives, exercised all three scaffolder cases, encrypted 21 and opened the result 42 on Diana. The dashboard built. The public receipt, docs and Merkle-inclusion checks passed at 375 and 1440 px. |
+| Privacy and custody | The ceremony verified dealer exit and all three authenticated bundle loads. The scanner controls and recorded Diana payment and committee anchors passed. The local audit completed 13 scenarios and returned **FAIL** for machine custody and delivery tracking. One host held a quorum and 26 private reads lacked an on-chain delivery confirmation. |
+
+[Measured latency, sizes and mined batch gas](docs/PERFORMANCE.md) · [Hosted custody evidence](docs/proof/operator-users-diana.json) · [Dealer transcript on Diana](docs/proof/dealer-anchor-diana.json) · [Packed release checks](#packed-consumer-and-cross-vm-release-checks)
+
+## Earlier release evidence
 
 No test mocks a chain, a key or a cipher:
 - Contract tests verify real ML-DSA-87 signatures. The forge EVM has no QoreChain precompile, so a harness at
@@ -8,11 +25,11 @@ No test mocks a chain, a key or a cipher:
 - Engine tests use real tfhe-rs keys.
 - Every service test runs real processes.
 
-## Verification on December 1, 2026 (IST)
+### Original December 1 baseline (IST)
 
 All 49 local tests passed. Diana accepted the valid signature and rejected the changed message. The engine selftest passed 72 threshold checks. Both e2e runs and the browser capture passed. The Docker run took 114 seconds, evaluated 83 operations, posted nine batches and recorded 33 successful precompile checks. Its pinned watchtower replayed all 81 operations in the fraud drill with zero mismatches after repair. The extra two operations belong to the cross-build challenge. [Docker evidence](docs/proof/docker-e2e.json) · [In-process evidence](docs/proof/local-e2e.json)
 
-## Test inventory
+### Original test inventory
 
 | Suite | Tests | Command | What it covers |
 |---|---|---|---|
