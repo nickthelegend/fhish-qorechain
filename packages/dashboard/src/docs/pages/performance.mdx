@@ -2,14 +2,48 @@
 
 These measurements use Diana's TFHE key set on an Apple M4, Darwin arm64, four Rayon threads and tfhe-rs 1.8.2. The evaluator warmed each operation and ran seven interleaved rounds. Timing includes decode, evaluation, serialization and digesting. Browser proving, transport and block finality have separate costs.
 
-<table><caption>Engine request time in milliseconds</caption><thead><tr><th>Operation</th><th>Median</th><th>Min–max</th></tr></thead><tbody>
-<tr><td>Encrypted uint64 addition</td><td>516</td><td>507–681</td></tr>
-<tr><td>Subtraction</td><td>518</td><td>510–699</td></tr>
-<tr><td>Less than or equal</td><td>265</td><td>247–363</td></tr>
-<tr><td>Encrypted select</td><td>509</td><td>486–635</td></tr>
-<tr><td>Maximum</td><td>742</td><td>724–957</td></tr>
-<tr><td>Multiply by public scalar 7</td><td>987</td><td>970–1,275</td></tr>
-</tbody></table>
+<table>
+  <caption>Engine request time in milliseconds</caption>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>Median</th>
+      <th>Min–max</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Encrypted uint64 addition</td>
+      <td>516</td>
+      <td>507–681</td>
+    </tr>
+    <tr>
+      <td>Subtraction</td>
+      <td>518</td>
+      <td>510–699</td>
+    </tr>
+    <tr>
+      <td>Less than or equal</td>
+      <td>265</td>
+      <td>247–363</td>
+    </tr>
+    <tr>
+      <td>Encrypted select</td>
+      <td>509</td>
+      <td>486–635</td>
+    </tr>
+    <tr>
+      <td>Maximum</td>
+      <td>742</td>
+      <td>724–957</td>
+    </tr>
+    <tr>
+      <td>Multiply by public scalar 7</td>
+      <td>987</td>
+      <td>970–1,275</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Serialized sizes and noise
 

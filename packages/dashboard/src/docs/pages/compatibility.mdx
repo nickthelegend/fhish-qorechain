@@ -25,16 +25,71 @@ The development suite opens 7 from Zama ConfidentialCounter and verifies private
 
 ## COMPAT matrix
 
-<table><thead><tr><th>Surface</th><th>Zama fhEVM</th><th>Fhenix CoFHE</th><th>Fhish</th></tr></thead><tbody>
-<tr><th>Types</th><td>Multiple widths and overloads</td><td>Typed casts and arithmetic</td><td>Bool, uint64, seven evaluated operations</td></tr>
-<tr><th>Permissions</th><td>Persistent, transient, delegated</td><td>ACL and call-edge sharing</td><td>Persistent native grants, EIP-1153 grants in shared runtime</td></tr>
-<tr><th>Inputs</th><td>Compact-PKE proof, host signer threshold</td><td>TDX verifier and ECDSA signature</td><td>Off-chain proof, one ML-DSA signer</td></tr>
-<tr><th>Compute</th><td>Operator infrastructure</td><td>Task manager and off-chain services</td><td>One bonded evaluator, replay and signed fraud rulings</td></tr>
-<tr><th>Setup</th><td>Threshold MPC</td><td>Attested keygen and partner shares</td><td>Trusted dealer, replicated additive shares</td></tr>
-<tr><th>Opening</th><td>MPC decryption</td><td>Custodian shares released to attested workload</td><td>Two of three, recipient-sealed partials or public callback</td></tr>
-<tr><th>Gateway</th><td>Host-chain synchronization</td><td>Verification and permit services</td><td>HTTP gateway and local ciphertext store</td></tr>
-<tr><th>Client</th><td>Browser, Node and Foundry tooling</td><td>Builders, permits and test tooling</td><td>Browser, Node and Foundry with Fhish-specific proof bytes</td></tr>
-<tr><th>Authentication</th><td>TFHE, ECDSA input signers</td><td>TFHE, classical signatures and attestation</td><td>TFHE, ML-DSA-87, hybrid ML-KEM delivery and a pairing-based input proof</td></tr>
-</tbody></table>
+<table>
+  <thead>
+    <tr>
+      <th>Surface</th>
+      <th>Zama fhEVM</th>
+      <th>Fhenix CoFHE</th>
+      <th>Fhish</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Types</th>
+      <td>Multiple widths and overloads</td>
+      <td>Typed casts and arithmetic</td>
+      <td>Bool, uint64, seven evaluated operations</td>
+    </tr>
+    <tr>
+      <th>Permissions</th>
+      <td>Persistent, transient, delegated</td>
+      <td>ACL and call-edge sharing</td>
+      <td>Persistent native grants, EIP-1153 grants in shared runtime</td>
+    </tr>
+    <tr>
+      <th>Inputs</th>
+      <td>Compact-PKE proof, host signer threshold</td>
+      <td>TDX verifier and ECDSA signature</td>
+      <td>Off-chain proof, one ML-DSA signer</td>
+    </tr>
+    <tr>
+      <th>Compute</th>
+      <td>Operator infrastructure</td>
+      <td>Task manager and off-chain services</td>
+      <td>One bonded evaluator, replay and signed fraud rulings</td>
+    </tr>
+    <tr>
+      <th>Setup</th>
+      <td>Threshold MPC</td>
+      <td>Attested keygen and partner shares</td>
+      <td>Trusted dealer, replicated additive shares</td>
+    </tr>
+    <tr>
+      <th>Opening</th>
+      <td>MPC decryption</td>
+      <td>Custodian shares released to attested workload</td>
+      <td>Two of three, recipient-sealed partials or public callback</td>
+    </tr>
+    <tr>
+      <th>Gateway</th>
+      <td>Host-chain synchronization</td>
+      <td>Verification and permit services</td>
+      <td>HTTP gateway and local ciphertext store</td>
+    </tr>
+    <tr>
+      <th>Client</th>
+      <td>Browser, Node and Foundry tooling</td>
+      <td>Builders, permits and test tooling</td>
+      <td>Browser, Node and Foundry with Fhish-specific proof bytes</td>
+    </tr>
+    <tr>
+      <th>Authentication</th>
+      <td>TFHE, ECDSA input signers</td>
+      <td>TFHE, classical signatures and attestation</td>
+      <td>TFHE, ML-DSA-87, hybrid ML-KEM delivery and a pairing-based input proof</td>
+    </tr>
+  </tbody>
+</table>
 
 The shims cover the exercised overloads. Wider encrypted integers, encrypted addresses, arbitrary upstream contracts and upstream SDK wire formats need separate support. A public decryption proof encodes one Fhish oracle request ID per handle. The oracle binds the revealed value to a final digest and a committee quorum. [Detailed comparison and pinned sources](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/COMPAT.md) · [Current Diana policy](#input-proofs)
