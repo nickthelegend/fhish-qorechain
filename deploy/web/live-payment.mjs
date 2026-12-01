@@ -15,6 +15,7 @@ const dep = loadDeployment("diana"), keys = accountKeys("diana");
 const alice = clients("diana",keys.alice), bob = clients("diana",keys.bob), { pub } = bob;
 const file = process.argv[2];
 assert.ok(file,"Provide an evidence/checkpoint path");
+const proofEvidence = process.argv.includes("--proof-evidence");
 const record = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {origin, chainId:9800, token:dep.token,runs:[]};
 assert.equal(record.token,dep.token);
 const save = () => {fs.writeFileSync(file+".tmp",JSON.stringify(record,null,2)+"\n");fs.renameSync(file+".tmp",file);};
@@ -52,9 +53,14 @@ async function finalClaim(handle) {
 }
 
 assert.equal(await pub.getChainId(),9800);
+if (proofEvidence) {
+  const status = await fetch(gateway+"/status").then(r=>r.json());
+  assert.equal(dep.inputProofScheme,"fhish-tfhe-zkv2-1");
+  for (const field of ["executor","inputProofScheme","inputKeyHash","inputCrsHash"]) assert.equal(status[field],dep[field]);
+}
 const browser = await chromium.launch({executablePath:process.env.FHISH_CHROMIUM ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true});
 try {
-  for (const width of [375,1440]) {
+  for (const width of proofEvidence ? [375] : [375,1440]) {
     let row = record.runs.find(r=>r.width===width);
     if (row?.recipientDeltaVerified) continue;
     if (!row) { row={width};record.runs.push(row); }
@@ -63,11 +69,19 @@ try {
       page.setDefaultTimeout(90000);
       let attestation;
       page.on("response",async response=>{
+        if (proofEvidence && response.url()===gateway+"/keys/crs" && response.ok()) {
+          row.browserCrsHash=keccak256(await response.body());
+        }
         if (response.url()===gateway+"/input" && response.status()===200) {
           const input=response.request().postDataJSON();
           if (input.user.toLowerCase()!==alice.account.address.toLowerCase() || input.app.toLowerCase()!==dep.token || input.ty!==5) return;
           if (!/^0x[0-9a-f]+$/i.test(input.list)) return;
           row.compactCiphertextBytes=(input.list.length-2)/2;
+          if (proofEvidence) {
+            const list=Buffer.from(input.list.slice(2),"hex");
+            row.provenListHash=keccak256(list);
+            fs.writeFileSync(file+".proven.bin",list);
+          }
           attestation=await response.json();
         }
       });
@@ -85,6 +99,10 @@ try {
         const {functionName,args}=decodeFunctionData({abi:token,data:tx.data});
         assert.equal(functionName,"confidentialTransfer");
         assert.equal(args[0].toLowerCase(),bob.account.address.toLowerCase());
+        if (proofEvidence) {
+          assert.equal(row.browserCrsHash,dep.inputCrsHash);
+          assert.ok(row.provenListHash);
+        }
         assert.ok(attestation && args[1]===attestation.handle && args[2]===attestation.proof && !row.paymentTx,"Unexpected transfer or duplicate submission");
         const gasPrice = await pub.getGasPrice();
         assert.ok(gasPrice<=150000000000n);

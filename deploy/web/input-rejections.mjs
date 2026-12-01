@@ -1,0 +1,125 @@
+// Check the browser proof against the hosted verifier and the Diana token.
+// Pass --broadcast to mine the two expected reverts from the funded demo accounts.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { accountKeys } from "../../packages/node/src/deploy.mjs";
+import { abi, clients, Engine, loadDeployment, ROOT } from "../../packages/node/src/lib.mjs";
+import { encrypt, fetchProofKeys, verifyInput } from "../../packages/sdk/src/node.js";
+
+const require = createRequire(new URL("../../packages/node/package.json", import.meta.url));
+const { decodeFunctionData, decodeAbiParameters, encodeFunctionData, encodeAbiParameters, keccak256, toFunctionSelector, toHex } = require("viem");
+const file = process.argv[2];
+const record = JSON.parse(fs.readFileSync(file));
+const dep = loadDeployment("diana");
+const row = record.runs.find(r => r.recipientDeltaVerified && r.provenListHash);
+assert.ok(row, "A confirmed browser payment and recipient opening are required");
+const token = abi("ConfidentialQOR");
+const gateway = record.origin + "/api/fhish";
+const accounts = accountKeys("diana");
+const alice = clients("diana", accounts.alice), bob = clients("diana", accounts.bob);
+const {pub} = alice;
+assert.equal(await pub.getChainId(), 9800);
+assert.equal(record.token, dep.token);
+const {publicKey} = await fetchProofKeys(gateway, dep);
+const context = {app:dep.token, user:alice.account.address, ty:5};
+const proof = fs.readFileSync(file+".proven.bin");
+assert.equal(keccak256(proof), row.provenListHash);
+const tx = await pub.getTransaction({hash:row.paymentTx});
+assert.equal(tx.to.toLowerCase(), dep.token);
+assert.equal(tx.from.toLowerCase(), alice.account.address.toLowerCase());
+const paid = decodeFunctionData({abi:token, data:tx.input});
+assert.equal(paid.functionName,"confidentialTransfer");
+assert.equal(paid.args[0], bob.account.address);
+assert.equal(paid.args[1], row.inputHandle);
+const attestation = {handle:paid.args[1],proof:paid.args[2],ctDigest:row.inputDigest};
+assert.ok(await verifyInput(pub, dep.executor, context, attestation));
+const verify = async (user, list) => {
+  const r = await fetch(gateway+"/input", {method:"POST", headers:{"content-type":"application/json"},
+    body:JSON.stringify({...context,user,list})});
+  assert.equal(r.status, 400);
+  assert.deepEqual(await r.json(), {error:"Input verification failed"});
+  return r.status;
+};
+const ordinaryFile = file+".ordinary.bin";
+if (!fs.existsSync(ordinaryFile)) fs.writeFileSync(ordinaryFile, Buffer.from((await encrypt(publicKey, 1n)).slice(2), "hex"), {flag:"wx"});
+const ordinary = fs.readFileSync(ordinaryFile);
+const save = () => {
+  fs.writeFileSync(file+".tmp", JSON.stringify(record,null,2)+"\n");
+  fs.renameSync(file+".tmp",file);
+};
+const checks = record.rejections ??= {};
+checks.replay ??= {};
+checks.ordinary ??= {};
+checks.replay.gatewayHttp = await verify(bob.account.address, toHex(proof));
+checks.ordinary.gatewayHttp = await verify(alice.account.address, toHex(ordinary));
+checks.ordinary.listHash = keccak256(ordinary);
+
+// Construct the exact content address the legacy input path would have signed.
+const keys = path.join(ROOT,".data/diana/keys/tfhe");
+assert.equal(keccak256(fs.readFileSync(path.join(keys,"public_key.bin"))), dep.inputKeyHash);
+const store = fs.mkdtempSync(path.join(os.tmpdir(),"fhish-unproven-"));
+const engine = new Engine({keys,store,name:"ordinary-list"});
+try {
+  await engine.start();
+  const {digest} = await engine.request({cmd:"input",ty:5,list:toHex(ordinary)});
+  checks.ordinary.ctDigest = "0x"+digest;
+} finally { engine.stop(); fs.rmSync(store,{recursive:true,force:true}); }
+const fields = ["bytes32","bytes","bytes"].map(type=>({type}));
+const [, signer] = decodeAbiParameters(fields,attestation.proof);
+const digest = checks.ordinary.ctDigest;
+const handle = await pub.readContract({address:dep.executor,abi:abi("FhishExecutor"),functionName:"inputHandleOf",
+  args:[digest,alice.account.address,dep.token,5]});
+const unsigned = encodeFunctionData({abi:token,functionName:"confidentialTransfer",
+  args:[bob.account.address,handle,encodeAbiParameters(fields,[digest,signer,"0x"])]});
+
+async function explorer(hash, height) {
+  const query = new URLSearchParams({query:"ethereum_tx.ethereumTxHash='"+hash+"'"});
+  for (let i=0;i<20;i++) {
+    const r = await fetch("https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?"+query);
+    const native = r.ok && (await r.json()).tx_responses?.find(t=>Number(t.height)===height);
+    if (native) return "https://explore.qore.network/tx/"+native.txhash;
+    await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+  throw Error("Diana has not indexed the native transaction hash");
+}
+
+row.explorer = await explorer(row.paymentTx,row.block);
+save();
+for (const [name, actor, data, error] of [
+  ["replay",bob,tx.input,"BadInputHandle()"],
+  ["ordinary",alice,unsigned,"BadInputSignature()"],
+]) {
+  const check = checks[name];
+  const call = {from:actor.account.address,to:dep.token,data,gas:toHex(350000)};
+  const at = check.block ? toHex(check.block - 1) : "latest";
+  const rpc = await fetch("https://evm-testnet.qore.host", {method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[call,at]})}).then(r=>r.json());
+  assert.equal(rpc.error?.data, toFunctionSelector(error), "Expected the input check to revert");
+  Object.assign(check,{from:call.from,to:call.to,calldataHash:keccak256(data),error,revertData:rpc.error.data});
+  save();
+  if (!check.hash && process.argv.includes("--broadcast")) {
+    const gasPrice = await pub.getGasPrice();
+    assert.ok(gasPrice<=150000000000n);
+    const signed = await actor.wallet.signTransaction({to:call.to,data,gas:350000n,gasPrice,type:"legacy",
+      nonce:await pub.getTransactionCount({address:call.from,blockTag:"pending"})});
+    check.hash=keccak256(signed);save();
+    assert.equal(await actor.wallet.sendRawTransaction({serializedTransaction:signed}),check.hash);
+  }
+  if (check.hash) {
+    const receipt = await pub.waitForTransactionReceipt({hash:check.hash,timeout:60000});
+    assert.equal(receipt.status,"reverted");
+    assert.equal(receipt.logs.length,0);
+    const sent = await pub.getTransaction({hash:check.hash});
+    assert.equal(sent.from.toLowerCase(),call.from.toLowerCase());
+    assert.equal(sent.to.toLowerCase(),dep.token);
+    assert.equal(sent.input,data);
+    Object.assign(check,{block:Number(receipt.blockNumber),status:receipt.status,
+      gasUsed:String(receipt.gasUsed),feeWei:String(receipt.gasUsed*receipt.effectiveGasPrice)});
+    check.explorer = await explorer(check.hash,check.block);
+    save();
+  }
+  console.log(name, error, check.explorer ?? "confirmed by eth_call");
+}
