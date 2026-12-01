@@ -28,6 +28,13 @@ x-env: &worker-env
   RAYON_NUM_THREADS: "1"
 
 services:
+  gateway:
+    volumes:
+      - ./state/public/server_key.bin:/replay/server_key.bin:ro
+      - ./runtime/fhish-engine:/replay/evaluator:ro
+      - ./proof-release/bin/fhish-input-verifier:/replay/input-verifier:ro
+      - ./state/coprocessor/data/ct:/replay/ct:ro
+
   proof-checks:
     image: ${FHISH_COPROCESSOR_IMAGE:-fhish-diana-proven:local}
     pull_policy: never

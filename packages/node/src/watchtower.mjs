@@ -45,9 +45,10 @@ export async function scan({ network = "local", coprocessorUrl = "http://127.0.0
         const digests = new Set(idx.batches.flatMap(b => b.leaves.map(l => l.digest)));
         report.archive = {distinctCiphertexts:digests.size,available:0,missing:[]};
         for (const digest of digests) {
-          const res = await fetch(coprocessorUrl+"/ct/"+digest,{method:"HEAD",signal:AbortSignal.timeout(15000)});
-          if (res.ok && Number(res.headers.get("content-length")) > 0) report.archive.available++;
-          else report.archive.missing.push({digest,status:res.status});
+          try {
+            await verifyPublicObject(coprocessorUrl+"/ct/"+digest,digest);
+            report.archive.available++;
+          } catch (error) { report.archive.missing.push({digest,error:error.message}); }
         }
       }
     }
@@ -96,6 +97,28 @@ export async function scan({ network = "local", coprocessorUrl = "http://127.0.0
     if (!shared) engine.stop();
   }
   return report;
+}
+
+// Check each historical object in transit without accumulating the whole archive on disk.
+async function verifyPublicObject(url, digest) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url,{signal:AbortSignal.timeout(30000),redirect:"error"});
+      if (!res.ok) throw Error("Archive HTTP "+res.status);
+      const hash = createHash("sha3-256");
+      let size = 0;
+      for await (const chunk of res.body) {
+        size += chunk.length;
+        if (size > 1024**2) throw Error("Oversize ciphertext");
+        hash.update(chunk);
+      }
+      if (!size || "0x"+hash.digest("hex") !== digest) throw Error("Wrong ciphertext digest");
+      return;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await new Promise(resolve => setTimeout(resolve,500*(attempt+1)));
+    }
+  }
 }
 
 // Read-only Diana entry point. An empty directory and public downloads are sufficient.

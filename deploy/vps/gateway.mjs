@@ -50,11 +50,11 @@ async function serveArchive(req,res,path) {
   if (!item) return json(res,404,{error:"Unknown replay object"});
   if (!["HEAD","GET"].includes(req.method)) return json(res,405,{error:"Read-only archive"});
   if (downloads >= 4) return json(res,429,{error:"Replay downloads busy"});
-  const stat = await fs.promises.lstat(item[0]).catch(() => null);
-  if (!stat?.isFile()) return json(res,404,{error:"Replay object unavailable"});
-  if (stat.size > item[1]) return json(res,413,{error:"Replay object exceeds size limit"});
   downloads++;
   try {
+    const stat = await fs.promises.lstat(item[0]).catch(() => null);
+    if (!stat?.isFile()) return json(res,404,{error:"Replay object unavailable"});
+    if (stat.size > item[1]) return json(res,413,{error:"Replay object exceeds size limit"});
     res.writeHead(200,{...cors,"content-type":"application/octet-stream","content-length":stat.size,
       "x-content-type-options":"nosniff","cache-control":ct ? "public, max-age=31536000, immutable" : "no-cache"});
     if (req.method === "HEAD") return res.end();

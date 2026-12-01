@@ -15,10 +15,6 @@ services:
     networks: [coolify, relayer]
     volumes:
       - ./gateway.mjs:/app/gateway.mjs:ro
-      - ./state/public/server_key.bin:/replay/server_key.bin:ro
-      - ./runtime/fhish-engine:/replay/evaluator:ro
-      - ./proof-release/bin/fhish-input-verifier:/replay/input-verifier:ro
-      - ./state/coprocessor/data/ct:/replay/ct:ro
       - ./diana.mjs:/app/diana.mjs:ro
       - ./diana.json:/app/diana.json:ro
       - ./diana-e2e.json:/app/diana-e2e.json:ro
