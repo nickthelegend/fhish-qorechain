@@ -1,5 +1,7 @@
 # Submission handoff
 
+**Fresh Diana settlement is BLOCKED for lack of test QOR.** At 20:00 UTC on December 1 the coprocessor had 0.284650825 test QOR. Diana required 0.4134 upfront for the ten pending operations starting at sequence 1044. The measured shortfall was 0.128749175 test QOR for `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699`. This funding issue predates the public proof log. Proof checking, earlier receipts and replay of settled batches remain available. [Worker status](https://fhish-api.201-18-198-162.sslip.io/status) · [Last verified final batches](proof/public-replay-diana.json)
+
 **December 1 service handoff.** SSH and HTTPS recovered after the VPS reboot. The hosted verifier accepted a new browser-generated proof, and Diana mined the signed-out payment at block 11,103,359. [Post-reboot payment](https://explore.qore.network/tx/F5BB90927FBA63FCAEAED1750777B516D4CE6844447325D9EBEE8F7F23320E40)
 
 The dedicated VPS signer is funded and the first refill is confirmed. It can add one sponsored account per UTC day from December 6 through 15. The old Mac LaunchAgent remains disabled. [First refill](https://explore.qore.network/tx/66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085) · [Refill status and recovery](DEPLOY.md#sponsored-demo-refill-on-the-vps)

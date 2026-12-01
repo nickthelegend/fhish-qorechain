@@ -1,5 +1,7 @@
 # Testing
 
+**Fresh Diana settlement is BLOCKED for lack of test QOR.** At 20:00 UTC on December 1 the coprocessor had 0.284650825 test QOR. Diana required 0.4134 upfront for the ten pending operations starting at sequence 1044. The measured shortfall was 0.128749175 test QOR for `0xE4684B2B81e73C4505f0375F10b6a514E9FDf699`. This funding issue predates the public proof log. Proof checking, earlier receipts and replay of settled batches remain available. [Worker status](https://fhish-api.201-18-198-162.sslip.io/status) · [Last verified final batches](docs/proof/public-replay-diana.json)
+
 ## Claims-audit production release · December 2, 2026 IST
 
 Vercel reported the production deployment ready with `fhishRevision=33857887600c5d12c60f051145ba7762f53e31f8`. The dashboard was built from that Git revision with the Diana release settings. The static files from `vercel build --prod` matched the staged dashboard and evidence files byte for byte before deployment with the committed Vercel routes and `vercel deploy --prod --prebuilt`. [Deployment](https://fhish-qorechain-25arrb2m3-nicolas-projects-f497bb7f.vercel.app) · [Production alias](https://fhish-qorechain.vercel.app/)
