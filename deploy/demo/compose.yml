@@ -1,0 +1,27 @@
+name: fhish-demo
+services:
+  sessions:
+    image: fhish-diana:local
+    pull_policy: never
+    command: ["node", "/repo/deploy/demo/server.mjs"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    restart: unless-stopped
+    mem_limit: 192m
+    networks: [coolify]
+    volumes:
+      - ./code:/repo/deploy/demo:ro
+      - ./state:/state
+      - ../diana.json:/config/diana.json:ro
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.routers.hk-fhish-demo.rule: Host(`fhish-demo.201-18-198-162.sslip.io`)
+      traefik.http.routers.hk-fhish-demo.entrypoints: https
+      traefik.http.routers.hk-fhish-demo.tls: "true"
+      traefik.http.routers.hk-fhish-demo.tls.certresolver: letsencrypt
+      traefik.http.services.hk-fhish-demo.loadbalancer.server.port: "8080"
+networks:
+  coolify:
+    external: true
