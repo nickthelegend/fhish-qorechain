@@ -92,6 +92,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     if (busy) return;
     busy = true;
     try {
+      await watchInvalidations();
       const head = await pub.getBlockNumber();
       if (BigInt(s.fromBlock) <= head) {
         const evs = await getLogsChunked(pub, { address: dep.executor, event: opEvent, fromBlock: BigInt(s.fromBlock), toBlock: head });
@@ -257,10 +258,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     }
   });
   await new Promise((r) => server.listen(port, process.env.FHISH_HOST ?? "127.0.0.1", r));
-  const loop = setInterval(async () => {
-    await watchInvalidations().catch(() => {});
-    await tick();
-  }, 1000);
+  const loop = setInterval(tick, network === "diana" ? 5000 : 1000);
   log("coprocessor", "listening", { port, network, account: account.address });
   return {
     port, stats, state: s, pkHex,

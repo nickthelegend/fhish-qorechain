@@ -199,12 +199,23 @@ export function operandHandles(op) {
 export const hx = (digest) => (digest.startsWith("0x") ? digest : `0x${digest}`);
 export const raw = (digest) => digest.replace(/^0x/, "").toLowerCase();
 
+// CometBFT finalizes Diana blocks on commit. Reuse complete historical ranges within one RPC client.
+const finalizedLogRanges = new WeakMap();
 export async function getLogsChunked(pub, { address, event, fromBlock, toBlock, args }, chunk = 5_000n) {
   const out = [];
   const end = toBlock ?? (await pub.getBlockNumber());
   for (let from = fromBlock; from <= end; from += chunk) {
     const to = from + chunk - 1n > end ? end : from + chunk - 1n;
-    out.push(...(await pub.getLogs({ address, event, fromBlock: from, toBlock: to, args, strict: true })));
+    const read = () => pub.getLogs({ address, event, fromBlock: from, toBlock: to, args, strict: true });
+    if (pub.chain?.id === 9800 && to === from + chunk - 1n && !args && event) {
+      if (!finalizedLogRanges.has(pub)) finalizedLogRanges.set(pub,new Map());
+      const cache = finalizedLogRanges.get(pub);
+      const key = [address,event.name,from,to].join("/");
+      if (!cache.has(key)) cache.set(key,read().catch(error => { cache.delete(key); throw error; }));
+      out.push(...await cache.get(key));
+    } else {
+      out.push(...await read());
+    }
   }
   return out;
 }
