@@ -5,7 +5,7 @@ use tfhe::integer::ciphertext::IntegerProvenCompactCiphertextListConformancePara
 use tfhe::prelude::*;
 use tfhe::safe_serialization::safe_deserialize_conformant;
 use tfhe::shortint::parameters::{
-    PARAM_KEYSWITCH_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128,
+    CompactPublicKeyEncryptionParameters, PARAM_KEYSWITCH_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128,
     PARAM_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128,
     PARAM_PKE_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128,
 };
@@ -25,6 +25,29 @@ pub fn config() -> Config {
         .build()
 }
 
+/// Diana's original compact key encrypts directly under the big LWE key. Check
+/// its actual encryption parameters before using the same ZKV2 CRS generator.
+/// Packing and sanitization use the existing PBS key instead of a casting key.
+pub fn proof_parameters(pk: &CompactPublicKey) -> Result<CompactPublicKeyEncryptionParameters> {
+    let params = pk.parameters();
+    let dedicated = PARAM_PKE_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128;
+    if params != dedicated {
+        let direct = CompactPublicKeyEncryptionParameters::try_from(
+            PARAM_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128,
+        )?;
+        ensure!(params == direct, "unsupported direct compact public key");
+        ensure!(
+            params.encryption_lwe_dimension == dedicated.encryption_lwe_dimension
+                && params.encryption_noise_distribution == dedicated.encryption_noise_distribution
+                && params.message_modulus == dedicated.message_modulus
+                && params.carry_modulus == dedicated.carry_modulus
+                && params.ciphertext_modulus == dedicated.ciphertext_modulus,
+            "direct compact key does not match the ZKV2 encryption parameters"
+        );
+    }
+    Ok(params)
+}
+
 pub fn verify(
     bytes: &[u8],
     ty: FheType,
@@ -33,7 +56,7 @@ pub fn verify(
     crs: &CompactPkeCrs,
 ) -> Result<Ct> {
     let params = IntegerProvenCompactCiphertextListConformanceParams::from_crs_and_parameters(
-        PARAM_PKE_MESSAGE_2_CARRY_2_KS_PBS_TUNIFORM_2M128,
+        proof_parameters(pk)?,
         crs,
     );
     let list: ProvenCompactCiphertextList =

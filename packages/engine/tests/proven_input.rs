@@ -3,6 +3,27 @@ use tfhe::zk::{CompactPkeCrs, ZkComputeLoad};
 use tfhe::{CompactPublicKey, ProvenCompactCiphertextList};
 
 #[test]
+fn proven_payment_under_an_existing_direct_key() {
+    let (ck, sk, pk) = fhish_engine::generate();
+    let crs = CompactPkeCrs::from_config(input_proof::config(), 64).unwrap();
+    let domain = [42; 32];
+    let bytes = ser(&ProvenCompactCiphertextList::builder(&pk)
+        .push(7u64)
+        .build_with_proof_packed(&crs, &domain, ZkComputeLoad::Verify)
+        .unwrap())
+    .unwrap();
+    tfhe::set_server_key(sk);
+    let check =
+        |bytes: &[u8], domain| input_proof::verify(bytes, FheType::Uint64, domain, &pk, &crs);
+    assert_eq!(
+        decrypt_with_client_key(&ck, &check(&bytes, &domain).unwrap()),
+        7
+    );
+    assert!(check(&bytes, &[43; 32]).is_err());
+    assert!(check(&encrypt_input(&pk, FheType::Uint64, 7).unwrap(), &domain).is_err());
+}
+
+#[test]
 fn verifier_checks_domain_cardinality_and_encrypted_type() {
     let config = input_proof::config();
     let (ck, sk) = tfhe::generate_keys(config);

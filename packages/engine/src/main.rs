@@ -364,6 +364,14 @@ fn selftest(args: &[String]) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
+        Some("input-crs") => {
+            let pk: CompactPublicKey = de(&fs::read(need(&args, "--public-key")?)?)?;
+            input_proof::proof_parameters(&pk)?;
+            let crs = ser(&CompactPkeCrs::from_config(input_proof::config(), 64)?)?;
+            fs::File::create_new(need(&args, "--out")?)?.write_all(&crs)?;
+            println!("0x{:x}", Keccak256::digest(&crs));
+            Ok(())
+        }
         Some("custody-version") => { println!("1"); Ok(()) }
         Some("keygen") => keygen(Path::new(&need(&args, "--out")?), flag(&args, "--keep-client-key"), flag(&args, "--share-pipes")),
         Some("encrypt") => {
