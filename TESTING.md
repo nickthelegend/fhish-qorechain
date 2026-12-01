@@ -27,6 +27,8 @@ The first VPS container drill exhausted a 320 MiB test-node limit while the comm
 
 The subsequent Docker run completed all 38 steps in 926 seconds. Linux workers evaluated 616 operations in 35 batches and the devchain accepted 134 of 134 signature checks. The committee ruled fraud on the deliberately incorrect addition and the repaired range replayed 81 of 81. The Mac challenged a cross-build byte difference, the committee ruled no fraud and the challenger lost its bond. After the genuine challenge, the three committee containers used 81–86 MiB each, down from peaks of 489–590 MiB, with zero restarts. [Docker rerun and measured memory](docs/proof/judge-docker-rerun.json)
 
+The tested settlement and committee changes went live on Diana at 13:37 UTC. The coprocessor and all three decryption containers passed their health checks and served the verified source hashes. Each decryption process kept its distinct UID, private share directory and read-only mount. The hosted watchtower kept following Diana throughout the worker rollout. [Deployment and custody readback](docs/proof/worker-rollout-diana.json)
+
 The additional Chromium proof test passed using actual TFHE WASM. The two QoreX integration tests passed using QoreChain’s wallet test fixture. The hosted payments above used a funded signer on public Diana. [Proof assertions](examples/compat/sdk-proof.test.mjs) · [Wallet integration assertions](packages/dashboard/test/qorex.spec.mjs)
 
 ## Earlier release evidence

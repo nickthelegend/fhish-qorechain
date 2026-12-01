@@ -1,0 +1,69 @@
+{
+  "verifiedAt": "2026-12-01T13:37:44.484158+00:00",
+  "network": "qorechain-diana",
+  "roles": [
+    {
+      "role": "coprocessor",
+      "health": "healthy",
+      "image": "sha256:8d9e20c6bc89ef367441da52d59a577e263c53fe762588b2e97879e8ada71001",
+      "restartPolicy": "unless-stopped",
+      "hostUid": 1000,
+      "readOnlyRoot": true,
+      "memoryBytes": 943718400,
+      "memoryPlusSwapBytes": 943718400,
+      "moduleSha256": "b6b3113deb6b1d0d83a90f3d1f8a5f05a8f607c466702cd9916be315333d278a"
+    },
+    {
+      "role": "node0",
+      "health": "healthy",
+      "image": "sha256:8d9e20c6bc89ef367441da52d59a577e263c53fe762588b2e97879e8ada71001",
+      "restartPolicy": "unless-stopped",
+      "hostUid": 32110,
+      "readOnlyRoot": true,
+      "memoryBytes": 805306368,
+      "memoryPlusSwapBytes": 805306368,
+      "moduleSha256": "77ada85a45aa96ee07298b1aad798d708a076495ade7af9d0981a6e05b8e384a",
+      "ownReadOnlyShareDirectory": true
+    },
+    {
+      "role": "node1",
+      "health": "healthy",
+      "image": "sha256:8d9e20c6bc89ef367441da52d59a577e263c53fe762588b2e97879e8ada71001",
+      "restartPolicy": "unless-stopped",
+      "hostUid": 32111,
+      "readOnlyRoot": true,
+      "memoryBytes": 805306368,
+      "memoryPlusSwapBytes": 805306368,
+      "moduleSha256": "77ada85a45aa96ee07298b1aad798d708a076495ade7af9d0981a6e05b8e384a",
+      "ownReadOnlyShareDirectory": true
+    },
+    {
+      "role": "node2",
+      "health": "healthy",
+      "image": "sha256:8d9e20c6bc89ef367441da52d59a577e263c53fe762588b2e97879e8ada71001",
+      "restartPolicy": "unless-stopped",
+      "hostUid": 32112,
+      "readOnlyRoot": true,
+      "memoryBytes": 805306368,
+      "memoryPlusSwapBytes": 805306368,
+      "moduleSha256": "77ada85a45aa96ee07298b1aad798d708a076495ade7af9d0981a6e05b8e384a",
+      "ownReadOnlyShareDirectory": true
+    },
+    {
+      "role": "watchtower",
+      "health": "healthy",
+      "image": "sha256:8838db5362b719a90a49ec2e111e4cd709c880af2257890ef562ac80e8d15b18",
+      "restartPolicy": "unless-stopped",
+      "hostUid": 32113,
+      "readOnlyRoot": true,
+      "memoryBytes": 838860800,
+      "memoryPlusSwapBytes": 838860800
+    }
+  ],
+  "distinctMountNamespaces": 5,
+  "physicalCommitteeHosts": 1,
+  "workerImageChange": {
+    "previous": "sha256:8838db5362b719a90a49ec2e111e4cd709c880af2257890ef562ac80e8d15b18",
+    "active": "sha256:8d9e20c6bc89ef367441da52d59a577e263c53fe762588b2e97879e8ada71001"
+  }
+}
