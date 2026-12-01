@@ -1,10 +1,10 @@
 ## Entry points
 
-Import from `@fhish/sdk`. Browser bundlers select TFHE WASM. Node 22+ selects node-tfhe. The explicit subpaths are `@fhish/sdk/browser` and `@fhish/sdk/node`. The Solidity package exports `networks.diana` and `networks.devchain` with the executor, committee, settlement, oracle and registry addresses. Its separate `mainnet` export identifies Vladi (9801) with `deployment: null`.
+Import from `@fhish/sdk`. Browser bundlers select TFHE WASM. Node 22+ selects node-tfhe. The explicit subpaths are `@fhish/sdk/browser` and `@fhish/sdk/node`. The Solidity package exports `networks.diana` and `networks.devchain` with the executor, committee, settlement, oracle and registry addresses. Diana also includes the input proof scheme, compact key hash and CRS hash. Its separate `mainnet` export identifies Vladi (9801) with `deployment: null`.
 
 ## Connect and encrypt
 
-`viemClients` builds a public client and a wallet client. In a browser, pass the wallet address and EIP-1193 provider. `fetchPublicKey` reads the trusted relayer’s compact public key. `encrypt` accepts a boolean or a bigint from zero through 2⁶⁴ − 1. `attestInput` binds the list to the wallet and destination. Check `verifyInput` before sending the handle and proof. Use `mined` to wait for a successful receipt.
+`viemClients` builds a public client and a wallet client. In a browser, pass the wallet address and EIP-1193 provider. `fetchProofKeys` checks the public key and CRS against the Diana manifest. Pass both to the prover with the wallet, destination, type, chain ID and executor. `encrypt` accepts a boolean or a bigint from zero through 2⁶⁴ − 1. `attestInput` binds the list to the wallet and destination. Check `verifyInput` before sending the handle and proof. Use `mined` to wait for a successful receipt.
 
 [Complete browser example](#quickstart/encrypt-in-the-browser)
 
@@ -38,7 +38,7 @@ The browser and Node entry points share these TypeScript declarations.
 import type { Account, Address, EIP1193Provider, Hex, PublicClient, WalletClient, TransactionReceipt } from "viem";
 import type { SealKeyPair } from "@qorechain/qoreseal";
 export { generateSealKeys } from "@qorechain/qoreseal";
-export interface Deployment {executor:Address; oracle:Address; settlement:Address; committee:Address; sealKeys:Address}
+export interface Deployment {executor:Address; oracle:Address; settlement:Address; committee:Address; sealKeys:Address; inputProofScheme?:"legacy"|"fhish-tfhe-zkv2-1"; inputKeyHash?:Hex; inputCrsHash?:Hex}
 export interface Input {user:Address; app:Address; ty:0|5}
 export interface Attestation {handle:Hex; proof:Hex; ctDigest:Hex; bytes:number; expandMs:number}
 export interface Claim {seq:number; batchId:number; postedDigest:Hex; proof:Hex[]}
@@ -47,7 +47,12 @@ export interface Recipient extends Reader {wallet:WalletClient; nodeUrls:string[
 export interface Delivery {requestId:bigint; value:bigint; digest:Hex; nodes:number[]; tx:Hex; envelopes:{node:number; envelopeHash:Hex; publicKey:Hex; signature:Hex}[]}
 export function viemClients(options:{chainId?:9800|98000; rpcUrl?:string; account:Account|Address; provider?:EIP1193Provider}):{pub:PublicClient; wallet:WalletClient};
 export function fetchPublicKey(relayer:string):Promise<Uint8Array>;
-export function encrypt(publicKey:Uint8Array,value:bigint|boolean):Promise<Hex>;
+export interface ProofDeployment {inputProofScheme:string; inputKeyHash:Hex; inputCrsHash:Hex}
+export function fetchProofKeys(relayer:string,deployment:ProofDeployment):Promise<{publicKey:Uint8Array;crsBytes:Uint8Array}>;
+export const inputProofScheme: "fhish-tfhe-zkv2-1";
+export function fetchInputCrs(relayer:string):Promise<Uint8Array>;
+export interface InputProofParameters {crsBytes:Uint8Array; context:Input & {chainId:number|bigint; executor:Address}}
+export function encrypt(publicKey:Uint8Array,value:bigint|boolean,proofParameters?:InputProofParameters):Promise<Hex>;
 export function attestInput(relayer:string,input:Input & {list:Hex}):Promise<Attestation>;
 export function verifyInput(pub:PublicClient,executor:Address,input:Input,attestation:Attestation):Promise<boolean>;
 export function mined(pub:PublicClient,hash:Hex):Promise<TransactionReceipt>;

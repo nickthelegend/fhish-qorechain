@@ -7,7 +7,7 @@ import {randomInt} from "node:crypto";
 import {createRequire} from "node:module";
 import {accountKeys} from "../../packages/node/src/deploy.mjs";
 import {ROOT, clients, readSecret} from "../../packages/node/src/lib.mjs";
-import {encrypt, attestInput, fetchPublicKey, verifyInput, mined, waitForResult, openDelivery} from "../../packages/sdk/src/node.js";
+import {encrypt, attestInput, fetchProofKeys, verifyInput, mined, waitForResult, openDelivery} from "../../packages/sdk/src/node.js";
 
 const require = createRequire(new URL("../../packages/sdk/package.json",import.meta.url));
 const {parseAbi, encodeFunctionData, keccak256} = require("viem");
@@ -54,7 +54,9 @@ async function run() {
   }
   async function amountData(fn,recipient,value) {
     const input = {app:token,user:issuer.account.address,ty:5};
-    const att = await attestInput(gateway,{...input,list:await encrypt(await fetchPublicKey(gateway),value)});
+    const {publicKey,crsBytes} = await fetchProofKeys(gateway,dep);
+    const context = {...input,chainId:dep.chainId,executor:dep.executor};
+    const att = await attestInput(gateway,{...input,list:await encrypt(publicKey,value,{crsBytes,context})});
     assert.ok(await verifyInput(pub,dep.executor,input,att));
     return encodeFunctionData({abi:tokenAbi,functionName:fn,args:[recipient,att.handle,att.proof]});
   }

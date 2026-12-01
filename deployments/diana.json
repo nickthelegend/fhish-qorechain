@@ -550,7 +550,7 @@
       ]
     },
     "openZeppelinRevision": "d9927bebaa0ac90717a13f0b4db3022346365afd",
-    "inputProofScheme": "legacy",
+    "inputProofScheme": "fhish-tfhe-zkv2-1",
     "payment": {
       "mint": "0xeae6d1006a27c4d984c3f16e21e19d843efd7891a8358726f3fb239962401947",
       "transfer": "0x5399cdb13576a30608893e3c5c5ad03666c252d0664d7f98ed81ba6fefd8e15f",
@@ -579,7 +579,20 @@
           "nativeHash": "3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1",
           "explorer": "https://explore.qore.network/tx/3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1"
         }
-      }
+      },
+      "inputProofScheme": "legacy"
     }
+  },
+  "inputProofScheme": "fhish-tfhe-zkv2-1",
+  "inputKeyHash": "0x893619348b196f65ad60dba4779de88b8c3804dec8dd56d87a91d8a4fc5e8e3f",
+  "inputCrsHash": "0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6",
+  "inputVerification": {
+    "policy": "docs/proof/input-policy-diana.json",
+    "sha256": "d75e6eb9b8aec5afa8df057072f52eab64ae30d3d9b5c04d1ed424fc6850bdbb",
+    "anchor": "1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5",
+    "height": 11096043,
+    "feeUqor": "28416",
+    "settlementFundingUqor": "0",
+    "explorer": "https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5"
   }
 }

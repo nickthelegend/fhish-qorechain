@@ -1,0 +1,21 @@
+{
+  "network": "qorechain-diana",
+  "chainId": 9800,
+  "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
+  "coprocessorKeyHash": "0xa5554bd7907a596866a21190ac675f8aeae95c233dcd5b784eba2e9a43bca57e",
+  "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+  "inputProofScheme": "fhish-tfhe-zkv2-1",
+  "inputKeyHash": "0x893619348b196f65ad60dba4779de88b8c3804dec8dd56d87a91d8a4fc5e8e3f",
+  "inputCrsHash": "0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6",
+  "verifierSha256": "950ebbb0bb78e1100b4e2b77883ddb35839cf46683cb2d3ef67dff6d4a56f945",
+  "evaluatorSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+  "gatewaySha256": "f6f3476189ddc78a36943f15cae2421c79136f6c7d560dbb4e0dc195b80b286a",
+  "attestationServiceSha256": "84edf500578bc5ff38521b7fc42a8aacf543f1efcc35fdae0e71d2fe64e8d001",
+  "coprocessorImage": "sha256:68aac02a2509ded48e5be96dc67e969b8fd4e7c62a958f3a180f1db57c40ea3e",
+  "platform": "linux/amd64 (Alpine musl)",
+  "tfheRs": "1.8.2",
+  "rustc": "rustc 1.96.1 (31fca3adb 2026-06-26) (Alpine Linux Rust 1.96.1-r0)",
+  "cargoLockSha256": "d8b4acfe1289dad3b268cb8b7072549edf0c78ce25eef53afe11c658f1f35b78",
+  "verifierSourceCommit": "ad714f8eb2ac25388ae2cd08a2aac2072499d7aa",
+  "observedActiveAtHeight": 11096040
+}

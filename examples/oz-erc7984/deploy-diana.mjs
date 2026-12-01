@@ -95,7 +95,7 @@ async function run() {
   const latest = readDeployment();
   assert.equal(latest.executor,d.executor);
   latest.compat = {...latest.compat,CompatRuntime:router,ERC7984MintableBurnable:token,
-    openZeppelinRevision:"d9927bebaa0ac90717a13f0b4db3022346365afd",inputProofScheme:"legacy"};
+    openZeppelinRevision:"d9927bebaa0ac90717a13f0b4db3022346365afd",inputProofScheme:latest.inputProofScheme ?? "legacy"};
   const tmp = manifest+"."+process.pid+".tmp";
   fs.writeFileSync(tmp,JSON.stringify(latest,null,2)+"\n",{flag:"wx"});
   fs.renameSync(tmp,manifest);

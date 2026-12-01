@@ -1,6 +1,9 @@
 export const networks = {
   "diana": {
     "chainId": 9800,
+    "inputProofScheme": "fhish-tfhe-zkv2-1",
+    "inputKeyHash": "0x893619348b196f65ad60dba4779de88b8c3804dec8dd56d87a91d8a4fc5e8e3f",
+    "inputCrsHash": "0x4fac98ee7b0d68bc5e43e14d2beed67180d35be8b50c02fa0831a0dc963d34d6",
     "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
     "oracle": "0x02e87d3209d935260d02701a1f1809ae9c0dfae5",
     "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",

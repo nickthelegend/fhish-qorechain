@@ -30,7 +30,7 @@ export function viemClients({ chainId = 9800, rpcUrl, account, provider }) {
 }
 async function response(url, body) {
   const r = await fetch(url, {signal:AbortSignal.timeout(30_000), ...(body && {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})});
-  if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).pathname}: ${(await r.text()).slice(0,250)}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(r.url).pathname}: ${(await r.text()).slice(0,250)}`);
   return r;
 }
 export async function fetchPublicKey(relayer) { return new Uint8Array(await (await response(relayer + "/keys/public")).arrayBuffer()); }

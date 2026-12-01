@@ -1,4 +1,4 @@
-import { encrypt, fetchPublicKey, attestInput, verifyInput, viemClients, mined } from "@fhish/sdk";
+import { encrypt, fetchProofKeys, attestInput, verifyInput, viemClients, mined } from "@fhish/sdk";
 import { networks } from "@fhish/solidity";
 import { isAddress, parseAbi } from "viem";
 
@@ -16,9 +16,12 @@ document.querySelector("form").onsubmit = async event => {
     if (Number(await window.ethereum.request({method:"eth_chainId"})) !== 9800) throw Error("Switch your wallet to QoreChain Diana (9800).");
     const [user] = await window.ethereum.request({method:"eth_requestAccounts"});
     const {pub,wallet} = viemClients({account:user,provider:window.ethereum});
-    status.value = "Encrypting on this device…";
-    const list = await encrypt(await fetchPublicKey(relayer),BigInt(document.querySelector("input").value));
-    const input = {ty:5,app,user}, attested = await attestInput(relayer,{...input,list});
+    status.value = "Encrypting and proving on this device…";
+    const input = {ty:5,app,user};
+    const {publicKey,crsBytes} = await fetchProofKeys(relayer,networks.diana);
+    const context = {...input,chainId:9800,executor:networks.diana.executor};
+    const list = await encrypt(publicKey,BigInt(document.querySelector("input").value),{crsBytes,context});
+    const attested = await attestInput(relayer,{...input,list});
     if (!await verifyInput(pub,networks.diana.executor,input,attested)) throw Error("Invalid input attestation");
     status.value = "Confirm the transaction in your wallet…";
     await mined(pub,await wallet.writeContract({address:app,abi,functionName:"compute",args:[attested.handle,attested.proof]}));

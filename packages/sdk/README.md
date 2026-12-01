@@ -3,12 +3,14 @@
 Encrypt a private value on the user's device, submit its attested handle to a Solidity contract, and open a result for an authorized wallet. Install `npm install @fhish/sdk @fhish/solidity viem`. Node 22+ loads node-tfhe. Browser bundlers select tfhe and initialize its WASM on first encryption. With Vite, exclude tfhe from dependency prebundling.
 
 ```js
-import { encrypt, fetchPublicKey, attestInput, verifyInput, viemClients, userDecrypt } from "@fhish/sdk";
+import { encrypt, fetchProofKeys, attestInput, verifyInput, viemClients, userDecrypt } from "@fhish/sdk";
 import { networks } from "@fhish/solidity";
 const deployment = networks.diana;
 const { pub, wallet } = viemClients({ chainId: 9800, account });
 const input = { ty: 5, app, user: account.address };
-const list = await encrypt(await fetchPublicKey(relayer), 21n);
+const { publicKey, crsBytes } = await fetchProofKeys(relayer, deployment);
+const context = { ...input, chainId: deployment.chainId, executor: deployment.executor };
+const list = await encrypt(publicKey, 21n, { crsBytes, context });
 const attestation = await attestInput(relayer, { ...input, list });
 if (!await verifyInput(pub, deployment.executor, input, attestation)) throw Error("Invalid attestation");
 // Send attestation.handle and attestation.proof to your application, then read its output handle.
@@ -37,4 +39,4 @@ if (!await verifyInput(pub, deployment.executor, context, input)) throw Error("I
 // Pass input.handle and input.proof to the consuming contract.
 ```
 
-Use type ID 0 for a boolean and 5 for an unsigned 64-bit bigint. The gateway verifies the TFHE knowledge proof against its own chain, executor, user, contract and type before it signs. The two-argument encryption API remains available for the original Diana epoch. A proof-enabled gateway refuses ordinary compact lists.
+Use type ID 0 for a boolean and 5 for an unsigned 64-bit bigint. The gateway verifies the TFHE knowledge proof against its own chain, executor, user, contract and type before it signs. The two-argument encryption API serves development deployments configured for legacy admission. A proof-enabled gateway refuses ordinary compact lists.
