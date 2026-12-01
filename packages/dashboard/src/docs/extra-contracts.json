@@ -61,5 +61,19 @@
     "function receiveShare(bytes32 handle, address expected)",
     "function selectValue(bytes32 cond, bytes32 yes, bytes32 no) returns (bytes32 result)",
     "function share(bytes32 handle, address receiver)"
-  ]
+  ],
+  "Double": [
+    "function compute(bytes32 input, bytes proof)",
+    "function result(address) view returns (bytes32)"
+  ],
+  "ExampleMandate": "MultiLimitMandate",
+  "ExampleSwap": "ConfidentialOTC",
+  "ExampleToken": "FhishToken",
+  "ExampleScore": "EncryptedScore",
+  "ExampleVoting": "SecretTally",
+  "ExampleAirdrop": "PrivateAirdrop",
+  "ExampleLending": "PrivateLending",
+  "ExamplePayroll": "PrivatePayroll",
+  "ExampleSalaryBand": "SalaryBandScore",
+  "ExampleAuction": "SealedAuction"
 }

@@ -2,10 +2,12 @@ import { parseAbi } from "viem";
 import generated from "../generated/interfaces.json";
 import additional from "./extra-contracts.json";
 
-// The upstream compatibility token, linked runtime and standalone examples compile outside packages/contracts.
+// A standalone example can have the exact ABI of its corresponding protocol contract.
+// Others compile outside packages/contracts and carry their own compiler-derived signatures.
 export const interfaces = {
   ...generated,
-  ...Object.fromEntries(Object.entries(additional).map(([name, signatures]) => [name, parseAbi(signatures)])),
+  ...Object.fromEntries(Object.entries(additional).map(([name, abi]) =>
+    [name, typeof abi === "string" ? generated[abi] : parseAbi(abi)])),
 };
 
 function parameter(p) {

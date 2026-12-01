@@ -8,6 +8,16 @@ Pay uses the supply-capped ConfidentialQOR. SpendMandate and older receipts refe
 
 <Deployments />
 
+## Independently deployed examples
+
+The package consumer and cross-VM integration also deployed these contracts on Diana. The addresses below come from the EVM creation receipts. Each link opens the matching native transaction. The standalone score, salary-band and voting examples have their own state and request IDs.
+
+- **Double**, `0x45c92352d1e1671f1b85472c99676bd00208e011`. [Creation at block 11,054,506](https://explore.qore.network/tx/41B39DA28EC2FA456D889204FC070AE784E98B71EC71644ACC7F63C5A2396006) · [Quickstart](#quickstart)
+- **DecisionGate**, `0x9d2e1bcd53fb49316a822aa960eaca73c463f972`. [Creation at block 11,054,878](https://explore.qore.network/tx/55A898944AB35E2A1201C9BB93F2BC0FD298B3350D84E0000F70E9DED02C108F) · [Cross-VM receipt](#cross-vm)
+- **ExampleScore**, `0x329f9f0bbb410d6fa809bf89b38207da638a9cfc`. [Creation at block 11,055,855](https://explore.qore.network/tx/EEF9C8A6A798C58B9F7E690A32FBA73EB6DB575722B4E5E16B9D729E35514D70) · [Credit score](#score)
+- **ExampleSalaryBand**, `0x19ebe7ec1b35403142f559f0834eadca4777ad0c`. [Creation at block 11,055,994](https://explore.qore.network/tx/20FCB3F76A36721FF8F3FFA3A8164F8195EA3D4A9776EB322D7E755ED9F9D8FA) · [Salary band](#salary-band)
+- **ExampleVoting**, `0xbfb36cdd000ed756a367caaf0a6657be630ffb95`. [Creation at block 11,056,153](https://explore.qore.network/tx/B27D98E8D464C4F8060E1C01FBB7F39500EBB6A4D5DEFEAA7F919C953C98BE7F) · [Voting](#voting)
+
 ## Inspect the deployment
 
 The manifest includes constructor arguments, runtime hashes, the oracle and committee addresses, the active proof-key pins and the bonded settlement configuration. Transaction hashes for the converter binding and initial bond are under `txs`. Vladi mainnet has no configured Fhish deployment.
