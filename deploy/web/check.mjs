@@ -49,6 +49,9 @@ try {
     assert.equal(await page.locator("h1").first().innerText(), "Quickstart");
     await checkWidth(page);
     console.log(width, "Docs:", await page.locator("h1").first().innerText());
+    await page.goto(origin + "/docs/#use-case-token", { waitUntil: "domcontentloaded" });
+    await page.getByRole("heading", {level:1, name:"Fhish Confidential Token"}).waitFor();
+    await checkWidth(page);
     if (width === 1440) {
       await page.goto(origin + "/#/verify", { waitUntil: "domcontentloaded" });
       const options = page.locator('#batch-result optgroup[label$=" · final"] option');
@@ -57,11 +60,8 @@ try {
       await page.getByRole("button", { name: "Verify", exact: true }).click();
       await page.getByText(/settlement\.verifyResult → true/).waitFor();
       console.log("Live contract inclusion proof passed");
-      const health = await page.request.get(origin + "/api/fhish/status");
-      if (health.status() === 503) {
-        assert.match((await health.json()).error, /Setup required/);
-        await page.getByText(/Setup required · Check the coprocessor/).waitFor();
-      } else {
+      for (const role of ["", "/node0", "/node1", "/node2"]) {
+        const health = await page.request.get(origin + "/api/fhish" + role + "/status");
         assert.equal(health.status(), 200);
         assert.equal((await health.json()).network, "diana");
       }
