@@ -24,7 +24,7 @@ try {
       recipients: [{ mlkemPublicKey: hexToBytes(recipient.mlkem), x25519PublicKey: hexToBytes(recipient.x25519) }],
       plaintext, aad: new TextEncoder().encode(`node${index}`),
     });
-    fs.writeFileSync(path.join(dir, `node${index}`, "shares.sealed"), envelope, { mode: 0o600, flag: "wx" });
+    fs.writeFileSync(path.join(dir, `node${index}.sealed`), envelope, { mode: 0o600, flag: "wx" });
     plaintext.fill(0);
   }
 } finally {

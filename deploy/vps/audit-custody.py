@@ -1,0 +1,40 @@
+"""Run in /opt/hk/fhish after worker startup. Emit public measurements only."""
+import json
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+base = Path("/opt/hk/fhish")
+roles = ["coprocessor", "node0", "node1", "node2"]
+
+def run(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+report = {"measuredAt": datetime.now(timezone.utc).isoformat(), "network": "diana", "roles": []}
+namespaces = set()
+for role in roles:
+    cid = run("docker", "compose", "-f", "compose.yml", "-f", "compose.relayer.yml", "ps", "-q", role)
+    check = lambda fmt: run("docker", "inspect", "-f", fmt, cid)
+    mounts = json.loads(check("{{json .Mounts}}"))
+    own = base / "state" / role
+    expected = {str(base / "diana.json"), str(base / "state/public"), str(own / "signer"),
+                str(own / "data"), str(own / ("coprocessor.mldsa.seed" if role == "coprocessor" else "keys"))}
+    assert {m["Source"] for m in mounts} == expected
+    assert all(m["RW"] == (m["Source"] == str(own / "data")) for m in mounts)
+    pid = check("{{.State.Pid}}")
+    namespaces.add(os.readlink("/proc/" + pid + "/ns/mnt"))
+    assert check("{{.HostConfig.Privileged}} {{.HostConfig.ReadonlyRootfs}} {{.Config.User}}") == "false true node"
+    assert check("{{.HostConfig.Memory}}") == check("{{.HostConfig.MemorySwap}}")
+    assert check("{{.State.Health.Status}}") == "healthy"
+    item = {"role":role,"healthy":True,"roleOnlySecretMounts":True,"writableMounts":["data"],"swapDisabled":True}
+    if role != "coprocessor":
+        item.update(json.loads(run("docker","exec",cid,"node","scripts/privacy/custody-node.mjs","diana",role,"/repo/.data/diana","--isolated")))
+    report["roles"].append(item)
+assert len(namespaces) == len(roles)
+assert len({r["kemPublicKeyHash"] for r in report["roles"][1:]}) == 3
+assert sorted(p.name for p in (base/"state/public").iterdir()) == ["key_set.json","public_key.bin","server_key.bin"]
+legacy = [str(p.relative_to(base)) for p in base.rglob("*") if p.name.endswith("shares.json") or p.name == "client_key.bin"]
+assert legacy == []
+report.update(mountNamespaces=len(namespaces), plaintextOrClientKeyFiles=legacy, independentOperators=1)
+print(json.dumps(report,indent=2))

@@ -15,6 +15,7 @@ if (await pub.getChainId() !== deployment.chainId || account.address.toLowerCase
   throw Error("Setup required · check the Diana RPC and service signer");
 }
 const keyDir = "/repo/.data/diana/keys";
+if (JSON.parse(fs.readFileSync(keyDir + "/tfhe/key_set.json")).key_set_id !== deployment.keySetId) throw Error("Wrong Diana TFHE key set");
 const ensureWindow = serviceWindow(role, deployment, signerFile, role === "coprocessor" ? keyDir + "/coprocessor.mldsa.seed" : keyDir + "/" + role + "/mldsa.seed");
 await ensureWindow();
 connection.wallet = { ...wallet, async writeContract(call) { await ensureWindow(); return wallet.writeContract(call); } };

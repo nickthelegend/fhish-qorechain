@@ -1,5 +1,5 @@
 // Shared pieces of the Fhish off-chain stack: paths, the engine process, ML-DSA-87 keys, Merkle trees, contracts.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -49,7 +49,12 @@ export class Engine {
   async start(shares) {
     if (this.hasSharePipe !== Boolean(shares?.length)) throw Error("Node engine requires an opened share bundle");
     const stdio = ["pipe", "pipe", "inherit"];
-    if (shares) stdio.push("pipe");
+    if (shares) {
+      try {
+        if (execFileSync(engineBinary(), ["custody-version"], {encoding:"utf8"}).trim() !== "1") throw Error("Rebuild the Fhish engine for pipe-only custody");
+      } catch (error) { shares.fill(0); throw error; }
+      stdio.push("pipe");
+    }
     this.proc = spawn(engineBinary(), this.args, { stdio });
     this.proc.on("exit", (code) => {
       for (const { reject } of this.pending.values()) reject(new Error(`${this.name} exited (${code})`));

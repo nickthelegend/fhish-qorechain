@@ -32,7 +32,7 @@ export function setup(network, { force = false, dataRoot = path.join(ROOT, ".dat
   fs.mkdirSync(path.dirname(dir), { recursive: true, mode: 0o700 });
   const stage = fs.mkdtempSync(path.join(path.dirname(dir), ".ceremony-"));
   try {
-    const tfhe = path.join(stage, "tfhe");
+    const dealer = fs.mkdtempSync(path.join(stage, "dealer-"));
     const rand = () => crypto.randomBytes(32).toString("hex");
     const out = { network, nodes: [], createdAt: new Date().toISOString() };
     const recipients = [];
@@ -53,15 +53,20 @@ export function setup(network, { force = false, dataRoot = path.join(ROOT, ".dat
       recipients.push({ mlkem: toHex(k.mlkemPublicKey), x25519: toHex(k.x25519PublicKey) });
       out.nodes.push({ index: i, mldsaPublicKey: toHex(m.publicKey), mldsaKeyHash: keccak256(toHex(m.publicKey)), kemPublicKeyHash: keccak256(toHex(k.mlkemPublicKey)) });
     }
-    execFileSync(process.execPath, [fileURLToPath(new URL("./dealer.mjs", import.meta.url)), network, stage], {
+    execFileSync(process.execPath, [fileURLToPath(new URL("./dealer.mjs", import.meta.url)), network, dealer], {
       input: JSON.stringify(recipients), stdio: ["pipe", "ignore", "inherit"],
     });
+    const tfhe = path.join(stage, "tfhe");
+    fs.renameSync(path.join(dealer,"tfhe"),tfhe);
+    for (const {index} of out.nodes) fs.renameSync(path.join(dealer,`node${index}.sealed`),path.join(stage,`node${index}`,"shares.sealed"));
+    // rmdir fails the ceremony if the dealer retained any other output.
+    fs.rmdirSync(dealer);
     const files = fs.readdirSync(tfhe).sort();
     if (files.join(",") !== "key_set.json,public_key.bin,server_key.bin") throw Error("Unexpected dealer output");
     out.tfhe = JSON.parse(fs.readFileSync(path.join(tfhe, "key_set.json")));
     if (out.tfhe.client_key_kept) throw Error("Dealer retained a client key");
     out.keySetId = out.tfhe.key_set_id;
-    out.custody = { dealerExited: true, dealerFiles: files };
+    out.custody = { dealerExited: true, dealerDirectoryRemoved: true, dealerFiles: files };
     for (const node of out.nodes) node.sealedSharesBytes = fs.statSync(path.join(stage, `node${node.index}/shares.sealed`)).size;
 
     if (network === "diana") {
