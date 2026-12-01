@@ -13,6 +13,17 @@ Both sides received the same compact ciphertext. Its SHA-256 was `f7ed6e441786f9
 
 **The deployer submitted the tested release in Diana proposal 62.** [Submission and live status](GOVERNANCE.md) The proposal embeds the same Wasm release that these instructions use. [Governance proposal and chain parameters](DEPLOY.md)
 
+## Cosmos dashboard
+
+Open `/#/cosmos` from the console or the **One protocol, two VMs** landing card. The browser reads Diana’s public REST and CometBFT endpoints. The three-runtime payment comparison reads the immutable private-run records linked in the ledger.
+
+Chrome verified receipt 84, both public-key fingerprints for all ten Fhish accounts, transaction pagination and switching signers. Disconnecting the Diana REST endpoint produced an unavailable state. Refreshing after reconnection restored the receipt. At both 375 and 1440 CSS pixels, the ledger fit the viewport and every visible link, button and selector measured at least 44 × 44 pixels. The screenshots show proposal 62 during voting.
+
+| View | 375 px | 1440 px |
+| --- | --- | --- |
+| Cosmos ledger | [Mobile ledger](shots/cosmos-375.jpg) | [Desktop ledger](shots/cosmos-1440.jpg) |
+| Landing card | [Mobile card](shots/two-vms-375.jpg) | [Desktop card](shots/two-vms-1440.jpg) |
+
 ## Private QoreChain validator
 
 The official v3.2.10 final-r2 Linux release produced blocks on a fresh `qorechain-devnet` genesis. It accepted all 13 transactions, including the upload of the committed Wasm. The CometBFT subscription observed three token transactions. The payment batch settled handles 4 through 10. The test fetched that transaction from the block, decoded the 64-byte classical signature and verified the 4,627-byte ML-DSA-87 v2 signature against the broadcaster's registered key. The test committee decrypted the same balances from the commitments on the validator. After the withdrawal the bank reserve held 4,000,000 uqor. [Transaction hashes, heights and receipts](qore-local.json)
