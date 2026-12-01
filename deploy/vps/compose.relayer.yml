@@ -128,4 +128,6 @@ services:
       - ./state/public:/repo/.data/diana/keys/tfhe:ro
       - ./state/watchtower:/repo/.data/diana/watchtower
       - ./watchtower.mjs:/repo/deploy/vps/watchtower.mjs:ro
+      - ./replay-epochs.mjs:/repo/deploy/vps/replay-epochs.mjs:ro
+      - ./watchtower-workstation-diana.json:/repo/deploy/vps/watchtower-workstation-diana.json:ro
       - ./watchtower-replay.mjs:/repo/packages/node/src/watchtower.mjs:ro
