@@ -262,6 +262,8 @@ On Diana, the live token minted encrypted units, transferred an encrypted amount
 
 Run the wallet acceptance test after generating the dashboard ABIs, building the Fhish engine and running the local key setup. `pnpm --filter @fhish/dashboard test:qorex` starts an isolated Fhish chain with EVM ID 9800, deploys the contracts, starts the real coprocessor and opens Pay in Playwright. The test uses the official QoreX Synpress fixture and wallet mock, rejects one connection, approves a wrap and an encrypted transfer, and checks the mined event against the wallet account and recipient. It also exercises disconnect on network change and checks the 375 and 1440 px layouts. Mock 0.1.0 implements EVM transaction signing in its `planned` profile. The real QoreX extension and app now support that method. Synpress 0.1.0 has no real-extension driver. [Wallet test](packages/dashboard/test/qorex.spec.mjs) · [QoreX capabilities](https://docs.qorechain.io/qorex/dapp-integration)
 
+Both Playwright cases passed on December 1. The wallet case followed the recipient handle into the mined coprocessor batch, checked its ciphertext digest and read the RDK data commitment. The second case confirmed that a different injected wallet cannot approve a QoreX connection. The Diana production build generated both the app and the docs.
+
 On Diana, the Fhish SDK's official EVM preset sent a fresh encrypted payment. The public checker re-read the coprocessor's signed calldata and reproduced the six-leaf root of final batch 67. The RDK regression test encodes and decodes both native messages. The official MCP check verifies the listed coprocessor's scoped-window signature.
 
 ```sh
