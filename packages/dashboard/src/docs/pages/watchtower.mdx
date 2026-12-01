@@ -30,12 +30,14 @@ On Linux x86-64 with musl, libgcc, Node 22+ and Foundry, build the contract ABIs
 pnpm install --frozen-lockfile
 forge build --root packages/contracts
 api=https://fhish-api.201-18-198-162.sslip.io
-curl -fsS "$api/replay/evaluator" -o /tmp/fhish-diana-evaluator
-echo 'a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb  /tmp/fhish-diana-evaluator' | sha256sum -c -
-chmod +x /tmp/fhish-diana-evaluator
-FHISH_ENGINE=/tmp/fhish-diana-evaluator node packages/node/src/watchtower.mjs --public 3
+evaluator=$(mktemp)
+trap 'rm -f "$evaluator"' EXIT
+curl -fsS "$api/replay/evaluator" -o "$evaluator"
+printf '%s  %s\n' a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb "$evaluator" | sha256sum -c -
+chmod +x "$evaluator"
+FHISH_ENGINE="$evaluator" node packages/node/src/watchtower.mjs --public 3
 ```
 
-The watcher starts with an empty temporary directory, downloads the server key and checks its SHA3-256 against the production key-set ID. It reconstructs batch roots from Diana RPC, fetches the selected final results and their operands by digest, then evaluates the operations independently. Add `--inventory` to download and hash every distinct ciphertext referenced by posted leaves, including invalidated batches. The command reports missing objects and mismatching outputs and exits nonzero for either. [Hosted watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Pinned deployment](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/input-policy-diana.json)
+The packaged command is `fhish-watch scan --public --latest 3` with the same FHISH_ENGINE setting. The watcher starts with an empty temporary directory, downloads the server key and checks its SHA3-256 against the production key-set ID. It reconstructs batch roots from Diana RPC, fetches the selected final results and their operands by digest, then evaluates the operations independently. Add `--inventory` to download and hash every distinct ciphertext referenced by posted leaves, including invalidated batches. The command reports missing objects and mismatching outputs and exits nonzero for either. [Hosted watcher status](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Pinned deployment](https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/input-policy-diana.json)
 
 At Diana block 11,105,521 the public-only run downloaded and hashed all 787 distinct ciphertexts referenced by 87 posted batches. The three latest final batches were 84, 85 and 86. All 69 operations reproduced their posted digests. [Replay transcript](/proof/public-replay-diana.json)
