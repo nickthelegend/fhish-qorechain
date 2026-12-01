@@ -6,7 +6,7 @@ import {createRequire} from "node:module";
 const require = createRequire(new URL("../../../packages/dashboard/package.json", import.meta.url));
 const {createPublicClient, decodeAbiParameters, decodeFunctionData, http, keccak256, parseAbi, size} = require("viem");
 const readJson = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url)));
-const deployment = readJson("../../../deployments/diana.json");
+const deployment = readJson("../../../deployments/diana-original.json");
 const transfer = readJson("../../../docs/proof/diana-e2e.json").steps[0].transfer;
 const client = createPublicClient({transport: http("https://evm-testnet.qore.host")});
 assert.equal(await client.getChainId(), 9800);

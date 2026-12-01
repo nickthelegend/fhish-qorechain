@@ -28,7 +28,8 @@ async function event(hash, target, emitter, topic) {
 }
 
 export async function payment(deployment, pay) {
-  const { token, oracle, roles } = deployment;
+  const { oracle, roles } = deployment;
+  const token = deployment.legacyToken ?? deployment.token;
   const [chain, sent, opened, withdrawal, transaction] = await Promise.all([
     network(deployment.chainId),
     event(pay.transfer, token, token, "0xa061fba70430e74d1d2a04dff914cab7a7505b510e0f6c9272a1f677de5f1c2e"),

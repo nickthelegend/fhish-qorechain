@@ -16,7 +16,7 @@ const reportFile = path.join(ROOT, "docs/proof/privacy-audit-diana.json");
 const r = read(reportFile),
   kms = verifyOnly ? r.activeCommittee : read(kmsFile),
   p = verifyOnly ? r.minedSelfTransfer : read(paymentFile);
-const dep = read(path.join(ROOT, "deployments/diana.json"));
+const dep = read(path.join(ROOT, verifyOnly ? "deployments/diana-original.json" : "deployments/diana.json"));
 const { pub } = clients("diana");
 assert.equal(await pub.getChainId(), dep.chainId);
 assert.equal(kms.executor, r.executor);

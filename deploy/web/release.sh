@@ -10,7 +10,7 @@ site="$work/site"
 mkdir -p "$src" "$site/.vercel/output/static"
 # Build a reproducible snapshot even while local signers or other contributors are working.
 revision=$(git rev-parse HEAD)
-inputs=(deploy/web packages/dashboard packages/node/src/shared.mjs packages/contracts/src packages/solidity deployments/diana.json docs/use-cases TESTING.md packages/node/src/usecases/scenarios.mjs docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
+inputs=(deploy/web packages/dashboard packages/node/src/shared.mjs packages/contracts/src packages/solidity deployments/diana.json deployments/diana-original.json docs/use-cases TESTING.md packages/node/src/usecases/scenarios.mjs docs/DEPLOY.md docs/THREAT_MODEL.md docs/proof examples)
 for optional in cross-vm docs/whitepaper; do
   if git cat-file -e "$revision:$optional" 2>/dev/null; then inputs+=("$optional"); fi
 done

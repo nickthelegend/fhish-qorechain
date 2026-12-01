@@ -13,7 +13,7 @@ import { scanFile, scanner, scanPublicMaterial, scanTree } from "./scan.mjs";
 import { custody, encryption } from "./probes.mjs";
 import { batch, quantity, read, ROOT, rpcCall, viem, writeReport } from "./common.mjs";
 
-const dep = read(path.join(ROOT, "deployments/diana.json"));
+const dep = read(path.join(ROOT, "deployments/diana-original.json"));
 const prior = read(path.join(ROOT, "docs/proof/diana-e2e.json"));
 const end = prior.finalChainState.block, rpc = NETWORKS.diana.rpc, s = scanner();
 const local = path.join(ROOT, ".data/diana"), tmp = fs.mkdtempSync(path.join(ROOT, "scripts/privacy/run-"));
