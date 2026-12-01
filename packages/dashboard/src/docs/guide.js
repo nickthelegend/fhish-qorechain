@@ -1,3 +1,4 @@
+import { useCasePages } from "./use-case-guides.jsx";
 import interfaces from "../generated/interfaces.json";
 import { cases } from "../presentation/cases.js";
 const content = import.meta.glob("./pages/*.mdx", { eager:true, import:"default" });
@@ -35,4 +36,4 @@ export const pages = catalog.map(([id,group,title,intro,art]) => {
     }
   }
   return {id,group,title,intro,art,Body:content[path],sections};
-});
+}).concat(useCasePages(slug));
