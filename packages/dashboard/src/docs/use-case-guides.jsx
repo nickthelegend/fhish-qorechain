@@ -61,6 +61,12 @@ function readPage(name, source, slug) {
     else flush();
   }
   flush();
+  if (name !== "README") {
+    const section = name === "bridge" ? "diana-deployments" : "diana-result";
+    const blocks = [{label: "Application and Diana transaction", href: "#" + name + "/" + section}];
+    if (name === "score") blocks.push({label: "Salary band transaction", href: "#salary-band/diana-result"});
+    sections.push({heading: "Diana evidence", blocks});
+  }
   const searchSections = sections.map(({heading, blocks}) => ({
     id: slug(heading), label: heading,
     text: [heading, ...blocks.map(block => typeof block === "string" ? block : block.code ?? block.label)].join(" ").toLowerCase(),
