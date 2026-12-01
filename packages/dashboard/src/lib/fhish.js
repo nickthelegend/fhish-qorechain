@@ -4,7 +4,7 @@ import { createPublicClient, createWalletClient, custom, decodeAbiParameters, de
 import { mnemonicToAccount } from "viem/accounts";
 import { mldsa87 } from "@qorechain/pqc";
 import { envelopeFromText, generateSealKeys, open as sealOpen, sealKeysFromSeed } from "@qorechain/qoreseal";
-import init, { CompactCiphertextList, TfheCompactPublicKey } from "tfhe";
+import { encrypt, fetchProofKeys, fetchPublicKey, inputProofScheme } from "../../../sdk/src/browser.js";
 import abis from "../generated/abi.json";
 import generated from "../generated/deployments.json";
 import { combinePartials, mergePartials, leaf, verifyProof, OPS, SEAL_CHAIN, CHAIN_ID } from "../../../node/src/shared.mjs";
@@ -154,22 +154,18 @@ export async function challenges() {
 
 // ---------------------------------------------------------------- browser FHE
 
-let tfheReady = null;
-let networkKey = null;
-export async function encryptInBrowser(ty, value) {
-  tfheReady ??= init();
-  await tfheReady;
-  if (!networkKey) {
-    const r = await fetch(`${RELAYER}/keys/public`);
-    if (!r.ok) throw new Error("the relayer does not serve the network public key");
-    networkKey = TfheCompactPublicKey.safe_deserialize(new Uint8Array(await r.arrayBuffer()), 1n << 30n);
-  }
-  const t = performance.now();
-  const b = CompactCiphertextList.builder(networkKey);
-  if (ty === 0) b.push_boolean(Boolean(value));
-  else b.push_u64(BigInt(value));
-  const bytes = b.build().safe_serialize(1n << 30n);
-  return { hex: toHex(bytes), bytes: bytes.length, ms: Math.round(performance.now() - t) };
+let inputKeys;
+export async function encryptInBrowser(ty, value, user, app) {
+  const scheme = dep.inputProofScheme ?? "legacy";
+  if (scheme !== "legacy" && scheme !== inputProofScheme) throw Error("Unknown deployment input scheme");
+  const proven = scheme === inputProofScheme;
+  inputKeys ??= (proven ? fetchProofKeys(RELAYER, dep) : fetchPublicKey(RELAYER).then(publicKey => ({publicKey})))
+    .catch(error => { inputKeys = undefined; throw error; });
+  const {publicKey, crsBytes} = await inputKeys;
+  const start = performance.now();
+  const context = {ty, user, app, executor:dep.executor, chainId:dep.chainId};
+  const hex = await encrypt(publicKey, ty === 0 ? Boolean(value) : BigInt(value), proven ? {crsBytes, context} : undefined);
+  return {hex, bytes:(hex.length - 2) / 2, ms:Math.round(performance.now() - start)};
 }
 
 export async function attestInput({ ty, list, user, app }) {
@@ -180,8 +176,8 @@ export async function attestInput({ ty, list, user, app }) {
 }
 
 export async function encryptAndAttest(value, user, app, step) {
-  step("Encrypting in this browser with TFHE WASM…");
-  const ciphertext = await encryptInBrowser(5, value);
+  step(dep.inputProofScheme === inputProofScheme ? "Encrypting and proving the amount in this browser…" : "Encrypting in this browser with TFHE WASM…");
+  const ciphertext = await encryptInBrowser(5, value, user, app);
   step(`Encrypted ${ciphertext.bytes.toLocaleString()} bytes in ${ciphertext.ms} ms · ${short(ciphertext.hex, 10)}`);
   const input = await attestInput({ ty: 5, list: ciphertext.hex, user, app });
   const [, , signature] = decodeAbiParameters([{ type: "bytes32" }, { type: "bytes" }, { type: "bytes" }], input.proof);
