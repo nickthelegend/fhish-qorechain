@@ -9,6 +9,9 @@ const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browser = await chromium.launch({ executablePath: process.env.FHISH_CHROMIUM || (fs.existsSync(chrome) ? chrome : undefined), headless: true });
 const overflow = [];
 async function checkWidth(page) {
+  // Script-free pages can reach DOMContentLoaded before their render-blocking styles arrive.
+  await page.waitForLoadState("load");
+  await page.evaluate(() => document.fonts.ready);
   const bounds = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
   if (bounds.content > bounds.viewport) overflow.push({ page: page.url(), ...bounds });
 }

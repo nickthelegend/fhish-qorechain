@@ -65,5 +65,18 @@ vercel build --prod --yes
 diff -qr public .vercel/output/static
 cp "$work/routes.json" .vercel/output/config.json
 vercel deploy --prod --prebuilt --yes --meta "fhishRevision=$revision"
-python3 "$src/deploy/web/check-static.py" https://fhish-qorechain.vercel.app
+# The deployment can be ready a few seconds before the production alias serves its HTML.
+origin=https://fhish-qorechain.vercel.app
+for attempt in {1..12}; do
+  if curl --silent --show-error --fail --max-time 10 "$origin/" -o "$work/live-index.html" &&
+     cmp -s "$site/public/index.html" "$work/live-index.html"; then
+    break
+  fi
+  if [[ $attempt == 12 ]]; then
+    echo "Production alias has not served the deployed index.html" >&2
+    exit 1
+  fi
+  sleep 3
+done
+python3 "$src/deploy/web/check-static.py" "$origin"
 node "$src/deploy/web/check.mjs"

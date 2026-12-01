@@ -3,7 +3,8 @@ import Reader from "./Reader.jsx";
 import { pages } from "./guide.js";
 import { docUrl } from "./urls.js";
 
-const id = location.pathname.split("/")[2] || "overview";
+const path = location.pathname.replace(/\/index\.html$/, "/");
+const id = path.split("/")[2] || "overview";
 function followLegacyBookmark() {
   if (id !== "overview" || !location.hash) return false;
   const [topic, section] = location.hash.slice(1).split("/");
