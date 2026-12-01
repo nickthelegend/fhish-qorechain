@@ -2,7 +2,7 @@
 import http from "node:http";
 import { createHash } from "node:crypto";
 import { isIP } from "node:net";
-import { db, manifest } from "./pool.mjs";
+import { db, manifest, refillHealth } from "./pool.mjs";
 import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
   maxDailyLeases, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
 import { submitOnce } from "./transactions.mjs";
@@ -117,7 +117,7 @@ http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
   const reply = (status,data) => { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(data)); };
   try {
-    if (req.url==="/health" && req.method==="GET") return reply(200,{network:"diana",ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n});
+    if (req.url==="/health" && req.method==="GET") return reply(200,{network:"diana",refill:refillHealth(),ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n});
     if (req.headers.origin!==origin) fail(403,"Unknown origin.");
     res.setHeader("Access-Control-Allow-Origin",origin);
     res.setHeader("Access-Control-Allow-Headers","authorization, content-type");

@@ -1,0 +1,70 @@
+// MIT · Copyright (c) 2026 Nivesh Gajengi
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+import { allowance, fundingFee, registrationFee, grantUqor, settlementUqor, refillFee, slotFor } from "./budget.mjs";
+import { openJournal, journalEntry } from "./journal.mjs";
+import { openWallet, sealWallet } from "./wallet.mjs";
+
+test("one preview and ten distinct UTC grants fit inside the total debit cap", () => {
+  const grants = new Set();
+  for (let n = 1; n <= 31; n++) {
+    const day = "2026-12-" + String(n).padStart(2, "0");
+    const slot = slotFor(day);
+    if (slot) grants.add(slot);
+  }
+  assert.equal(grants.size, 11);
+  assert.equal(slotFor("2026-12-05"), "preview");
+  assert.equal(slotFor("2026-12-06"), "2026-12-06");
+  assert.equal(slotFor("2026-12-15"), "2026-12-15");
+  assert.equal(slotFor("2026-12-16"), null);
+  assert.ok(registrationFee + grants.size * (grantUqor + settlementUqor + refillFee) <= allowance);
+  assert.ok(allowance + fundingFee <= 6000000);
+});
+
+test("sealed keys retain both signer identities and reject tampering", () => {
+  const key = randomBytes(32), envelope = sealWallet(key);
+  const a = openWallet(key, envelope), b = openWallet(key, envelope);
+  assert.equal(a.cosmos, b.cosmos);
+  assert.ok(Buffer.from(a.pqc.publicKey).equals(b.pqc.publicKey));
+  const bytes = Buffer.from(envelope, "base64");
+  bytes[28] ^= 1;
+  assert.throws(() => openWallet(key, bytes.toString("base64")));
+  assert.throws(() => openWallet(randomBytes(32), envelope));
+});
+
+test("reopening the journal preserves bytes and rejects a different payee", t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fhish-journal-"));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const file = path.join(dir, "ledger.sqlite"), first = randomBytes(96);
+  let db = openJournal(file);
+  journalEntry(db, "grant", "address-A").save(first);
+  db.close();
+  db = openJournal(file);
+  try {
+    const same = journalEntry(db, "grant", "address-A");
+    assert.ok(first.equals(same.save(randomBytes(96))));
+    assert.ok(first.equals(same.read()));
+    assert.throws(() => journalEntry(db, "grant", "address-B").read(), /different intent/);
+  } finally { db.close(); }
+});
+
+test("repeated daily reservations keep the same account and start unissued", async () => {
+  process.env.FHISH_DEMO_DB = ":memory:";
+  const { db, refillAccount, refillHealth } = await import("./pool.mjs");
+  try {
+    const a = refillAccount("2026-12-06");
+    assert.equal(a.address, refillAccount("2026-12-06").address);
+    assert.equal(a.ready, 0);
+    assert.equal(a.lease, null);
+    assert.notEqual(a.address, refillAccount("2026-12-07").address);
+    assert.deepEqual(refillHealth(), {state: "setup_required"});
+    const checkedAt = new Date().toISOString();
+    db.prepare("INSERT INTO refill_health VALUES(1,?)").run(JSON.stringify({state: "error", checkedAt}));
+    assert.equal(refillHealth().state, "error");
+    assert.equal(refillHealth(Date.parse(checkedAt) + 31 * 60000).state, "stale");
+  } finally { db.close(); }
+});

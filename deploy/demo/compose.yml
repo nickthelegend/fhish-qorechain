@@ -11,7 +11,9 @@ services:
     mem_limit: 192m
     environment:
       TRAEFIK_IPS: ${TRAEFIK_IPS:?Set the trusted coolify-proxy addresses}
-    networks: [coolify]
+    networks:
+      coolify:
+        aliases: [fhish-demo-sessions]
     volumes:
       - ./code:/repo/deploy/demo:ro
       - ./state:/state
@@ -24,6 +26,28 @@ services:
       traefik.http.routers.hk-fhish-demo.tls: "true"
       traefik.http.routers.hk-fhish-demo.tls.certresolver: letsencrypt
       traefik.http.services.hk-fhish-demo.loadbalancer.server.port: "8080"
+  refill:
+    image: fhish-diana:local
+    pull_policy: never
+    command: ["node", "/repo/deploy/demo/refill.mjs"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ulimits: { core: 0 }
+    mem_limit: 192m
+    memswap_limit: 192m
+    restart: unless-stopped
+    environment:
+      FHISH_REFILL_SEALED: ${FHISH_REFILL_SEALED:-}
+    volumes:
+      - ./code:/repo/deploy/demo:ro
+      - ./state:/state
+      - ../diana.json:/config/diana.json:ro
+      - ./refill-state:/refill-state
+      - ./refill-secrets/wrapping-key:/run/secrets/refill-wrap:ro
+    logging:
+      options: { max-size: "2m", max-file: "2" }
 networks:
   coolify:
     external: true

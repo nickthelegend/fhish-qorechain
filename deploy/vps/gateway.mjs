@@ -29,7 +29,7 @@ function serviceRoute(method, path) {
   const node = /^\/node([012])\/(status|user-decrypt)$/.exec(path);
   if (node && method === (node[2] === "status" ? "GET" : "POST")) return `http://node${node[1]}:${8710 + Number(node[1])}/${node[2]}`;
   if ((method === "POST" && path === "/input") ||
-      (method === "GET" && /^\/(status|ops|keys\/(?:public|crs)|ct\/(?:0x)?[0-9a-f]{64}|batch\/\d+|handle\/0x[0-9a-f]{64})$/.test(path))) {
+      (method === "GET" && /^\/(ops|keys\/(?:public|crs)|ct\/(?:0x)?[0-9a-f]{64}|batch\/\d+|handle\/0x[0-9a-f]{64})$/.test(path))) {
     return "http://coprocessor:8701" + path;
   }
 }
@@ -73,6 +73,23 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && (path === "/health" || path === "/payment")) {
       return json(res, 200, await live(path, path === "/health" ? () => network(deployment.chainId) : () => payment(deployment, pay)));
+    }
+    if (req.method === "GET" && path === "/status") {
+      const refill = live("demo-refill", async () => {
+        const r = await fetch("http://fhish-demo-sessions:8080/health", { signal: AbortSignal.timeout(2000) });
+        if (!r.ok) throw Error("Demo health unavailable");
+        const health = await r.json();
+        return { ...health.refill, state: health.refill?.state ?? "setup_required", readyAccounts: health.ready };
+      }).catch(() => ({ state: "unavailable" }));
+      let status = 503, body = { error: unavailable };
+      if (process.env.FHISH_RELAYER_ENABLED === "1") {
+        try {
+          const r = await fetch("http://coprocessor:8701/status", { signal: AbortSignal.timeout(6000) });
+          body = await r.json();
+          status = r.status;
+        } catch { /* The demo pool can still report its health. */ }
+      }
+      return json(res, status, { ...body, refill: await refill });
     }
     const target = serviceRoute(req.method, path);
     if (target) {
