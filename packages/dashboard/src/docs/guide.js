@@ -1,6 +1,6 @@
 import { useCasePages } from "./use-case-guides.jsx";
 import { contracts } from "./Deployments.jsx";
-import { interfaces } from "./contract-api.js";
+import { interfaces, methodAnchor, methodLabel, signature } from "./contract-api.js";
 import { libraryMethods } from "./library-methods.js";
 import { cases } from "../presentation/cases.js";
 const content = import.meta.glob("./pages/*.mdx", { eager:true, import:"default" });
@@ -51,7 +51,11 @@ export const pages = catalog.map(([id,group,title,intro,art]) => {
   }
   if (id === "interfaces") {
     for (const [name,abi] of Object.entries(interfaces)) {
-      sections.push({label:name,id:name.toLowerCase(),text:(name+" "+abi.map(item=>item.name).join(" ")).toLowerCase()});
+      sections.push({label:name,id:name.toLowerCase(),text:name.toLowerCase()});
+      for (const item of abi) {
+        const label = methodLabel(name, item);
+        sections.push({label, id:methodAnchor(name, item), text:(label+" "+signature(item)).toLowerCase()});
+      }
     }
   }
   return {id,group,title,intro,art,Body:content[path],sections};

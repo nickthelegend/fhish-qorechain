@@ -1,4 +1,4 @@
-import { parseAbi } from "viem";
+import { parseAbi, toFunctionSelector } from "viem";
 import generated from "../generated/interfaces.json";
 import additional from "./extra-contracts.json";
 
@@ -21,6 +21,14 @@ export function signature(item) {
   const mutability = item.stateMutability === "nonpayable" ? "" : " " + item.stateMutability;
   const returns = item.outputs.length ? " returns (" + params(item.outputs) + ")" : "";
   return "function " + item.name + "(" + params(item.inputs) + ")" + mutability + returns;
+}
+
+export function methodAnchor(contract, item) {
+  return contract.toLowerCase() + "--" + toFunctionSelector(item);
+}
+
+export function methodLabel(contract, item) {
+  return contract + "." + item.name + "(" + item.inputs.map(parameter).join(", ") + ")";
 }
 
 export function callExample(item) {
