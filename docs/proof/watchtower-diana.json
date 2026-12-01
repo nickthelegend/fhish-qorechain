@@ -1,0 +1,541 @@
+{
+  "url": "https://fhish-api.201-18-198-162.sslip.io/watchtower/status",
+  "observedAt": "2026-12-01T09:48:03.486Z",
+  "network": "diana",
+  "chainId": 9800,
+  "settlement": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
+  "keySetId": "7765a313ed29741345c0991f8c90f83eedca87672b3d2c561a75fe9149297e4e",
+  "engineSha256": "a44661cd2a0ff101b7a46c36e0f04a030ed698c8ae800a84fb9abc3114786abb",
+  "mode": "read-only",
+  "phase": "following",
+  "indexedBlock": 11080746,
+  "observedBatches": 65,
+  "lastCompletedAt": "2026-12-01T09:48:03.405Z",
+  "lastError": null,
+  "replayed": 65,
+  "matched": 413,
+  "differences": 451,
+  "unavailable": 0,
+  "batches": [
+    {
+      "id": 0,
+      "chainStatus": "Pending",
+      "leaves": 7,
+      "matched": 7,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 1,
+      "chainStatus": "Pending",
+      "leaves": 5,
+      "matched": 3,
+      "differences": 2,
+      "unavailable": 0
+    },
+    {
+      "id": 2,
+      "chainStatus": "Pending",
+      "leaves": 20,
+      "matched": 12,
+      "differences": 8,
+      "unavailable": 0
+    },
+    {
+      "id": 3,
+      "chainStatus": "Pending",
+      "leaves": 15,
+      "matched": 8,
+      "differences": 7,
+      "unavailable": 0
+    },
+    {
+      "id": 4,
+      "chainStatus": "Pending",
+      "leaves": 20,
+      "matched": 6,
+      "differences": 14,
+      "unavailable": 0
+    },
+    {
+      "id": 5,
+      "chainStatus": "Pending",
+      "leaves": 34,
+      "matched": 13,
+      "differences": 21,
+      "unavailable": 0
+    },
+    {
+      "id": 6,
+      "chainStatus": "Invalid",
+      "leaves": 2,
+      "matched": 1,
+      "differences": 1,
+      "unavailable": 0
+    },
+    {
+      "id": 7,
+      "chainStatus": "Invalid",
+      "leaves": 9,
+      "matched": 5,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 8,
+      "chainStatus": "Invalid",
+      "leaves": 36,
+      "matched": 17,
+      "differences": 19,
+      "unavailable": 0
+    },
+    {
+      "id": 9,
+      "chainStatus": "Pending",
+      "leaves": 80,
+      "matched": 34,
+      "differences": 46,
+      "unavailable": 0
+    },
+    {
+      "id": 10,
+      "chainStatus": "Pending",
+      "leaves": 20,
+      "matched": 7,
+      "differences": 13,
+      "unavailable": 0
+    },
+    {
+      "id": 11,
+      "chainStatus": "Pending",
+      "leaves": 7,
+      "matched": 3,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 12,
+      "chainStatus": "Pending",
+      "leaves": 37,
+      "matched": 15,
+      "differences": 22,
+      "unavailable": 0
+    },
+    {
+      "id": 13,
+      "chainStatus": "Pending",
+      "leaves": 12,
+      "matched": 4,
+      "differences": 8,
+      "unavailable": 0
+    },
+    {
+      "id": 14,
+      "chainStatus": "Pending",
+      "leaves": 4,
+      "matched": 4,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 15,
+      "chainStatus": "Pending",
+      "leaves": 18,
+      "matched": 7,
+      "differences": 11,
+      "unavailable": 0
+    },
+    {
+      "id": 16,
+      "chainStatus": "Pending",
+      "leaves": 20,
+      "matched": 12,
+      "differences": 8,
+      "unavailable": 0
+    },
+    {
+      "id": 17,
+      "chainStatus": "Pending",
+      "leaves": 16,
+      "matched": 3,
+      "differences": 13,
+      "unavailable": 0
+    },
+    {
+      "id": 18,
+      "chainStatus": "Pending",
+      "leaves": 5,
+      "matched": 1,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 19,
+      "chainStatus": "Pending",
+      "leaves": 1,
+      "matched": 1,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 20,
+      "chainStatus": "Pending",
+      "leaves": 28,
+      "matched": 8,
+      "differences": 20,
+      "unavailable": 0
+    },
+    {
+      "id": 21,
+      "chainStatus": "Pending",
+      "leaves": 1,
+      "matched": 1,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 22,
+      "chainStatus": "Pending",
+      "leaves": 20,
+      "matched": 4,
+      "differences": 16,
+      "unavailable": 0
+    },
+    {
+      "id": 23,
+      "chainStatus": "Pending",
+      "leaves": 20,
+      "matched": 4,
+      "differences": 16,
+      "unavailable": 0
+    },
+    {
+      "id": 24,
+      "chainStatus": "Pending",
+      "leaves": 7,
+      "matched": 3,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 25,
+      "chainStatus": "Pending",
+      "leaves": 44,
+      "matched": 16,
+      "differences": 28,
+      "unavailable": 0
+    },
+    {
+      "id": 26,
+      "chainStatus": "Pending",
+      "leaves": 36,
+      "matched": 8,
+      "differences": 28,
+      "unavailable": 0
+    },
+    {
+      "id": 27,
+      "chainStatus": "Pending",
+      "leaves": 7,
+      "matched": 3,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 28,
+      "chainStatus": "Pending",
+      "leaves": 12,
+      "matched": 4,
+      "differences": 8,
+      "unavailable": 0
+    },
+    {
+      "id": 29,
+      "chainStatus": "Pending",
+      "leaves": 19,
+      "matched": 7,
+      "differences": 12,
+      "unavailable": 0
+    },
+    {
+      "id": 30,
+      "chainStatus": "Pending",
+      "leaves": 60,
+      "matched": 12,
+      "differences": 48,
+      "unavailable": 0
+    },
+    {
+      "id": 31,
+      "chainStatus": "Pending",
+      "leaves": 26,
+      "matched": 5,
+      "differences": 21,
+      "unavailable": 0
+    },
+    {
+      "id": 32,
+      "chainStatus": "Pending",
+      "leaves": 2,
+      "matched": 1,
+      "differences": 1,
+      "unavailable": 0
+    },
+    {
+      "id": 33,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 3,
+      "differences": 3,
+      "unavailable": 0
+    },
+    {
+      "id": 34,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 6,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 35,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 6,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 36,
+      "chainStatus": "Pending",
+      "leaves": 1,
+      "matched": 1,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 37,
+      "chainStatus": "Pending",
+      "leaves": 5,
+      "matched": 3,
+      "differences": 2,
+      "unavailable": 0
+    },
+    {
+      "id": 38,
+      "chainStatus": "Pending",
+      "leaves": 2,
+      "matched": 1,
+      "differences": 1,
+      "unavailable": 0
+    },
+    {
+      "id": 39,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 2,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 40,
+      "chainStatus": "Pending",
+      "leaves": 2,
+      "matched": 1,
+      "differences": 1,
+      "unavailable": 0
+    },
+    {
+      "id": 41,
+      "chainStatus": "Pending",
+      "leaves": 4,
+      "matched": 4,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 42,
+      "chainStatus": "Pending",
+      "leaves": 4,
+      "matched": 3,
+      "differences": 1,
+      "unavailable": 0
+    },
+    {
+      "id": 43,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 3,
+      "differences": 7,
+      "unavailable": 0
+    },
+    {
+      "id": 44,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 3,
+      "differences": 3,
+      "unavailable": 0
+    },
+    {
+      "id": 45,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 6,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 46,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 6,
+      "differences": 4,
+      "unavailable": 0
+    },
+    {
+      "id": 47,
+      "chainStatus": "Pending",
+      "leaves": 1,
+      "matched": 1,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 48,
+      "chainStatus": "Pending",
+      "leaves": 5,
+      "matched": 3,
+      "differences": 2,
+      "unavailable": 0
+    },
+    {
+      "id": 49,
+      "chainStatus": "Pending",
+      "leaves": 5,
+      "matched": 5,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 50,
+      "chainStatus": "Pending",
+      "leaves": 5,
+      "matched": 5,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 51,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 10,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 52,
+      "chainStatus": "Pending",
+      "leaves": 30,
+      "matched": 30,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 53,
+      "chainStatus": "Pending",
+      "leaves": 10,
+      "matched": 10,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 54,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 6,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 55,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 6,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 56,
+      "chainStatus": "Pending",
+      "leaves": 3,
+      "matched": 3,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 57,
+      "chainStatus": "Pending",
+      "leaves": 7,
+      "matched": 7,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 58,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 6,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 59,
+      "chainStatus": "Pending",
+      "leaves": 4,
+      "matched": 4,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 60,
+      "chainStatus": "Pending",
+      "leaves": 4,
+      "matched": 4,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 61,
+      "chainStatus": "Pending",
+      "leaves": 12,
+      "matched": 12,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 62,
+      "chainStatus": "Pending",
+      "leaves": 2,
+      "matched": 2,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 63,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 6,
+      "differences": 0,
+      "unavailable": 0
+    },
+    {
+      "id": 64,
+      "chainStatus": "Pending",
+      "leaves": 6,
+      "matched": 6,
+      "differences": 0,
+      "unavailable": 0
+    }
+  ]
+}

@@ -78,6 +78,10 @@ Five production engine tests passed. A fresh ceremony verified process exit, rem
 
 The [performance report](docs/PERFORMANCE.md) includes six measured operations, serialized sizes, the TFHE failure estimate and 61 mined Diana batch receipts. npm publication waits for Nick.
 
+### Hosted watchtower replay
+
+At 09:48 UTC on December 1 the public VPS watchtower had replayed every posted batch through Diana block 11,080,746, including the three invalidated batches. It fetched or recomputed all 864 leaves across batches 0–64. The Linux evaluator matched 413 posted digests and reported 451 byte differences across 42 older batches (IDs 1–48). Every leaf in batches 49–64 matched, including both fresh hosted payments, and zero inputs were unavailable. A differing digest is grounds for inspection. Establishing fraud requires a committee ruling on plaintext equality. Diana records that ruling for operation 103 in batch 6. [Per-batch snapshot](docs/proof/watchtower-diana.json) · [Current status and differing digests](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Confirmed fraud ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B)
+
 ## Measured costs (devchain, same gas formula as QoreChain's precompile)
 
 | Action | Gas |
