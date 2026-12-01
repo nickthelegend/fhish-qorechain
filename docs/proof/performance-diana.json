@@ -503,5 +503,6 @@
       "block": 11079741,
       "evmTx": "0x49d52600fdf31589ca23f236fce9a20862f1ddc6341d152b52c02dfa39034dc8"
     }
-  ]
+  ],
+  "disposableClientKeyBytes": 31459
 }

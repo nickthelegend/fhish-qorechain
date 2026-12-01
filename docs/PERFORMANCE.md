@@ -22,6 +22,7 @@ The deployed Solidity multiplication overload calls `mulscalar`. Scalar values a
 | Object | Bytes |
 | --- | ---: |
 | Compact public encryption key | 33,034 |
+| Client key, disposable key generation with the same engine | 31,459 |
 | Server evaluation key | 180,610,891 |
 | Compact input list containing one uint64 | 16,883 |
 | Expanded uint64 ciphertext with Fhish type tag | 528,102 |
@@ -45,4 +46,4 @@ The raw record contains every successful `BatchPosted` receipt for Diana batches
 | 57, hosted payment | 7 | 1,542,000 |
 | 58, hosted payment | 6 | 1,536,000 |
 
-A posted batch may contain work from several user transactions. A full payment also involves the submitting wallet’s transfer transaction and, for a private read, an oracle request. [Hosted payment receipts](proof/hosted-payments-capped.json) · [Local gas-limit stress test](../TESTING.md#production-regression-suite)
+A posted batch may contain work from several user transactions. A full payment also involves the submitting wallet’s transfer transaction and, for a private read, an oracle request. [Hosted payment receipts](proof/hosted-payments-capped.json) · [Local gas-limit stress test](../TESTING.md#production-suite)

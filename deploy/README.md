@@ -13,7 +13,7 @@ The web release checks the production alias in Chromium at 375 and 1440 pixels a
 
 ## Worker provisioning
 
-The four workers use an amd64 engine built on the VPS from the locked Rust dependencies. Stage only the three entries from `packages/engine` (`Cargo.toml`, `Cargo.lock`, and `src/`) in `/opt/hk/fhish/engine-src`. Copy `build-engine.sh` and `rustc-wrapper.sh` beside that directory. Check available RAM and swap before compiling. The build uses two Cargo jobs and the installed `node:24-alpine` image. The Rust toolchain and its Cargo cache live in the disposable builder.
+The four signing workers use an amd64 engine built on the VPS from the locked Rust dependencies. Stage only the three entries from `packages/engine` (`Cargo.toml`, `Cargo.lock`, and `src/`) in `/opt/hk/fhish/engine-src`. Copy `build-engine.sh` and `rustc-wrapper.sh` beside that directory. Check available RAM and swap before compiling. The build uses two Cargo jobs and the installed `node:24-alpine` image. The Rust toolchain and its Cargo cache live in the disposable builder.
 
 ```sh
 # On the VPS
@@ -27,7 +27,8 @@ For an initial migration, `node deploy/vps/provision.mjs` transfers the original
 
 ```sh
 cd /opt/hk/fhish
-docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --wait coprocessor node0 node1 node2
+docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --wait coprocessor
+flock /opt/hk/.build.lock bash operator-users.sh
 # Set FHISH_RELAYER_ENABLED=1 in .env, then apply the gateway configuration.
 docker compose -f compose.yml -f compose.relayer.yml up -d --pull never --wait gateway
 python3 audit-custody.py
@@ -36,3 +37,9 @@ python3 audit-custody.py
 The workers check their Diana signer address and TFHE key set at startup. The coprocessor opens a hybrid-signed window scoped to settlement. The nodes scope theirs to settlement and the oracle. Each checks its window before writing and renews an expired or insufficient window with its own credentials. Native and EVM fees come from the corresponding testnet account.
 
 The public gateway forwards encrypted inputs, status, ciphertext and proof reads, and sealed user-decryption responses. Committee partials and signature exchange use the private service network. The operator controls the VPS and therefore all four roles.
+
+## Operator accounts and continuous replay
+
+On the provisioned VPS the release script reconciles non-login accounts `fhish-node0`, `fhish-node1`, and `fhish-node2`. It assigns each worker its existing role directory in place and rolls the containers one at a time. The live UID, read-only mounts, swap limits and sibling-envelope checks are recorded in the [operator audit](../docs/proof/operator-users-diana.json). All three workers share the VPS kernel and its team administrator.
+
+The watchtower uses the existing Linux evaluator image, the public TFHE keys, its own persistent directory and a restart policy. It needs no signing credential. It indexes events from the settlement deployment block, checks the batch count against the contract, and evaluates leaves in posting order, including invalidated and replacement batches. A completed replay is cached by deployment, key set, evaluator binary and posting transaction. Unavailable operations are retried. The status includes the indexed head, per-batch chain status, unavailable inputs and pairs of differing ciphertext digests. Compare its head and completion timestamp with Diana when using a reading. Older workstation and Linux builds can produce different serialized noise bits for equal plaintexts. Only the on-chain committee ruling establishes fraud. Anyone can run the CLI to submit a bonded challenge during the window. [Public watchtower](https://fhish-api.201-18-198-162.sslip.io/watchtower/status) · [Challenge and replay](../packages/node/src/watchtower.mjs)
