@@ -48,7 +48,16 @@ export async function fetchProofKeys(relayer, deployment) {
 }
 export { inputProofScheme };
 export async function attestInput(relayer, {user, app, ty, list}) {
-  return (await response(relayer + "/input", {user, app, ty, list})).json();
+  const input = {user, app, ty, list};
+  const requestAttestation = async () => (await response(relayer + "/input", input)).json();
+  try {
+    return await requestAttestation();
+  } catch (error) {
+    // A long proof can outlive Node's pooled HTTP connection. The same list and
+    // domain commit to the same handle, so the gateway can attest them again.
+    if (error.cause?.code !== "UND_ERR_SOCKET") throw error;
+    return requestAttestation();
+  }
 }
 
 export async function verifyInput(pub, executor, {user, app, ty}, {handle, proof, ctDigest}) {
