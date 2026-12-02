@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { request, blocksLeft, ChainSees, encryptAndAttest, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
+import { testnet, request, blocksLeft, ChainSees, encryptAndAttest, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
 import { RELAYER } from "./lib/fhish.js";
 
 const steps = [["account", "Sponsored account"], ["round", "Auction round"], ["encryption", "Encryption"], ["bid", "Diana bid"], ["close", "Close & committee reveal"], ["read", "Sealed refund"]];
@@ -66,7 +66,7 @@ export default function DemoAuction() {
       </Intro>
       {view && <>
         <p className="demo-account">Diana account <code title={view.address ?? ""}>{view.address ? short(view.address, 8) : "being prepared"}</code>
-          {round?.auction && <> · Auction <a href={explorer + "/address/" + round.auction} target="_blank" rel="noreferrer"><code>{short(round.auction, 6)}</code></a></>} · Keep this tab open.</p>
+          {round?.auction && <> · Auction <a href={explorer + "/address/" + round.auction + testnet} target="_blank" rel="noreferrer"><code>{short(round.auction, 6)}</code></a></>} · Keep this tab open.</p>
         {round?.demoBidders?.length > 0 && <p className="sub">Competing: {round.demoBidders.map(b => b.label).join(" and ")}, sponsored by the Fhish service. Their bids were encrypted on the service and are not shown to anyone.</p>}
         <form onSubmit={e => { e.preventDefault(); run("Bid in progress…", bid); }}><label htmlFor="auction-amount">Your sealed bid in QOR</label>
           <div className="row"><input id="auction-amount" inputMode="decimal" placeholder="0.005" autoComplete="off" value={amount} disabled={!!busy || view.state !== "ready"} onChange={e => setAmount(e.target.value)}/>

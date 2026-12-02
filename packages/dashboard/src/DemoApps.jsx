@@ -7,6 +7,8 @@ import "./demo-pay.css";
 
 const api = "https://fhish-demo.201-18-198-162.sslip.io";
 const explorer = "https://explore.qore.network";
+// The explorer opens mainnet by default. EVM hashes resolve only with the testnet parameter.
+export const testnet = "?network=testnet";
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const blockSeconds = 1.46;
 
@@ -29,7 +31,7 @@ export function units(text, max, label) {
 
 export function Tx({ hash, native, children }) {
   if (!hash) return <span>{children ?? "Waiting"}</span>;
-  return <a href={explorer + "/tx/" + hash} target="_blank" rel="noreferrer"><code>{children ?? short(hash, 8)}</code></a>;
+  return <a href={explorer + "/tx/" + hash + testnet} target="_blank" rel="noreferrer"><code>{children ?? short(hash, 8)}</code></a>;
 }
 
 // One polling loop per tab. The browser keeps the credential and the seal key; the service keeps the signer.

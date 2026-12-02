@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { request, ChainSees, encryptAndAttest, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
+import { testnet, request, ChainSees, encryptAndAttest, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
 
 const steps = [["account", "Sponsored account"], ["encryption", "Encryption"], ["offer", "Encrypted order"], ["accept", "Demo taker acceptance"], ["fill", "Settlement"], ["read", "Sealed results"]];
 const wrapped = 10000n;
@@ -64,7 +64,7 @@ export default function DemoTrade() {
       </Intro>
       {view && <>
         <p className="demo-account">Diana account <code title={view.address ?? ""}>{view.address ? short(view.address, 8) : "being prepared"}</code>
-          {trade?.otc && <> · OTC desk <a href={explorer + "/address/" + trade.otc} target="_blank" rel="noreferrer"><code>{short(trade.otc, 6)}</code></a></>} · Keep this tab open.</p>
+          {trade?.otc && <> · OTC desk <a href={explorer + "/address/" + trade.otc + testnet} target="_blank" rel="noreferrer"><code>{short(trade.otc, 6)}</code></a></>} · Keep this tab open.</p>
         {trade?.taker && <p className="sub">Counterparty: {trade.taker.label} <code>{short(trade.taker.address)}</code>, sponsored by the Fhish service. It can open the order terms because it is the named taker.</p>}
         <form onSubmit={e => { e.preventDefault(); run("Order in progress…", offer); }}>
           <div className="row">
