@@ -84,6 +84,13 @@ try {
   const full = path.join(shots, `signing-${flow}-3-page-1440.png`);
   await page.screenshot({ path: full, fullPage: true });
   row.screenshots.push(path.relative(path.dirname(output), full));
+  // The same finished session at phone width.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(600);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow at 375 px");
+  const phone = path.join(shots, `signing-${flow}-4-page-375.png`);
+  await page.screenshot({ path: phone, fullPage: true });
+  row.screenshots.push(path.relative(path.dirname(output), phone));
   log("done: " + row.result.replace(/\s+/g, " "));
 } catch (e) {
   row.error = e.message;

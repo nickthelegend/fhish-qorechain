@@ -1,0 +1,81 @@
+{
+  "origin": "https://fhish-qorechain.vercel.app",
+  "chainId": 9800,
+  "runs": [
+    {
+      "flow": "pay",
+      "width": 1440,
+      "browser": "158.0.8127.89",
+      "startedAt": "2026-12-02T09:10:20.113Z",
+      "screenshots": [
+        "apps/signing-pay-1-in-flight-1440.png",
+        "apps/signing-pay-2-done-1440.png",
+        "apps/signing-pay-3-page-1440.png"
+      ],
+      "units": 6241,
+      "finishedAt": "2026-12-02T09:12:36.847Z",
+      "steps": [
+        {
+          "status": "done",
+          "text": "Post-quantum EVM window for this account\npost-quantum · ML-DSA-87 + secp256k1 hybrid\nblock 11,137,694 · ML-DSA-87 4,627 B + secp256k1 64 B · 17,280 blocks, 4 EVM txs, 3 contracts\n32BA496F…0CDF\n↗",
+          "links": [
+            "https://explore.qore.network/tx/32BA496F4C36706DBF960D10B155223285B16BC5024C3CFDE724E9CFFE830CDF?network=testnet"
+          ]
+        },
+        {
+          "status": "done",
+          "text": "Binding your seal key inside the window\n6.5 s\nclassical · secp256k1\nML-DSA-87 binding signature in calldata, checked by pqcVerify\n0x361f09…13ed\n↗",
+          "links": [
+            "https://explore.qore.network/tx/0x361f098dbf7639f2e5305b9e1062bf69a289fd2f802662021d9386446fba13ed?network=testnet"
+          ]
+        },
+        {
+          "status": "done",
+          "text": "Encrypting and proving in your browser\n3.8 s\nin this tab · TFHE + classical pairing proof\n18,810 bytes · input proof: tfhe-rs compact-PKE (pairing, classical)",
+          "links": []
+        },
+        {
+          "status": "done",
+          "text": "Gateway attests the input\n4.0 s\npost-quantum · ML-DSA-87\n4,627-byte ML-DSA-87 signature · pqcVerify true",
+          "links": []
+        },
+        {
+          "status": "done",
+          "text": "Signing and broadcasting confidentialTransfer inside your window\n4.0 s\nclassical · secp256k1\nsigned by the demo service, mined before it answered\n0x1886c6…598b\n↗",
+          "links": [
+            "https://explore.qore.network/tx/0x1886c62132350d16c69844965d956d89ca8fe88904de96ba026ee5e6ab89598b?network=testnet"
+          ]
+        },
+        {
+          "status": "done",
+          "text": "Broadcast → mined\nclassical · secp256k1\nblock 11,138,365 · pqcVerify accepted the gateway attestation on chain\n0x1886c6…598b\n↗",
+          "links": [
+            "https://explore.qore.network/tx/0x1886c62132350d16c69844965d956d89ca8fe88904de96ba026ee5e6ab89598b?network=testnet"
+          ]
+        },
+        {
+          "status": "done",
+          "text": "Coprocessor batch with your payment\n18.9 s\npost-quantum · ML-DSA-87\nbatch 143 · 6 results · 4,627-byte signature · pqcVerify true\n0xd6b20d…3bc3\n↗",
+          "links": [
+            "https://explore.qore.network/tx/0xd6b20d2b37a0e8dd6b8745634da01dace7222fa1cba75804b04b17af4c693bc3?network=testnet"
+          ]
+        },
+        {
+          "status": "done",
+          "text": "Signing your private read inside the window\n4.3 s\nclassical · secp256k1\nrequestUserDecryption mined in block 11,138,438\n0x2d5d20…97ab\n↗",
+          "links": [
+            "https://explore.qore.network/tx/0x2d5d2051126ebc933eb86ba550e13ade404c8a234d7168a091c6cc3d9f2097ab?network=testnet"
+          ]
+        },
+        {
+          "status": "done",
+          "text": "Committee shares sealed to this tab\n8.2 s\npost-quantum · ML-KEM-1024 + ML-DSA-87\neach node's ML-DSA-87 signature verified and its ML-KEM-1024 envelope opened here · nodes 0, 1, 2",
+          "links": []
+        }
+      ],
+      "windowLine": "Your EVM transaction is signed with secp256k1 inside a window you opened with a post-quantum ML-DSA-87 signature. Window transaction\n32BA496F4C…0CDF\n↗",
+      "windowTx": "32BA496F4C36706DBF960D10B155223285B16BC5024C3CFDE724E9CFFE830CDF",
+      "result": "Your remaining balance\n0.003759 QOR\nOpened in this tab by committee nodes 0, 1, 2"
+    }
+  ]
+}
