@@ -24,3 +24,50 @@ SDK exports attestInput, encrypt, fetchInputCrs, fetchProofKeys, fetchPublicKey,
 Created <consumer>/demo
 Install dependencies, run forge build, and follow README.md to deploy on Diana.
 Generated starter contains src/Double.sol, README.md and package.json.
+
+Inside generated demo, npm install the two release tarballs as in README.md.
+Commands: npm ls --depth=0; forge build --offline; npm run build.
+
+
+added 46 packages in 7s
+npm warn allow-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn allow-scripts   esbuild@0.25.12 (postinstall: node install.js)
+npm warn allow-scripts
+npm warn allow-scripts Run `npm approve-scripts --allow-scripts-pending` to review, or `npm approve-scripts <pkg>` to allow.
+demo@ <consumer>/demo
+├── @fhish/sdk@0.1.0
+├── @fhish/solidity@0.1.0
+├── viem@2.37.9
+└── vite@7.1.12
+
+
+Compiling 5 files with Solc 0.8.28
+Solc 0.8.28 finished in 507.98ms
+Compiler run successful!
+
+
+> build
+> vite build
+
+vite v7.1.12 building for production...
+transforming...
+node_modules/@scure/base/index.js (2:0): A comment
+
+"// Freeze the result of a thunk. `/* @__PURE__ */ freeze(() => expr)` keeps the whole"
+
+in "node_modules/@scure/base/index.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 489 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/workerHelpers-CAozt1nk.js      0.76 kB
+dist/index.html                            1.14 kB │ gzip:     0.73 kB
+dist/assets/tfhe-4bAHPGhr.js             358.80 kB
+dist/assets/tfhe_bg-BXpLLo9L.wasm      4,509.16 kB │ gzip: 1,313.20 kB
+dist/assets/ccip-BTtHZSRP.js               2.61 kB │ gzip:     1.24 kB
+dist/assets/index-CXA75pz1.js            653.32 kB │ gzip:   125.20 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.09s

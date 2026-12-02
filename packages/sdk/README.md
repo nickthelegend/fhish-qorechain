@@ -1,6 +1,6 @@
 # @fhish/sdk
 
-Encrypt a private value on the user's device, submit its attested handle to a Solidity contract, and open a result for an authorized wallet. Install `npm install @fhish/sdk @fhish/solidity viem`. Node 22+ loads node-tfhe. Browser bundlers select tfhe and initialize its WASM on first encryption. With Vite, exclude tfhe from dependency prebundling.
+Encrypt a private value on the user's device, submit its attested handle to a Solidity contract, and open a result for an authorized wallet. Install the [v0.1.0 release tarballs](https://github.com/nickthelegend/fhish-qorechain#install-the-release) with npm. Node 22+ loads node-tfhe. Browser bundlers select tfhe and initialize its WASM on first encryption. With Vite, exclude tfhe from dependency prebundling.
 
 ```js
 import { encrypt, fetchProofKeys, attestInput, verifyInput, viemClients, userDecrypt } from "@fhish/sdk";

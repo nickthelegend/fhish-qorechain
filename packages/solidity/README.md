@@ -1,6 +1,6 @@
 # @fhish/solidity
 
-Compute on private uint64 and boolean values in an EVM contract. Install with `npm install @fhish/solidity`. For the release candidate use the .tgz from npm pack.
+Compute on private uint64 and boolean values in an EVM contract. Install with `npm install https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/fhish-solidity-0.1.0.tgz`.
 
 ```solidity
 // SPDX-License-Identifier: MIT
