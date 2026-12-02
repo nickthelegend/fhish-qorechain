@@ -4,7 +4,7 @@ import { useState } from "react";
 import ProtocolCard from "./cosmos/ProtocolCard.jsx";
 import HeroScene from "./HeroScene.jsx";
 import Brand from "./presentation/Brand.jsx";
-import { Code } from "./presentation/Code.jsx";
+import { Code, RELEASE_PACKAGES } from "./presentation/Code.jsx";
 import { cases } from "./presentation/cases.js";
 import { explorerTx, useDiana } from "./presentation/diana.js";
 import evidence from "./presentation/evidence.json";
@@ -78,7 +78,7 @@ export default function Landing() {
     <ProtocolCard/>
     <CaseGallery/>
     <section id="proof" className="v-section proof-ledger"><div className="v-wrap"><div className="overline">Protocol Builders</div><div className="v-title-row"><h2>Follow the <em>evidence.</em></h2><a className="v-link" href="/proof">Diana proof index ↗</a></div><PaymentTimeline/><div className="proof-grid">{proofs.map(([art,title,body,href])=><a key={art} href={href}><img src={"/art/"+art+".webp"} loading="lazy" alt=""/><div><h3>{title}</h3><p>{body}</p></div><span>↗</span></a>)}</div></div></section>
-    <section className="v-section v-paper"><div className="v-wrap build-layout"><div><div className="overline">Solidity quickstart</div><h2>Double a <em>secret.</em></h2><p>Accept an encrypted integer, multiply it by two and let its sender open the result.</p><a className="v-link" href="/docs/quickstart/">Deploy this contract →</a></div><div><Code label="From the repository root">npm pack ./packages/solidity</Code><Code label="Double.sol">{contract.trim().split("\n").slice(1).join("\n")}</Code></div></div></section>
+    <section className="v-section v-paper"><div className="v-wrap build-layout"><div><div className="overline">Solidity quickstart</div><h2>Double a <em>secret.</em></h2><p>Accept an encrypted integer, multiply it by two and let its sender open the result.</p><a className="v-link" href="/docs/quickstart/">Deploy this contract →</a></div><div><Code label="Install from the v0.1.0 release · npm registry publish pending">{"npm install \\\n  " + RELEASE_PACKAGES.split(" ").join(" \\\n  ")}</Code><Code label="Double.sol">{contract.trim().split("\n").slice(1).join("\n")}</Code></div></div></section>
     <footer className="v-footer"><div className="v-wrap"><div><h2>Build your first<br/><em>encrypted app.</em></h2><a className="v-action" href="/docs/">Read the docs →</a></div><img src="/art/rings.webp" alt="" loading="lazy"/></div><div className="v-wrap colophon"><Brand/><span>MIT · © 2026 Nivesh Gajengi</span></div></footer>
     </main></div>;
 }

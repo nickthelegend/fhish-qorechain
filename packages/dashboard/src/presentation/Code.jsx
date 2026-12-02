@@ -9,7 +9,11 @@ export function Code({ label, children }) {
   return <div className="source-block"><div className="source-bar"><span>{label}</span><button onClick={copy} aria-label={"Copy " + label}>{status || "Copy"} <span aria-hidden="true">⧉</span></button></div><pre tabIndex="0"><code>{children}</code></pre><span className="sr-only" role="status">{status}</span></div>;
 }
 
-export function InstallTabs({ packages = "@fhish/solidity @fhish/sdk" }) {
+// Packed 0.1.0 tarballs on the GitHub release, until the npm registry publish lands.
+export const RELEASE = "https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/";
+export const RELEASE_PACKAGES = RELEASE + "fhish-solidity-0.1.0.tgz " + RELEASE + "fhish-sdk-0.1.0.tgz";
+
+export function InstallTabs({ packages = RELEASE_PACKAGES }) {
   const [current,setCurrent] = useState("npm");
   const groupId = useId();
   const managers = ["npm", "pnpm", "yarn"];

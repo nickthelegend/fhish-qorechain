@@ -10,13 +10,23 @@ Open Pay, select **Start demo session**, enter an amount within the sponsored 0.
 
 ## Install the packages
 
-The registry command after npm publication is `npm install @fhish/solidity @fhish/sdk`. Publication is pending. Pack the **current checkout** to include the Diana input proof settings. The starter requires Node 22+, npm, Foundry and a browser with WebAssembly support.
+Install both packages from the [v0.1.0 GitHub release](https://github.com/nickthelegend/fhish-qorechain/releases/tag/v0.1.0). The npm registry publish is pending. After it lands the command becomes `npm install @fhish/solidity @fhish/sdk`. The starter requires Node 22+, npm, Foundry and a browser with WebAssembly support.
 
 <InstallTabs />
 
 ## Scaffold with create-fhish-app
 
-From the repository root, create the starter in a new directory outside the workspace. The CLI generates the contract, browser form, Foundry settings and Vite configuration. After publication you can scaffold it with `npm create fhish-app@latest -- first-fhish`.
+The CLI generates the contract, browser form, Foundry settings and Vite configuration. It runs from the same release. After the npm publish you can scaffold with `npm create fhish-app@latest -- first-fhish`.
+
+```sh
+release=https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0
+npm exec --yes --package=$release/create-fhish-app-0.1.0.tgz -- create-fhish-app first-fhish
+cd first-fhish
+npm install $release/fhish-solidity-0.1.0.tgz $release/fhish-sdk-0.1.0.tgz
+forge build
+```
+
+To build from a checkout instead, pack the packages from the repository root and install the tarballs.
 
 ```sh
 work=$(mktemp -d)
@@ -24,7 +34,6 @@ npm pack ./packages/solidity ./packages/sdk ./packages/create-fhish-app --pack-d
 npm exec --yes --package="$work/create-fhish-app-0.1.0.tgz" -- create-fhish-app "$work/first-fhish"
 cd "$work/first-fhish"
 npm install "$work/fhish-solidity-0.1.0.tgz" "$work/fhish-sdk-0.1.0.tgz"
-forge build
 ```
 
 ## Write and compile the contract
