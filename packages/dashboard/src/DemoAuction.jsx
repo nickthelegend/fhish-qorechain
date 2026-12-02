@@ -12,14 +12,14 @@ export default function DemoAuction() {
   const update = (key, text) => setLocal(p => ({ ...p, [key]: text }));
   const sign = useSigning();
   useServerSigning(view, sign, { action: "bid", actionLabel: "sealed bid" });
+  const round = view?.round, deposit = BigInt(round?.deposit ?? 10000);
+  const winnerLabel = round?.winner && (round.winner.toLowerCase() === view.address?.toLowerCase() ? "You" : round.demoBidders.find(b => b.address.toLowerCase() === round.winner.toLowerCase())?.label ?? short(round.winner));
   // FhishCommittee checks each node's ML-DSA-87 signature on the reveal with pqcVerify before the oracle settles it.
   useEffect(() => {
     if (!view?.txs?.bid || !round?.reveal?.closeTx) return;
     if (!round.reveal.settledTx) sign.begin("reveal", "Committee reveals the winner", TAG.pq);
     else sign.done("reveal", "nodes " + round.reveal.signers.join(" + ") + " signed the result · checked by pqcVerify on chain", round.reveal.settledTx);
   }, [round?.reveal?.closeTx, round?.reveal?.settledTx, view?.txs?.bid]);
-  const round = view?.round, deposit = BigInt(round?.deposit ?? 10000);
-  const winnerLabel = round?.winner && (round.winner.toLowerCase() === view.address?.toLowerCase() ? "You" : round.demoBidders.find(b => b.address.toLowerCase() === round.winner.toLowerCase())?.label ?? short(round.winner));
 
   async function bid() {
     const s = state.current;
