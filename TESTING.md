@@ -11,6 +11,10 @@ The local devchain fraud drill passed for both the independent CLI watcher and t
 The Diana dry-run checked 1,112 leaves across 90 batches and found only the already-challenged historical drill. [Local submission evidence](docs/proof/automated-challenge-local.json) · [Diana dry-run](docs/proof/challenge-watch-diana.json)
 
 
+## Pay refill schedule from December 2, 2026 UTC
+
+Pay had no ready account until the December 6 refill. The schedule now starts on December 2 with two accounts, then one per UTC day through December 15, 15 accounts in all. Each receives up to 0.315 test QOR, and the worst-case refill fee is 0.040 QOR. The total of 5.325 QOR fits the refill wallet's 5.386192 QOR. The separate settlement grant is dropped, because each account's unspent gas already returns to the coprocessor. A 1440 px signed-out Chrome session then paid from the first new account at block 11,134,662. It verified batch 114 and opened the remaining balance with nodes 0, 1 and 2. Two accounts per day would need about 4.5 more test QOR. The deployer holds 1.6 QOR, below the 3 QOR floor, so it sent nothing. [Schedule](deploy/demo/budget.mjs) · [Browser record](docs/proof/pay-refill-dec2-diana.json) · [First refill](https://explore.qore.network/tx/A6C2726147FCA31723EBD44B870ED6CA8152B74EC33201548625515E45FA4B0F)
+
 ## Sponsored Auction and Trade tabs · December 2, 2026 UTC
 
 `node deploy/web/apps-session.mjs docs/proof/apps-browser-diana.json [auction|trade]` opens the production tab in a fresh headless Chrome context with no wallet provider, claims one real sponsored session and drives it to the opened result. It checks the 44 px start control and horizontal overflow at 1440 and 375 px, and saves screenshots of the same live page at both widths for each stage. [Runner](deploy/web/apps-session.mjs) · [Screenshots](docs/proof/apps/)
