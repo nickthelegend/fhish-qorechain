@@ -18,7 +18,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { encodeAbiParameters, keccak256, toHex, hexToBytes } from "viem";
+import { encodeAbiParameters, keccak256, toHex } from "viem";
 import { seal, envelopeToText } from "@qorechain/qoreseal";
 import {
   Engine, ROOT, abi, chainIndex, claimFor, engineRequestFor, operandHandles, clients, fetchCiphertext, getLogsChunked, hx, loadDeployment, log, mldsaKeys,
@@ -26,6 +26,7 @@ import {
 } from "./lib.mjs";
 
 import { nodeSealKeys, openNodeShares } from "./custody.mjs";
+import { readerSealKey } from "./reader-key.mjs";
 import { mergePartials } from "./shared.mjs";
 
 const SEAL_CHAIN = { local: "fhish-devchain", diana: "qorechain-diana" };
@@ -253,10 +254,8 @@ export async function startNode({ network = "local", index, port, peers, coproce
     const reqs = await getLogsChunked(pub, { address: dep.oracle, event: ev(or, "UserDecryptionRequested"), fromBlock: BigInt(dep.deployedAt) });
     const r = reqs.find((x) => x.args.id === BigInt(id));
     if (!r) throw new Error(`no on-chain user decryption request ${id} (saw ${reqs.length} requests from block ${dep.deployedAt}, head ${await pub.getBlockNumber()}, ids ${reqs.map((x) => x.args.id).join(",")})`);
-    const { handle, user, kemKeyHash } = r.args;
-    const keys = await getLogsChunked(pub, { address: dep.sealKeys, event: ev(reg, "SealKeyRegistered"), fromBlock: BigInt(dep.deployedAt) });
-    const k = keys.reverse().find((x) => x.args.account.toLowerCase() === user.toLowerCase() && keccak256(x.args.mlkemPublicKey) === kemKeyHash);
-    if (!k) throw new Error(`no registered seal key ${kemKeyHash} for ${user}`);
+    const { handle, user } = r.args;
+    const { recipient } = await readerSealKey({ network, pub, dep, registryAbi: reg, request: r });
     const idx = await chainIndex(pub, dep);
     const claim = claimFor(idx, handle);
     if (!claim?.batch?.final) throw new Error("the ciphertext is not settled yet: retry after the challenge window");
@@ -267,7 +266,7 @@ export async function startNode({ network = "local", index, port, peers, coproce
       partials: Object.fromEntries(p.partials.map((x) => [x.share, x.values])) };
     const envelope = seal({
       chainId: SEAL_CHAIN[network], purpose: "fhish-user-decrypt",
-      recipients: [{ mlkemPublicKey: hexToBytes(k.args.mlkemPublicKey), x25519PublicKey: hexToBytes(k.args.x25519PublicKey) }],
+      recipients: [recipient],
       plaintext: new TextEncoder().encode(JSON.stringify(payload)), aad: new TextEncoder().encode(`${id}|${handle}|${user.toLowerCase()}`),
     });
     const envDigest = keccak256(encodeAbiParameters(
