@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 
-export const tabs = ["Overview", "Pay", "Auction", "Trade", "Mandate", "Score", "Verify", "Cosmos"];
+export const tabs = ["Overview", "Pay", "Auction", "Trade", "Mandate", "Score", "Examples", "Verify", "Cosmos"];
 const Cosmos = lazy(() => import("./Cosmos.jsx"));
 
 export function CosmosRoute() {

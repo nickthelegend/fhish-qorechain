@@ -3,6 +3,7 @@ import { operatorNotice } from "./presentation/diana.js";
 import DemoPay from "./DemoPay.jsx";
 import DemoAuction from "./DemoAuction.jsx";
 import DemoTrade from "./DemoTrade.jsx";
+import Examples from "./Examples.jsx";
 import Fingerprint from "./Fingerprint.jsx";
 import QorexConnect from "./lib/QorexConnect.jsx";
 import Brand from "./presentation/Brand.jsx";
@@ -577,6 +578,7 @@ const views = {
   Trade: ["Private trading", "Trade with encrypted price and size. Only the parties open the result.", "ConfidentialOTCLive"],
   Mandate: ["Spending mandate", "Give an agent a budget only its owner can read.", "mandate"],
   Score: ["Encrypted scoring", "Let the lender learn a decision while your features stay private.", "score"],
+  Examples: ["Example contracts", "Every example app in the Solidity package, with its source and Diana address.", null],
   Verify: ["Watchtower & batches", "Inspect signed batches, verify a result and follow a challenge to its ruling.", "settlement"],
 };
 
@@ -601,7 +603,7 @@ export default function App({ tab }) {
   const online = health?.coprocessor && health.nodes.filter(Boolean).length >= 2;
   const pending = index?.batches.filter(b => b.status === "Pending" && !b.final) ?? [];
   const needsWallet = tab === "Score" || tab === "Pay";
-  // Eight tabs scroll sideways on a phone. Keep the open one in view.
+  // Nine tabs scroll sideways on a phone. Keep the open one in view.
   useEffect(() => { document.querySelector(".tabs [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [tab]);
   return <div className="console">
     <header className="mast wrap"><Brand context="on QoreChain" /><div className="network"><i className={'dot '+(online ? 'on' : '')}/>{networkName}{index && ` / #${index.head}`}</div>
@@ -615,9 +617,10 @@ export default function App({ tab }) {
       {tab === "Auction" && NETWORK === "diana" && dep && <DemoAuction/>}
       {tab === "Trade" && NETWORK === "diana" && dep && <DemoTrade/>}
       {(tab === "Auction" || tab === "Trade") && NETWORK !== "diana" && <div className="setup">Setup required · The sponsored {tab === "Auction" ? "auction" : "trading"} demo runs on QoreChain Diana. Open the Diana build to try it.</div>}
-      {tab !== "Auction" && tab !== "Trade" && <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>}
+      {tab === "Examples" && <Examples/>}
+      {tab !== "Auction" && tab !== "Trade" && tab !== "Examples" && <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>}
       <Steps steps={connect.steps}/>
-      {!dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/relayer/">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
+      {tab === "Examples" ? null : !dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/relayer/">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
           {needsWallet && !wallet && !(tab === "Pay" && NETWORK === "diana") && <div className="setup">Connect your wallet to open {tab}.</div>}
