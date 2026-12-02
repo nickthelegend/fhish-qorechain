@@ -1,0 +1,276 @@
+{
+  "origin": "https://fhish-qorechain.vercel.app",
+  "chainId": 9800,
+  "runs": [
+    {
+      "flow": "auction",
+      "browser": "158.0.8127.89",
+      "startedAt": "2026-12-02T07:13:27.493Z",
+      "screenshots": {
+        "start": [
+          "apps/auction-1-start-1440.png",
+          "apps/auction-1-start-375.png"
+        ],
+        "ready": [
+          "apps/auction-2-ready-1440.png",
+          "apps/auction-2-ready-375.png"
+        ],
+        "submitted": [
+          "apps/auction-3-sealed-1440.png",
+          "apps/auction-3-sealed-375.png"
+        ],
+        "opened": [
+          "apps/auction-4-opened-1440.png",
+          "apps/auction-4-opened-375.png"
+        ]
+      },
+      "clickedAt": "2026-12-02T07:13:29.424Z",
+      "readyAt": "2026-12-02T07:15:20.773Z",
+      "bidUnits": 5458,
+      "submittedAt": "2026-12-02T07:15:21.785Z",
+      "openedAt": "2026-12-02T07:25:10.244Z",
+      "result": "Another bidder won. Your full deposit came back\n0.01 QOR",
+      "scan": "Your bid 0.005458 QOR in the bid transaction · searched 7,524 calldata bytes and 25 logs for the 8- and 32-byte words · not found",
+      "evidence": "Transaction evidence\n\nAccount funding 46FF7B66AE…655F · Window 21699DF955…B1D3 · Seal key 0x0426c07d…fc27\n\nDeposit wrap 0x9714066c…b83a · Auction operator 0x747e48b1…b699 · Bid 0x2c6c3e2d…1cc5\n\nRound 1 · Deploy 0xaf010421…bcc2 · Lot listed 0xb252b2e5…8aea\n\nClose 0x5805f13a…15ac · Decryption request #27 · Receipt 0xe9c5c46615…e5bb · Batch 106\n\nSettle 0x97f79d38…4566 · Private reads 0x9839b37e…ecd7\n\nTiming · session 106.3 s · bid 8.3 s · close to reveal 129.2 s · reveal to refund opened 125.2 s",
+      "view": {
+        "kind": "auction",
+        "state": "done",
+        "address": "0x390d350E86a1f51D06Da3431F3D23b6D96C52540",
+        "issued": "2026-12-02T07:13:29.677Z",
+        "error": null,
+        "steps": {
+          "round": {
+            "text": "Round 1 is open until block 11133848",
+            "at": "2026-12-02T07:13:30.654Z",
+            "updated": "2026-12-02T07:14:46.514Z"
+          },
+          "account": {
+            "text": "Ready to bid · 0.01 QOR deposit wrapped",
+            "at": "2026-12-02T07:14:52.074Z",
+            "updated": "2026-12-02T07:15:15.799Z"
+          },
+          "bid": {
+            "text": "Sealed bid mined in block 11133634",
+            "at": "2026-12-02T07:15:37.833Z",
+            "updated": "2026-12-02T07:15:37.833Z"
+          },
+          "settle": {
+            "text": "Not the winner · the full deposit came back",
+            "at": "2026-12-02T07:23:08.970Z",
+            "updated": "2026-12-02T07:23:08.970Z"
+          },
+          "read": {
+            "text": "Private read requested · open it in your tab",
+            "at": "2026-12-02T07:23:09.195Z",
+            "updated": "2026-12-02T07:24:51.163Z"
+          }
+        },
+        "txs": {
+          "grant": "46FF7B66AEFC2216911827D679869A8E8F1089EC4CE3C32F88C1D3DA504B655F",
+          "window": "21699DF9559A785391F9F7F7E479DEB5CC81BE5D77D46D1C4F24745A0C85B1D3",
+          "bind": "0x0426c07d9283315956625bbd49469634acaa05b9cd5dc7b6df1568d7d262fc27",
+          "wrap": "0x9714066c68b1b89f862cb1ca1c7dc82992ad1ebaa835f7b7103b497e8d37b83a",
+          "operator": "0x747e48b14bdba2b53ecd1bbef386c2ea90b70b1f7f96aa0c965877d9b510b699",
+          "bid": "0x2c6c3e2db9f617f87e9e7cd418fd1ecc13846a44575b30b7c1ce34c807411cc5",
+          "settle": "0x97f79d38c4ee6a5ea57df2fc253e5ac0055448d539d15ebafa6920e90a084566",
+          "sweep": "4DCCF9E53F485FF3340C434C04EE118F0E79B3781591220C4073CC45EDC66AB6"
+        },
+        "reads": [
+          {
+            "label": "Deposit returned to you",
+            "handle": "0x4fae1d8d51a01b738c996784abf42f68acb4e412b6bbf89c916433beb27a0501",
+            "hash": "0x9839b37e20162f62fc0164c1a51c97ab6d581ebbaaf1dd1a8ed09569b6faecd7",
+            "batch": 107,
+            "digest": "0xde064883adc39b2af08de24fd5778def1a32a0e6a05b68955053f95df9a68d08",
+            "at": "2026-12-02T07:24:51.160Z"
+          }
+        ],
+        "result": {
+          "won": false,
+          "winner": "0x0d7058B5bce4122e93D0be6280B79fA473f6Fa27"
+        },
+        "round": {
+          "id": 1,
+          "endBlock": 11133848,
+          "state": "decided",
+          "auction": "0x8fc222a79897eeb4045785add9aebf1c84059688",
+          "deposit": 10000,
+          "lotUnits": 5000000,
+          "seller": "0x1b344e80288A2FD68256695F850a6A26379ab44D",
+          "txs": {
+            "deploy": "0xaf01042113670d3aa65c79ad7bcbd9a6f51847c7565a7b13d4c53396d065bcc2",
+            "sellerOperator": "0x06b11e09837d28f07fa1b278028aea0344069cc46238bf98d4372f1a574c094d",
+            "list": "0xb252b2e5b04b95dd5dc0c6dfbcda600c04919d8f9545e6dd705dfa563f958aea"
+          },
+          "demoBidders": [
+            {
+              "role": "bidder1",
+              "label": "Demo bidder 1",
+              "address": "0xB4e15bA170bF94E85feF7d2ABc07cf16dDD274Ea",
+              "wrap": "0xe70d487c640f6382b232c882ac531e4b96676ff22bc5c13b8a4d26ec12d29947",
+              "operator": "0xb60ac2fb99d6ec82c69678e08f6e96a84b4749211bd9005e8dbf66d26cc80e20",
+              "bid": "0x3f13a518f5f3c14cb53c232a6ac04ec0a096f973d122c99f79a4392253c11779",
+              "handle": "0xa09beda14d61475c3cc7bbf9f131741b99a4d6ddae4d7da40c503e4b695d0501",
+              "at": "2026-12-02T07:14:19.576Z"
+            },
+            {
+              "role": "bidder2",
+              "label": "Demo bidder 2",
+              "address": "0x0d7058B5bce4122e93D0be6280B79fA473f6Fa27",
+              "wrap": "0xf7afa71745923816aeec9d9c8dbdf15020a71c0b5df35cfd6c104878bcec8ee4",
+              "operator": "0xe7dd89a07573b11256ce27b56dc807be5fec48ed86364179454f941f02e2fc68",
+              "bid": "0x3288ddded0c2d1abdd92a40e9f4d2bfb2b3d482521aa938d82d581461b4dbfc1",
+              "handle": "0xcf6cff24d166195298bd5c2ac5312a881ff3509606803f4554c68fdf58220501",
+              "at": "2026-12-02T07:14:46.504Z"
+            }
+          ],
+          "winner": "0x0d7058B5bce4122e93D0be6280B79fA473f6Fa27",
+          "reveal": {
+            "closeTx": "0x5805f13a91418eb1de235211b0e609c4af8b46189f18f88727887be4142015ac",
+            "closeBlock": 11133851,
+            "requestId": "27",
+            "handle": "0x82f84983a9fdbf34dbc94717ada8391026637fca8055124da8b72fc7b9c90501",
+            "closedAt": "2026-12-02T07:20:55.251Z",
+            "winnerIndex": "2",
+            "ctDigest": "0x86d2d7274a89ba9ba3382c205412f6e9a102ff62237fbfc4cd8496d7843f5ac1",
+            "batchId": "106",
+            "signers": [
+              0,
+              2
+            ],
+            "receiptHash": "0xe9c5c466155c9d617d32812d745e3082d15ab5bebd85745a3bc24aed6ebce5bb",
+            "settledTx": "0x5b96aab19ce43eeb74d4c602b14c5c823498e79c389706e5f5f0ca9a1f6b58f3",
+            "decidedAt": "2026-12-02T07:23:04.468Z"
+          }
+        },
+        "trade": null,
+        "chainId": 9800
+      }
+    },
+    {
+      "flow": "trade",
+      "browser": "158.0.8127.89",
+      "startedAt": "2026-12-02T07:25:33.290Z",
+      "screenshots": {
+        "start": [
+          "apps/trade-1-start-1440.png",
+          "apps/trade-1-start-375.png"
+        ],
+        "ready": [
+          "apps/trade-2-ready-1440.png",
+          "apps/trade-2-ready-375.png"
+        ],
+        "submitted": [
+          "apps/trade-3-sealed-1440.png",
+          "apps/trade-3-sealed-375.png"
+        ],
+        "opened": [
+          "apps/trade-4-opened-1440.png",
+          "apps/trade-4-opened-375.png"
+        ]
+      },
+      "clickedAt": "2026-12-02T07:25:35.218Z",
+      "readyAt": "2026-12-02T07:26:11.401Z",
+      "sizeUnits": 6421,
+      "priceUnits": 17560284,
+      "submittedAt": "2026-12-02T07:26:12.409Z",
+      "openedAt": "2026-12-02T07:29:57.018Z",
+      "result": "Filled. You received\n17.560284 Cash\nNative left in your balance · 0.003579 QOR",
+      "scan": "Size 0.006421 QOR in the order transaction · searched 15,076 calldata bytes and 17 logs for the 8- and 32-byte words · not found\nPrice 17.560284 Cash in the order transaction · searched 15,076 calldata bytes and 17 logs for the 8- and 32-byte words · not found\nPrice 17.560284 Cash in the fill transaction · searched 36 calldata bytes and 38 logs for the 8- and 32-byte words · not found\nSize 0.006421 QOR in the fill transaction · searched 36 calldata bytes and 38 logs for the 8- and 32-byte words · not found",
+      "evidence": "Transaction evidence\n\nAccount funding F77CE49992…9306 · Window D592C0E2BF…07A0 · Seal key 0x5e8028b9…f5f0\n\nWrap 0x911fc2a1…cc61 · Desk operator 0xf01ea3a2…bedb · Order 0xdccabf3b…973a\n\nTaker limit 0x95c25221…c979 · Fill 0xf473fc92…6b75 · Private reads 0x5f8a5387…cb5c0xb005dc88…a49f\n\nThe demo taker opened its own Native balance with its key · request 0x52ec8894…5de8 · nodes 0, 1, 2 · value withheld\n\nTiming · session 32.9 s · order 8.6 s · settlement 27.4 s · results opened 172.7 s",
+      "view": {
+        "kind": "trade",
+        "state": "done",
+        "address": "0x454244b4514e38c24369583A0Be8cB3b15a6A3C6",
+        "issued": "2026-12-02T07:25:35.473Z",
+        "error": null,
+        "steps": {
+          "account": {
+            "text": "Ready to trade · 0.01 QOR wrapped as Native",
+            "at": "2026-12-02T07:25:44.515Z",
+            "updated": "2026-12-02T07:26:08.146Z"
+          },
+          "offer": {
+            "text": "Encrypted order 1 mined in block 11134083",
+            "at": "2026-12-02T07:26:35.256Z",
+            "updated": "2026-12-02T07:26:35.256Z"
+          },
+          "accept": {
+            "text": "Demo taker sealed its acceptance limit · block 11134099",
+            "at": "2026-12-02T07:26:58.377Z",
+            "updated": "2026-12-02T07:26:58.377Z"
+          },
+          "fill": {
+            "text": "Settled on encrypted values in block 11134102",
+            "at": "2026-12-02T07:27:02.669Z",
+            "updated": "2026-12-02T07:27:02.669Z"
+          },
+          "read": {
+            "text": "Private reads requested · open them in your tab",
+            "at": "2026-12-02T07:27:03.116Z",
+            "updated": "2026-12-02T07:29:28.544Z"
+          }
+        },
+        "txs": {
+          "grant": "F77CE499927EAF0B80F1C66D14AAFD9766865966269E7AC63FF036A291E39306",
+          "window": "D592C0E2BF018237B3F9EAF66D70435BC03C875215F607138EBB78EF45E007A0",
+          "bind": "0x5e8028b9a79ea57a22d02927b513d1143b2df51ddfdafdc4e3013823ce71f5f0",
+          "wrap": "0x911fc2a1cd94afbab628b1f239a9823f40371755902268a73b17f5441657cc61",
+          "operator": "0xf01ea3a2fe53571452658e03e41d887542685643b4f41c3cef97a48c698dbedb",
+          "offer": "0xdccabf3bf243e5e6eab20267121e62769fdb11cf793bf0bbed2a4a985ff7973a",
+          "accept": "0x95c2522188d0e05aa26b47047c40b0d132594ca049796ea985121e1d9409c979",
+          "fill": "0xf473fc92e8b672c8d828d6f6c76f84c493d69c6a1b86b50331daeb905fbf6b75",
+          "sweep": "F2AEB31436342754C49B1650F600B4668C586201E960CAF26740A04F91B6314B"
+        },
+        "reads": [
+          {
+            "label": "Cash you received",
+            "handle": "0xcbc33fddb7382d6cabc9591a7d5b4e7d83514710032923916d514743c15b0501",
+            "hash": "0x5f8a538755c81ba4487f87e3c507941074827096ea32128b12e130f84e84cb5c",
+            "batch": 111,
+            "digest": "0xa81e5019514e37c4d9c6267c3ac77ebc0f2122a0899f395e8af173ff0b70ff29",
+            "at": "2026-12-02T07:29:09.759Z"
+          },
+          {
+            "label": "Native left in your balance",
+            "handle": "0x63305409959eef30ed53802365e25e858da2b9e377fbc9b57c41335e60330501",
+            "hash": "0xb005dc884907f1a517e2ef3de902b13c52e951ebdc12be6546e371373f49a49f",
+            "batch": 109,
+            "digest": "0x87264d0b0a3dc1cc9c0227f1802fc51df3cdfc2439294d9912521d34c9611466",
+            "at": "2026-12-02T07:29:13.964Z"
+          }
+        ],
+        "result": null,
+        "round": null,
+        "trade": {
+          "otc": "0x8c5320998871473d48d307f0a7fad79c2ce21bbe",
+          "base": "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+          "quote": "0x4328d6ef2306f838849685035facb97461c76c28",
+          "takerCap": 25000000,
+          "taker": {
+            "label": "Demo taker",
+            "address": "0xd19f1EE3A1Bf40cE7a1bc772bA45a016C06E98e6"
+          },
+          "order": {
+            "id": "1",
+            "sellHandle": "0x3b398bc8b64125d00e89c58ace35d300620add9b5b10c81eb71b56b0a17b0501",
+            "askHandle": "0x45ff7ea8110d384b6680f6da64cba775755ed5f68038cfd4b494f2f5ed4f0501",
+            "block": 11134083
+          },
+          "takerOpening": {
+            "handle": "0x5a7f32f9a68f969cb0516faef8194c4a1a51b88a1de4e060c92d150d4e1d0501",
+            "hash": "0x52ec8894e87c399c22249cd6eeb3a817fe0d7a8e2414d0750a257292130b5de8",
+            "nodes": [
+              0,
+              1,
+              2
+            ],
+            "digest": "0x8a7012ef1a6143c283f10bd7120620f9b764643f19124480606f3b15e43a2d11",
+            "at": "2026-12-02T07:29:28.533Z"
+          }
+        },
+        "chainId": 9800
+      }
+    }
+  ]
+}

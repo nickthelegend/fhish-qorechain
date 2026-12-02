@@ -1,0 +1,125 @@
+{
+  "what": "First live Trade session, driven through the public session API by a Node client (node-tfhe encryption, Node openDelivery) before the tab was released",
+  "chainId": 9800,
+  "runs": [
+    {
+      "flow": "trade",
+      "client": "node API client",
+      "sizeUnits": 4321,
+      "priceUnits": 12345678,
+      "opened": [
+        {
+          "label": "Cash you received",
+          "value": "12345678",
+          "nodes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "label": "Native left in your balance",
+          "value": "5679",
+          "nodes": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "view": {
+        "kind": "trade",
+        "state": "done",
+        "address": "0x26dd2198F0894480574b131d745C785C93E56403",
+        "issued": "2026-12-02T07:07:46.704Z",
+        "error": null,
+        "steps": {
+          "account": {
+            "text": "Ready to trade · 0.01 QOR wrapped as Native",
+            "at": "2026-12-02T07:07:54.133Z",
+            "updated": "2026-12-02T07:08:17.749Z"
+          },
+          "offer": {
+            "text": "Encrypted order 0 mined in block 11133350",
+            "at": "2026-12-02T07:08:42.998Z",
+            "updated": "2026-12-02T07:08:42.998Z"
+          },
+          "accept": {
+            "text": "Demo taker sealed its acceptance limit · block 11133406",
+            "at": "2026-12-02T07:10:04.264Z",
+            "updated": "2026-12-02T07:10:04.264Z"
+          },
+          "fill": {
+            "text": "Settled on encrypted values in block 11133409",
+            "at": "2026-12-02T07:10:08.706Z",
+            "updated": "2026-12-02T07:10:08.706Z"
+          },
+          "read": {
+            "text": "Private reads requested · open them in your tab",
+            "at": "2026-12-02T07:10:09.180Z",
+            "updated": "2026-12-02T07:12:39.263Z"
+          }
+        },
+        "txs": {
+          "grant": "9EE472418DA8AF106C9626C6CD9B9549042EB2F61F4E589B74DEF9D8657B7BC3",
+          "window": "514BC5378585456C64590612CD810E4E46BE8B929A9C48941FB547F1FB561CA2",
+          "bind": "0xa1bc30b8fc80d7f70fbc321a712df2f0c9c033c7fe6421ced1720055bd52228c",
+          "wrap": "0x331ea3123a5471860bf1d4ceb23010bab9ce7bbfa1fc3f5da0079a54fc0d16fa",
+          "operator": "0x07e3d5db1253665fa6df7bd07e182573e8dd95467a164656352478496e4c7c42",
+          "offer": "0x4a0ff3eb16978beec08e36ec0206077681bc6f2246e18aebbebe17242e2f6468",
+          "accept": "0xadba60d3ee489a9c93ba3dddeaf55db4f548a0d26a36ca513fa7afe5c5739a6a",
+          "fill": "0xa270b619d3d77560d0edd3f54f5812bb640463ac51075f15670926f6238fc1fa",
+          "sweep": "CC72975C6996DCCD3EA5D7786FA61F5BA82312FE336FFABB6CB03F7F30059D84"
+        },
+        "reads": [
+          {
+            "label": "Cash you received",
+            "handle": "0x9140e69f80ea633bfcb880da0ab9ec2d6f39dda2a5d6e538519f3458d3ad0501",
+            "hash": "0xfbd114116a51927f2944cc11642fa8cbf63d5530ca37bb5829e2ad6adc0bd47f",
+            "batch": 99,
+            "digest": "0x3bc5d4e23aa31168f9049294b2b4b6c6fe4954fc3a37bad7562c79d207a7525d",
+            "at": "2026-12-02T07:12:10.688Z"
+          },
+          {
+            "label": "Native left in your balance",
+            "handle": "0xea9f591bbc1ee581b33c25abc0321f08125e3422e3ee947fd628700a5f250501",
+            "hash": "0xba8c8fdf6fb304d364008078da62106a6d97ed1d799262c11b8ca878f98e7ee7",
+            "batch": 97,
+            "digest": "0x302522d8f6636b5970472c0d504ea55015abb506d8fb5f21eb26ccca358da75d",
+            "at": "2026-12-02T07:12:14.932Z"
+          }
+        ],
+        "result": null,
+        "round": null,
+        "trade": {
+          "otc": "0x8c5320998871473d48d307f0a7fad79c2ce21bbe",
+          "base": "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+          "quote": "0x4328d6ef2306f838849685035facb97461c76c28",
+          "takerCap": 25000000,
+          "taker": {
+            "label": "Demo taker",
+            "address": "0xd19f1EE3A1Bf40cE7a1bc772bA45a016C06E98e6"
+          },
+          "order": {
+            "id": "0",
+            "sellHandle": "0x84c417baa534af637f51d0918b62a7cc14c0fa25004efe0bd820acd00fcb0501",
+            "askHandle": "0x940e1a62e2a49bdcde09d94d45a74e6c0f256e6ba6e501278d6a0f10429d0501",
+            "block": 11133350
+          },
+          "takerOpening": {
+            "handle": "0xa9b320ff12a9599bde399b6c653f6e72292c157d3f89e66fd0b8c870a00f0501",
+            "hash": "0x2181dd629cae5f9aef191b4ec4bae40d566514ee897f1297c5421980b2ac2066",
+            "nodes": [
+              0,
+              1,
+              2
+            ],
+            "digest": "0x5bd03ea8de287f7779415d52c875c8f2d3c9e398fc4a7f1d650c082c0dd77bc7",
+            "at": "2026-12-02T07:12:39.260Z"
+          }
+        },
+        "chainId": 9800
+      }
+    }
+  ]
+}

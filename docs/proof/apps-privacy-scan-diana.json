@@ -1,0 +1,530 @@
+{
+  "what": "Plaintext search over the Diana transactions of the live Auction and Trade demos",
+  "chainId": 9800,
+  "scannedAt": "2026-12-02T07:30:21.439Z",
+  "method": "big-endian 8-byte and 32-byte words at six decimals, every byte offset, calldata + log data + log topics",
+  "runs": [
+    {
+      "source": "docs/proof/apps-browser-diana.json",
+      "flow": "auction",
+      "account": "0x390d350E86a1f51D06Da3431F3D23b6D96C52540",
+      "values": [
+        {
+          "label": "visitor bid",
+          "units": "5458"
+        }
+      ],
+      "transactions": 9,
+      "plaintextOccurrences": 0,
+      "txs": [
+        {
+          "label": "visitor bid",
+          "hash": "0x2c6c3e2db9f617f87e9e7cd418fd1ecc13846a44575b30b7c1ce34c807411cc5",
+          "block": 11133634,
+          "status": "success",
+          "calldataBytes": 7524,
+          "logs": 25,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "auction deploy",
+          "hash": "0xaf01042113670d3aa65c79ad7bcbd9a6f51847c7565a7b13d4c53396d065bcc2",
+          "block": 11133551,
+          "status": "success",
+          "calldataBytes": 5715,
+          "logs": 2,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "lot listing",
+          "hash": "0xb252b2e5b04b95dd5dc0c6dfbcda600c04919d8f9545e6dd705dfa563f958aea",
+          "block": 11133565,
+          "status": "success",
+          "calldataBytes": 7524,
+          "logs": 14,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "close",
+          "hash": "0x5805f13a91418eb1de235211b0e609c4af8b46189f18f88727887be4142015ac",
+          "block": 11133851,
+          "status": "success",
+          "calldataBytes": 4,
+          "logs": 2,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "committee reveal",
+          "hash": "0x5b96aab19ce43eeb74d4c602b14c5c823498e79c389706e5f5f0ca9a1f6b58f3",
+          "block": 11133936,
+          "status": "success",
+          "calldataBytes": 15236,
+          "logs": 2,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "settle",
+          "hash": "0x97f79d38c4ee6a5ea57df2fc253e5ac0055448d539d15ebafa6920e90a084566",
+          "block": 11133942,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 12,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "Demo bidder 1 bid",
+          "hash": "0x3f13a518f5f3c14cb53c232a6ac04ec0a096f973d122c99f79a4392253c11779",
+          "block": 11133581,
+          "status": "success",
+          "calldataBytes": 7524,
+          "logs": 26,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "Demo bidder 2 bid",
+          "hash": "0x3288ddded0c2d1abdd92a40e9f4d2bfb2b3d482521aa938d82d581461b4dbfc1",
+          "block": 11133599,
+          "status": "success",
+          "calldataBytes": 7524,
+          "logs": 25,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "private read: Deposit returned to you",
+          "hash": "0x9839b37e20162f62fc0164c1a51c97ab6d581ebbaaf1dd1a8ed09569b6faecd7",
+          "block": 11134012,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "visitor bid",
+              "units": "5458",
+              "word8": "0x0000000000001552",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001552",
+              "found": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "docs/proof/apps-browser-diana.json",
+      "flow": "trade",
+      "account": "0x454244b4514e38c24369583A0Be8cB3b15a6A3C6",
+      "values": [
+        {
+          "label": "order size",
+          "units": "6421"
+        },
+        {
+          "label": "order price",
+          "units": "17560284"
+        }
+      ],
+      "transactions": 6,
+      "plaintextOccurrences": 0,
+      "txs": [
+        {
+          "label": "order",
+          "hash": "0xdccabf3bf243e5e6eab20267121e62769fdb11cf793bf0bbed2a4a985ff7973a",
+          "block": 11134083,
+          "status": "success",
+          "calldataBytes": 15076,
+          "logs": 17,
+          "results": [
+            {
+              "value": "order size",
+              "units": "6421",
+              "word8": "0x0000000000001915",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001915",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "17560284",
+              "word8": "0x00000000010bf2dc",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000010bf2dc",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "taker acceptance",
+          "hash": "0x95c2522188d0e05aa26b47047c40b0d132594ca049796ea985121e1d9409c979",
+          "block": 11134099,
+          "status": "success",
+          "calldataBytes": 7524,
+          "logs": 4,
+          "results": [
+            {
+              "value": "order size",
+              "units": "6421",
+              "word8": "0x0000000000001915",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001915",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "17560284",
+              "word8": "0x00000000010bf2dc",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000010bf2dc",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "fill",
+          "hash": "0xf473fc92e8b672c8d828d6f6c76f84c493d69c6a1b86b50331daeb905fbf6b75",
+          "block": 11134102,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 38,
+          "results": [
+            {
+              "value": "order size",
+              "units": "6421",
+              "word8": "0x0000000000001915",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001915",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "17560284",
+              "word8": "0x00000000010bf2dc",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000010bf2dc",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "private read: Cash you received",
+          "hash": "0x5f8a538755c81ba4487f87e3c507941074827096ea32128b12e130f84e84cb5c",
+          "block": 11134190,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "order size",
+              "units": "6421",
+              "word8": "0x0000000000001915",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001915",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "17560284",
+              "word8": "0x00000000010bf2dc",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000010bf2dc",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "private read: Native left in your balance",
+          "hash": "0xb005dc884907f1a517e2ef3de902b13c52e951ebdc12be6546e371373f49a49f",
+          "block": 11134193,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "order size",
+              "units": "6421",
+              "word8": "0x0000000000001915",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001915",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "17560284",
+              "word8": "0x00000000010bf2dc",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000010bf2dc",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "taker private read",
+          "hash": "0x52ec8894e87c399c22249cd6eeb3a817fe0d7a8e2414d0750a257292130b5de8",
+          "block": 11134196,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "order size",
+              "units": "6421",
+              "word8": "0x0000000000001915",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000001915",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "17560284",
+              "word8": "0x00000000010bf2dc",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000010bf2dc",
+              "found": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "docs/proof/apps-api-trade-diana.json",
+      "flow": "trade",
+      "account": "0x26dd2198F0894480574b131d745C785C93E56403",
+      "values": [
+        {
+          "label": "order size",
+          "units": "4321"
+        },
+        {
+          "label": "order price",
+          "units": "12345678"
+        }
+      ],
+      "transactions": 6,
+      "plaintextOccurrences": 0,
+      "txs": [
+        {
+          "label": "order",
+          "hash": "0x4a0ff3eb16978beec08e36ec0206077681bc6f2246e18aebbebe17242e2f6468",
+          "block": 11133350,
+          "status": "success",
+          "calldataBytes": 15076,
+          "logs": 18,
+          "results": [
+            {
+              "value": "order size",
+              "units": "4321",
+              "word8": "0x00000000000010e1",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000000010e1",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "12345678",
+              "word8": "0x0000000000bc614e",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000bc614e",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "taker acceptance",
+          "hash": "0xadba60d3ee489a9c93ba3dddeaf55db4f548a0d26a36ca513fa7afe5c5739a6a",
+          "block": 11133406,
+          "status": "success",
+          "calldataBytes": 7524,
+          "logs": 4,
+          "results": [
+            {
+              "value": "order size",
+              "units": "4321",
+              "word8": "0x00000000000010e1",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000000010e1",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "12345678",
+              "word8": "0x0000000000bc614e",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000bc614e",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "fill",
+          "hash": "0xa270b619d3d77560d0edd3f54f5812bb640463ac51075f15670926f6238fc1fa",
+          "block": 11133409,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 39,
+          "results": [
+            {
+              "value": "order size",
+              "units": "4321",
+              "word8": "0x00000000000010e1",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000000010e1",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "12345678",
+              "word8": "0x0000000000bc614e",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000bc614e",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "private read: Cash you received",
+          "hash": "0xfbd114116a51927f2944cc11642fa8cbf63d5530ca37bb5829e2ad6adc0bd47f",
+          "block": 11133493,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "order size",
+              "units": "4321",
+              "word8": "0x00000000000010e1",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000000010e1",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "12345678",
+              "word8": "0x0000000000bc614e",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000bc614e",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "private read: Native left in your balance",
+          "hash": "0xba8c8fdf6fb304d364008078da62106a6d97ed1d799262c11b8ca878f98e7ee7",
+          "block": 11133496,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "order size",
+              "units": "4321",
+              "word8": "0x00000000000010e1",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000000010e1",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "12345678",
+              "word8": "0x0000000000bc614e",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000bc614e",
+              "found": []
+            }
+          ]
+        },
+        {
+          "label": "taker private read",
+          "hash": "0x2181dd629cae5f9aef191b4ec4bae40d566514ee897f1297c5421980b2ac2066",
+          "block": 11133499,
+          "status": "success",
+          "calldataBytes": 36,
+          "logs": 1,
+          "results": [
+            {
+              "value": "order size",
+              "units": "4321",
+              "word8": "0x00000000000010e1",
+              "word32": "0x00000000000000000000000000000000000000000000000000000000000010e1",
+              "found": []
+            },
+            {
+              "value": "order price",
+              "units": "12345678",
+              "word8": "0x0000000000bc614e",
+              "word32": "0x0000000000000000000000000000000000000000000000000000000000bc614e",
+              "found": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "positiveControl": {
+    "label": "auction deploy (positive control)",
+    "hash": "0xaf01042113670d3aa65c79ad7bcbd9a6f51847c7565a7b13d4c53396d065bcc2",
+    "block": 11133551,
+    "status": "success",
+    "calldataBytes": 5715,
+    "logs": 2,
+    "results": [
+      {
+        "value": "public deposit",
+        "units": "10000",
+        "word8": "0x0000000000002710",
+        "word32": "0x0000000000000000000000000000000000000000000000000000000000002710",
+        "found": [
+          {
+            "bytes": 8,
+            "where": "calldata",
+            "offset": 5675
+          },
+          {
+            "bytes": 32,
+            "where": "calldata",
+            "offset": 5651
+          }
+        ]
+      }
+    ]
+  }
+}

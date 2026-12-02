@@ -62,6 +62,7 @@ const files = [
   "input-policy-diana.json", "input-verifier-diana.json", "input-verifier-diana.json.proven.bin",
   "input-verifier-diana.json.ordinary.bin", "settlement-recovery-payment-diana.json",
   "dealer-transcript-diana.json", "ceremony-verification-diana.json",
+  "apps-browser-diana.json", "apps-api-trade-diana.json", "apps-privacy-scan-diana.json",
 ];
 for (const file of files) await fs.copyFile(path.join(repo, "docs/proof", file), path.join(proofDir, file));
 for (const script of ["verify-ceremony.mjs", "challenge-watch.mjs"]) {
