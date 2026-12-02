@@ -9,6 +9,7 @@
 //
 // FHISH_CORRUPT_SEQ=<n> makes it post a real ciphertext of a wrong value (result + 7) for euint64 operation n. It exists only for the fraud-proof drill
 // (scripts/e2e.mjs) and is printed loudly at startup.
+import { importCheckpoint, requireSequence } from "./checkpoint.mjs";
 import { dianaBatchCapacity, prepareBatch } from "./rdk-batch.mjs";
 import { inputProofDomain, inputProofScheme } from "./shared.mjs";
 import http from "node:http";
@@ -68,6 +69,11 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   const save = () => fs.writeFileSync(stateFile + ".tmp", JSON.stringify(s)) || fs.renameSync(stateFile + ".tmp", stateFile);
   const stats = { evaluated: 0, inputs: 0, batches: 0, evalMs: 0, errors: 0 };
 
+  const executorRead = (functionName,args,block) => pub.readContract({
+    address: dep.executor, abi: exAbi, functionName, args, blockNumber: BigInt(block),
+  });
+  await importCheckpoint(path.join(dir, "coprocessor", "recovery.pending.json"), s, save, engine, executorRead);
+
   // The chain may have accepted a batch just before the process lost its receipt or checkpoint.
   // Rebuild its proof-serving state from the signed leaves rather than resubmitting the range.
   async function recoverPostedBatches() {
@@ -125,8 +131,13 @@ export async function startCoprocessor({ network = "local", port = 8701, private
         evs.sort((x, y) => Number(x.args.seq - y.args.seq));
         for (const ev of evs) {
           if (s.ops.length && Number(ev.args.seq) <= s.ops[s.ops.length - 1].seq) continue;
+          requireSequence((s.ops.at(-1)?.seq ?? 0) + 1, Number(ev.args.seq));
           await evaluate(ev);
         }
+        // A nested native call can also omit the final event in a block.
+        const observed = s.ops.at(-1)?.seq ?? 0;
+        const committed = Number(await executorRead("seq", [], head));
+        if (committed > observed) requireSequence(observed + 1, committed + 1);
         s.fromBlock = Number(head) + 1;
         save();
       }
@@ -151,6 +162,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
     if (s.batches.some((b) => b && !b.invalid && b.fromSeq <= nextSeq && nextSeq <= b.toSeq)) return;
     const pending = s.ops.filter((o) => o.seq >= nextSeq);
     if (!pending.length || Date.now() - lastPost < batchEveryMs) return;
+    pending.forEach((op,i) => requireSequence(nextSeq + i, op.seq));
     const { gasLimit } = await pub.getBlock();
     // Even the event alone costs 512 gas per pair of bytes32 values. Bound work before hashing and signing.
     const todo = pending.slice(0, Math.min(daCapacity, retrySize ?? Infinity, Math.max(1, Number(gasLimit / 512n))));
@@ -330,7 +342,7 @@ export async function startCoprocessor({ network = "local", port = 8701, private
   };
 }
 
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+if (process.argv[1] && path.basename(process.argv[1]) === "coprocessor.mjs" && import.meta.url.endsWith("/coprocessor.mjs")) {
   const network = process.env.FHISH_NETWORK ?? "local";
   const pk = process.env.FHISH_COPROCESSOR_KEY;
   if (!pk) throw new Error("Setup required: FHISH_COPROCESSOR_KEY (EVM private key of the coprocessor account) is not set");
