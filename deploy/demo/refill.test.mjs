@@ -5,26 +5,85 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { allowance, fundingFee, grantUqor, settlementUqor, refillFee, slotFor, slotsFor, reserveAfter, scheduledSlots, scheduleBalanceUqor } from "./budget.mjs";
+import {
+  allowance, canSpend, dailyCap, fundingFee, initGrants, maxRefillCost,
+  nextRefill, reserveUqor, targetReady, usedToday,
+} from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 import { openWallet, sealWallet } from "./wallet.mjs";
 
-test("the December 2 schedule fits inside the refill wallet balance", () => {
-  const grants = new Set();
-  for (let n = 1; n <= 31; n++) for (const slot of slotsFor("2026-12-" + String(n).padStart(2, "0"))) grants.add(slot);
-  assert.equal(grants.size, 32);
-  assert.equal(scheduledSlots, 32);
-  assert.deepEqual(slotsFor("2026-12-01"), []);
-  assert.deepEqual(slotsFor("2026-12-02"), ["2026-12-02", "2026-12-02#2", "2026-12-02#3", "2026-12-02#4", "2026-12-02#5", "2026-12-02#6"]);
-  assert.deepEqual(slotsFor("2026-12-03"), ["2026-12-03", "2026-12-03#2"]);
-  assert.equal(slotFor("2026-12-15"), "2026-12-15");
-  assert.equal(slotFor("2026-12-16"), null);
-  const per = grantUqor + settlementUqor + refillFee;
-  assert.equal(reserveAfter("2026-12-01"), 32 * per);
-  assert.equal(reserveAfter("2026-12-02"), 26 * per);
-  assert.equal(reserveAfter("2026-12-15"), 0);
-  assert.ok(grants.size * per <= scheduleBalanceUqor);
+function grants(t) {
+  const ledger = openJournal(":memory:");
+  t.after(() => ledger.close());
+  initGrants(ledger);
+  return ledger;
+}
+
+const day = "2026-12-02", balance = 15347408;
+function finish(ledger, decision, utcDay = day) {
+  ledger.prepare("UPDATE grants SET prepared=1, completedUtc=? WHERE slot=?").run(utcDay, decision.grant.slot);
+}
+
+test("keep-ready restores only the shortfall and counts the six existing December 2 accounts", t => {
+  const ledger = openJournal(":memory:");
+  t.after(() => ledger.close());
+  ledger.exec(`CREATE TABLE grants(slot TEXT PRIMARY KEY, day TEXT NOT NULL UNIQUE,
+    address TEXT, amount INTEGER, tx TEXT, prepared INTEGER DEFAULT 0)`);
+  for (let i = 1; i <= 6; i++) {
+    const slot = i === 1 ? day : day + "#" + i;
+    ledger.prepare("INSERT INTO grants(slot,day,prepared) VALUES(?,?,1)").run(slot, slot);
+  }
+  initGrants(ledger);
+  for (let ready = 0; ready < 3; ready++) {
+    const decision = nextRefill(ledger, day, ready, balance);
+    assert.equal(decision.grant.slot, day + "#" + (7 + ready));
+    assert.equal(nextRefill(ledger, day, ready, balance).grant.slot, decision.grant.slot);
+    finish(ledger, decision);
+  }
+  assert.equal(targetReady, 3);
+  assert.deepEqual(nextRefill(ledger, day, 3, balance), { state: "ok" });
+  assert.equal(usedToday(ledger, day), 9);
+  for (let n = 10; n <= 12; n++) {
+    const decision = nextRefill(ledger, day, 2, balance);
+    assert.equal(decision.grant.slot, day + "#" + n);
+    finish(ledger, decision);
+  }
+  assert.deepEqual(nextRefill(ledger, day, 2, balance), { state: "daily_cap" });
+  assert.equal(usedToday(ledger, day), 12);
+  assert.equal(nextRefill(ledger, "2026-12-03", 2, balance).grant.slot, "2026-12-03");
+});
+
+test("reserve covers the grant and maximum bank fee before reserving, and permits confirmed recovery", t => {
+  const ledger = grants(t), threshold = 2355000;
+  assert.equal(reserveUqor, 2000000);
+  assert.equal(maxRefillCost, 355000);
+  assert.equal(canSpend(threshold - 1, maxRefillCost), false);
+  assert.deepEqual(nextRefill(ledger, day, 0, threshold - 1), { state: "low_reserve" });
+  assert.equal(usedToday(ledger, day), 0);
+  const first = nextRefill(ledger, day, 0, threshold);
+  assert.equal(first.grant.slot, day);
+  assert.equal(nextRefill(ledger, day, 0, reserveUqor).state, "low_reserve");
+  // A saved transaction may already be on Diana even without a local receipt.
+  journalEntry(ledger, "Fhish demo refill " + day, "test").save(Buffer.from([1]));
+  assert.equal(nextRefill(ledger, day, 0, reserveUqor).grant.signed, 1);
+  ledger.prepare("UPDATE grants SET tx='confirmed' WHERE slot=?").run(day);
+  const retry = nextRefill(ledger, day, 0, reserveUqor);
+  assert.equal(retry.grant.tx, "confirmed");
+  finish(ledger, retry);
+  assert.equal(nextRefill(ledger, day, 1, reserveUqor).state, "low_reserve");
+  assert.equal(usedToday(ledger, day), 1);
   assert.ok(allowance + fundingFee <= 6000000);
+});
+
+test("midnight recovery counts toward the new UTC day and the judging window still ends December 15", t => {
+  const ledger = grants(t), last = "2026-12-15";
+  assert.equal(nextRefill(ledger, "2026-12-01", 0, balance).state, "finished");
+  const prior = nextRefill(ledger, "2026-12-14", 0, balance);
+  assert.equal(nextRefill(ledger, last, 0, balance).grant.slot, prior.grant.slot);
+  finish(ledger, prior, last);
+  for (let i = 1; i < dailyCap; i++) finish(ledger, nextRefill(ledger, last, 0, balance), last);
+  assert.equal(nextRefill(ledger, last, 0, balance).state, "daily_cap");
+  assert.equal(nextRefill(ledger, "2026-12-16", 0, balance).state, "finished");
 });
 
 test("sealed keys retain both signer identities and reject tampering", () => {

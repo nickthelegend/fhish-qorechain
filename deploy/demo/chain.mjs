@@ -20,13 +20,17 @@ export function identity(privateKey, seed) {
   const publicKey = "0x" + ECDH.convertKey(evm.account.publicKey.slice(2), "secp256k1", "hex", "hex", "compressed");
   return { ...evm, cosmos: evmToQor(evm.account.address), privateKey, publicKey, pqc: mldsa87.keygen(seed) };
 }
-export async function nativeTx(actor, messages, { classical = false, maxFee = 100000, memo = "", journal } = {}) {
+export async function nativeTx(actor, messages, { classical = false, maxFee = 100000, memo = "", journal, beforeBroadcast } = {}) {
   const client = await StargateClient.connect("https://rpc-testnet.qore.host");
   try {
     if (await client.getChainId() !== nativeChain) throw Error("Unexpected native chain");
     async function confirm(bytes) {
       const hash = createHash("sha256").update(bytes).digest("hex").toUpperCase();
-      const receipt = await client.getTx(hash) ?? await client.broadcastTx(bytes);
+      let receipt = await client.getTx(hash);
+      if (!receipt) {
+        await beforeBroadcast?.();
+        receipt = await client.broadcastTx(bytes);
+      }
       if (receipt.code !== 0) throw Error("Diana rejected native transaction " + hash);
       return hash;
     }
@@ -42,6 +46,7 @@ export async function nativeTx(actor, messages, { classical = false, maxFee = 10
     const gas = Math.ceil(Number(sim.gas_info?.gas_used) * 1.2) + 5000;
     if (!Number.isSafeInteger(gas) || gas < 5001 || Math.ceil(gas * 0.1) > maxFee) throw Error("Native simulation failed or exceeded the fee allowance: " + (sim.message ?? "fee cap").slice(0,240));
     if (journal) return await confirm(journal.save(signer.sign({ ...params, fee: fee(gas) }).txRawBytes));
+    await beforeBroadcast?.();
     const result = await signer.signAndBroadcast(client, { ...params, fee: fee(gas) });
     if (result.code) throw Error("Diana rejected native transaction " + result.transactionHash);
     return result.transactionHash;

@@ -4,7 +4,10 @@ import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { bankSend, evmToQor, identity, nativeTx, registerSigner } from "./chain.mjs";
-import { grantUqor, settlementUqor, refillFee, registrationFee, slotsFor, reserveAfter } from "./budget.mjs";
+import {
+  canSpend, dailyCap, grantUqor, initGrants, maxRefillCost, nextRefill, refillFee,
+  registrationFee, reserveUqor, settlementUqor, targetReady, usedToday,
+} from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 import { db, manifest, refillAccount, today } from "./pool.mjs";
 import { prepareAccount } from "./prepare.mjs";
@@ -14,15 +17,31 @@ process.umask(0o077);
 const deployment = manifest(), state = "/refill-state";
 const lock = new DatabaseSync(state + "/worker-lock.sqlite");
 const ledger = openJournal(state + "/refills.sqlite");
-ledger.exec(`CREATE TABLE IF NOT EXISTS grants(slot TEXT PRIMARY KEY, day TEXT NOT NULL UNIQUE,
-  address TEXT, amount INTEGER, tx TEXT, prepared INTEGER DEFAULT 0)`);
+initGrants(ledger);
 let wallet, phase, balanceUqor;
 
 function report(state) {
-  const last = ledger.prepare("SELECT day, address, amount, tx, prepared FROM grants WHERE tx IS NOT NULL ORDER BY day DESC LIMIT 1").get();
-  const data = { state, checkedAt: new Date().toISOString(), wallet: wallet?.account.address ?? null, balanceUqor: balanceUqor ?? null, lastRefill: last ?? null };
+  const last = ledger.prepare("SELECT day, address, amount, tx, prepared FROM grants WHERE tx IS NOT NULL ORDER BY rowid DESC LIMIT 1").get();
+  const checkedAt = new Date().toISOString(), utcDay = checkedAt.slice(0, 10);
+  const data = {
+    state, checkedAt, policy: "keep-ready", targetReady, dailyCap, reserveUqor,
+    utcDay, usedToday: usedToday(ledger, utcDay), wallet: wallet?.account.address ?? null,
+    balanceUqor: balanceUqor ?? null, lastRefill: last ?? null,
+  };
   if (state === "error") data.stage = phase;
   db.prepare("INSERT OR REPLACE INTO refill_health VALUES(1,?)").run(JSON.stringify(data));
+}
+
+async function readBalance() {
+  balanceUqor = String(await wallet.pub.getBalance({ address: wallet.account.address }) / 10n**12n);
+}
+
+class RefillPaused extends Error {}
+
+async function guardSpend(grant, cost) {
+  if (usedToday(ledger, today(), grant.slot) >= dailyCap) throw new RefillPaused("daily_cap");
+  await readBalance();
+  if (!canSpend(balanceUqor, cost)) throw new RefillPaused("low_reserve");
 }
 
 async function processGrant(grant) {
@@ -46,13 +65,16 @@ async function processGrant(grant) {
     if (!messages.length) throw Error("Nothing to send for " + grant.slot);
     const memo = "Fhish demo refill " + grant.slot;
     const journal = journalEntry(ledger, memo, messages);
-    const tx = await nativeTx(wallet, messages, { journal, maxFee: refillFee, memo });
+    const tx = await nativeTx(wallet, messages, {
+      journal, maxFee: refillFee, memo,
+      beforeBroadcast: () => guardSpend(grant, amount + settlementUqor + refillFee),
+    });
     ledger.prepare("UPDATE grants SET tx=? WHERE slot=?").run(tx, grant.slot);
     console.log("Confirmed Diana refill", grant.day, row.address, amount, tx);
   }
   phase = "account_preparation";
   await prepareAccount(row, deployment);
-  ledger.prepare("UPDATE grants SET prepared=1 WHERE slot=?").run(grant.slot);
+  ledger.prepare("UPDATE grants SET prepared=1, completedUtc=? WHERE slot=?").run(today(), grant.slot);
 }
 
 async function tick() {
@@ -66,49 +88,44 @@ async function tick() {
     phase = "balance_check";
     balanceUqor = null;
     assert.equal(await wallet.pub.getChainId(), 9800);
-    balanceUqor = String(await wallet.pub.getBalance({ address: wallet.account.address }) / 10n**12n);
-    // A day can hold several slots. Each slot name is also its unique pool key.
-    const day = today(), slots = slotsFor(day);
-    for (const slot of slots) ledger.prepare("INSERT OR IGNORE INTO grants(slot,day) VALUES(?,?)").run(slot, slot);
-    const pending = ledger.prepare("SELECT * FROM grants WHERE prepared=0 ORDER BY day").all();
-    if (pending.length) {
+    await readBalance();
+    const ready = db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n;
+    const decision = nextRefill(ledger, today(), ready, balanceUqor);
+    report(decision.state);
+    const grant = decision.grant;
+    if (!grant) return false;
+    if (!grant.tx) {
       phase = "registration";
       await registerSigner(wallet, {
         maxFee: registrationFee, journal: journalEntry(ledger, "register", wallet.cosmos),
+        beforeBroadcast: () => guardSpend(grant, registrationFee + maxRefillCost),
       });
-      let preparationFailed = false;
-      for (const grant of pending) {
-        phase = "account_funding";
-        try { await processGrant(grant); }
-        catch (e) {
-          if (phase !== "account_preparation") throw e;
-          preparationFailed = true;
-        }
-      }
-      if (preparationFailed) {
-        phase = "account_preparation";
-        throw Error("An account still needs preparation");
-      }
-      balanceUqor = String(await wallet.pub.getBalance({ address: wallet.account.address }) / 10n**12n);
     }
-    const reserve = reserveAfter(day);
-    if (BigInt(balanceUqor) < BigInt(reserve)) report("low_reserve");
-    else report(slots.length ? "ok" : "finished");
-  } catch {
+    phase = "account_funding";
+    await processGrant(grant);
+    return true;
+  } catch (e) {
+    if (e instanceof RefillPaused) {
+      report(e.message);
+      return false;
+    }
     report("error");
     throw Error("Refill deferred at " + phase);
   } finally { lock.exec("ROLLBACK"); }
 }
 
 const once = process.argv.includes("--once");
-do {
-  // A stuck RPC must not prevent tomorrow's tick. Compose restarts this worker.
+for (;;) {
+  // Bound each account separately. Compose restarts a worker with a stuck RPC.
   const deadline = setTimeout(() => process.exit(1), 4 * 60000);
-  try { await tick(); }
+  let prepared = false;
+  try { prepared = await tick(); }
   catch (e) {
     console.error("Refill unavailable", e.message.startsWith("Refill deferred at ") ? phase : "worker lock or storage");
     if (once) process.exitCode = 1;
   }
   finally { clearTimeout(deadline); }
-  if (!once) await sleep(5 * 60000);
-} while (!once);
+  if (prepared) continue;
+  if (once) break;
+  await sleep(30000);
+}
