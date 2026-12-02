@@ -1,9 +1,9 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 // All amounts include Diana's six decimal places.
-// December 2 schedule: four accounts on the first day (two issued before the deployer's 12 QOR top-up,
-// two more for judging and the film), then two per UTC day through December 15. It is paid only from the
+// December 2 schedule: five accounts on the first day (two issued before the deployer's 12 QOR top-up,
+// three more for the live signing check, judging and the film), then two per UTC day through December 15. It is paid only from the
 // refill wallet: 5.386192 QOR after the December 1 preview plus the deployer's 12 QOR on December 2.
-export const firstDay = "2026-12-02", lastDay = "2026-12-15", firstDayAccounts = 4, dailyAccounts = 2;
+export const firstDay = "2026-12-02", lastDay = "2026-12-15", firstDayAccounts = 5, dailyAccounts = 2;
 export const scheduleBalanceUqor = 5386192 + 12000000;
 // A fresh account spends about 0.21 QOR at 112.5 gwei and 0.28 QOR at the 150 gwei cap. Residual gas
 // returns to the coprocessor after each payment, so the refill no longer sends a separate settlement grant.
