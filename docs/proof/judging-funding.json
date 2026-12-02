@@ -1,0 +1,60 @@
+{
+  "network": "diana",
+  "memo": "Fhish judging budget 2026-12-02",
+  "tx": "0037E0DCD7AB4DE99D65089AB496C383C1A2B4BB0A50E1E75A8A0F6B2596E626",
+  "explorer": "https://explore.qore.network/tx/0037E0DCD7AB4DE99D65089AB496C383C1A2B4BB0A50E1E75A8A0F6B2596E626?network=testnet",
+  "signing": "hybrid ML-DSA-87 + secp256k1",
+  "from": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+  "transfers": [
+    {
+      "label": "Auction and Trade sponsor",
+      "address": "0x1b344e80288A2FD68256695F850a6A26379ab44D",
+      "uqor": 25000000
+    },
+    {
+      "label": "Pay refill wallet",
+      "address": "0xd8d310D1cD47c4324f83fd6CA6F1AC6a1B6fcf64",
+      "uqor": 12000000
+    },
+    {
+      "label": "Committee node 0",
+      "address": "0x24658EE3521371945B11B8eFa8e49e1D9bC49736",
+      "uqor": 1000000
+    },
+    {
+      "label": "Committee node 1",
+      "address": "0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1",
+      "uqor": 1000000
+    },
+    {
+      "label": "Committee node 2",
+      "address": "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF",
+      "uqor": 1000000
+    },
+    {
+      "label": "Coprocessor",
+      "address": "0xE4684B2B81e73C4505f0375F10b6a514E9FDf699",
+      "uqor": 2000000
+    }
+  ],
+  "totalUqor": 42000000,
+  "balancesUqorBefore": {
+    "Deployer": "101283926",
+    "Auction and Trade sponsor": "2079262",
+    "Pay refill wallet": "4706609",
+    "Committee node 0": "538890",
+    "Committee node 1": "726958",
+    "Committee node 2": "523662",
+    "Coprocessor": "1911612"
+  },
+  "balancesUqorAfter": {
+    "Deployer": "59247668",
+    "Auction and Trade sponsor": "27079262",
+    "Pay refill wallet": "16706609",
+    "Committee node 0": "1538890",
+    "Committee node 1": "1726958",
+    "Committee node 2": "1523662",
+    "Coprocessor": "3911612"
+  },
+  "checkedAt": "2026-12-02T08:53:15.704Z"
+}

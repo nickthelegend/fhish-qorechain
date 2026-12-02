@@ -1,9 +1,10 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 // All amounts include Diana's six decimal places.
-// December 2 schedule: two accounts on the first day, then one per UTC day through December 15,
-// paid only from the refill wallet's balance at the change (5.386192 QOR after the December 1 preview).
-export const firstDay = "2026-12-02", lastDay = "2026-12-15", firstDayAccounts = 2;
-export const scheduleBalanceUqor = 5386192;
+// December 2 schedule: four accounts on the first day (two issued before the deployer's 12 QOR top-up,
+// two more for judging and the film), then two per UTC day through December 15. It is paid only from the
+// refill wallet: 5.386192 QOR after the December 1 preview plus the deployer's 12 QOR on December 2.
+export const firstDay = "2026-12-02", lastDay = "2026-12-15", firstDayAccounts = 4, dailyAccounts = 2;
+export const scheduleBalanceUqor = 5386192 + 12000000;
 // A fresh account spends about 0.21 QOR at 112.5 gwei and 0.28 QOR at the 150 gwei cap. Residual gas
 // returns to the coprocessor after each payment, so the refill no longer sends a separate settlement grant.
 export const grantUqor = 315000, settlementUqor = 0, refillFee = 40000;
@@ -14,7 +15,7 @@ const perAccount = grantUqor + settlementUqor + refillFee;
 // Each slot is one account. The slot name doubles as its pool day key, so a day can hold several.
 export function slotsFor(day) {
   if (day < firstDay || day > lastDay) return [];
-  const n = day === firstDay ? firstDayAccounts : 1;
+  const n = day === firstDay ? firstDayAccounts : dailyAccounts;
   return Array.from({ length: n }, (_, i) => i ? day + "#" + (i + 1) : day);
 }
 export const slotFor = day => slotsFor(day)[0] ?? null;

@@ -39,8 +39,9 @@ export function reserveVisitor(kind, lease, ip, keys) {
       if (health.state !== "ok") throw status(503, "Setup required · The " + kinds[kind].toLowerCase() + " demo service is not ready (" + health.state + ").");
       const reserve = kind === "auction" ? appConfig.auctionReserveUqor : appConfig.tradeReserveUqor;
       if (BigInt(health.houseUqor ?? 0) < BigInt(reserve)) throw status(503, "Setup required · The sponsored " + kinds[kind].toLowerCase() + " budget is used up.");
-      if (db.prepare("SELECT count(*) AS n FROM app_visitors WHERE ip=? AND issued>?").get(ip, now - hour).n >= 3)
-        throw status(429, "Three app sessions have started from this IP in the last hour. Try again later.");
+      const perIp = appConfig.hourlyPerIp ?? 3;
+      if (db.prepare("SELECT count(*) AS n FROM app_visitors WHERE ip=? AND issued>?").get(ip, now - hour).n >= perIp)
+        throw status(429, perIp + " app sessions have started from this IP in the last hour. Try again later.");
       const cap = kind === "auction" ? appConfig.dailyAuctions : appConfig.dailyTrades;
       if (db.prepare("SELECT count(*) AS n FROM app_visitors WHERE kind=? AND issued>=?").get(kind, dayStart).n >= cap)
         throw status(429, "Today's sponsored " + kinds[kind].toLowerCase() + " sessions have been claimed. The UTC daily limit is " + cap + ".");
