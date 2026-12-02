@@ -1,0 +1,868 @@
+Fhish documentation links | 2026-12-02T13:54:02+00:00
+Markdown (including references and tables), HTML/media, SVG, text logs and notices, PDF URI annotations, public URL fields in proof JSON.
+GET follows redirects. Local files, line ranges and Markdown headings are checked against this checkout.
+Explorer links also require the matching Diana record. Hash-routed app links share the app response.
+OK local	.github/workflows/privacy.yml	docs/PRIVACY.md
+OK local	AI_USAGE.md	HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md
+OK local	HACKATHON_SUBMISSION_FORM.md	docs/CLAIMS-AUDIT.md, docs/NICK.md
+OK local	LICENSE	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	NOTICE.md	README.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	README.md	docs/CLAIMS-AUDIT.md, docs/proof/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	README.md#install-the-release	README.md, TESTING.md, docs/NICK.md
+OK local	README.md#qorechain-addresses	README.md, docs/DEPLOY.md
+OK local	README.md#qorechain-tech-used	HACKATHON_SUBMISSION_FORM.md
+OK local	README.md#run-it	TESTING.md
+OK local	TESTING.md	README.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/README.md, docs/cosmos/TESTING.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	TESTING.md#compat	docs/COMPAT.md
+OK local	TESTING.md#fast-checks	HACKATHON_SUBMISSION_FORM.md, README.md
+OK local	TESTING.md#production-suite	docs/PERFORMANCE.md
+OK local	TESTING.md#qorex-and-hosted-browser-checks	docs/CLAIMS.md
+OK local	cosmos/artifacts/checksums.txt	docs/CLAIMS-AUDIT.md
+OK local	cosmos/artifacts/fhish_native.wasm	docs/cosmos/DEPLOY.md
+OK local	cosmos/committee.mjs	docs/cosmos/README.md
+OK local	cosmos/scripts/build-wasm.sh	docs/cosmos/DEPLOY.md
+OK local	cosmos/scripts/payment.test.mjs	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	cosmos/scripts/payment.test.mjs#L118	docs/CLAIMS.md
+OK local	cosmos/scripts/qore-e2e.mjs	docs/AUDIT.md
+OK local	cosmos/src/fhe.rs	docs/cosmos/README.md
+OK local	cosmos/src/lib.rs	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	cosmos/src/signing.rs	docs/cosmos/README.md
+OK local	cosmos/transport.mjs#L38	docs/CLAIMS.md
+OK local	cosmos/window.mjs	docs/CLAIMS-AUDIT.md
+OK local	cosmos/window.mjs#L6	docs/CLAIMS.md
+OK local	cross-vm/README.md	TESTING.md, docs/CLAIMS-AUDIT.md, docs/cosmos/README.md
+OK local	cross-vm/diana.json	HACKATHON_SUBMISSION_FORM.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	cross-vm/evm/src/DecisionGate.sol	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	cross-vm/evm/src/DecisionGate.sol#L47	docs/CLAIMS.md
+OK local	deploy/README.md	README.md, docs/DEPLOY.md, docs/README.md
+OK local	deploy/demo/apps-config.json	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	deploy/demo/apps-db.mjs	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	deploy/demo/apps.mjs	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	deploy/demo/budget.mjs	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	deploy/demo/budget.mjs#L3	docs/CLAIMS.md
+OK local	deploy/demo/chain.mjs#L12	docs/CLAIMS.md
+OK local	deploy/demo/fund-apps.mjs	docs/CLAIMS.md
+OK local	deploy/demo/pool.mjs	docs/CLAIMS-AUDIT.md
+OK local	deploy/demo/pool.mjs#L23	docs/CLAIMS.md
+OK local	deploy/demo/proof/latency-diana.json	HACKATHON_SUBMISSION_FORM.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/PERFORMANCE.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	deploy/demo/server.mjs	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	deploy/demo/server.mjs#L19	docs/CLAIMS.md
+OK local	deploy/demo/server.mjs#L27	docs/CLAIMS.md
+OK local	deploy/vps/build-engine.sh	docs/PERFORMANCE.md
+OK local	deploy/vps/gateway.mjs	docs/OPERATORS.md
+OK local	deploy/vps/input-admission.py	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	deploy/vps/worker.mjs	docs/OPERATORS.md, docs/PERFORMANCE.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	deploy/web/check.mjs	TESTING.md
+OK local	deploy/web/payment/diana.mjs	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	deployments/diana-accounts.json	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md
+OK local	deployments/diana-original.json	docs/DEPLOY.md
+OK local	deployments/diana.json	HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/COMPAT.md, docs/DEPLOY.md, docs/OPERATORS.md, docs/PERFORMANCE.md, docs/PRIVACY.md, docs/README.md, docs/film/REVIEW.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docker-compose.yml	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/ART.md	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK local	docs/AUDIT.md	README.md, docs/CLAIMS-AUDIT.md, docs/NICK.md
+OK local	docs/AUDIT.md#L33	docs/CLAIMS.md
+OK local	docs/CEREMONY.md	docs/README.md
+OK local	docs/CLAIMS-AUDIT.md	AI_USAGE.md, HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS.md, docs/proof/README.md
+OK local	docs/CLAIMS.md	docs/CLAIMS-AUDIT.md, docs/README.md
+OK local	docs/CLAIMS.md#repeat-the-checks	docs/CLAIMS.md
+OK local	docs/CLAIMS.md#sponsored-auction-and-trade-tabs	docs/CLAIMS.md, docs/use-cases/auction.md, docs/use-cases/swap.md
+OK local	docs/COMPAT.md	docs/CLAIMS-AUDIT.md, docs/README.md, docs/film/REVIEW.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/COMPAT.md#L15	docs/CLAIMS.md
+OK local	docs/COMPAT.md#L5	docs/CLAIMS.md
+OK local	docs/COMPAT.md#hosted-diana-input-verification	docs/THREAT_MODEL.md
+OK local	docs/COMPAT.md#live-erc7984-on-diana	docs/COMPAT.md
+OK local	docs/COMPAT.md#replay-the-signed-proof-check-log	README.md, TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	docs/COMPAT.md#source-revisions	NOTICE.md, TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	docs/DEPLOY.md	docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/DEPLOY.md#L3	docs/CLAIMS.md
+OK local	docs/DEPLOY.md#sponsored-demo-refill-on-the-vps	docs/NICK.md
+OK local	docs/FILM.md	docs/CLAIMS-AUDIT.md, docs/NICK.md
+OK local	docs/NICK.md	docs/CLAIMS-AUDIT.md
+OK local	docs/NICK.md#L19	docs/CLAIMS.md
+OK local	docs/NICK.md#L3	docs/CLAIMS.md
+OK local	docs/NICK.md#qor1-addresses-for-the-project-page	README.md
+OK local	docs/OPERATORS.md	docs/README.md, docs/THREAT_MODEL.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/PERFORMANCE.md	README.md, docs/CLAIMS-AUDIT.md, docs/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/PERFORMANCE.md#noise-and-correctness	docs/THREAT_MODEL.md
+OK local	docs/PRIVACY.md	README.md, TESTING.md, docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md, docs/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/PRIVACY.md#L33	docs/CLAIMS.md
+OK local	docs/PRIVACY.md#L51	docs/CLAIMS.md
+OK local	docs/RDK.md	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md, docs/NICK.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/README.md	README.md, docs/CLAIMS.md
+OK local	docs/THREAT_MODEL.md	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CEREMONY.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/COMPAT.md, docs/PERFORMANCE.md, docs/film/REVIEW.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/THREAT_MODEL.md#L63	docs/CLAIMS.md
+OK local	docs/THREAT_MODEL.md#diana-single-operator-risk-matrix	docs/OPERATORS.md
+OK local	docs/art/directions.jpg	docs/ART.md
+OK local	docs/audit/README.md	docs/AUDIT.md, docs/CLAIMS.md, docs/README.md
+OK local	docs/audit/diana-roles.json	docs/audit/README.md
+OK local	docs/audit/scope.json	docs/audit/README.md
+OK local	docs/audit/slither.json	docs/AUDIT.md, docs/audit/README.md
+OK local	docs/audit/solhint.config.json	docs/audit/README.md
+OK local	docs/audit/solhint.json	docs/AUDIT.md, docs/audit/README.md
+OK local	docs/cosmos/DEPLOY.md	docs/cosmos/GOVERNANCE.md, docs/cosmos/README.md, docs/cosmos/TESTING.md
+OK local	docs/cosmos/GOVERNANCE.md	docs/README.md, docs/cosmos/DEPLOY.md, docs/cosmos/TESTING.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/cosmos/GOVERNANCE.md#final-outcome	docs/cosmos/README.md
+OK local	docs/cosmos/README.md	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/cosmos/README.md#operating-the-coprocessor	docs/cosmos/DEPLOY.md
+OK local	docs/cosmos/TESTING.md	TESTING.md, docs/cosmos/README.md
+OK local	docs/cosmos/TESTING.md#cost-of-in-contract-verification	docs/cosmos/README.md
+OK local	docs/cosmos/governance.json	docs/cosmos/GOVERNANCE.md
+OK local	docs/cosmos/payment.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/README.md, docs/cosmos/README.md, docs/cosmos/TESTING.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/cosmos/qore-local.json	docs/cosmos/GOVERNANCE.md, docs/cosmos/README.md, docs/cosmos/TESTING.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/cosmos/shots/cosmos-1440.jpg	docs/cosmos/TESTING.md
+OK local	docs/cosmos/shots/cosmos-375.jpg	docs/cosmos/TESTING.md
+OK local	docs/cosmos/shots/two-vms-1440.jpg	docs/cosmos/TESTING.md
+OK local	docs/cosmos/shots/two-vms-375.jpg	docs/cosmos/TESTING.md
+OK local	docs/film/REVIEW.md	HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md, docs/FILM.md, docs/film/SPEC.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/film/edit/assets/contract.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/ct.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/docs.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/explorer-digest.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/explorer-head.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/fonts/geist-latin-wght-normal.woff2	docs/film/edit/index.html
+OK local	docs/film/edit/assets/fonts/geist-mono-latin-wght-normal.woff2	docs/film/edit/index.html
+OK local	docs/film/edit/assets/fraud.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/install.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/native.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/open-balance.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/open.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/paper.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/pqc.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/receipt.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/ruling.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/send.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/assets/shares.mp4	docs/film/edit/index.html
+OK local	docs/film/edit/compositions/commentary.html	docs/film/edit/index.html
+OK local	docs/film/fhish.mp4	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/FILM.md, docs/film/REVIEW.md, docs/film/SPEC.md
+OK local	docs/film/preview.jpg	README.md
+OK local	docs/film/tools/read-ruling.mjs	docs/CLAIMS-AUDIT.md, docs/FILM.md
+OK local	docs/film/tools/read-ruling.mjs#L17	docs/CLAIMS.md
+OK local	docs/film/tools/verify-payment.mjs	docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/FILM.md
+OK local	docs/proof/README.md	docs/PRIVACY.md, docs/README.md
+OK local	docs/proof/README.md#auction-and-trade-demo-records	README.md
+OK local	docs/proof/apps-api-trade-diana.json	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	docs/proof/apps-browser-diana.json	HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/film/REVIEW.md
+OK local	docs/proof/apps-privacy-scan-diana.json	HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/proof/automated-challenge-local.json	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	docs/proof/ceremony-verification-diana.json	TESTING.md, docs/CEREMONY.md, docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/challenge-watch-diana.json	README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/claims-diana-readback.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1017	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1030	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1040	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1046	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1053	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1060	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1070	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1083	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L1103	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L155	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L175	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L191	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L265	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L283	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L336	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L35	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L354	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L374	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L39	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L395	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L416	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L436	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L455	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L475	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L495	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L517	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L533	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L570	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L589	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L695	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L7	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L736	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L754	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L940	docs/CLAIMS.md
+OK local	docs/proof/claims-diana-readback.json#L956	docs/CLAIMS.md, docs/README.md
+OK local	docs/proof/claims-tests.txt	HACKATHON_SUBMISSION_FORM.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/proof/committee-memory-diana.json	docs/CLAIMS-AUDIT.md
+OK local	docs/proof/consumer-install.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/README.md
+OK local	docs/proof/consumer-install.json#L511	docs/CLAIMS.md
+OK local	docs/proof/consumer-install.json#L606	docs/CLAIMS.md
+OK local	docs/proof/crawl-diana.json	docs/README.md
+OK local	docs/proof/custody-ceremony.json	docs/PRIVACY.md, docs/THREAT_MODEL.md
+OK local	docs/proof/custody-diana.json	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/DEPLOY.md, docs/PRIVACY.md, docs/THREAT_MODEL.md
+OK local	docs/proof/dealer-anchor-diana.json	docs/NICK.md, docs/PRIVACY.md
+OK local	docs/proof/dealer-rehearsal-diana.json	docs/CEREMONY.md
+OK local	docs/proof/dealer-transcript-diana.json	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CEREMONY.md, docs/CLAIMS-AUDIT.md, docs/OPERATORS.md, docs/THREAT_MODEL.md
+OK local	docs/proof/demo-sessions-diana.json	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md
+OK local	docs/proof/diana-e2e.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/DEPLOY.md, docs/NICK.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/use-cases/README.md, docs/use-cases/bridge.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/diana-e2e.json#L648	docs/use-cases/token.md
+OK local	docs/proof/diana-e2e.json#L704	docs/CLAIMS-AUDIT.md, docs/use-cases/payroll.md
+OK local	docs/proof/diana-e2e.json#L763	docs/use-cases/score.md
+OK local	docs/proof/diana-e2e.json#L791	docs/CLAIMS-AUDIT.md, docs/use-cases/voting.md
+OK local	docs/proof/diana-e2e.json#L811	TESTING.md, docs/CLAIMS-AUDIT.md, docs/use-cases/auction.md
+OK local	docs/proof/diana-e2e.json#L865	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/use-cases/swap.md
+OK local	docs/proof/diana-e2e.json#L897	docs/CLAIMS-AUDIT.md, docs/use-cases/airdrop.md
+OK local	docs/proof/diana-e2e.json#L929	docs/CLAIMS-AUDIT.md, docs/use-cases/mandate.md
+OK local	docs/proof/diana-e2e.json#L981	docs/CLAIMS-AUDIT.md, docs/use-cases/lending.md
+OK local	docs/proof/docker-e2e.json	AI_USAGE.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/hosted-payments-capped.json	docs/PERFORMANCE.md
+OK local	docs/proof/hosted-payments-worker-update.json	docs/NICK.md
+OK local	docs/proof/input-policy-diana.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md, docs/README.md
+OK local	docs/proof/input-verifier-diana.json	HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/COMPAT.md, docs/NICK.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/judge-docker-rerun.json	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	docs/proof/judge-in-process-rerun.json	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	docs/proof/judge-validator-rerun.json	docs/CLAIMS-AUDIT.md
+OK local	docs/proof/judging-funding.json	docs/DEPLOY.md
+OK local	docs/proof/link-check.txt	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/proof/local-e2e.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/operator-users-diana.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/NICK.md, docs/OPERATORS.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/pay-keep-ready-diana.json	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/proof/pay-refill-dec2-diana.json	AI_USAGE.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	docs/proof/performance-diana.json	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/PERFORMANCE.md
+OK local	docs/proof/post-reboot-payment-diana.json	docs/CLAIMS.md, docs/README.md
+OK local	docs/proof/privacy-audit-devchain.json	docs/PRIVACY.md
+OK local	docs/proof/privacy-audit-diana.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/PRIVACY.md
+OK local	docs/proof/privacy-rerun-operator-users.json	docs/PRIVACY.md
+OK local	docs/proof/proof-checkpoint-diana.json	docs/CLAIMS-AUDIT.md, docs/PRIVACY.md
+OK local	docs/proof/public-replay-diana.json	docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/qoreseal-native-registry.json	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/NICK.md
+OK local	docs/proof/rdk-67-evm-calldata.hex	docs/RDK.md
+OK local	docs/proof/rdk-67-local-replay.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/RDK.md
+OK local	docs/proof/rdk-67-native-calldata.json	docs/RDK.md
+OK local	docs/proof/rdk-67-payload.bin	docs/RDK.md
+OK local	docs/proof/rdk-diana.json	HACKATHON_SUBMISSION_FORM.md, TESTING.md, docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/RDK.md
+OK local	docs/proof/release-install.txt	AI_USAGE.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/proof/README.md
+OK local	docs/proof/screening-diana.json	AI_USAGE.md, HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/NICK.md, docs/proof/README.md
+OK local	docs/proof/screening-tests.txt	AI_USAGE.md, HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/proof/README.md
+OK local	docs/proof/settlement-recovery-payment-diana.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/PERFORMANCE.md
+OK local	docs/proof/settlement-repair-rerun.json	docs/CLAIMS-AUDIT.md
+OK local	docs/proof/signing-stage-pay-diana.json	README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/film/REVIEW.md
+OK local	docs/proof/use-cases-docker.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/use-cases/bridge.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/use-cases-local.json	docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/use-cases-replay.json	docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/use-cases-suites.json	TESTING.md, docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/watchtower-build-comparison.json	docs/CLAIMS.md
+OK local	docs/proof/watchtower-epochs-diana.json	AI_USAGE.md, HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/PERFORMANCE.md, docs/THREAT_MODEL.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/watchtower-linux-before-diana.json	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/watchtower-workstation-diana.json	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/proof/worker-rollout-diana.json	docs/CLAIMS-AUDIT.md
+OK local	docs/shots/featured.jpg	AI_USAGE.md, HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md
+OK local	docs/use-cases/README.md	README.md, docs/CLAIMS-AUDIT.md, docs/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/airdrop.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/auction.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/bridge.md	docs/CLAIMS-AUDIT.md, docs/DEPLOY.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/lending.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/mandate.md	README.md, docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/payroll.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/score.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/swap.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/token.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/use-cases/voting.md	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/whitepaper	docs/CLAIMS.md
+OK local	docs/whitepaper/FHISH-WHITEPAPER.md	AI_USAGE.md, docs/CLAIMS.md, docs/README.md
+OK local	docs/whitepaper/FHISH-WHITEPAPER.md#L43	docs/CLAIMS.md
+OK local	docs/whitepaper/fhish-whitepaper.pdf	README.md, docs/CLAIMS.md, docs/README.md
+OK local	docs/whitepaper/figures/execution.svg	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/whitepaper/figures/execution.svg#arrow	docs/whitepaper/figures/execution.svg
+OK local	docs/whitepaper/figures/threshold.svg	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	docs/whitepaper/figures/threshold.svg#arr	docs/whitepaper/figures/threshold.svg
+OK local	examples	README.md
+OK local	examples/README.md	TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/README.md, docs/film/REVIEW.md
+OK local	examples/compat/compile.mjs	NOTICE.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/COMPAT.md
+OK local	examples/compat/package-lock.json	NOTICE.md, docs/COMPAT.md
+OK local	examples/compat/scenarios.test.mjs	TESTING.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md
+OK local	examples/compat/scenarios.test.mjs#L18	docs/CLAIMS.md
+OK local	examples/compat/sdk-proof.test.mjs	TESTING.md
+OK local	examples/encrypted-voting/run.mjs	docs/CLAIMS.md
+OK local	examples/oz-erc7984/deploy-diana.mjs	docs/COMPAT.md
+OK local	examples/private-inheritance/src/PrivateInheritance.sol	docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	examples/private-inheritance/src/PrivateInheritance.sol#L22	docs/CLAIMS.md
+OK local	examples/private-inheritance/test/PrivateInheritance.t.sol#L7	docs/CLAIMS.md
+OK local devchain 98000	http://127.0.0.1:8645	docs/proof/local-e2e.json, docs/proof/use-cases-local.json
+OK local Fhish dashboard	http://localhost:5190	docs/DEPLOY.md
+OK HTTP 200	http://scripts.sil.org/OFL	docs/film/edit/assets/fonts/geist-OFL.txt, docs/film/edit/assets/fonts/geist-mono-OFL.txt
+OK HTTP 200 (base + /cosmos/base/tendermint/v1beta1/blocks/latest)	https://api-testnet.qore.host	docs/proof/claims-diana-readback.json, docs/proof/screening-diana.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor15z4adul2f2lg87qq9gshh0p7wenxd78f527lzz	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor16ev75warzzrr5g7f0vm0tf4fxpjc56ra8urdyn	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor16x03acaphaqvu7smcaet53dqzmqxax8x7m526f	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1kns4hgtsh72wshl0054tcp70zmwaya82tjatn3	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1mrf3p5wdglzrynurl4k2dudvdgdklnmyku4sel	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1p4c93dduusfzay7she3gpdul53eld738zf5qf3	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1rv6yaqpg3ghadqjkd90c2zn2ycme4dzdzdvhln	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1t7a60uyzneu2x8clu62jgn0wl7ulq9vmlngcpy	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1z2ntg76f9xv2cwsk2muv9e762dfgsg0zh04wwt	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1zfg5fjwzycx8d5jc9defe397d3ytf9qgeqy7v7	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor1zh9s2ugszda756ga25wczm7ulpc4jyqtug8dhr	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/circuit/v1/disable_list	docs/cosmos/DEPLOY.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/gov/v1/params/voting	docs/cosmos/DEPLOY.md, docs/cosmos/GOVERNANCE.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/gov/v1/proposals/62	HACKATHON_SUBMISSION_FORM.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/NICK.md, docs/cosmos/GOVERNANCE.md, docs/cosmos/governance.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/gov/v1/proposals/62/tally	docs/cosmos/GOVERNANCE.md
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/2AA56706D6E7A7E41883E2078B18399D406016598563D295606619530ECC6816	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62	docs/cosmos/GOVERNANCE.md, docs/cosmos/governance.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/7F5E8F25F084E43184458211A439C95AB478113D26FE9E3B13105787F18E5296	docs/proof/hosted-payments-worker-update.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/A7FBD30500447B5DDBBA7B7B77B01D4465D2112EEB6BB2A4C9DD46622AABAC8F	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6	docs/CEREMONY.md, docs/proof/ceremony-verification-diana.json, docs/proof/dealer-rehearsal-anchor-diana.json, docs/proof/screening-tests.txt
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E53C2BADC4FCEAEA5004317E28C7624889CC7A1A04ED656FDD1EAF2E6AA8C7AD	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3121F287B3C4F0DEB0F823FA6AAC3CA8A4200BC42FFC5857EF2C9278A98C0A4	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28	docs/CEREMONY.md, docs/THREAT_MODEL.md, docs/proof/ceremony-verification-diana.json, docs/proof/dealer-anchor-diana.json, docs/proof/screening-tests.txt
+OK HTTP 200	https://api-testnet.qore.host/cosmwasm/wasm/v1/code	docs/cosmos/GOVERNANCE.md
+OK HTTP 200	https://api-testnet.qore.host/cosmwasm/wasm/v1/codes/params	docs/cosmos/DEPLOY.md
+OK HTTP 200	https://api-testnet.qore.host/cosmwasm/wasm/v1/contract/qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8/smart/eyJyZWNlaXB0Ijp7ImlkIjo4NH19	docs/cosmos/GOVERNANCE.md, docs/cosmos/README.md
+OK HTTP 200	https://api-testnet.qore.host/qorechain/multilayer/v1/params	docs/RDK.md
+OK HTTP 200	https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz	HACKATHON_SUBMISSION_FORM.md, README.md, docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://api-testnet.qore.host/qorechain/rdk/v1/params	docs/RDK.md
+OK HTTP 200	https://build.qorechain.io/faq	README.md, docs/AUDIT.md
+OK HTTP 200	https://build.qorechain.io/faq#first-qoreseal-key-does-a-fresh-wallet-work	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://build.qorechain.io/p/fhish-on-qorechain	AI_USAGE.md, HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md, docs/NICK.md
+OK HTTP 200	https://build.qorechain.io/prizes	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js	docs/film/edit/index.html
+OK HTTP 200	https://csrc.nist.gov/pubs/fips/203/final	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://csrc.nist.gov/pubs/fips/204/final	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.octra.org/	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/api-reference/json-rpc-eth_-namespace.md	docs/DEPLOY.md, docs/proof/diana-e2e.json
+OK HTTP 200	https://docs.qorechain.io/appendix/faq.md	docs/DEPLOY.md, docs/cosmos/DEPLOY.md, docs/proof/diana-e2e.json
+OK HTTP 200	https://docs.qorechain.io/build-before-qday/workshop-3/	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://docs.qorechain.io/build-before-qday/workshop-4	docs/RDK.md
+OK HTTP 200	https://docs.qorechain.io/dashboard/contract-auditor	docs/AUDIT.md
+OK HTTP 200	https://docs.qorechain.io/dashboard/explorer.md	docs/DEPLOY.md
+OK HTTP 200	https://docs.qorechain.io/developer-guide/cosmwasm-development.md	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/developer-guide/cross-vm-interoperability.md	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/developer-guide/cross-vm-reference.md	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/developer-guide/evm-development.md	docs/DEPLOY.md, docs/proof/diana-e2e.json
+OK HTTP 200	https://docs.qorechain.io/developer-guide/evm-precompiles.md	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/developer-guide/evm-window-reference.md	docs/DEPLOY.md, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/developer-guide/governance-proposals-contracts.md	docs/cosmos/DEPLOY.md
+OK HTTP 200	https://docs.qorechain.io/developer-tools/qoreseal.md	docs/DEPLOY.md, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/developer-tools/qoreseal/	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://docs.qorechain.io/qoresign/spec/hybrid-signing-v1.md	docs/DEPLOY.md, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.qorechain.io/qorex/dapp-integration	README.md
+OK HTTP 200	https://docs.qorechain.io/rollups/deploying-a-rollup	docs/RDK.md
+OK HTTP 200	https://docs.qorechain.io/rollups/rdk-v328	docs/RDK.md
+OK HTTP 200	https://docs.qorechain.io/sdk/concepts/accounts-pqc.md	docs/cosmos/README.md
+OK HTTP 200	https://docs.qorechain.io/sdk/faq.md	docs/DEPLOY.md
+OK HTTP 200	https://docs.zama.org/protocol/protocol	docs/COMPAT.md
+OK HTTP 200	https://docs.zama.org/protocol/protocol/overview/coprocessor.md	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.zama.org/protocol/protocol/overview/kms	docs/COMPAT.md, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.zama.org/tfhe-rs/fhe-computation/advanced-features/zk-pok	docs/COMPAT.md
+OK HTTP 200	https://docs.zama.org/tfhe-rs/get-started/security-and-cryptography	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://docs.zama.org/tfhe-rs/get-started/security-and-cryptography.md	docs/PERFORMANCE.md
+OK HTTP 200	https://download.qore.host/testnet/latest.json	docs/RDK.md, docs/cosmos/TESTING.md
+OK HTTP 200	https://drive.google.com/file/d/1suFN4PBVrswUFoVWEFkDaAsnTfF7eirh/view	HACKATHON_SUBMISSION_FORM.md, README.md, docs/FILM.md, docs/film/REVIEW.md
+OK HTTP 200	https://eips.ethereum.org/EIPS/eip-7984	docs/use-cases/token.md
+OK HTTP 200	https://eprint.iacr.org/2018/421	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://evm-testnet.qore.host	docs/proof/challenge-watch-diana.json, docs/proof/claims-diana-readback.json, docs/proof/privacy-audit-diana.json, docs/proof/public-replay-diana.json, docs/proof/screening-diana.json, docs/proof/watchtower-epochs-diana.json
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor10penjf4q4txnd7e04rt89ntfzklhpc5ju7096y	HACKATHON_SUBMISSION_FORM.md, README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor133fjpxvgw9rn6jxnqlc207khnskwyxa7xpyj9u	README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor15z4adul2f2lg87qq9gshh0p7wenxd78f527lzz	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor16ev75warzzrr5g7f0vm0tf4fxpjc56ra8urdyn	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor16x03acaphaqvu7smcaet53dqzmqxax8x7m526f	README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor172s8mtgzl9wp36aqn7zvdttmw6m9z9g2hmlvq7	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1clx4ez5t97eenmwq6hrk8k4h5fnfpqv3ln58vv	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1crmec3reesujvv6df2pkpq8pm2k79ud2dv3htf	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1cvtajjk05l0pt5d7geldclj7w62s6sl3whgtfe	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1fwrlnlm8hn30glps9xqqdwx0472c8r5khcns70	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1gaxs7wpy3w3kzc4e6uu76l76qwzlxajgttc9xk	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1h7vh7dak9jcatlc94m7eenc5vqxs8l43f0yf34	HACKATHON_SUBMISSION_FORM.md, README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1kns4hgtsh72wshl0054tcp70zmwaya82tjatn3	README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1m2ca84uttymrhzznqvku3ct6mwk5uyyp4vl9qv	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1n3pwlvnau2jz9kl6839f32z387e9dxylwm9uzv	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1nc2vug65jnmuxyext0ygn40nwx05g4dch300qd	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1nuke4hnck3eh4pm4af22e4pegql43ch4t73r5p	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1p4c93dduusfzay7she3gpdul53eld738zf5qf3	README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1qf09y3jg4n7ml2mee2fpzvuega95qxh708wcm0	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1qt586vsfmy6jvrgzwqdp7xqf46wqm7h9ta6867	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1rv6yaqpg3ghadqjkd90c2zn2ycme4dzdzdvhln	README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1sdlcya798ys34dznzcupccwu9umj5jmkllqz4n	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1t7a60uyzneu2x8clu62jgn0wl7ulq9vmlngcpy	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1u35yk2upuu7y2p0sxa03pd49zn5lma5ey79ynk	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1xcevsksdqqs2ef6kvetj6p7auf0wa86rt8n449	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1ylxwapdtcq7x7nkjjdt5dkhkyua6jatmq3p50k	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1yz5vkmxrq6dk5gkdzedjac4lpfvsczuz9eu0fe	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1z2ntg76f9xv2cwsk2muv9e762dfgsg0zh04wwt	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1zfg5fjwzycx8d5jc9defe397d3ytf9qgeqy7v7	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1zh9s2ugszda756ga25wczm7ulpc4jyqtug8dhr	HACKATHON_SUBMISSION_FORM.md, README.md
+OK HTTP 200 (Diana account)	https://explore.qore.network/address/qor1zzphmlf32xe9ydwzf8u8u8xwlkulv6rhrkqh5d	HACKATHON_SUBMISSION_FORM.md, README.md, docs/NICK.md
+OK HTTP 200 (native code 0 at 11137648)	https://explore.qore.network/tx/0037E0DCD7AB4DE99D65089AB496C383C1A2B4BB0A50E1E75A8A0F6B2596E626?network=testnet	docs/proof/judging-funding.json
+OK HTTP 200 (native code 0 at 11051683)	https://explore.qore.network/tx/0052AD385DB2D0BF3B26865AF3880630104D26923736F0AD56009D6F2F60C64D	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11108458)	https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D	README.md, docs/CLAIMS.md, docs/NICK.md
+OK HTTP 200 (native code 0 at 11108458)	https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D?network=testnet	TESTING.md
+OK HTTP 200 (native code 0 at 11050454)	https://explore.qore.network/tx/0668D270E8D4D7E85D9D0195AC74866ABA0ADE8512D39248246608E772F5D46F	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11080809)	https://explore.qore.network/tx/082B717ACDC2DEF196B2657E036F9819A56113C2EB73A8F41F750B0395E60357	docs/COMPAT.md
+OK HTTP 200 (native code 0 at 11078887)	https://explore.qore.network/tx/0CC75BBADAA5487F8B66160502E8BAD749A81D5887FFB0A9C2C47808B89E8347	docs/proof/hosted-payments-original.json
+OK HTTP 200 (native code 0 at 11095802)	https://explore.qore.network/tx/0D0EBFA360D58C2C87AB45F9A09191E88AD66A1DE2E530E8642AB330F3B086AB	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11050709)	https://explore.qore.network/tx/0EA8B9F06D3FA35903B8E8B522115141CF360E17C78557D65E5380DF82D4BADF	docs/proof/claims-diana-readback.json
+OK HTTP 200 (EVM success at 11138674)	https://explore.qore.network/tx/0x0f73fd48a9fee92add1fa0bebab2792b067c44c619816046544edb2298d0d198?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (EVM success at 11050442)	https://explore.qore.network/tx/0x1131ffb76bdc03ddf0cffb01d04a7565d825a902d115424427dab10197a5d529?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11079044)	https://explore.qore.network/tx/0x127add82c6c1c3bca39c113a1d113ab1c66d26cd5ef971199fb7c5a99fc44422?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11080694)	https://explore.qore.network/tx/0x13bf45fe248b02d5e4cfa5ad8ad05f7984a918c0026ace51ff02e11848ed9e06?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11138365)	https://explore.qore.network/tx/0x1886c62132350d16c69844965d956d89ca8fe88904de96ba026ee5e6ab89598b?network=testnet	README.md, docs/proof/signing-stage-pay-diana.json
+OK HTTP 200 (EVM success at 11138991)	https://explore.qore.network/tx/0x1ade941e715996251c254a7901ddbeae20d4642ccdb32d7b30a0485b46936dc5?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (EVM success at 11133634)	https://explore.qore.network/tx/0x2c6c3e2db9f617f87e9e7cd418fd1ecc13846a44575b30b7c1ce34c807411cc5?network=testnet	README.md, docs/CLAIMS.md, docs/use-cases/auction.md
+OK HTTP 200 (EVM success at 11138438)	https://explore.qore.network/tx/0x2d5d2051126ebc933eb86ba550e13ade404c8a234d7168a091c6cc3d9f2097ab?network=testnet	docs/proof/signing-stage-pay-diana.json
+OK HTTP 200 (EVM success at 11133599)	https://explore.qore.network/tx/0x3288ddded0c2d1abdd92a40e9f4d2bfb2b3d482521aa938d82d581461b4dbfc1?network=testnet	docs/CLAIMS.md
+OK HTTP 200 (EVM success at 11138355)	https://explore.qore.network/tx/0x361f098dbf7639f2e5305b9e1062bf69a289fd2f802662021d9386446fba13ed?network=testnet	docs/proof/signing-stage-pay-diana.json
+OK HTTP 200 (EVM success at 11050419)	https://explore.qore.network/tx/0x373bccd06038edeffc23fe2b1a7df8c9b7f962a59e0a67b43693329dbe76c3bb?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050429)	https://explore.qore.network/tx/0x37b73d88f3408e584e91a18454502271bd67ccf1ed305916fcb5f626a83b3c0a?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050452)	https://explore.qore.network/tx/0x3851b5ad91715057817cac0f12099b1ae9a39b744f720e9a808a6d54403256a4?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11138366)	https://explore.qore.network/tx/0x3b2713d021991f4a09169a3524fe66516d26024774474503365adaa16592ba6e?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (EVM success at 11133581)	https://explore.qore.network/tx/0x3f13a518f5f3c14cb53c232a6ac04ec0a096f973d122c99f79a4392253c11779?network=testnet	docs/CLAIMS.md
+OK HTTP 200 (EVM success at 11050411)	https://explore.qore.network/tx/0x4684e9989210e63ecad26714689fb480b6a46bb7953ea1006ac1b348ee356921?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050417)	https://explore.qore.network/tx/0x48e20e4bfe6eaea93b0f26f82a925ba3ac6118d368b153b272e1f5f001aa9653?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11138392)	https://explore.qore.network/tx/0x49a4b8dc3b3bd0add9b31ed7e23baacc8c6141029217bf177c6339217efe427e?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (EVM success at 11050435)	https://explore.qore.network/tx/0x4cbacc902ce19731344e93877b6de3d92d6039bcf174821002c512f01632c2f6?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050424)	https://explore.qore.network/tx/0x52664b6f4ff07f8378eabc57a693ae1e554433515204cb4e02a91cc0f0ef68dc?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11133851)	https://explore.qore.network/tx/0x5805f13a91418eb1de235211b0e609c4af8b46189f18f88727887be4142015ac?network=testnet	docs/CLAIMS.md
+OK HTTP 200 (EVM success at 11050426)	https://explore.qore.network/tx/0x5a27964db89d3feb9700750cadaeb844ac4a4f4b8fbc9fc13f5c6090ef822094?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11133936)	https://explore.qore.network/tx/0x5b96aab19ce43eeb74d4c602b14c5c823498e79c389706e5f5f0ca9a1f6b58f3?network=testnet	README.md, docs/CLAIMS.md, docs/use-cases/auction.md
+OK HTTP 200 (EVM success at 11138401)	https://explore.qore.network/tx/0x5f8f677749f75b633917588bc1ae7d60bf89602e1e4524b16f1a8dc8afd758ee?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (EVM success at 11050445)	https://explore.qore.network/tx/0x70617c6d5808de34d7f826697b74a5eb11fc4d4a895e58df79884e82bfb78ad7?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050460)	https://explore.qore.network/tx/0x7118ca18cc5c78056be66fee885b0884e5483f66354c7275fb7c3aa6dc372bfb?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050463)	https://explore.qore.network/tx/0x74cda9162d3ddc8575bc2a4b0bc70a8d695e12dc9cb7e797e3184eb446559ff3?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11080690)	https://explore.qore.network/tx/0x7697f25a0e5afdf70d6af574aacdfbb7de850fc943e81235d4519d1000207f64?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050449)	https://explore.qore.network/tx/0x8068e561399e86924ea302242e02acf053f417e17af6d93b4faa578348f25688?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050447)	https://explore.qore.network/tx/0x828979dcff4971b9f004880f4f200658338ff26af1b70a133be58ea6b03b4541?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050457)	https://explore.qore.network/tx/0x83992e996e5ea88ef31b48b23dd335ff91d8207c0cdc75c94d481cd2814a3152?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050415)	https://explore.qore.network/tx/0x8914d92baaa08601f1d14fa65c7ea873a405b456557476db552264835b9df4a0?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050413)	https://explore.qore.network/tx/0x8fafb8f5606ac87dc522de5b26ef494e144f2b95a0c4b0bcbe351a418f3cc546?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11134099)	https://explore.qore.network/tx/0x95c2522188d0e05aa26b47047c40b0d132594ca049796ea985121e1d9409c979?network=testnet	docs/CLAIMS.md
+OK HTTP 200 (EVM success at 11138371)	https://explore.qore.network/tx/0x96ae9e46736a064ab3541e2d6d84e6c2fa1fe90c75135f26a6a6377df3558516?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (EVM success at 11133942)	https://explore.qore.network/tx/0x97f79d38c4ee6a5ea57df2fc253e5ac0055448d539d15ebafa6920e90a084566?network=testnet	docs/CLAIMS.md
+OK HTTP 200 (EVM success at 11138699)	https://explore.qore.network/tx/0xa3c9142b84132f542c75e30ad1e8d9178b3edec3863cf4d286d3a2f740148b1f?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (EVM success at 11133551)	https://explore.qore.network/tx/0xaf01042113670d3aa65c79ad7bcbd9a6f51847c7565a7b13d4c53396d065bcc2?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11133084)	https://explore.qore.network/tx/0xb5fd796477dc97546305ef2c5f2482f6b03151333e4e482e142a250f7e3d7c5b?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11054878)	https://explore.qore.network/tx/0xbb68d9ca0fd0ea52899064573f217b241443cb822340ad6a55c5e6e023b55760?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050432)	https://explore.qore.network/tx/0xc2e94d170366ff18da03222ee3630a02379546d17917a50d865e4a87e4e59da2?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11050438)	https://explore.qore.network/tx/0xc53f912811d6b06512eac53296d3fdc6de2e2f51094670389599ff5c82d7fa61?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11138688)	https://explore.qore.network/tx/0xc54bec5f20a719dff90a5f25bb71b0061a2624f80c19f158e4912ab086dde167?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (EVM success at 11050421)	https://explore.qore.network/tx/0xca0946cc7a29a631ebd4c08200d1a17b1c38c80ee53b4122511bba386c88186a?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11138373)	https://explore.qore.network/tx/0xd6b20d2b37a0e8dd6b8745634da01dace7222fa1cba75804b04b17af4c693bc3?network=testnet	docs/proof/signing-stage-pay-diana.json
+OK HTTP 200 (EVM success at 11134083)	https://explore.qore.network/tx/0xdccabf3bf243e5e6eab20267121e62769fdb11cf793bf0bbed2a4a985ff7973a?network=testnet	README.md, docs/CLAIMS.md, docs/use-cases/swap.md
+OK HTTP 200 (EVM success at 11050454)	https://explore.qore.network/tx/0xe2c4b880d69126891e246481f965c29ff04a030fb9b6a4893553c3b58255a48d?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11138669)	https://explore.qore.network/tx/0xe4ce2fccd62f7c94cffd115209a0e84b61264f109a108affdf91eec1f9822d7a?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (EVM success at 11050440)	https://explore.qore.network/tx/0xed24308de64af3bd6ab38bd8947574f46dd7f6dc588a805e5949155b752ed5fe?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (EVM success at 11134102)	https://explore.qore.network/tx/0xf473fc92e8b672c8d828d6f6c76f84c493d69c6a1b86b50331daeb905fbf6b75?network=testnet	README.md, docs/CLAIMS.md, docs/use-cases/swap.md
+OK HTTP 200 (EVM success at 11138915)	https://explore.qore.network/tx/0xf826f369d80eec588dc19be627d0385dd494cdeae843ea06b8d766b7534f823b?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (EVM success at 11138582)	https://explore.qore.network/tx/0xfa58bd6ce52ebc01de73cf7b4bf7f85cebce5513ea24a254515e77c3e5f44311?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (native code 0 at 11109871)	https://explore.qore.network/tx/11C99FB5743AF6140F80BAA49DD035A1293546DB2008552146FB3B2AB0C0CF52	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11050929)	https://explore.qore.network/tx/13BFB2E1CD97FA8C9A93D568A5B667AA3B9B559D1330F10C397892DA00DC46AB	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11095999)	https://explore.qore.network/tx/156118D5C62F2550451FC43CA624A004D59FE9DEED2C4FC4C52740CBAB1E9CF2	docs/proof/claims-diana-readback.json, docs/proof/demo-sessions-diana.json
+OK HTTP 200 (native code 0 at 11050542)	https://explore.qore.network/tx/15B884B27D393183242B750C1820885AEC9EABDED9C642A324A6DE727347E0C3	README.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11079044)	https://explore.qore.network/tx/17C6D773D207A0D119347B8DBA223E410464F0192306B7D86CD4C7B89E266E16	docs/DEPLOY.md
+OK HTTP 200 (native code 0 at 11090153)	https://explore.qore.network/tx/1BCD9B3EDE0F13924536FCF8E18258C3D7BC6BD42200987A750B646366BA4758	docs/proof/claims-diana-readback.json, docs/proof/hosted-payments-worker-update.json
+OK HTTP 200 (native code 0 at 11096043)	https://explore.qore.network/tx/1D8F9CB414CFC5B936D27EA42890A92A612FA3CD32C1808974C70CE79737F5D5	docs/COMPAT.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11051653)	https://explore.qore.network/tx/222FC2BC352ADA134A4412FF75775743CFBE2DABB16AC3F676A8752D6C66969C	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11095727)	https://explore.qore.network/tx/2755056EE884AAD99175AA748696431A5835E8E7DADC23C413E987AD3EB3DE8D	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11103235)	https://explore.qore.network/tx/287AED86155713CDC2585B26F15A04F2E410D191A8115B2EBACE74FF4418A972	docs/DEPLOY.md
+OK HTTP 200 (native code 0 at 11051635)	https://explore.qore.network/tx/2BEB39F756AB89EAF1DCE4BEC811F6133A6DF8C39BC3042D75114F902ADA5AE1	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11090167)	https://explore.qore.network/tx/2C1841D79197833BB292C7DD9755FFD3740CCA84CF772294B0354E8B5280F295	docs/NICK.md, docs/proof/claims-diana-readback.json, docs/proof/hosted-payments-worker-update.json
+OK HTTP 200 (native code 0 at 11050565)	https://explore.qore.network/tx/2F1CA74BB24B43F188E4F61D6DD7EA67E755477DF0C8BB0854DF566833C67871	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11137694)	https://explore.qore.network/tx/32BA496F4C36706DBF960D10B155223285B16BC5024C3CFDE724E9CFFE830CDF?network=testnet	docs/proof/signing-stage-pay-diana.json
+OK HTTP 200 (native code 0 at 11080885)	https://explore.qore.network/tx/3717F660C2120C842CF03B26E12FA4D0F2675BAC6A02B38DF9A2A1A13699ABD1	docs/COMPAT.md
+OK HTTP 200 (native code 0 at 11050732)	https://explore.qore.network/tx/3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071	docs/CLAIMS.md, docs/proof/claims-diana-readback.json, docs/proof/diana-e2e.json, docs/proof/watchtower-epochs-diana.json
+OK HTTP 200 (native code 0 at 11050732)	https://explore.qore.network/tx/3732C79AB6FF9271D4458C853A1E835866DBB6B316C4980E92B4B8F8100BD071?network=testnet	README.md
+OK HTTP 200 (native code 0 at 11050913)	https://explore.qore.network/tx/48F87FBB9885CEFA4DF9AB10F8E7D9922922A4A065E78C5E9CC380D3EF121F31	README.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11051429)	https://explore.qore.network/tx/4BE29A04C7DCF42F9C4BB14DA961840BB33F5DA26A339FB399D9C0EED0801E85	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050668)	https://explore.qore.network/tx/4EB02A4EC342D990DC9558612889CBEFAA976C86790A635D5AC6B28E52510A39	README.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050668)	https://explore.qore.network/tx/4EB02A4EC342D990DC9558612889CBEFAA976C86790A635D5AC6B28E52510A39?network=testnet	README.md
+OK HTTP 200 (native code 0 at 11095792)	https://explore.qore.network/tx/4F416A3E75EBE2928FA94CA40DD4BA0F35B7CA46217EB17C94BAAAE7EFB7C584	docs/proof/claims-diana-readback.json, docs/proof/demo-sessions-diana.json
+OK HTTP 200 (native code 0 at 11082132)	https://explore.qore.network/tx/50386F651A12C064AD3B26D896F17990EDD8190478892CBD31C66124FF5D01AD	README.md, docs/RDK.md, docs/proof/claims-diana-readback.json, docs/proof/rdk-diana.json
+OK HTTP 200 (native code 0 at 11082132)	https://explore.qore.network/tx/50386F651A12C064AD3B26D896F17990EDD8190478892CBD31C66124FF5D01AD?network=testnet	README.md
+OK HTTP 200 (native code 0 at 11080324)	https://explore.qore.network/tx/54357C6EB74616ED064FA48D25F61D1EDD23A2B897C285B91665403FD76720D6	docs/proof/hosted-payments-operator-users.json
+OK HTTP 200 (native code 0 at 11079216)	https://explore.qore.network/tx/5493CEADBDB211F74C2EC8E5FBEE660B939E76B872059F4DE65066E3BB916977	docs/proof/hosted-payments-capped.json
+OK HTTP 200 (native code 0 at 11050359)	https://explore.qore.network/tx/5997AF17F5165A3801DFB8336CC00A3443875491280FD7ACDA1322AF6BC5F3CA	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11082125)	https://explore.qore.network/tx/5C68A7231916840649CE7E494EF26E8CB74AFB8728CB899BAD70622A2584CEBA	README.md, docs/RDK.md, docs/proof/claims-diana-readback.json, docs/proof/rdk-diana.json
+OK HTTP 200 (native code 0 at 11050750)	https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B	README.md, docs/NICK.md, docs/proof/claims-diana-readback.json, docs/proof/diana-e2e.json, docs/proof/watchtower-epochs-diana.json, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200 (native code 0 at 11050750)	https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B?network=testnet	HACKATHON_SUBMISSION_FORM.md, README.md
+OK HTTP 200 (native code 0 at 11080226)	https://explore.qore.network/tx/64B537C302D024B832D942ACF7896C305E101F39E1630EB141838F532031E25B	docs/proof/hosted-payments-operator-users.json
+OK HTTP 200 (native code 0 at 11103262)	https://explore.qore.network/tx/66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085	docs/DEPLOY.md, docs/NICK.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11080242)	https://explore.qore.network/tx/6A2D88E444F1044E17530E20FE7F033DB7F331F3AAF5E871B7E99335C71C64E3	docs/proof/hosted-payments-operator-users.json
+OK HTTP 200 (native code 0 at 11095647)	https://explore.qore.network/tx/6C27C9E15317AECE6CB9029C5CA93C1845562B426FAA85E66755D116DC1AD695	docs/proof/claims-diana-readback.json, docs/proof/demo-sessions-diana.json
+OK HTTP 200 (native code 0 at 11079143)	https://explore.qore.network/tx/6CA458A381F9EC92B6472F172B52F2CCF8A35284CC0131DB61B1331F362B4F88	docs/proof/hosted-payments-capped.json
+OK HTTP 200 (native code 0 at 11138355)	https://explore.qore.network/tx/6D0AF9889E595E6635B3DAC66F80572105D4CC36A580F784BCF8469F3EA9ECB3?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (native code 0 at 11080070)	https://explore.qore.network/tx/717908338859D07F02E3ED4FD0072D6E358D506FE054762B3A77152053BC8B62	README.md, docs/cosmos/GOVERNANCE.md, docs/cosmos/governance.json, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050946)	https://explore.qore.network/tx/748F0381AC91665661F3425F4CD867AC50A6617161A53F9F8EC636BFB9CB0E04	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050763)	https://explore.qore.network/tx/77DC49636FA8BAAFAC46CBD442D16B04A1B3F08BABA39F61FF676EF97C6790C1	docs/proof/claims-diana-readback.json, docs/proof/diana-e2e.json, docs/proof/watchtower-epochs-diana.json
+OK HTTP 200 (native code 0 at 11078794)	https://explore.qore.network/tx/7B4C7880A3FA9596D0B572779152BC543B21F236F5B966991FF30ABB8B889797	docs/proof/hosted-payments-original.json
+OK HTTP 200 (native code 0 at 11138362)	https://explore.qore.network/tx/7D0D67C63F79009677986700695735D769CDF02B6FD4B1FFE6CE7DDF5A5C80C0?network=testnet	docs/proof/signing-stage-trade-diana.json
+OK HTTP 200 (native code 0 at 11095659)	https://explore.qore.network/tx/7DED40A7C793166F159A96C46E261D8A2ED8F47E122036F10E1B15D84EE51CB0	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11050595)	https://explore.qore.network/tx/80FD9426C22484AE6270DB6740E7F534FCC5AE68911A45A377DD5F2559AEE901	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11094899)	https://explore.qore.network/tx/819B5F5298322063A88CAFA9D88F0B1196278D5D90B1CB791CD09198F116AD8E	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11056182)	https://explore.qore.network/tx/853132347C9A92366C87A7AA449775CFFE57EA8D870C36495082661BADE743C7	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11109935)	https://explore.qore.network/tx/89B2F20EF7214284D0850B2CE4E15094E3209F28AD08858E162393EAEA6D5DB2	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11050587)	https://explore.qore.network/tx/8F008FA00BE8CAD582E5AE0D27A3FA841E7A1B945DC76CEB3A3673A7F129BA49	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050693)	https://explore.qore.network/tx/91D8372F702FB4EB8DD2FAE41F09AAE5B299D08DBEA8B0FD241B50A07DFAA40D	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11080694)	https://explore.qore.network/tx/944FC2148DB3E333CCE8C4CC7215D1989F2DF2C00B816137B5A70ADEECD6BD5C	docs/COMPAT.md
+OK HTTP 200 (native code 0 at 11050653)	https://explore.qore.network/tx/9541BF0F7487273936A02B73CA477D4F03BF8F76EC00AE8417CB4EB552C6C6A6	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050493)	https://explore.qore.network/tx/A235CBD564B64A0F0981FEC16C7F70DB90E69EE0F3CE9D69B69E23222866029D	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11080690)	https://explore.qore.network/tx/A5E66C727A01F2A64C48996C4221337F0DDAA37AAC0D8ED5A70CE6D4C899FD71	docs/COMPAT.md
+OK HTTP 200 (native code 0 at 11097494)	https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C	docs/COMPAT.md, docs/NICK.md, docs/PRIVACY.md, docs/proof/claims-diana-readback.json, docs/proof/input-verifier-diana.json, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200 (native code 0 at 11097494)	https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C?network=testnet	TESTING.md
+OK HTTP 200 (native code 0 at 11050878)	https://explore.qore.network/tx/AB316C2CBA54BA5DA63C97ABED71429BA4EA8E3DDD109F53D982607E4B9A2AE9	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11105359)	https://explore.qore.network/tx/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6	README.md, docs/COMPAT.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/proof/dealer-rehearsal-anchor-diana.json, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200 (native code 0 at 11056073)	https://explore.qore.network/tx/AC62FF7E34D50281251275EAC95307ABFDB5BB9E50741792B0539DAC0827CAC1	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11090503)	https://explore.qore.network/tx/ACE44BBE5295680BBB6B960695693BAF64934A7DF67A718521AF8CD4B30E9E8B	docs/proof/claims-diana-readback.json, docs/proof/hosted-payments-worker-update.json
+OK HTTP 200 (native code 0 at 11050452)	https://explore.qore.network/tx/AE0E9A084E6A969AC66FC5148B7030E728E966F290A15A1700AC4B75304CF111	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11090402)	https://explore.qore.network/tx/AF0C82CA5DDDB23C0232B2F25F31F421F96C65380F8DB5568A01492F1ECF5471	docs/proof/claims-diana-readback.json, docs/proof/hosted-payments-worker-update.json
+OK HTTP 200 (native code 0 at 11138664)	https://explore.qore.network/tx/AF9A24896A4CFAD37C8E6313B33E05D1E9E3B6962EA534D70C6AC414EF7108CC?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (native code 0 at 11055858)	https://explore.qore.network/tx/B233F7D10F8C412047C6182C7114046375404029BCB2227A8CBC8C3CFAE27056	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050325)	https://explore.qore.network/tx/B65619EE0B16A52C5BF2723983BFE328C3C5DEF951D4755581432C2CDBFE593B	README.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11079092)	https://explore.qore.network/tx/B838A1081122E19EEA62E3D9A6A006681F420CACD0DB567176382118EDBA661B	docs/proof/hosted-payments-capped.json
+OK HTTP 200 (native code 0 at 11090420)	https://explore.qore.network/tx/C3D9904603CC53E00DD1B47A487776081CCC9FBD809B98DC6AB585800FC648B4	docs/NICK.md, docs/proof/claims-diana-readback.json, docs/proof/hosted-payments-worker-update.json
+OK HTTP 200 (native code 0 at 11080805)	https://explore.qore.network/tx/C5C87E476C023954C9487B6E2499AD8141D5F602FF1BEE4F7EA0B319C2C1E982	docs/COMPAT.md
+OK HTTP 200 (native code 0 at 11108543)	https://explore.qore.network/tx/C65AD6E3B2D1EC4A531B127BF2E94EC493F6EFC87416FCE50BD5C51F1A5E1DEB	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11097398)	https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5	docs/COMPAT.md, docs/NICK.md, docs/PRIVACY.md, docs/proof/claims-diana-readback.json, docs/proof/input-verifier-diana.json, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200 (native code 0 at 11097398)	https://explore.qore.network/tx/C7860D4AA87593D6A799AA4E0941529678FCE567C8424A20A2A66FFECB5425E5?network=testnet	TESTING.md
+OK HTTP 200 (native code 0 at 11050477)	https://explore.qore.network/tx/C8C7420421C1DA3E93E87570177DD8386B0153B8740E69D43089CC470F8814CC	README.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11095723)	https://explore.qore.network/tx/CAC30C8B9478C6BCAEFB64AC156B8D4F8629350FE7DDF2C65E127E35425774A1	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11109862)	https://explore.qore.network/tx/CAED7E2C9BBAEC052C38A9E38C1D9D26105E826096B55E46C7E69183379A550C	docs/PERFORMANCE.md
+OK HTTP 200 (native code 0 at 11097491)	https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367	docs/COMPAT.md, docs/NICK.md, docs/PRIVACY.md, docs/proof/claims-diana-readback.json, docs/proof/input-verifier-diana.json, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200 (native code 0 at 11097491)	https://explore.qore.network/tx/CBE55D9F703A2680076B16C54B7365E1C26DED185FD744A1DF8CFAE580EA0367?network=testnet	TESTING.md
+OK HTTP 200 (native code 0 at 11142836)	https://explore.qore.network/tx/CCFA6F81309140A5645312A31095D9ACAFD2E3154333C6A4AE16857D40404DC2	README.md
+OK HTTP 200 (native code 0 at 11142836)	https://explore.qore.network/tx/CCFA6F81309140A5645312A31095D9ACAFD2E3154333C6A4AE16857D40404DC2?network=testnet	docs/CLAIMS-AUDIT.md
+OK HTTP 200 (native code 0 at 11078874)	https://explore.qore.network/tx/CDE58B8706C840482D3FC67029E4E7332D09B47A93D590D469F329F3A1F203C8	docs/proof/hosted-payments-original.json
+OK HTTP 200 (native code 0 at 11078968)	https://explore.qore.network/tx/D9CD05593EF124C8462A3BDDA6AF687DB1F7F2928A7170F4AFBBE27921F68CB9	docs/proof/hosted-payments-original.json
+OK HTTP 200 (native code 0 at 11079235)	https://explore.qore.network/tx/DA29FAE1DBE7A933295160AF309430BE7788BC018E2421C09CB78130E0F2BC03	docs/proof/hosted-payments-capped.json
+OK HTTP 200 (native code 0 at 11054883)	https://explore.qore.network/tx/DFC0895B286D65F25203EDF2A1000AB4083B7B9D7FF649AFBBA36AF14944B9FE	README.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11080135)	https://explore.qore.network/tx/E11E37FDF0F3EE17C8B94A337650D58F2DBDD0AE62F3C4E11B6AB7C37C95E102	docs/proof/hosted-payments-operator-users.json
+OK HTTP 200 (native code 0 at 11138658)	https://explore.qore.network/tx/E3D24004E82F5A9CCD50280BC0B6284CDF70ADFA881FDCDDDEC7E2918F88DA10?network=testnet	docs/proof/signing-stage-auction-diana.json
+OK HTTP 200 (native code 0 at 11079318)	https://explore.qore.network/tx/E575793D747DAB5A4C4F3664EC7B4D3F890C7B58FB7A647419973D0743F4DE80	docs/proof/hosted-payments-capped.json
+OK HTTP 200 (native code 0 at 11095807)	https://explore.qore.network/tx/F2610A6EA42F885647DE37B40B7867249052C6BB077AAD9E91EFDE8E6A78FC1B	docs/proof/claims-diana-readback.json, docs/proof/demo-sessions-diana.json
+OK HTTP 200 (native code 0 at 11103359)	https://explore.qore.network/tx/F5BB90927FBA63FCAEAED1750777B516D4CE6844447325D9EBEE8F7F23320E40	docs/NICK.md, docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11080039)	https://explore.qore.network/tx/F682E65195978C94959C6B06C8AEDBD9AABA967E425638E87FF8BAC3CCE2D692	docs/proof/hosted-payments-operator-users.json
+OK HTTP 200 (native code 0 at 11054509)	https://explore.qore.network/tx/FC895220C2029A13258F35848BDA4ADF17F55B9D3F7F4B903F1132898FAE2FF5	docs/proof/claims-diana-readback.json
+OK HTTP 200 (native code 0 at 11050314)	https://explore.qore.network/tx/FDEE3DA64534BA644886ED3DCDEBF6A7617AC0EBA4EE9B30F92A92272DC5F620	docs/DEPLOY.md, docs/NICK.md
+OK HTTP 200 (base + /status)	https://fhish-api.201-18-198-162.sslip.io	docs/proof/privacy-rerun-operator-users.json, docs/proof/proof-checkpoint-diana.json
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/batch/87	README.md, TESTING.md, docs/NICK.md
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/keys/crs	docs/COMPAT.md
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/keys/public	docs/COMPAT.md
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/proof-checks	docs/COMPAT.md, docs/PRIVACY.md, docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200 (base + /evaluator)	https://fhish-api.201-18-198-162.sslip.io/replay	docs/proof/public-replay-diana.json
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/replay/evaluator	docs/PERFORMANCE.md
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/replay/input-verifier	docs/COMPAT.md
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/status	docs/DEPLOY.md, docs/proof/watchtower-epochs-diana.json
+OK HTTP 200	https://fhish-api.201-18-198-162.sslip.io/watchtower/status	HACKATHON_SUBMISSION_FORM.md, README.md, TESTING.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/NICK.md, docs/PERFORMANCE.md, docs/THREAT_MODEL.md, docs/proof/challenge-watch-diana.json, docs/proof/watchtower-diana.json, docs/proof/watchtower-epochs-diana.json
+OK HTTP 200	https://fhish-demo.201-18-198-162.sslip.io/health	README.md, TESTING.md, docs/CLAIMS.md, docs/DEPLOY.md, docs/proof/pay-keep-ready-diana.json
+OK HTTP 200	https://fhish-qorechain.vercel.app	docs/proof/apps-browser-diana.json, docs/proof/crawl-diana.json, docs/proof/demo-sessions-diana.json, docs/proof/hosted-payments-capped.json, docs/proof/hosted-payments-operator-users.json, docs/proof/hosted-payments-original.json, docs/proof/hosted-payments-worker-update.json, docs/proof/input-verifier-diana.json, docs/proof/pay-refill-dec2-diana.json, docs/proof/post-reboot-payment-diana.json, docs/proof/screening-tests.txt, docs/proof/settlement-recovery-payment-diana.json, docs/proof/signing-stage-auction-diana.json, docs/proof/signing-stage-pay-diana.json, docs/proof/signing-stage-trade-diana.json
+OK HTTP 200	https://fhish-qorechain.vercel.app/	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md, docs/proof/demo-sessions-diana.json
+OK HTTP 200	https://fhish-qorechain.vercel.app/#/auction	README.md, docs/use-cases/auction.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/#/pay	README.md, docs/NICK.md, docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/#/trade	README.md, docs/use-cases/swap.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/api/fhish/node0/status	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://fhish-qorechain.vercel.app/api/fhish/node1/status	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://fhish-qorechain.vercel.app/api/fhish/node2/status	docs/proof/qoreseal-native-registry.json
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/	README.md, docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/changelog/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/compatibility/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/cosmos/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/cross-vm/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/decryption/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/deployments/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/faq/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/fhe/	README.md, docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/inheritance/	docs/use-cases/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/input-proofs/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/interfaces/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/performance/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/qorechain/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/quickstart/	README.md, docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/relayer/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/relayer/#start-a-local-deployment	docs/use-cases/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/salary-band/	docs/use-cases/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/sdk/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/settlement/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/threat-model/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/token-standard/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/voting/	docs/use-cases/voting.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/docs/watchtower/	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/payment/	docs/NICK.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/proof	docs/README.md
+OK HTTP 200	https://fhish-qorechain.vercel.app/proof/	README.md
+OK HTTP 200	https://github.com/crytic/slither	docs/audit/README.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain	HACKATHON_SUBMISSION_FORM.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/actions/workflows/challenge-watch.yml	README.md, TESTING.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/3c0a5b2a914ea6396401136ba37afdcf1b4deed1/docs/cosmos/qore-local.json	docs/cosmos/GOVERNANCE.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/7e70dc4b318c18e53aef5120860b74d14b89068c/README.md	docs/CLAIMS.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/c6e48b757f16a21d40a99c7f86ad2159f12bc38e/TESTING.md	TESTING.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/c6e48b757f16a21d40a99c7f86ad2159f12bc38e/docs/FILM.md	docs/FILM.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/c6e48b757f16a21d40a99c7f86ad2159f12bc38e/docs/film/fhish.mp4	docs/film/REVIEW.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/cd397cf/AI_USAGE.md	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/dealer-rehearsal-diana.json	docs/PRIVACY.md, docs/THREAT_MODEL.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/main/docs/proof/proof-checkpoint-diana.json	docs/COMPAT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/main/packages/engine/build-input-proof.sh	docs/COMPAT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/blob/main/packages/engine/src/input_proof.rs	docs/COMPAT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/021e7b6	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/161691d	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/28b77a5	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/6107b26	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/6f66e3b	AI_USAGE.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/87193a1	AI_USAGE.md, docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/b80a968ac233f4420cef0bd9b7eb4b05511bf678	docs/CLAIMS.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/e8acbdc0ae091e9d7b28680a438c49bdc9c0d7c5	docs/PRIVACY.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commit/eb904ee	AI_USAGE.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/commits/main/	docs/CLAIMS-AUDIT.md
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/create-fhish-app-0.1.0.tgz	docs/proof/release-install.txt
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/fhish-sdk-0.1.0.tgz	docs/proof/release-install.txt
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/fhish-solidity-0.1.0.tgz	docs/proof/release-install.txt
+OK HTTP 200	https://github.com/nickthelegend/fhish-qorechain/releases/tag/v0.1.0	README.md, docs/CLAIMS-AUDIT.md, docs/proof/release-install.txt
+OK HTTP 200	https://github.com/nickthelegend/hando	README.md, docs/CLAIMS.md, docs/use-cases/mandate.md
+OK HTTP 200	https://github.com/nickthelegend/kakushi/blob/bb30fb511ea4e7a9b719cdf6cc7b92f2e36add71/LICENSE	NOTICE.md, docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK HTTP 200	https://github.com/nickthelegend/kakushi/tree/bb30fb511ea4e7a9b719cdf6cc7b92f2e36add71	NOTICE.md
+OK HTTP 200	https://github.com/protofire/solhint	docs/audit/README.md
+OK HTTP 200	https://github.com/qorechain/qorechain-core/blob/main/app/wasm_gas_register.go	docs/cosmos/TESTING.md
+OK HTTP 200	https://github.com/qorechain/qorechain-core/blob/main/proto/qorechain/pqc/v1/query.proto	docs/cosmos/README.md
+OK HTTP 200	https://github.com/qorechain/qorechain-core/blob/main/proto/qorechain/pqc/v1/tx.proto	docs/cosmos/README.md
+OK HTTP 200	https://github.com/qorechain/qorechain-core/releases	docs/DEPLOY.md
+OK HTTP 200	https://github.com/qorechain/qorechain-core/tree/main/proto/qorechain/pqc/v1	docs/cosmos/TESTING.md
+OK HTTP 200	https://github.com/vercel/geist-font	docs/film/edit/assets/fonts/geist-OFL.txt
+OK HTTP 200	https://github.com/vercel/geist-font.git	docs/film/edit/assets/fonts/geist-mono-OFL.txt
+OK HTTP 200	https://github.com/zama-ai/tfhe-rs/blob/tfhe-rs-1.8.2/tfhe/src/shortint/parameters/v1_4/classic/tuniform/p_fail_2_minus_128/ks_pbs.rs#L28-L50	docs/PERFORMANCE.md
+OK HTTP 200	https://github.com/zama-ai/tfhe-rs/blob/tfhe-rs-1.8.2/tfhe/src/shortint/parameters/v1_8/classic/tuniform/p_fail_2_minus_128/ks_pbs.rs#L5-L7	docs/PERFORMANCE.md
+OK HTTP 200	https://github.com/zama-ai/tfhe-rs/tree/tfhe-rs-1.8.2/tfhe-zk-pok	docs/COMPAT.md
+OK HTTP 200	https://hando-qorechain.vercel.app	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS.md, docs/use-cases/mandate.md
+OK HTTP 200	https://octra.org/	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-contracts/d4cd0ac4e8f076c54fdd32ebb82b668b4e18b846/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-contracts/d4cd0ac4e8f076c54fdd32ebb82b668b4e18b846/contracts/FHE.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-contracts/d4cd0ac4e8f076c54fdd32ebb82b668b4e18b846/contracts/internal/host-chain/contracts/ACL.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-contracts/d4cd0ac4e8f076c54fdd32ebb82b668b4e18b846/contracts/internal/host-chain/contracts/TaskManager.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-foundry-starter/17d4c49a03e13f47a5b377cc1b79ecf97816a441/src/Counter.sol	NOTICE.md, docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-tdx-keygen/4a816b9090ded5ef8f6be75cb067fc7c20c7a9dc/CEREMONY.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-tdx-keygen/4a816b9090ded5ef8f6be75cb067fc7c20c7a9dc/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhe-tdx-keygen/4a816b9090ded5ef8f6be75cb067fc7c20c7a9dc/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhesdk/87973a8337e26641f2154feefe8e9893144f4f61/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhesdk/87973a8337e26641f2154feefe8e9893144f4f61/packages/sdk/core/decrypt/decryptForViewBuilder.ts	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhesdk/87973a8337e26641f2154feefe8e9893144f4f61/packages/sdk/core/encrypt/zkPackProveVerify.ts	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/cofhesdk/87973a8337e26641f2154feefe8e9893144f4f61/packages/sdk/package.json	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/confidential-trading/789306c435e15249f66127fd624c96d1f59ed995/contracts/OTC/ConfidentialOTC.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/fhenix-confidential-contracts/9eb5f46b686fbf2070cbe2caf4704fa959102e6e/contracts/FHERC20/FHERC20.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/key-share-holders/562164ae337044f688aee7014185d6016acba8dd/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/key-share-holders/562164ae337044f688aee7014185d6016acba8dd/PARTNER_GUIDE.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/key-share-holders/562164ae337044f688aee7014185d6016acba8dd/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/teecryptor/9dc9c1258dd40b3ef00d6018965e97a11e8a3c19/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/teecryptor/9dc9c1258dd40b3ef00d6018965e97a11e8a3c19/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/teecryptor/9dc9c1258dd40b3ef00d6018965e97a11e8a3c19/SECURITY-OVERVIEW.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/zee-k-verifier/91d81d3df5618a01106c2f345a6fa1eab91cc0de/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/zee-k-verifier/91d81d3df5618a01106c2f345a6fa1eab91cc0de/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/FhenixProtocol/zee-k-verifier/91d81d3df5618a01106c2f345a6fa1eab91cc0de/zk-verifier/src/verifier/mod.rs	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-confidential-contracts/d9927bebaa0ac90717a13f0b4db3022346365afd/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-confidential-contracts/d9927bebaa0ac90717a13f0b4db3022346365afd/contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/coprocessor-operator/dd48faa3e5eca91e2b90c5ac5525a6259a2aabcd/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/fhevm-mocks/cbaaaf6cb1a68afa91bf1d23e5c3c7a0cf942eb8/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/fhevm-solidity/becc4f5d47a59755f90d34d050ff3290bcf29b7e/lib/FHE.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/forge-fhevm/062a5f037618206179addae3ef86f7d47a38ce18/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/forge-fhevm/062a5f037618206179addae3ef86f7d47a38ce18/fixtures/consumer/remappings.txt	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/forge-fhevm/062a5f037618206179addae3ef86f7d47a38ce18/fixtures/consumer/src/ConfidentialCounter.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/mpc-operator/5865572d475f405091b1d243c5dcd37f06c12c61/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/protocol-apps/29a88004eaf95a5c7ca89fb2ab3683474d1007ad/contracts/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/relayer-sdk/c09a5bf7ecd097b1a668d4d468e44649b59dd1dc/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/relayer-sdk/c09a5bf7ecd097b1a668d4d468e44649b59dd1dc/src/sdk/lowlevel/TFHEZKProofBuilder.ts	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/sdk/7a7f4ef70da0fc8309db73ae509b50b9664da2b2/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/tfhe-rs/tfhe-rs-1.8.2/LICENSE	NOTICE.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/zama-protocol/2ad083c3513e79ca4cb2ba70987775ca6d8d1404/README.md	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/zama-protocol/2ad083c3513e79ca4cb2ba70987775ca6d8d1404/contracts/mainnet/ethereum/host-contracts/ACL/contracts/ACL.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/zama-protocol/2ad083c3513e79ca4cb2ba70987775ca6d8d1404/contracts/mainnet/ethereum/host-contracts/InputVerifier/contracts/InputVerifier.sol	docs/COMPAT.md
+OK HTTP 200	https://raw.githubusercontent.com/zama-ai/zama-protocol/2ad083c3513e79ca4cb2ba70987775ca6d8d1404/contracts/mainnet/ethereum/host-contracts/KMSVerifier/contracts/KMSVerifier.sol	docs/COMPAT.md
+OK HTTP 200	https://rollupjs.org/configuration-options/#output-manualchunks	docs/proof/release-install.txt
+OK HTTP 200	https://rpc-testnet.qore.host/block_results?height=11089902	docs/cosmos/GOVERNANCE.md, docs/cosmos/governance.json
+OK HTTP 200	https://www.fhenix.io/blog/cofhe-architecture	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://www.fhenix.io/litepaper/appendix-a	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://www.inco.org/lightning	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://www.inco.org/terms-of-services	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK HTTP 200	https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography	docs/whitepaper/FHISH-WHITEPAPER.md, docs/whitepaper/fhish-whitepaper.pdf
+OK local	packages/contracts/src/FHE.sol	HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md, docs/film/REVIEW.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/FhishCommittee.sol	docs/AUDIT.md, docs/OPERATORS.md, docs/PRIVACY.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/FhishDecryptionOracle.sol	docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md, docs/PRIVACY.md, docs/audit/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/FhishDecryptionOracle.sol#L109	docs/CLAIMS.md
+OK local	packages/contracts/src/FhishDecryptionOracle.sol#L140	docs/CLAIMS.md
+OK local	packages/contracts/src/FhishExecutor.sol	docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md, docs/PRIVACY.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/FhishExecutor.sol#L152	docs/CLAIMS.md
+OK local	packages/contracts/src/FhishExecutor.sol#L89	docs/CLAIMS.md
+OK local	packages/contracts/src/FhishSettlement.sol	AI_USAGE.md, docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/audit/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/FhishSettlement.sol#L117	docs/CLAIMS.md
+OK local	packages/contracts/src/FhishSettlement.sol#L198	docs/CLAIMS.md
+OK local	packages/contracts/src/FhishSettlement.sol#L239	docs/CLAIMS.md
+OK local	packages/contracts/src/SealKeyRegistry.sol	docs/AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/SealKeyRegistry.sol#L39	docs/CLAIMS.md
+OK local	packages/contracts/src/examples/ConfidentialQOR.sol	docs/film/REVIEW.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/examples/ConfidentialQOR.sol#L61	docs/CLAIMS.md
+OK local	packages/contracts/src/examples/ConfidentialQOR.sol#L95	docs/CLAIMS.md
+OK local	packages/contracts/src/examples/EncryptedScore.sol	docs/use-cases/score.md
+OK local	packages/contracts/src/examples/EncryptedScore.sol#L53	docs/CLAIMS.md
+OK local	packages/contracts/src/examples/SecretTally.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/voting.md
+OK local	packages/contracts/src/examples/SecretTally.sol#L24	docs/CLAIMS.md
+OK local	packages/contracts/src/examples/SpendMandate.sol	HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md, docs/use-cases/mandate.md
+OK local	packages/contracts/src/interfaces/IQorePQC.sol	docs/AUDIT.md
+OK local	packages/contracts/src/lib/PQC.sol	docs/AUDIT.md, docs/COMPAT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/contracts/src/usecases/BridgeEndpoint.sol	docs/AUDIT.md
+OK local	packages/contracts/src/usecases/BridgeEscrow.sol	docs/use-cases/bridge.md
+OK local	packages/contracts/src/usecases/BridgedQOR.sol	docs/use-cases/bridge.md
+OK local	packages/contracts/src/usecases/ConfidentialOTC.sol	docs/CLAIMS-AUDIT.md, docs/film/REVIEW.md, docs/use-cases/swap.md
+OK local	packages/contracts/src/usecases/ConfidentialOTC.sol#L36	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/FhishToken.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/token.md
+OK local	packages/contracts/src/usecases/FhishToken.sol#L211	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/FhishToken.sol#L244	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/IFhishConfidentialToken.sol	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/use-cases/token.md
+OK local	packages/contracts/src/usecases/MultiLimitMandate.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/mandate.md
+OK local	packages/contracts/src/usecases/MultiLimitMandate.sol#L27	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/PrivateAirdrop.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/airdrop.md
+OK local	packages/contracts/src/usecases/PrivateAirdrop.sol#L25	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/PrivateLending.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/lending.md
+OK local	packages/contracts/src/usecases/PrivateLending.sol#L50	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/PrivatePayroll.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/payroll.md
+OK local	packages/contracts/src/usecases/PrivatePayroll.sol#L14	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/SalaryBandScore.sol	docs/CLAIMS-AUDIT.md, docs/use-cases/score.md
+OK local	packages/contracts/src/usecases/SalaryBandScore.sol#L28	docs/CLAIMS.md
+OK local	packages/contracts/src/usecases/SealedAuction.sol	docs/CLAIMS-AUDIT.md, docs/film/REVIEW.md, docs/use-cases/auction.md
+OK local	packages/contracts/src/usecases/SealedAuction.sol#L42	docs/CLAIMS.md
+OK local	packages/contracts/test	TESTING.md
+OK local	packages/contracts/test/ConfidentialQOR.t.sol	docs/AUDIT.md
+OK local	packages/contracts/test/Executor.t.sol	docs/AUDIT.md
+OK local	packages/contracts/test/Pqc.t.sol	docs/AUDIT.md
+OK local	packages/contracts/test/Products.t.sol#L21	docs/CLAIMS.md
+OK local	packages/contracts/test/Products.t.sol#L88	docs/CLAIMS.md
+OK local	packages/contracts/test/SealKeyRegistry.t.sol	docs/AUDIT.md
+OK local	packages/contracts/test/Settlement.t.sol	docs/AUDIT.md
+OK local	packages/contracts/test/production/Accounting.t.sol	docs/AUDIT.md, docs/audit/README.md
+OK local	packages/contracts/test/usecases/Apps.t.sol	docs/audit/README.md
+OK local	packages/contracts/test/usecases/Apps.t.sol#L17	docs/CLAIMS.md
+OK local	packages/contracts/test/usecases/Apps.t.sol#L72	docs/CLAIMS.md
+OK local	packages/contracts/test/usecases/Apps.t.sol#L96	docs/CLAIMS.md
+OK local	packages/contracts/test/usecases/Bridge.t.sol	docs/AUDIT.md
+OK local	packages/contracts/test/usecases/Token.t.sol	docs/CLAIMS-AUDIT.md, docs/audit/README.md
+OK local	packages/contracts/test/usecases/Token.t.sol#L29	docs/CLAIMS.md
+OK local	packages/contracts/test/utils/PqcHarness.sol	docs/AUDIT.md
+OK local	packages/dashboard/package.json	NOTICE.md
+OK local	packages/dashboard/package.json#L16	docs/CLAIMS.md
+OK local	packages/dashboard/public/art	AI_USAGE.md, docs/ART.md, docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/scripts/capture.mjs	AI_USAGE.md
+OK local	packages/dashboard/scripts/gen.mjs	docs/CLAIMS.md
+OK local	packages/dashboard/src/App.jsx	HACKATHON_SUBMISSION_FORM.md, README.md, docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/src/DemoAuction.jsx	docs/CLAIMS.md
+OK local	packages/dashboard/src/DemoPay.jsx	docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/src/DemoPay.jsx#L40	docs/CLAIMS.md
+OK local	packages/dashboard/src/Landing.jsx	docs/CLAIMS.md
+OK local	packages/dashboard/src/Landing.jsx#L62	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/ServiceStatus.jsx	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/checks/links.py#L43	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/checks/reader.mjs	docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/src/docs/checks/reader.mjs#L35	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/checks/reader.mjs#L86	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/checks/snippets.mjs	docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/src/docs/checks/snippets.mjs#L114	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/checks/snippets.mjs#L80	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/pages/changelog.mdx	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/pages/faq.mdx	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/pages/overview.mdx	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/pages/quickstart.mdx	docs/CLAIMS.md
+OK local	packages/dashboard/src/docs/pages/watchtower.mdx	README.md, docs/THREAT_MODEL.md
+OK local	packages/dashboard/src/lib/QorexConnect.jsx	README.md, docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/src/lib/QorexConnect.jsx#L31	docs/CLAIMS.md
+OK local	packages/dashboard/src/lib/QorexConnect.jsx#L73	docs/CLAIMS.md
+OK local	packages/dashboard/src/lib/fhish.js#L158	docs/CLAIMS.md
+OK local	packages/dashboard/src/lib/fhish.js#L231	docs/CLAIMS.md
+OK local	packages/dashboard/src/presentation/Double.sol	docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/src/presentation/Double.sol#L8	docs/CLAIMS.md
+OK local	packages/dashboard/src/presentation/cases.js#L1	docs/CLAIMS.md
+OK local	packages/dashboard/src/presentation/diana.js#L13	docs/CLAIMS.md
+OK local	packages/dashboard/test/qorex.spec.mjs	README.md, TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/test/qorex.spec.mjs#L18	docs/CLAIMS.md
+OK local	packages/dashboard/test/qorex.spec.mjs#L47	docs/CLAIMS.md
+OK local	packages/dashboard/vite.config.js	docs/CLAIMS-AUDIT.md
+OK local	packages/dashboard/vite.config.js#L23	docs/CLAIMS.md
+OK local	packages/devchain/src/server.mjs	docs/AUDIT.md
+OK local	packages/devchain/test/devchain.test.mjs	docs/AUDIT.md
+OK local	packages/devchain/test/devchain.test.mjs#L58	docs/CLAIMS.md
+OK local	packages/engine/Cargo.toml	HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/engine/Cargo.toml#L10	docs/CLAIMS.md
+OK local	packages/engine/src/input_proof.rs	docs/CLAIMS-AUDIT.md, docs/COMPAT.md
+OK local	packages/engine/src/input_proof.rs#L75	docs/CLAIMS.md
+OK local	packages/engine/src/lib.rs	docs/CLAIMS-AUDIT.md, docs/COMPAT.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/cosmos/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/engine/src/lib.rs#L126	docs/CLAIMS.md
+OK local	packages/engine/src/main.rs	docs/COMPAT.md
+OK local	packages/engine/tests	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	packages/mcp/README.md	README.md
+OK local	packages/mcp/src/server.mjs	docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/mcp/src/server.mjs#L17	docs/CLAIMS.md
+OK local	packages/mcp/test/diana.test.mjs#L7	docs/CLAIMS.md
+OK local	packages/mcp/test/mcp.test.mjs	docs/CLAIMS-AUDIT.md
+OK local	packages/mcp/test/mcp.test.mjs#L8	docs/CLAIMS.md
+OK local	packages/node/src/auto-challenge.mjs	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/client.mjs	HACKATHON_SUBMISSION_FORM.md, docs/CLAIMS-AUDIT.md, docs/PRIVACY.md, docs/proof/README.md, docs/use-cases/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/coprocessor.mjs	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md, docs/COMPAT.md, docs/cosmos/README.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/coprocessor.mjs#L220	docs/CLAIMS.md
+OK local	packages/node/src/cosmos.mjs	docs/cosmos/README.md
+OK local	packages/node/src/custody.mjs	docs/PRIVACY.md
+OK local	packages/node/src/dealer.mjs	docs/PRIVACY.md, docs/THREAT_MODEL.md
+OK local	packages/node/src/e2e.mjs#L1	docs/CLAIMS.md
+OK local	packages/node/src/kms-node.mjs	docs/CLAIMS-AUDIT.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/kms-node.mjs#L268	docs/CLAIMS.md
+OK local	packages/node/src/rdk-batch.mjs	docs/RDK.md
+OK local	packages/node/src/rdk-diana.mjs	docs/RDK.md
+OK local	packages/node/src/rdk-diana.mjs#L51	docs/CLAIMS.md
+OK local	packages/node/src/reader-key.mjs	docs/CLAIMS-AUDIT.md, docs/CLAIMS.md
+OK local	packages/node/src/setup.mjs	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/shared.mjs	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/shared.mjs#L13	docs/CLAIMS.md
+OK local	packages/node/src/shared.mjs#L7	docs/CLAIMS.md
+OK local	packages/node/src/usecases/index.mjs	docs/CLAIMS-AUDIT.md, docs/use-cases/README.md
+OK local	packages/node/src/usecases/scenarios.mjs	TESTING.md, docs/CLAIMS-AUDIT.md, docs/PRIVACY.md, docs/use-cases/README.md, docs/use-cases/airdrop.md, docs/use-cases/auction.md, docs/use-cases/lending.md, docs/use-cases/mandate.md, docs/use-cases/payroll.md, docs/use-cases/score.md, docs/use-cases/swap.md, docs/use-cases/token.md, docs/use-cases/voting.md
+OK local	packages/node/src/usecases/scenarios.mjs#L130	docs/CLAIMS.md
+OK local	packages/node/src/usecases/scenarios.mjs#L148	docs/CLAIMS.md
+OK local	packages/node/src/usecases/scenarios.mjs#L189	docs/CLAIMS.md
+OK local	packages/node/src/usecases/scenarios.mjs#L233	docs/CLAIMS.md
+OK local	packages/node/src/watchtower.mjs	docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/src/watchtower.mjs#L12	docs/CLAIMS.md
+OK local	packages/node/test	TESTING.md
+OK local	packages/node/test/engine-determinism.test.mjs	AI_USAGE.md, docs/whitepaper/FHISH-WHITEPAPER.md
+OK local	packages/node/test/production/rpc.test.mjs	docs/AUDIT.md
+OK local	packages/node/test/production/stack.test.mjs	docs/AUDIT.md
+OK local	packages/node/test/proof-log.test.mjs	docs/CLAIMS-AUDIT.md
+OK local	packages/node/test/rdk-batch.test.mjs#L8	docs/CLAIMS.md
+OK local	packages/node/test/watchtower-native.test.mjs	TESTING.md, docs/THREAT_MODEL.md
+OK local	packages/sdk/README.md	README.md
+OK local	packages/sdk/index.d.ts	docs/COMPAT.md
+OK local	packages/sdk/package.json	NOTICE.md
+OK local	packages/sdk/src/client.js	docs/AUDIT.md, docs/CLAIMS-AUDIT.md, docs/COMPAT.md
+OK local	packages/sdk/src/client.js#L23	docs/CLAIMS.md
+OK local	packages/sdk/src/client.js#L4	docs/CLAIMS.md
+OK local	packages/sdk/src/client.js#L63	docs/CLAIMS.md
+OK local	packages/sdk/src/encrypt.js	docs/COMPAT.md
+OK local	packages/sdk/src/node.js	docs/CLAIMS-AUDIT.md
+OK local	packages/solidity/compat/CompatRuntime.sol	docs/COMPAT.md
+OK local	packages/solidity/compat/FHE.sol	docs/COMPAT.md
+OK local	packages/solidity/lib/PQC.sol	docs/AUDIT.md
+OK local	scripts/check-doc-links.py	docs/CLAIMS-AUDIT.md
+OK local	scripts/load/latency.mjs	docs/PERFORMANCE.md
+OK local	scripts/load/production.sh	TESTING.md, docs/CLAIMS-AUDIT.md
+OK local	scripts/privacy/apps-scan.mjs	docs/CLAIMS.md
+OK local	scripts/privacy/attach.mjs	docs/AUDIT.md
+OK local	scripts/privacy/chain.mjs	docs/AUDIT.md
+OK local	scripts/privacy/check.mjs	TESTING.md, docs/PRIVACY.md
+OK local	scripts/privacy/current-service.mjs	docs/AUDIT.md
+OK local	scripts/privacy/custody-node.mjs	docs/PRIVACY.md
+OK local	scripts/privacy/probes.mjs	docs/PRIVACY.md
+OK local	scripts/privacy/publication.mjs	docs/proof/README.md
+OK local	scripts/privacy/scan.mjs	docs/PRIVACY.md
+OK local	scripts/privacy/storage.mjs	docs/PRIVACY.md
+OK local	scripts/privacy/threshold.mjs	docs/AUDIT.md, docs/PRIVACY.md
+OK local	scripts/verify-ceremony.mjs	docs/CEREMONY.md
+OK local	scripts/verify-screening.mjs	README.md, docs/CLAIMS-AUDIT.md
+OK local	vendor/fhish-core	AI_USAGE.md, README.md
+118 documents, 863 distinct targets, 863 passed, 0 failed, 0 local-runtime examples

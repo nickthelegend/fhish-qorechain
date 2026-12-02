@@ -19,3 +19,5 @@ if (application[3]) console.log(application[4]); // settled decision
 Each request has its own application record. The applicant can open the score or salary handle. Observers see the public model and decision. Repeated applications can reveal information through their published decisions.
 
 [SalaryBandScore source](../../packages/contracts/src/usecases/SalaryBandScore.sol) · [EncryptedScore source](../../packages/contracts/src/examples/EncryptedScore.sol)
+
+[Diana scenario and receipts](../proof/diana-e2e.json#L763) · [Executable application checks](../../packages/node/src/usecases/scenarios.mjs)

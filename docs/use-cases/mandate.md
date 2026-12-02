@@ -4,7 +4,7 @@ Mandate is the Fhish primitive that enforces an owner’s encrypted spending lim
 
 ## Built on Fhish
 
-Hando is an SDK that gives any AI agent a spending limit the agent never knows, built on Fhish. Hando uses an encrypted ceiling, FHE.le and FHE.select on ciphertext, and a committee-sealed receipt.
+Hando is an agent SDK built on Fhish. The owner sets an encrypted limit and the spending agent has no read grant for it. Hando uses an encrypted ceiling, FHE.le and FHE.select on ciphertext, and a committee-sealed receipt.
 
 [Hando repository](https://github.com/nickthelegend/hando) · [Live Hando desk](https://hando-qorechain.vercel.app)
 
@@ -27,3 +27,5 @@ await owner.decrypt(left);
 A payment must fit all three limits and the contract's funded balance. Only the actual payment reduces the budgets. Over-limit attempts execute a zero transfer with the same public call shape. The owner holds the read permissions. An agent colluding with a payee could infer limits from that payee's receipts.
 
 [MultiLimitMandate source](../../packages/contracts/src/usecases/MultiLimitMandate.sol) · [Original SpendMandate](../../packages/contracts/src/examples/SpendMandate.sol)
+
+[Diana scenario and receipts](../proof/diana-e2e.json#L929) · [Executable application checks](../../packages/node/src/usecases/scenarios.mjs)

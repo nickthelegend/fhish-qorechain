@@ -14,6 +14,8 @@ The December 2 cut shows a visitor sending encrypted test QOR, filling a private
 
 FFprobe reports **178.922 seconds**, 9,226,383 bytes, H.264 video at 1920 × 1080 and 30 fps (5,366 frames), with 48 kHz stereo AAC. SHA-256 of the committed MP4 and the file served by GitHub on December 2 was `7fc795a2919707df57acda01293629a7201430dd3fb6b85a54e163074eb5d23b`. [Committed master](https://github.com/nickthelegend/fhish-qorechain/blob/c6e48b757f16a21d40a99c7f86ad2159f12bc38e/docs/film/fhish.mp4)
 
+The public Drive download is a higher-bitrate export. It has 5,366 frames, a duration of 178.918 s and a size of 40,656,610 bytes (SHA-256 `f0cc037549ad5096cc3fa60f967f7e8067d7b9f73366521c7a03197c7fb682ca`). Across 179 corresponding one-second samples downscaled to 320 × 180, the largest mean absolute grayscale difference was 0.685 on a 0–255 scale. [Drive version](https://drive.google.com/file/d/1suFN4PBVrswUFoVWEFkDaAsnTfF7eirh/view)
+
 ```sh
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,avg_frame_rate,nb_frames,sample_rate,channels -of json docs/film/fhish.mp4
 shasum -a 256 docs/film/fhish.mp4

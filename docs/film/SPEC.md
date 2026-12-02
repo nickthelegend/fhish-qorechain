@@ -1,4 +1,6 @@
-# Fhish on QoreChain
+# Earlier production brief
+
+The submitted film follows Pay, OTC and Auction on Diana. [Final shot list](REVIEW.md) · [Film](fhish.mp4)
 
 Follow half a QOR from a browser to a recipient, then inspect what a public observer can verify. Open on a working product. The story follows a payment, a skeptical observer and a developer rebuilding the computation.
 

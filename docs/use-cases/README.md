@@ -1,6 +1,6 @@
 # Use cases
 
-A payroll clerk can pay a team, a bidder can compete for a lot, and a borrower can pledge collateral while keeping their amounts encrypted. Fhish records TFHE operations on QoreChain. The Node SDK encrypts inputs locally and verifies ML-DSA-87 attestations and ML-KEM-1024 sealed replies.
+A payroll clerk can pay a team, a bidder can compete for a lot, and a borrower can pledge collateral while keeping their amounts encrypted. Fhish records TFHE operations on QoreChain. The Node SDK encrypts inputs locally, verifies ML-DSA-87 signatures and opens reader-bound ML-KEM-1024 + X25519 envelopes. [SDK](../../packages/node/src/usecases/index.mjs) · [Delivery checks](../../packages/node/src/client.mjs)
 
 ## Guides
 

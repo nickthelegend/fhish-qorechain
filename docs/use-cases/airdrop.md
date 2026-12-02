@@ -4,7 +4,7 @@ A sponsor escrows an encrypted allocation for a named recipient, who can private
 
 ## Allocate and claim
 
-Deploy PrivateAirdrop with the payment token from the sponsor wallet. Authorize the campaign to pull tokens. Each entry records the amount actually deposited. If the sponsor lacks funds or sufficient allowance, the entry holds zero. A recipient can verify the allocation before claiming.
+Deploy PrivateAirdrop with the payment token from the sponsor wallet. Authorize the campaign to pull tokens. Each entry records the amount actually deposited. The sponsor must first grant operator rights or initialize an encrypted allowance. If the balance or that allowance is too small, the entry holds zero. A recipient can verify the allocation before claiming.
 
 ```js
 await sponsor.token(cash).operator(drop, until);
@@ -18,3 +18,5 @@ await recipient.airdrop(drop).claim();
 Each deployment is a single campaign. The sponsor assigns each address once. Claim status and eligibility are public. Amounts stay encrypted through settlement.
 
 [PrivateAirdrop source](../../packages/contracts/src/usecases/PrivateAirdrop.sol)
+
+[Diana scenario and receipts](../proof/diana-e2e.json#L897) · [Executable application checks](../../packages/node/src/usecases/scenarios.mjs)

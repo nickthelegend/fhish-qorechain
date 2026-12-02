@@ -159,7 +159,8 @@
   },
   "release": {
     "asset": "App-Btv2tlDr.js",
-    "frontend": "https://fhish-qorechain-bmcddfik6-nicolas-projects-f497bb7f.vercel.app",
+    "deploymentHost": "fhish-qorechain-bmcddfik6-nicolas-projects-f497bb7f.vercel.app",
+    "publicFrontend": "https://fhish-qorechain.vercel.app/",
     "inputModeDuringCheck": "legacy"
   },
   "hourlyLimitCheck": {

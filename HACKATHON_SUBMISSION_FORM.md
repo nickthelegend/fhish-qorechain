@@ -1,63 +1,41 @@
-# Build Before Q-Day: Fhish project page
+# Fhish on QoreChain · submission evidence
 
-Each field below is ready to paste into the build.qorechain.io project page, in page order. Every figure links to a proof file in this repo or a live endpoint. The page freezes at the deadline, **December 2, 2026 23:59 UTC**.
+The public Protocol Builders entry is the submitted form. This repository companion links its claims to the implementation, Diana transactions and test logs. [Submitted project](https://build.qorechain.io/p/fhish-on-qorechain) · [December 2 claims audit](docs/CLAIMS-AUDIT.md)
 
-| Field | Paste this |
-|---|---|
-| Project name | Fhish on QoreChain |
-| Category | Protocol Builders |
-| One-line pitch | Fhish lets QoreChain contracts compute on encrypted values and settles the ML-DSA-87 signed results on Diana. |
-| Repository | https://github.com/nickthelegend/fhish-qorechain (public, [MIT](LICENSE)) |
-| Live URL | https://fhish-qorechain.vercel.app |
-| Video (2:58.6) | https://drive.google.com/file/d/1suFN4PBVrswUFoVWEFkDaAsnTfF7eirh/view · repo copy [docs/film/fhish.mp4](docs/film/fhish.mp4) · [shot review](docs/film/REVIEW.md) |
-| Cover image | [docs/shots/featured.jpg](docs/shots/featured.jpg): 1440 × 810 JPG, 16:9, 199 KB. The live landing and its Diana counters. |
-| Team | Nivesh Gajengi (GitHub nickthelegend) and Manikanta Srigade. Protocol Builders needs a team of 2 to 4, and both members must finish registration (GitHub, X, QoreX testnet address). |
-| Special awards | Best AI-Native Build ([AI_USAGE.md](AI_USAGE.md)) and People's Choice. Regional and Top-Quality awards apply only to projects that win no other prize. |
+| Field | Public evidence |
+| --- | --- |
+| One-line pitch | Fhish lets QoreChain contracts compute on encrypted values and settles the ML-DSA-87 signed results on Diana. [Batch verification](docs/proof/screening-diana.json) |
+| Live app and source | [Diana console](https://fhish-qorechain.vercel.app/) · [Public repository](https://github.com/nickthelegend/fhish-qorechain) · [MIT License](LICENSE) |
+| Film and cover | [2:58 film](docs/film/fhish.mp4) · [Google Drive](https://drive.google.com/file/d/1suFN4PBVrswUFoVWEFkDaAsnTfF7eirh/view) · [Export details](docs/film/REVIEW.md) · [1440 × 810 cover](docs/shots/featured.jpg) |
+| AI-Native build | The public entry displays the verified AI-Native badge. [Project page](https://build.qorechain.io/p/fhish-on-qorechain) · [AI tools, human direction and checks](AI_USAGE.md) |
 
-## Short description
+## What runs on Diana
 
-Fhish is a post-quantum FHE coprocessor for QoreChain. Solidity contracts add, compare and select on encrypted `euint64` values through a Zama-style `FHE.sol`. An off-chain tfhe-rs engine evaluates the ciphertexts, and Diana accepts the results only in ML-DSA-87 signed batches that it checks with the `pqcVerify` precompile. A 2-of-3 committee opens results only for authorized readers, sealed to their ML-KEM-1024 key.
+Solidity records operations on encrypted handles. The tfhe-rs evaluator performs addition, subtraction, comparison, selection, maximum and multiplication by a public scalar. Settlement verifies ML-DSA-87 signatures on posted results with QoreChain’s `pqcVerify`. For a private read, authorized committee nodes send signed shares in reader-bound ML-KEM-1024 + X25519 envelopes. [Solidity API](packages/contracts/src/FHE.sol) · [Pinned engine](packages/engine/Cargo.toml) · [Signed batch](docs/proof/rdk-diana.json) · [Reader verification](packages/node/src/client.mjs)
 
-## Description (long)
+| Application | How a judge can use it | Recorded result |
+| --- | --- | --- |
+| Pay | Start a sponsored session or connect a funded Diana wallet. Keep the tab open for the private read. | The batch 89 browser run opened the remaining balance with three replies 126.987 s after the send click. [Timeline](deploy/demo/proof/latency-diana.json) |
+| Auction | Bid against two labelled service-run demo bidders from a sponsored account. | Round 1 revealed winner index 2. The visitor opened the full deposit refund. [Browser record](docs/proof/apps-browser-diana.json) |
+| OTC | Offer encrypted size and price to the demo taker from a sponsored account. | Order 1 filled at block 11,134,102. The scan searched nine auction and twelve trade transactions. [Order and fill record](docs/proof/apps-browser-diana.json) · [Scan](docs/proof/apps-privacy-scan-diana.json) |
+| Mandate | Open the Hando desk from the Mandate tab. SpendMandate supplies the underlying spending-limit example. | The settlement and read-permission tests distinguish the owner and the spending agent. [Contract](packages/contracts/src/examples/SpendMandate.sol) · [Test transcript](docs/proof/screening-tests.txt) · [Hando](https://hando-qorechain.vercel.app) |
+| Score | Inspect existing verdicts signed out. Connect a Diana wallet to submit new encrypted features. | Application 1 was approved and 2 declined. The public score field holds an encrypted handle. [Dashboard](packages/dashboard/src/App.jsx) · [Decisions](docs/proof/screening-diana.json) |
 
-Encrypted apps on a public chain usually store a sealed value and hand it back. Fhish lets a contract compute on that value without anyone decrypting it. It supports add, subtract, compare, select, max and multiply by a public scalar.
+**Testnet deployment and roadmap.** On Diana, the Fhish team runs the three committee nodes and generated the TFHE key, which keeps the testnet simple to operate. Next on the roadmap are independent operators and a distributed key ceremony. Ciphertexts (LWE), result signatures (ML-DSA-87) and decryption shares (ML-KEM-1024) are post-quantum today. Input validity uses tfhe-rs's standard zero-knowledge proof, and a lattice-based input proof is also on the roadmap. [Custody transcript](docs/proof/dealer-transcript-diana.json) · [Input verifier](docs/proof/input-verifier-diana.json) · [Threat model](docs/THREAT_MODEL.md)
 
-Three protocol layers use post-quantum cryptography:
-- the TFHE (LWE) ciphertexts themselves, encrypted in the browser;
-- settlement: the coprocessor posts results in ML-DSA-87 signed batches, and FhishSettlement verifies each batch with QoreChain's `pqcVerify` precompile;
-- decryption: two of three committee nodes each send a signed partial decryption, sealed to the reader's ML-KEM-1024 + X25519 key with QoreSeal. No single node holds the key.
+## How it was checked
 
-A watchtower re-runs every operation. At block 11,109,394 it had checked 1,106 posted leaves across 89 Diana batches: 1,105 matched, and the one difference was the deliberately wrong addition at sequence 103, which a funded watcher challenged in time. The fraud drill invalidated batches 6–8 and paid the challenger 1.5 QOR. ([watchtower record](docs/proof/watchtower-epochs-diana.json), [live watchtower](https://fhish-api.201-18-198-162.sslip.io/watchtower/status))
+The watchtower compared 1,106 posted leaves across 89 batches at block 11,109,394. The difference at sequence 103 was the deliberately wrong addition. The committee invalidated batches 6–8 and the contract paid the challenger 1.5 test QOR. [Epoch replay](docs/proof/watchtower-epochs-diana.json) · [Ruling](https://explore.qore.network/tx/63F45E7BEF8ABCBDB255ACA0027AFE600582F8C9E9D0185599F401305833BE2B?network=testnet) · [Live watchtower](https://fhish-api.201-18-198-162.sslip.io/watchtower/status)
 
-Three uses illustrate what developers can build with Fhish.
-
-- **Pay:** confidential QOR. In the batch 89 run, the browser opened the remaining balance from all three nodes' replies 126.987 seconds after the click. ([payment](https://explore.qore.network/tx/CAED7E2C9BBAEC052C38A9E38C1D9D26105E826096B55E46C7E69183379A550C))
-- **Mandate** is the spending-limit primitive behind Hando, the separate AI-Agents entry. Hando is an SDK that gives any AI agent a spending limit the agent never knows, built on Fhish. Hando uses an encrypted ceiling, `FHE.le` and `FHE.select` on ciphertext, and a committee-sealed receipt. [Hando repository](https://github.com/nickthelegend/hando) · [Live Hando desk](https://hando-qorechain.vercel.app)
-- **Score:** a lender's rule runs on an encrypted credit score, and the lender learns only yes or no.
-
-**Testnet limits.** One operator runs all three committee nodes on one VPS, and a trusted dealer created the TFHE key, so any two nodes together could decrypt. The input-validity proof (tfhe-rs `ProvenCompactCiphertextList`) is pairing-based and has classical security. A quantum attacker could forge input validity, which alone reveals no encrypted data. ([threat model](docs/THREAT_MODEL.md))
-
-## How it's made
-
-- **Engine:** Zama tfhe-rs 1.8.2 with deterministic FFT, so watchtowers reproduce results byte for byte. The LWE key is split 2-of-3 additively, and partial decryptions are smudged.
-- **Contracts on QoreChain's EVM:** executor, settlement, committee, decryption oracle and seal-key registry, plus 14 example apps and an OpenZeppelin ERC-7984 compatibility runtime. All are deployed on Diana (addresses below).
-- **Services:** a Node coprocessor, three decryption nodes and a watchtower run in Docker. A hosted gateway checks each input proof before its ML-DSA-87 signer attests the input to the executor.
-- **Browser:** tfhe WASM encrypts; `@qorechain/qoreseal` and `@qorechain/pqc` open and verify replies.
-- **Tests:** the default Foundry profile passed 46 tests and skipped 2. The selected Node checks passed 13 of 13, including the live Diana precompile and the official MCP window check. ([log](docs/proof/claims-tests.txt), [test inventory](TESTING.md))
-- **AI use:** Nick directed Claude Code (Claude Opus 5.5) as the build agent, and Codex did a presentation pass. [AI_USAGE.md](AI_USAGE.md) records what each did and how it was checked.
-- **Credits:** built on the published MIT Fhish core (Oct 2026), credited and pinned as a submodule. ([NOTICE.md](NOTICE.md))
+The submitted test count refers to the earlier default Foundry run (46 passed, 2 skipped) and a selection of 13 Node tests. The December 2 UTC run adds coverage for refill quotas and the signed proof log. [Submission-era transcript](docs/proof/claims-tests.txt) · [New test transcript](docs/proof/screening-tests.txt) · [Commands](TESTING.md#fast-checks)
 
 ## Kits and network features
 
-Tick only these; each is named in a dependency file and used in code. [Evidence by kit](README.md#qorechain-tech-used)
-
-- **Kits:** `@qorechain/sdk`, `@qorechain/react`, `@qorechain/evm`, `@qorechain/pqc`, `@qorechain/qoreseal`, `@qorechain/qorex-types`, `@qorechain/qorex-wallet-mock`, `@qorechain/qorex-synpress`, `@qorechain/rdk`, `@qorechain/mcp`.
-- **Network features** include Solidity `pqcVerify`, Solidity `pqcKeyStatus`, ML-DSA-87 key registration, hybrid-signed native transactions, **QoreSeal and the encryption key registry**, scoped EVM windows and the EVM-to-Native cross-VM call (native receipt 84). [Four QoreSeal registrations](docs/proof/qoreseal-native-registry.json)
-- **Do not tick:** CosmWasm deployment (proposal 62 was rejected) or RDK native publication (it needs 10,000 test QOR in `x/rdk`). The RDK package prepares the payload, but nothing is published on Diana.
+The SDK uses the Diana viem preset, QoreChain PQC and QoreSeal. The dashboard integrates QoreX, with the official mock and Synpress in the local wallet tests. The project uses the native SDK for hybrid signing and scoped EVM windows, RDK to encode batch data, and the official MCP to verify window signatures. A Diana gate recorded native receipt 84. Native RDK publication requires rollup and layer stake, and deployment of the custom Wasm payout requires governance approval. [Kits and their evidence](README.md#qorechain-tech-used) · [Native receipt](cross-vm/diana.json) · [RDK record](docs/RDK.md) · [Proposal 62](https://api-testnet.qore.host/cosmos/gov/v1/proposals/62)
 
 ## QoreChain addresses
 
-Use the **deployer** for one of the five **Testnet addresses** slots to demonstrate QoreSeal. Copy `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz`. Ship Weeks checks for a successful `MsgRegisterKEMKey` from a listed address. The deployer also has a matching EVM binding and a mined private-read request. [Live registry record](https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz) · [Registration receipt](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/A7FBD30500447B5DDBBA7B7B77B01D4465D2112EEB6BB2A4C9DD46622AABAC8F) · [Official Ship Weeks check](https://build.qorechain.io/faq#first-qoreseal-key-does-a-fresh-wallet-work)
+All ten original roles registered ML-KEM-1024 keys. The screening readback matches each registration message to its registry entry. The separate custody record checks the deployer and three committee nodes. [All ten registrations](docs/proof/screening-diana.json) · [Four native registrations](docs/proof/qoreseal-native-registry.json) · [Deployer entry](https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz)
 
 Each EVM address and its qor1 form below encode the same 20 bytes. [Deployment manifest](deployments/diana.json) · [Account list](deployments/diana-accounts.json)
 
@@ -101,9 +79,3 @@ Each EVM address and its qor1 form below encode the same 20 bytes. [Deployment m
 | Account | Lender (Score) | `0x12A6B47B492998Ac3A1656F8c2E7da53528821E2` | [`qor1z2ntg76f9xv2cwsk2muv9e762dfgsg0zh04wwt`](https://explore.qore.network/address/qor1z2ntg76f9xv2cwsk2muv9e762dfgsg0zh04wwt) |
 
 Sponsored demo sessions use disposable accounts, recorded in [docs/proof/demo-sessions-diana.json](docs/proof/demo-sessions-diana.json). They are not listed on the page.
-
-## Still to do on the page (Nick)
-
-1. Check that both members' registrations are complete and that Manikanta has accepted the team invite.
-2. Paste the fields above, upload the cover image, add the video link and the qor1 addresses, then press **Check again**.
-3. QCAI Stage 1 and Stage 2 need a Dashboard sign-in, so they stay pending.

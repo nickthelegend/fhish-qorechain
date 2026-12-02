@@ -31,3 +31,5 @@ await keeper.lending(pool).liquidate(borrowerAddress);
 ```
 
 [PrivateLending source](../../packages/contracts/src/usecases/PrivateLending.sol)
+
+[Diana scenario and receipts](../proof/diana-e2e.json#L981) · [Executable application checks](../../packages/node/src/usecases/scenarios.mjs)
