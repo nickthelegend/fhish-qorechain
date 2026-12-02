@@ -5,8 +5,8 @@ import http from "node:http";
 import {createHash} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
 import {abi, chainIndex, clients, Engine, engineBinary, leaf, loadDeployment, merkleRoot, operandHandles, send} from "../../packages/node/src/lib.mjs";
-import {replayOperation} from "../../packages/node/src/watchtower.mjs";
-import {linux, workstation, workstationRow, replayReport} from "./replay-epochs.mjs";
+import {replayOperation, watchtowerOperations} from "../../packages/node/src/watchtower.mjs";
+import {linux, workstation, workstationRow, replayReport, recordCalldata} from "./replay-epochs.mjs";
 
 const deployment = loadDeployment("diana");
 const {pub} = clients("diana");
@@ -56,7 +56,9 @@ async function poll() {
       merkleRoot(b.leaves.map(l => leaf(l.seq,l.result,l.digest))) !== b.root)) {
     throw Error("Incomplete Diana event range");
   }
-  const ops = new Map(index.ops.map(op => [op.seq,op]));
+  const needsReplay = batch => rows[batch.id]?.tx !== batch.tx || rows[batch.id].unavailable.length > 0;
+  const {ops, errors} = await watchtowerOperations(pub,deployment,index,
+    index.batches.filter(b => b.id <= workstation.throughBatch || needsReplay(b)));
   workstationRows = new Map(index.batches.filter(b => b.id <= workstation.throughBatch)
     .map(b => [b.id,workstationRow(b,transcript.rows[b.id],ops)]));
   batches = index.batches;
@@ -66,7 +68,7 @@ async function poll() {
   for (const batch of batches) {
     const cached = rows[batch.id];
     const fresh = cached?.tx !== batch.tx;
-    const retry = fresh || cached.unavailable.length > 0;
+    const retry = needsReplay(batch);
     const tasks = [];
     for (const leaf of batch.leaves) {
       if (retry) {
@@ -90,7 +92,8 @@ async function poll() {
     const row = {tx:batch.tx,matched:0,differences:[],unavailable:[]};
     for (const {leaf,op,operands} of tasks) {
       try {
-        if (!op || op.result !== leaf.result) throw Error("Missing matching executor event");
+        if (op?.result !== leaf.result) throw Error(errors.get(leaf.seq) ?? "Missing matching executor operation");
+        recordCalldata(row,op);
         const recomputed = await replayOperation(op,handle => {
           if (!operands.has(handle)) throw Error("Missing historical operand");
           return operands.get(handle);

@@ -17,6 +17,10 @@ export const linux = {
 };
 export const digestFormat = "SHA3-256(type byte || tfhe-rs 1.8.2 safe serialization)";
 
+export function recordCalldata(row, op) {
+  if (op.nativeTx) (row.calldataOperations ??= []).push({seq:op.seq, block:op.block, tx:op.nativeTx});
+}
+
 // Compare actual outputs in posting order. An incompatible or absent transcript leaves the
 // whole batch unverified, even if a different evaluator happens to match some of its bytes.
 export function workstationRow(batch, archived, ops) {
@@ -26,8 +30,9 @@ export function workstationRow(batch, archived, ops) {
   for (const [i,leaf] of batch.leaves.entries()) {
     const op = ops.get(leaf.seq);
     const recomputed = valid && archived.recomputed[i];
+    if (op?.result === leaf.result) recordCalldata(row,op);
     if (op?.result !== leaf.result || !/^0x[0-9a-f]{64}$/.test(recomputed)) {
-      row.unavailable.push({seq:leaf.seq,error:"Missing matching workstation transcript or executor event"});
+      row.unavailable.push({seq:leaf.seq,error:"Missing matching workstation transcript or executor operation"});
     } else if (recomputed === leaf.digest) {
       row.matched++;
     } else {
@@ -38,7 +43,7 @@ export function workstationRow(batch, archived, ops) {
 }
 
 function counts() {
-  return {batches:0,leaves:0,replayed:0,matched:0,differences:0,finalizedDifferences:0,unavailable:0,pendingLeaves:0};
+  return {batches:0,leaves:0,replayed:0,matched:0,differences:0,finalizedDifferences:0,unavailable:0,pendingLeaves:0,reconstructedFromCalldata:0};
 }
 function include(totals, batch, row) {
   totals.batches++;
@@ -52,6 +57,7 @@ function include(totals, batch, row) {
   totals.differences += row.differences.length;
   if (batch.final) totals.finalizedDifferences += row.differences.length;
   totals.unavailable += row.unavailable.length;
+  totals.reconstructedFromCalldata += row.calldataOperations?.length ?? 0;
 }
 
 export function replayReport(status, batches, workstationRows, linuxRows) {
