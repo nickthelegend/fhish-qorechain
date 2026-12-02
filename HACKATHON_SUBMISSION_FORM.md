@@ -51,12 +51,14 @@ Three uses ship in one app:
 Tick only these; each is named in a dependency file and used in code. [Evidence by kit](README.md#qorechain-tech-used)
 
 - **Kits:** `@qorechain/sdk`, `@qorechain/react`, `@qorechain/evm`, `@qorechain/pqc`, `@qorechain/qoreseal`, `@qorechain/qorex-types`, `@qorechain/qorex-wallet-mock`, `@qorechain/qorex-synpress`, `@qorechain/rdk`, `@qorechain/mcp`.
-- **Network features:** Solidity `pqcVerify`, Solidity `pqcKeyStatus`, ML-DSA-87 key registration with hybrid-signed native transactions, scoped EVM windows, and the EVM-to-Native cross-VM call (native receipt 84).
+- **Network features** include Solidity `pqcVerify`, Solidity `pqcKeyStatus`, ML-DSA-87 key registration, hybrid-signed native transactions, **QoreSeal and the encryption key registry**, scoped EVM windows and the EVM-to-Native cross-VM call (native receipt 84). [Four QoreSeal registrations](docs/proof/qoreseal-native-registry.json)
 - **Do not tick:** CosmWasm deployment (proposal 62 was rejected) or RDK native publication (it needs 10,000 test QOR in `x/rdk`). The RDK package prepares the payload, but nothing is published on Diana.
 
 ## QoreChain addresses
 
-Each EVM address and its qor1 form encode the same 20 bytes (bech32, prefix `qor`). Paste the qor1 column into **Testnet addresses**. Source: [deployments/diana.json](deployments/diana.json) and [deployments/diana-accounts.json](deployments/diana-accounts.json).
+Use the **deployer** for one of the five **Testnet addresses** slots to demonstrate QoreSeal. Copy `qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz`. Ship Weeks checks for a successful `MsgRegisterKEMKey` from a listed address. The deployer also has a matching EVM binding and a mined private-read request. [Live registry record](https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz) · [Registration receipt](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/A7FBD30500447B5DDBBA7B7B77B01D4465D2112EEB6BB2A4C9DD46622AABAC8F) · [Official Ship Weeks check](https://build.qorechain.io/faq#first-qoreseal-key-does-a-fresh-wallet-work)
+
+Each EVM address and its qor1 form below encode the same 20 bytes. [Deployment manifest](deployments/diana.json) · [Account list](deployments/diana-accounts.json)
 
 | Role | Contract or account | EVM address (0x) | Native address (qor1) |
 |---|---|---|---|

@@ -1,0 +1,186 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "checkedAtUtc": "2026-12-02T08:52:56.434Z",
+  "evmCheckBlock": "11137636",
+  "evmSealKeyRegistry": "0xf158e1dae24bc4102e168c3c460d86b3db00790b",
+  "registry": {
+    "module": "x/pqc",
+    "message": "/qorechain.pqc.v1.MsgRegisterKEMKey",
+    "fields": {
+      "sender": "qor1 account address",
+      "algorithm_id": 2,
+      "public_key": "1,568 raw FIPS 203 ML-KEM-1024 encapsulation-key bytes, base64 in REST JSON"
+    },
+    "x25519": "32-byte public key. QoreSeal supports a signed recipient card. Fhish uses its ML-DSA-bound EVM SealKeyRegistry for the X25519 companion on reader requests.",
+    "authorization": "eth_secp256k1 signature plus ML-DSA-87 hybrid extension in the native transaction",
+    "feeFloorUqorPerGas": "0.1",
+    "query": "GET /qorechain/pqc/v1/kem/{qor1}"
+  },
+  "sources": {
+    "qoreseal": "https://docs.qorechain.io/developer-tools/qoreseal/",
+    "workshop": "https://docs.qorechain.io/build-before-qday/workshop-3/",
+    "shipWeeks": "https://build.qorechain.io/faq#first-qoreseal-key-does-a-fresh-wallet-work",
+    "installedQoreSeal": "@qorechain/qoreseal 0.1.0: buildRegisterKemKeyMessage, fetchMlkemPublicKey",
+    "installedSdk": "@qorechain/sdk 0.14.0: msg.pqc.registerKemKey, MsgRegisterKEMKey, fetchKemKey"
+  },
+  "registrations": [
+    {
+      "role": "deployer",
+      "evm": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+      "qor1": "qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+      "queryUrl": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+      "queryBlock": "11137637",
+      "found": true,
+      "algorithmId": 2,
+      "algorithmName": "mlkem1024",
+      "mlkemBytes": 1568,
+      "mlkemSha256": "728e4a5001856c0ef22d4f8f7af06f1bbc7a064833b9545bac46b8a438cbb07c",
+      "mlkemKeccak256": "0x1b9ee918f9c2823c3c33e2198c256c2871dd6ae68acfa429c73c4995498d1c51",
+      "registrationBytesMatch": true,
+      "txHash": "A7FBD30500447B5DDBBA7B7B77B01D4465D2112EEB6BB2A4C9DD46622AABAC8F",
+      "txUrl": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/A7FBD30500447B5DDBBA7B7B77B01D4465D2112EEB6BB2A4C9DD46622AABAC8F",
+      "registeredHeight": "11050348",
+      "timestamp": "2026-11-30T21:28:40Z",
+      "code": 0,
+      "hybridVerify": "verified",
+      "replaced": false,
+      "gasUsed": "268298",
+      "gasLimit": "300125",
+      "feeUqor": "30013",
+      "evmBinding": {
+        "registered": true,
+        "height": "11054504",
+        "transactionHash": "0x7ae3bec908b31cbdd89ec3a10d423cc499f50c1730bcd7fd0890ee13caecb794",
+        "mlkemBytesMatch": true,
+        "x25519Bytes": 32,
+        "x25519MatchesLocalDeliveryKey": true
+      },
+      "localDeliveryKey": {
+        "mlkemBytesMatch": true,
+        "hybridSealAndOpen": true
+      }
+    },
+    {
+      "role": "node0",
+      "evm": "0x24658EE3521371945B11B8eFa8e49e1D9bC49736",
+      "qor1": "qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd",
+      "queryUrl": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1y3jcac6jzdcegkc3hrh63ey7rkduf9ek036umd",
+      "queryBlock": "11137637",
+      "found": true,
+      "algorithmId": 2,
+      "algorithmName": "mlkem1024",
+      "mlkemBytes": 1568,
+      "mlkemSha256": "22aa4cc8ab406fdd5738bb236ff16e032eeeba0489602b23b2263ae50a8df882",
+      "mlkemKeccak256": "0xafb3917a6566c736d465b37e5d1a6e179a5141d351b29aaeb4f7f38e6f2848f0",
+      "registrationBytesMatch": true,
+      "txHash": "F3121F287B3C4F0DEB0F823FA6AAC3CA8A4200BC42FFC5857EF2C9278A98C0A4",
+      "txUrl": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3121F287B3C4F0DEB0F823FA6AAC3CA8A4200BC42FFC5857EF2C9278A98C0A4",
+      "registeredHeight": "11050352",
+      "timestamp": "2026-11-30T21:28:46Z",
+      "code": 0,
+      "hybridVerify": "verified",
+      "replaced": false,
+      "gasUsed": "268160",
+      "gasLimit": "300026",
+      "feeUqor": "30003",
+      "nodeStatus": {
+        "url": "https://fhish-qorechain.vercel.app/api/fhish/node0/status",
+        "kemPublicKeyHash": "0xafb3917a6566c736d465b37e5d1a6e179a5141d351b29aaeb4f7f38e6f2848f0",
+        "matchesNativeKey": true
+      },
+      "evmBinding": {
+        "registered": false
+      }
+    },
+    {
+      "role": "node1",
+      "evm": "0x2Aa108e51a850D8d51C002d5f8FF4980fB9b37C1",
+      "qor1": "qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy",
+      "queryUrl": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor192ss3eg6s5xc65wqqt2l3l6fsraekd7pqxlefy",
+      "queryBlock": "11137637",
+      "found": true,
+      "algorithmId": 2,
+      "algorithmName": "mlkem1024",
+      "mlkemBytes": 1568,
+      "mlkemSha256": "b6fbad41c2fb9af3a309e9145c5cff23982cd53fcc490980114f72b78e6c32ed",
+      "mlkemKeccak256": "0x7ece046eaadaa9e145d11e16ab9fbd529ac7bc6f05887949e07c90bbdfa763f3",
+      "registrationBytesMatch": true,
+      "txHash": "E53C2BADC4FCEAEA5004317E28C7624889CC7A1A04ED656FDD1EAF2E6AA8C7AD",
+      "txUrl": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E53C2BADC4FCEAEA5004317E28C7624889CC7A1A04ED656FDD1EAF2E6AA8C7AD",
+      "registeredHeight": "11050355",
+      "timestamp": "2026-11-30T21:28:50Z",
+      "code": 0,
+      "hybridVerify": "verified",
+      "replaced": false,
+      "gasUsed": "268160",
+      "gasLimit": "300026",
+      "feeUqor": "30003",
+      "nodeStatus": {
+        "url": "https://fhish-qorechain.vercel.app/api/fhish/node1/status",
+        "kemPublicKeyHash": "0x7ece046eaadaa9e145d11e16ab9fbd529ac7bc6f05887949e07c90bbdfa763f3",
+        "matchesNativeKey": true
+      },
+      "evmBinding": {
+        "registered": false
+      }
+    },
+    {
+      "role": "node2",
+      "evm": "0x88b794Dafbb6F97b5090305fbD71EC06297a11aF",
+      "qor1": "qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5",
+      "queryUrl": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor13zmefkhmkmuhk5ysxp0m6u0vqc5h5yd0u5k2e5",
+      "queryBlock": "11137637",
+      "found": true,
+      "algorithmId": 2,
+      "algorithmName": "mlkem1024",
+      "mlkemBytes": 1568,
+      "mlkemSha256": "7382ea821dc7890eb1b14b6e1a642f72eae937362114d5cfb3a55186c843d900",
+      "mlkemKeccak256": "0xafe40e158daebde068befc73a23bdb1351d3d31071ec4a0ade0c176f9519abfd",
+      "registrationBytesMatch": true,
+      "txHash": "2AA56706D6E7A7E41883E2078B18399D406016598563D295606619530ECC6816",
+      "txUrl": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/2AA56706D6E7A7E41883E2078B18399D406016598563D295606619530ECC6816",
+      "registeredHeight": "11050357",
+      "timestamp": "2026-11-30T21:28:53Z",
+      "code": 0,
+      "hybridVerify": "verified",
+      "replaced": false,
+      "gasUsed": "268229",
+      "gasLimit": "300056",
+      "feeUqor": "30006",
+      "nodeStatus": {
+        "url": "https://fhish-qorechain.vercel.app/api/fhish/node2/status",
+        "kemPublicKeyHash": "0xafe40e158daebde068befc73a23bdb1351d3d31071ec4a0ade0c176f9519abfd",
+        "matchesNativeKey": true
+      },
+      "evmBinding": {
+        "registered": false
+      }
+    }
+  ],
+  "verificationFeesUqor": "0",
+  "originalFeesUqor": "120025",
+  "readerLookups": [
+    {
+      "requestId": "34",
+      "evmTxHash": "0xac08f711ec4cb8eaac146f110f6a8c70cf49f003a22e52e200c6202535cc95e7",
+      "reader": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+      "mlkemSource": "native",
+      "requestKemHash": "0x1b9ee918f9c2823c3c33e2198c256c2871dd6ae68acfa429c73c4995498d1c51",
+      "x25519Source": "SealKeyRegistry"
+    },
+    {
+      "requestId": "71",
+      "evmTxHash": "0x425b68f3d19cd0a5ac3b9eb08ad54b16984b174d71b02d563c5d48e0a4402099",
+      "reader": "0x28FfF83f1EeEB5778E3dCE06a7B20421c26Ea158",
+      "mlkemSource": "SealKeyRegistry",
+      "requestKemHash": "0xd42dd8d4446963abd9d047e1100ad4a875670f88891a783cb707050676233da6",
+      "x25519Source": "SealKeyRegistry"
+    }
+  ],
+  "recommendedTestnetAddress": {
+    "qor1": "qor18w73kjc7p2r83yaszus8rzkq9nt9c8h7q8u5qz",
+    "role": "deployer",
+    "reason": "Successful native registration, matching EVM delivery binding and a mined reader request verifiable from one address."
+  }
+}
