@@ -13,3 +13,7 @@
 .demo-pay summary { display:flex; align-items:center; cursor:pointer; text-decoration:underline; }
 .demo-result { display:grid; gap:4px; }.demo-result strong { font:500 2.3rem/1.2 var(--display); }
 @media(max-width:600px) { .demo-intro { align-items:stretch; flex-direction:column; gap:14px; }.demo-progress { grid-template-columns:1fr; }.demo-pay .row { flex-wrap:wrap; } }
+.chain-sees.card { margin:0 0 20px; }
+.chain-sees th { width:34%; white-space:normal; }
+.chain-sees td { white-space:normal; overflow-wrap:anywhere; }
+.demo-pay form .row .amount-label { flex:1 1 200px; width:auto; }
