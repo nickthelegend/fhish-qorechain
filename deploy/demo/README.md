@@ -12,7 +12,7 @@ The original deployer funding was capped at 6 QOR including fees. On December 2 
 
 The refill worker records each reservation and signed bank transaction before broadcast. It checks the account’s registered ML-DSA key, verifies the token, oracle and seal registry window, and confirms the wrap before marking an account ready. Unclaimed stock carries over. The session service checks the window again at issue time.
 
-An immediate SQLite transaction claims one unused account, enforcing three new leases per client IP per rolling hour and seven globally per UTC day. It stores the lease credential as a digest. Only Traefik’s configured peer addresses may supply the client IP. The browser calls this service directly so that the rate limit uses the client address. The pool returns an explicit exhausted or quota response when it cannot issue another account.
+An immediate SQLite transaction claims one unused account, enforcing three new leases per client IP per rolling hour and 12 globally per UTC day. It stores the lease credential as a digest. Only Traefik’s configured peer addresses may supply the client IP. The browser calls this service directly so that the rate limit uses the client address. The pool returns an explicit exhausted or quota response when it cannot issue another account.
 
 ## VPS deployment
 

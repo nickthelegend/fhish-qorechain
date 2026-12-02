@@ -2,9 +2,9 @@
 import http from "node:http";
 import { createHash } from "node:crypto";
 import { isIP } from "node:net";
-import { db, manifest, refillHealth } from "./pool.mjs";
+import { db, manifest, payQuotaError, paySessionUsage, refillHealth } from "./pool.mjs";
 import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
-  maxDailyLeases, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg, windowTx } from "./chain.mjs";
+  rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg, windowTx } from "./chain.mjs";
 import { submitOnce } from "./transactions.mjs";
 import { appHealth, publicView, queueRequest, reserveVisitor, visitorByLease } from "./apps-db.mjs";
 
@@ -20,15 +20,13 @@ function reserve(lease, ip, keys) {
   if (!/^0x[0-9a-f]{3136}$/.test(keys.kem) || !/^0x[0-9a-f]{64}$/.test(keys.xkey)) fail(400,"Invalid recipient public key.");
   db.exec("BEGIN IMMEDIATE");
   try {
-    const now = Date.now(), dayStart = Date.parse(new Date(now).toISOString().slice(0,10)+"T00:00:00Z");
+    const now = Date.now();
     if (lookup(lease)) {
       const prev=lookup(lease);
       if (prev.kem!==keys.kem || prev.xkey!==keys.xkey) fail(409,"Session already bound to another recipient.");
     } else {
-      if (db.prepare("SELECT count(*) AS n FROM accounts WHERE ip=? AND issued>?").get(ip,now-hour).n >= 3)
-        fail(429,"Three sessions have started from this IP in the last hour. Try again later.");
-      if (db.prepare("SELECT count(*) AS n FROM accounts WHERE issued>=?").get(dayStart).n >= maxDailyLeases)
-        fail(429,"Today's sponsored sessions have been claimed. The UTC daily limit has been reached.");
+      const limit = payQuotaError(ip, now);
+      if (limit) fail(429, limit);
       const free = db.prepare("SELECT address FROM accounts WHERE ready=1 AND lease IS NULL ORDER BY day,slot LIMIT 1").get();
       if (!free) fail(503,"Setup required · The funded account pool is empty.");
       db.prepare("UPDATE accounts SET lease=?,ip=?,issued=?,kem=?,xkey=? WHERE address=?").run(lease,ip,now,keys.kem,keys.xkey,free.address);
@@ -140,7 +138,11 @@ http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
   const reply = (status,data) => { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(data)); };
   try {
-    if (req.url==="/health" && req.method==="GET") return reply(200,{network:"diana",refill:refillHealth(),ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n,apps:appHealth()});
+    if (req.url==="/health" && req.method==="GET") return reply(200,{
+      network:"diana", refill:refillHealth(), paySessions:paySessionUsage(),
+      ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n,
+      apps:appHealth(),
+    });
     if (req.headers.origin!==origin) fail(403,"Unknown origin.");
     res.setHeader("Access-Control-Allow-Origin",origin);
     res.setHeader("Access-Control-Allow-Headers","authorization, content-type");
