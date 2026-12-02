@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { bankSend, evmToQor, identity, nativeTx, registerSigner } from "./chain.mjs";
-import { grantUqor, settlementUqor, refillFee, registrationFee, slotFor, reserveAfter } from "./budget.mjs";
+import { grantUqor, settlementUqor, refillFee, registrationFee, slotsFor, reserveAfter } from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 import { db, manifest, refillAccount, today } from "./pool.mjs";
 import { prepareAccount } from "./prepare.mjs";
@@ -42,7 +42,8 @@ async function processGrant(grant) {
     phase = "confirmation";
     const messages = [];
     if (amount) messages.push(bankSend(wallet.cosmos, evmToQor(row.address), amount));
-    messages.push(bankSend(wallet.cosmos, evmToQor(deployment.coprocessorAccount), settlementUqor));
+    if (settlementUqor) messages.push(bankSend(wallet.cosmos, evmToQor(deployment.coprocessorAccount), settlementUqor));
+    if (!messages.length) throw Error("Nothing to send for " + grant.slot);
     const memo = "Fhish demo refill " + grant.slot;
     const journal = journalEntry(ledger, memo, messages);
     const tx = await nativeTx(wallet, messages, { journal, maxFee: refillFee, memo });
@@ -66,8 +67,9 @@ async function tick() {
     balanceUqor = null;
     assert.equal(await wallet.pub.getChainId(), 9800);
     balanceUqor = String(await wallet.pub.getBalance({ address: wallet.account.address }) / 10n**12n);
-    const day = today(), slot = slotFor(day);
-    if (slot) ledger.prepare("INSERT OR IGNORE INTO grants(slot,day) VALUES(?,?)").run(slot, day);
+    // A day can hold several slots. Each slot name is also its unique pool key.
+    const day = today(), slots = slotsFor(day);
+    for (const slot of slots) ledger.prepare("INSERT OR IGNORE INTO grants(slot,day) VALUES(?,?)").run(slot, slot);
     const pending = ledger.prepare("SELECT * FROM grants WHERE prepared=0 ORDER BY day").all();
     if (pending.length) {
       phase = "registration";
@@ -91,7 +93,7 @@ async function tick() {
     }
     const reserve = reserveAfter(day);
     if (BigInt(balanceUqor) < BigInt(reserve)) report("low_reserve");
-    else report(slot ? "ok" : "finished");
+    else report(slots.length ? "ok" : "finished");
   } catch {
     report("error");
     throw Error("Refill deferred at " + phase);

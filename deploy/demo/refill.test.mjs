@@ -5,27 +5,25 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { allowance, fundingFee, registrationFee, grantUqor, settlementUqor, refillFee, slotFor, reserveAfter } from "./budget.mjs";
+import { allowance, fundingFee, grantUqor, settlementUqor, refillFee, slotFor, slotsFor, reserveAfter, scheduledSlots, scheduleBalanceUqor } from "./budget.mjs";
 import { openJournal, journalEntry } from "./journal.mjs";
 import { openWallet, sealWallet } from "./wallet.mjs";
 
-test("one preview and ten distinct UTC grants fit inside the total debit cap", () => {
+test("the December 2 schedule fits inside the refill wallet balance", () => {
   const grants = new Set();
-  for (let n = 1; n <= 31; n++) {
-    const day = "2026-12-" + String(n).padStart(2, "0");
-    const slot = slotFor(day);
-    if (slot) grants.add(slot);
-  }
-  assert.equal(grants.size, 11);
-  assert.equal(slotFor("2026-12-05"), "preview");
-  assert.equal(slotFor("2026-12-06"), "2026-12-06");
+  for (let n = 1; n <= 31; n++) for (const slot of slotsFor("2026-12-" + String(n).padStart(2, "0"))) grants.add(slot);
+  assert.equal(grants.size, 15);
+  assert.equal(scheduledSlots, 15);
+  assert.deepEqual(slotsFor("2026-12-01"), []);
+  assert.deepEqual(slotsFor("2026-12-02"), ["2026-12-02", "2026-12-02#2"]);
+  assert.deepEqual(slotsFor("2026-12-03"), ["2026-12-03"]);
   assert.equal(slotFor("2026-12-15"), "2026-12-15");
   assert.equal(slotFor("2026-12-16"), null);
-  assert.equal(reserveAfter("2026-12-01"), 5295450);
-  assert.equal(reserveAfter("2026-12-06"), 4765905);
+  const per = grantUqor + settlementUqor + refillFee;
+  assert.equal(reserveAfter("2026-12-01"), 15 * per);
+  assert.equal(reserveAfter("2026-12-02"), 13 * per);
   assert.equal(reserveAfter("2026-12-15"), 0);
-  assert.equal(reserveAfter("2026-12-16"), 0);
-  assert.ok(registrationFee + grants.size * (grantUqor + settlementUqor + refillFee) <= allowance);
+  assert.ok(grants.size * per <= scheduleBalanceUqor);
   assert.ok(allowance + fundingFee <= 6000000);
 });
 

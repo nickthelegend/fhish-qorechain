@@ -1,23 +1,37 @@
 // MIT · Copyright (c) 2026 Nivesh Gajengi
 // All amounts include Diana's six decimal places.
-export const firstDay = "2026-12-06", lastDay = "2026-12-15";
-export const grantUqor = 375000, settlementUqor = 104545, refillFee = 50000;
+// December 2 schedule: two accounts on the first day, then one per UTC day through December 15,
+// paid only from the refill wallet's balance at the change (5.386192 QOR after the December 1 preview).
+export const firstDay = "2026-12-02", lastDay = "2026-12-15", firstDayAccounts = 2;
+export const scheduleBalanceUqor = 5386192;
+// A fresh account spends about 0.21 QOR at 112.5 gwei and 0.28 QOR at the 150 gwei cap. Residual gas
+// returns to the coprocessor after each payment, so the refill no longer sends a separate settlement grant.
+export const grantUqor = 315000, settlementUqor = 0, refillFee = 40000;
 export const registrationFee = 100000, fundingFee = 75000;
 export const allowance = 6000000 - fundingFee;
+const perAccount = grantUqor + settlementUqor + refillFee;
 
-export function slotFor(day) {
-  if (day < firstDay) return "preview";
-  return day <= lastDay ? day : null;
+// Each slot is one account. The slot name doubles as its pool day key, so a day can hold several.
+export function slotsFor(day) {
+  if (day < firstDay || day > lastDay) return [];
+  const n = day === firstDay ? firstDayAccounts : 1;
+  return Array.from({ length: n }, (_, i) => i ? day + "#" + (i + 1) : day);
 }
+export const slotFor = day => slotsFor(day)[0] ?? null;
 
-// Worst-case reserve after today's account has been prepared.
+function slotsAfter(day) {
+  let count = 0;
+  for (let t = Math.max(Date.parse(firstDay), Date.parse(day) + 86400000); t <= Date.parse(lastDay); t += 86400000) {
+    count += slotsFor(new Date(t).toISOString().slice(0, 10)).length;
+  }
+  return count;
+}
+// Worst-case reserve after today's accounts have been prepared.
 export function reserveAfter(day) {
-  const next = Math.max(Date.parse(firstDay), Date.parse(day) + 86400000);
-  const remaining = Math.max(0, 1 + (Date.parse(lastDay) - next) / 86400000);
-  return remaining * (grantUqor + settlementUqor + refillFee);
+  return slotsAfter(day < firstDay ? new Date(Date.parse(firstDay) - 86400000).toISOString().slice(0, 10) : day) * perAccount;
 }
 
-const days = (Date.parse(lastDay) - Date.parse(firstDay)) / 86400000 + 1;
-if ((days + 1) * (grantUqor + settlementUqor + refillFee) + registrationFee > allowance) {
-  throw Error("Scheduled spending exceeds the one-time Diana allowance");
+export const scheduledSlots = slotsAfter(new Date(Date.parse(firstDay) - 86400000).toISOString().slice(0, 10));
+if (scheduledSlots * perAccount > scheduleBalanceUqor) {
+  throw Error("Scheduled spending exceeds the refill wallet balance");
 }

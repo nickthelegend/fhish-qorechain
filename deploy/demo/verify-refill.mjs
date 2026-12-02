@@ -20,17 +20,20 @@ async function verify() {
   const { day, address, amount, tx, prepared } = refill.lastRefill;
   assert.match(tx, /^[0-9A-F]{64}$/i);
   assert.equal(prepared, 1);
-  assert.ok(Number.isSafeInteger(amount) && amount > 0 && amount <= grantUqor);
+  // The confirmed preview preceded the December 2 schedule, which dropped the separate settlement grant.
+  const preview = tx === "66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085";
+  assert.ok(Number.isSafeInteger(amount) && amount > 0 && amount <= (preview ? 375000 : grantUqor));
   const { default_node_info } = await get(rest + "/cosmos/base/tendermint/v1beta1/node_info");
   assert.equal(default_node_info.network, nativeChain);
   const result = await get(rest + "/cosmos/tx/v1beta1/txs/" + tx);
   assert.equal(result.tx_response.txhash, tx);
   assert.equal(result.tx_response.code, 0);
   assert.ok(BigInt(result.tx_response.height) > 0n);
-  assert.equal(result.tx.body.messages.length, 2);
-  // The confirmed preview preceded the judging rate change.
-  const settlementAmount = tx === "66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085" ? 100000 : settlementUqor;
-  for (const [i, [to, value]] of [[address, amount], [deployment.coprocessorAccount, settlementAmount]].entries()) {
+  const expectedSends = [[address, amount]];
+  if (preview) expectedSends.push([deployment.coprocessorAccount, 100000]);
+  else if (settlementUqor) expectedSends.push([deployment.coprocessorAccount, settlementUqor]);
+  assert.equal(result.tx.body.messages.length, expectedSends.length);
+  for (const [i, [to, value]] of expectedSends.entries()) {
     const message = result.tx.body.messages[i];
     assert.equal(message["@type"], "/cosmos.bank.v1beta1.MsgSend");
     assert.equal(message.from_address, evmToQor(refill.wallet));
@@ -40,7 +43,7 @@ async function verify() {
   const fees = result.tx.auth_info.fee.amount;
   assert.equal(fees.length, 1);
   assert.equal(fees[0].denom, "uqor");
-  assert.ok(BigInt(fees[0].amount) <= BigInt(refillFee));
+  assert.ok(BigInt(fees[0].amount) <= BigInt(preview ? 50000 : refillFee));
   console.log("Verified Diana refill", JSON.stringify({day, wallet:refill.wallet, address, amountUqor:amount, tx, height:result.tx_response.height}));
 }
 const deadline = Date.now() + (process.argv.includes("--wait") ? 5 * 60000 : 0);
