@@ -6,7 +6,38 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      '@qorechain/evm':
+        specifier: 0.14.0
+        version: 0.14.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      '@qorechain/mcp':
+        specifier: 0.1.1
+        version: 0.1.1
+      '@qorechain/pqc':
+        specifier: 0.2.3
+        version: 0.2.3
+      '@qorechain/qoreseal':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@qorechain/qorex-synpress':
+        specifier: 0.1.0
+        version: 0.1.0(@playwright/test@1.62.1)(typescript@7.0.2)(zod@4.6.7)
+      '@qorechain/qorex-types':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@qorechain/qorex-wallet-mock':
+        specifier: 0.1.0
+        version: 0.1.0(typescript@7.0.2)(zod@4.6.7)
+      '@qorechain/rdk':
+        specifier: 0.9.0
+        version: 0.9.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      '@qorechain/react':
+        specifier: 0.14.0
+        version: 0.14.0(react@19.2.0)(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      '@qorechain/sdk':
+        specifier: 0.14.0
+        version: 0.14.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
 
   packages/contracts:
     dependencies:
@@ -2686,9 +2717,17 @@ snapshots:
     dependencies:
       viem: 2.37.9(typescript@7.0.2)(zod@4.6.7)
 
+  '@qorechain/evm@0.14.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))':
+    dependencies:
+      viem: 2.57.5(typescript@7.0.2)(zod@4.6.7)
+
   '@qorechain/evm@0.8.0(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))':
     dependencies:
       viem: 2.37.9(typescript@7.0.2)(zod@4.6.7)
+
+  '@qorechain/evm@0.8.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))':
+    dependencies:
+      viem: 2.57.5(typescript@7.0.2)(zod@4.6.7)
 
   '@qorechain/mcp@0.1.1':
     dependencies:
@@ -2770,9 +2809,35 @@ snapshots:
       - utf-8-validate
       - viem
 
+  '@qorechain/rdk@0.9.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))':
+    dependencies:
+      '@cosmjs/crypto': 0.39.0
+      '@cosmjs/proto-signing': 0.39.0
+      '@cosmjs/stargate': 0.39.0
+      '@noble/ciphers': 2.4.0
+      '@noble/hashes': 1.8.0
+      '@noble/post-quantum': 0.6.1
+      '@qorechain/evm': 0.8.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      '@qorechain/sdk': 0.10.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      bech32: 2.0.0
+      cosmjs-types: 0.11.0
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+      - viem
+
   '@qorechain/react@0.14.0(react@19.2.0)(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))':
     dependencies:
       '@qorechain/sdk': 0.14.0(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))
+      react: 19.2.0
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+      - viem
+
+  '@qorechain/react@0.14.0(react@19.2.0)(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))':
+    dependencies:
+      '@qorechain/sdk': 0.14.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
       react: 19.2.0
     transitivePeerDependencies:
       - bufferutil
@@ -2787,7 +2852,7 @@ snapshots:
       '@cosmjs/proto-signing': 0.39.0
       '@cosmjs/stargate': 0.39.0
       '@cosmjs/tendermint-rpc': 0.39.0
-      '@noble/curves': 1.9.1
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@qorechain/evm': 0.8.0(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))
       '@qorechain/pqc': 0.2.3
@@ -2803,6 +2868,30 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
+  '@qorechain/sdk@0.10.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@cosmjs/amino': 0.39.0
+      '@cosmjs/cosmwasm-stargate': 0.39.0
+      '@cosmjs/proto-signing': 0.39.0
+      '@cosmjs/stargate': 0.39.0
+      '@cosmjs/tendermint-rpc': 0.39.0
+      '@noble/curves': 1.9.7
+      '@noble/hashes': 1.8.0
+      '@qorechain/evm': 0.8.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      '@qorechain/pqc': 0.2.3
+      '@scure/base': 1.2.6
+      '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
+      bech32: 2.0.0
+      cosmjs-types: 0.11.0
+      micro-key-producer: 0.9.0
+    optionalDependencies:
+      viem: 2.57.5(typescript@7.0.2)(zod@4.6.7)
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
   '@qorechain/sdk@0.14.0(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
@@ -2811,7 +2900,7 @@ snapshots:
       '@cosmjs/proto-signing': 0.39.0
       '@cosmjs/stargate': 0.39.0
       '@cosmjs/tendermint-rpc': 0.39.0
-      '@noble/curves': 1.9.1
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@qorechain/evm': 0.14.0(viem@2.37.9(typescript@7.0.2)(zod@4.6.7))
       '@qorechain/pqc': 0.2.3
@@ -2823,6 +2912,30 @@ snapshots:
       micro-key-producer: 0.9.0
     optionalDependencies:
       viem: 2.37.9(typescript@7.0.2)(zod@4.6.7)
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
+  '@qorechain/sdk@0.14.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@cosmjs/amino': 0.39.0
+      '@cosmjs/cosmwasm-stargate': 0.39.0
+      '@cosmjs/proto-signing': 0.39.0
+      '@cosmjs/stargate': 0.39.0
+      '@cosmjs/tendermint-rpc': 0.39.0
+      '@noble/curves': 1.9.7
+      '@noble/hashes': 1.8.0
+      '@qorechain/evm': 0.14.0(viem@2.57.5(typescript@7.0.2)(zod@4.6.7))
+      '@qorechain/pqc': 0.2.3
+      '@scure/base': 1.2.6
+      '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
+      bech32: 2.0.0
+      cosmjs-types: 0.11.0
+      micro-key-producer: 0.9.0
+    optionalDependencies:
+      viem: 2.57.5(typescript@7.0.2)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -2923,7 +3036,7 @@ snapshots:
 
   '@scure/bip32@1.7.0':
     dependencies:
-      '@noble/curves': 1.9.1
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
 
