@@ -125,9 +125,11 @@ try {
   await allow.getByRole("button").click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /FHE\.allowThis/);
   await page.goto(origin + "/docs/#quickstart");
+  const release = "https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/";
   for (const [manager, command] of [["pnpm","pnpm add"],["yarn","yarn add"],["npm","npm install"]]) {
     await page.getByRole("tab", {name:manager, exact:true}).click();
-    assert.match(await page.locator(".install pre").innerText(), new RegExp(command + " @fhish/solidity @fhish/sdk"));
+    assert.equal(await page.locator(".install pre").innerText(),
+      command + " " + release + "fhish-solidity-0.1.0.tgz " + release + "fhish-sdk-0.1.0.tgz");
   }
   // Exercise every sidebar route, bundled example file and MDX code component.
   const links = await page.locator(".topics a").evaluateAll(as => as.map(a => ({url: a.href, title: a.textContent.trim()})));
@@ -155,7 +157,8 @@ try {
   if (process.argv.includes("--presentation")) {
     await route("overview");
     await page.getByRole("navigation", {name:"Application views"}).waitFor();
-    assert.equal(await page.locator(".tabs a").count(), 5);
+    assert.deepEqual(await page.locator(".tabs a").allTextContents(),
+      ["Overview", "Pay", "Auction", "Trade", "Mandate", "Score", "Examples", "Verify", "Cosmos"]);
     await page.locator(".tabs").getByRole("link", {name:"Pay", exact:true}).click();
     await page.locator(".view-title h1").waitFor();
     await page.route("https://evm-testnet.qore.host/**", route=>route.abort());
