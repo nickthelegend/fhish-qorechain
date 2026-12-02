@@ -1,5 +1,7 @@
 # Film plan · 2 minutes 50 seconds
 
+> This is the original recording plan for a local devchain cut. The submitted 2:58.6 film follows a live Diana payment instead. Its shot list and export details are in [film/REVIEW.md](film/REVIEW.md). [Watch it on Google Drive](https://drive.google.com/file/d/1suFN4PBVrswUFoVWEFkDaAsnTfF7eirh/view) · [Repo copy](film/fhish.mp4)
+
 Start recording on **Pay** with Alice selected and 0.5 QOR in the amount field. Keep the network label in frame. Use the Docker demo’s actual block numbers, timings, signer IDs and envelopes throughout. A single local Chatterbox voice narrates. Show a visible cut when skipping a wait. Keep zooms at or below 1.35×.
 
 | Time | Live action | Narration |
