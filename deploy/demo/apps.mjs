@@ -389,6 +389,20 @@ async function takerOpens(row, taker) {
   return saveVisitor(row, { takerOpening: { handle, hash: rc.transactionHash, nodes: opened.nodes, digest: opened.digest, at: iso() } });
 }
 
+// A committee node relays each auction reveal and reserves 1.5M gas for it. Keep each above that reserve.
+let committeeChecked = 0;
+async function committeeGas(house) {
+  if (Date.now() - committeeChecked < 10 * 60000) return;
+  committeeChecked = Date.now();
+  for (const role of ["node0", "node1", "node2"]) {
+    const address = dep.roles[role];
+    if (await house.pub.getBalance({ address }) / uqor < 350000n) {
+      const tx = await nativeTx(house, [bankSend(house.cosmos, evmToQor(address), 400000)], { memo: "Fhish app demo committee reveal gas" });
+      console.log("Committee gas", role, tx);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- loop
 
 async function report(house, state, extra = {}) {
@@ -409,6 +423,7 @@ async function tick() {
   await readyService("house", house);
   if (!pending.length) {
     for (const role of ["bidder1", "bidder2", "taker"]) await readyService(role, house);
+    await committeeGas(house);
   }
   if (Date.now() - lastReport > 60000) { await report(house, "ok"); lastReport = Date.now(); }
   const head = await house.pub.getBlockNumber();

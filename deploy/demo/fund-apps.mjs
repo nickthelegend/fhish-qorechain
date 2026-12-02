@@ -65,8 +65,11 @@ if (mode === "otc") {
   assert.match(house ?? "", /^0x[0-9a-fA-F]{40}$/);
   assert.ok(!Object.values(dep.roles).some(a => a.toLowerCase() === house.toLowerCase()));
   // Testnet QOR from the funded demo roles. Each transfer is journaled before broadcast.
-  for (const [role, uqor] of [["alice", 4000000], ["bob", 3000000], ["deployer", 2500000]]) {
-    const a = actor(role), memo = "Fhish app demo sponsor " + role;
+  // Round 1 (launch): Alice 4, Bob 3, deployer 2.5. Round 2 (after the first runs): Alice 2, deployer 2.
+  const round = process.argv[3] === "2" ? 2 : 1;
+  const plan = round === 1 ? [["alice", 4000000], ["bob", 3000000], ["deployer", 2500000]] : [["alice", 2000000], ["deployer", 2000000]];
+  for (const [role, uqor] of plan) {
+    const a = actor(role), memo = "Fhish app demo sponsor " + role + (round === 1 ? "" : " round " + round);
     const message = bankSend(a.cosmos, evmToQor(house), uqor);
     const tx = await nativeTx(a, [message], { memo, journal: journalEntry(journal, memo, message) });
     console.log(JSON.stringify({ from: role, uqor, tx, explorer: explorer(tx) }));

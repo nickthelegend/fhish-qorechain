@@ -14,6 +14,6 @@
   "serviceTopUpUqor": 1200000,
   "auctionReserveUqor": 1600000,
   "tradeReserveUqor": 900000,
-  "dailyAuctions": 3,
-  "dailyTrades": 4
+  "dailyAuctions": 2,
+  "dailyTrades": 3
 }

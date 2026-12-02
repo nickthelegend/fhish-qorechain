@@ -29,3 +29,14 @@ Update only `TRAEFIK_IPS` in `/opt/hk/fhish/demo/.env` to the comma-separated ad
 From the repository root, run `scripts/privacy/locked.sh node deploy/web/demo-session.mjs /tmp/fhish-demo-receipts.json` with dashboard dependencies installed. The test starts two fresh headless Chromium contexts at 375 and 1440 px against the public Pay page. It spends one sponsored session per width, verifies a finalized balance and its sealed opening, and writes the two public receipts. Reusing the output path skips completed widths. Set `FHISH_CHROMIUM` to the installed Chromium executable when running outside macOS.
 
 For one post-deployment payment, use a fresh output path and pass `1440` or `375` after it. Only that viewport claims a session.
+
+## Auction and Trade sessions
+
+The Auction and Trade tabs use the same HTTPS service, credential scheme and proxy checks. Their routes are `/auction/session|state|bid` and `/trade/session|state|offer`. The session process only stores the visitor's public delivery keys and encrypted request. A separate `apps` container (384 MB, 0.75 CPU) does the chain work. It creates every signer in `/state`, journals each signed transaction before broadcast and resumes from the journal after a restart. [Worker](apps.mjs) · [Shared state and limits](apps-db.mjs) · [Settings](apps-config.json)
+
+- **Accounts.** Four service accounts live on the VPS: the seller and sponsor, two demo bidders and the demo taker. Each visitor gets a fresh single-use account with 0.52 test QOR, a scoped window over the Native token, the seal registry, the application and the oracle, and the visitor's seal key. Unspent gas goes to the coprocessor at the end.
+- **Auction.** The seller deploys a SealedAuction per round from the audited creation bytecode, lists 5 Goods, and both demo bidders place a bid that the worker draws and encrypts. Visitors who start within the first 120 blocks join the open round. After its 300-block window the seller closes, the committee reveals the winner, and the seller settles each visitor's deposit.
+- **Trade.** The visitor's encrypted offer names the demo taker on the ConfidentialOTC desk. The taker approves an encrypted 25 Cash limit and fills. The worker then requests the visitor's private reads, and the taker opens its own balance.
+- **Limits.** Three app sessions per IP per hour, two concurrent sessions, two auctions and three trades per UTC day, and a sponsor reserve check before each session. The worker keeps each committee node above the gas it reserves for a reveal.
+
+Set up once from the deployer's workstation: `node deploy/demo/fund-apps.mjs otc`, then `fund` after the worker reports its addresses on `/health`, then `mint` after the seller and taker have bound their seal keys. Deploy the worker with `docker compose up -d --no-deps --no-build --pull never apps`. To recheck in a browser, run `node deploy/web/apps-session.mjs <record.json> auction` or `trade`.
