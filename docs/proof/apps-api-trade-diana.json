@@ -10,7 +10,10 @@
       "opened": [
         {
           "label": "Cash you received",
-          "value": "12345678",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0x3bc5d4e23aa31168f9049294b2b4b6c6fe4954fc3a37bad7562c79d207a7525d"
+          },
           "nodes": [
             0,
             1,
@@ -19,7 +22,10 @@
         },
         {
           "label": "Native left in your balance",
-          "value": "5679",
+          "value": {
+            "redacted": true,
+            "ciphertextDigest": "0x302522d8f6636b5970472c0d504ea55015abb506d8fb5f21eb26ccca358da75d"
+          },
           "nodes": [
             0,
             1,

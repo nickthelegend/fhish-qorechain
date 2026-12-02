@@ -1,0 +1,26 @@
+GitHub release v0.1.0 | 2026-12-02T12:54:14+00:00
+https://github.com/nickthelegend/fhish-qorechain/releases/tag/v0.1.0
+Empty consumer directory outside the workspace. Node v26.5.0, npm 11.17.0
+
+Release API digest and downloaded bytes; SHA-512 integrity also checked against the fresh npm lockfile.
+create-fhish-app-0.1.0.tgz  4625 bytes  sha256:beff229c02279902adf8c2759d27699ccc725c840529c185e61596c4466e02d0  npm integrity matches
+fhish-sdk-0.1.0.tgz  10604 bytes  sha256:5e57fde0b78aabb8c27eb26e229cc888eb82bd3a781cbc5fcb4acf1828beb5d2  npm integrity matches
+fhish-solidity-0.1.0.tgz  26256 bytes  sha256:9bbc23e57da7809b8b41a296842a4b1acbf33654c62050ddd915cdee0988c2d7  npm integrity matches
+
+npm init --yes
+npm install --no-audit --no-fund https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/fhish-sdk-0.1.0.tgz https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/fhish-solidity-0.1.0.tgz https://github.com/nickthelegend/fhish-qorechain/releases/download/v0.1.0/create-fhish-app-0.1.0.tgz viem
+npm ls --depth=0
+node --input-type=module -e 'import * as sdk from "@fhish/sdk"; console.log("SDK exports", Object.keys(sdk).sort().join(", "))'
+./node_modules/.bin/create-fhish-app demo
+
+added 44 packages in 6s
+consumer@1.0.0 <consumer>
+├── @fhish/sdk@0.1.0
+├── @fhish/solidity@0.1.0
+├── create-fhish-app@0.1.0
+└── viem@2.58.8
+
+SDK exports attestInput, encrypt, fetchInputCrs, fetchProofKeys, fetchPublicKey, generateSealKeys, inputProofScheme, mined, openDelivery, registerSealKey, userDecrypt, verifyInput, viemClients, waitForResult
+Created <consumer>/demo
+Install dependencies, run forge build, and follow README.md to deploy on Diana.
+Generated starter contains src/Double.sol, README.md and package.json.
