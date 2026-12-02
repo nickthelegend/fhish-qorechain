@@ -285,7 +285,7 @@ The capture makes a real local payment and submits a scoring application. Start 
 |---|---|
 | Landing | Read an actual batch root and render its fingerprint. |
 | Pay | Alice sends 0.5 QOR. The tab verifies the signatures on two ML-KEM-1024 envelopes and combines the balance to 4.5 QOR. |
-| Mandate | The agent’s read returns `NotAllowed`. The owner opens the remaining 0.1 QOR. |
+| Mandate | The Built on Fhish card links to the Hando desk and repository. The contract suite covers the underlying spending and read permissions. |
 | Score | A new application with encrypted features 120, 90 and 40 settles. The applicant opens 840 points and the lender sees approved. |
 | Verify | Select a real result, verify its Merkle inclusion on chain, find the successful fraud ruling and open an oracle receipt. |
 | Overview | Read operations, batches and committee status. |

@@ -66,6 +66,9 @@ details summary { min-height:44px; padding-block:12px; font-weight:600 }
 .card { min-width:0; padding:25px; border:1px solid var(--line); border-radius:22px; background:#fbfdf9 }
 .card h2 { font-size:21px }
 .card .sub { font-size:15px; margin:9px 0 20px; max-width:62ch }
+.hando-primitives { display:grid; gap:14px; margin:0 }
+.hando-primitives dt { font-weight:600 }
+.hando-primitives dd { margin:3px 0 0; color:var(--muted); font-size:15px }
 .pay-grid { align-items:stretch }
 .card.balance { background:var(--abyss); color:#e6fff8; border-color:var(--abyss); color-scheme:dark; position:relative; overflow:hidden }
 .balance .sub,.balance .note,.balance .steps li { color:#abc3c1 }

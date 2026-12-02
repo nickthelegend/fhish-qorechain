@@ -68,7 +68,7 @@ Every Diana contract and account Fhish uses. The EVM address and the qor1 addres
 | Core contract | SealKeyRegistry: ML-KEM-1024 + X25519 delivery keys (pqcKeyStatus) | `0xf158e1dae24bc4102e168c3c460d86b3db00790b` | [`qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu`](https://explore.qore.network/address/qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu) |
 | App contract | ConfidentialQOR: active Pay token (supply cap) | `0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8` | [`qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg`](https://explore.qore.network/address/qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg) |
 | App contract | ConfidentialQOR (legacy): SpendMandate and the 1 QOR withdrawal | `0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6` | [`qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al`](https://explore.qore.network/address/qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al) |
-| App contract | SpendMandate: Mandate (agent spends under a sealed limit) | `0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1` | [`qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg`](https://explore.qore.network/address/qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg) |
+| App contract | SpendMandate (example of the primitive used by Hando) | `0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1` | [`qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg`](https://explore.qore.network/address/qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg) |
 | App contract | EncryptedScore: Score (lender decision on an encrypted score) | `0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189` | [`qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr`](https://explore.qore.network/address/qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr) |
 | Example contract | Cash (confidential token) | `0x4328d6ef2306f838849685035facb97461c76c28` | [`qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll`](https://explore.qore.network/address/qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll) |
 | Example contract | Goods (confidential token) | `0x4b87f9ff67bce2f47c30298006b8cfaf95838e96` | [`qor1fwrlnlm8hn30glps9xqqdwx0472c8r5khcns70`](https://explore.qore.network/address/qor1fwrlnlm8hn30glps9xqqdwx0472c8r5khcns70) |
@@ -107,7 +107,9 @@ Sponsored demo sessions use disposable accounts, recorded in [the session log](d
 
 ## Build with Fhish
 
-Use encrypted balances for transfers, let an agent pay without granting it a read of the spending limit, or publish a lending decision from an encrypted score. The examples include auctions, payroll, lending, voting and a local two-chain bridge. [Quickstart](https://fhish-qorechain.vercel.app/docs/quickstart/) · [Solidity API](https://fhish-qorechain.vercel.app/docs/fhe/) · [Example projects](examples) · [Use-case guides](docs/use-cases/README.md)
+Use encrypted balances for transfers or publish a lending decision from an encrypted score. The examples include auctions, payroll, lending, voting and a local two-chain bridge. [Quickstart](https://fhish-qorechain.vercel.app/docs/quickstart/) · [Solidity API](https://fhish-qorechain.vercel.app/docs/fhe/) · [Example projects](examples) · [Use-case guides](docs/use-cases/README.md)
+
+**Built on Fhish.** Hando is an SDK that gives any AI agent a spending limit the agent never knows, built on Fhish. Fhish supplies the Mandate primitive. Hando uses an encrypted ceiling, `FHE.le` and `FHE.select` on ciphertext, and a committee-sealed receipt. [Mandate example](docs/use-cases/mandate.md) · [Hando repository](https://github.com/nickthelegend/hando) · [Live Hando desk](https://hando-qorechain.vercel.app)
 
 ### Run it
 

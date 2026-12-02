@@ -21,7 +21,7 @@ const about = {
   PrivateAirdrop: ["Private airdrop", "Allocate encrypted amounts that each recipient claims without revealing them.", "PrivateAirdrop"],
   SalaryBandScore: ["Salary band check", "Check whether an encrypted salary falls in a band. Only the yes or no is revealed.", "SalaryBandScore"],
   EncryptedScore: ["Encrypted credit score", "A public lending model runs on encrypted features. The lender learns only the decision.", "score", "score"],
-  SpendMandate: ["Spending mandate", "An AI agent pays from a budget it cannot read. Over-limit payments move nothing.", "mandate", "mandate"],
+  SpendMandate: ["Spending mandate", "Encrypted spending-limit primitive used by Hando. Over-limit payments move nothing.", "mandate", "mandate"],
   MultiLimitMandate: ["Multi-limit mandate", "A total budget, a per-payment ceiling and a separate budget for each payee, all encrypted.", "MultiLimitMandate"],
   SecretTally: ["Secret tally", "One encrypted ballot per address. Only the closing total is decrypted.", "SecretTally"],
   BridgeEscrow: ["Bridge escrow", "Locks native QOR on the source side of the witnessed bridge.", "BridgeEscrow"],

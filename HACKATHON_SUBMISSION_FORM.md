@@ -29,9 +29,10 @@ Three protocol layers use post-quantum cryptography:
 
 A watchtower re-runs every operation. At block 11,109,394 it had checked 1,106 posted leaves across 89 Diana batches: 1,105 matched, and the one difference was the deliberately wrong addition at sequence 103, which a funded watcher challenged in time. The fraud drill invalidated batches 6–8 and paid the challenger 1.5 QOR. ([watchtower record](docs/proof/watchtower-epochs-diana.json), [live watchtower](https://fhish-api.201-18-198-162.sslip.io/watchtower/status))
 
-Three uses ship in one app:
+Three uses illustrate what developers can build with Fhish.
+
 - **Pay:** confidential QOR. In the batch 89 run, the browser opened the remaining balance from all three nodes' replies 126.987 seconds after the click. ([payment](https://explore.qore.network/tx/CAED7E2C9BBAEC052C38A9E38C1D9D26105E826096B55E46C7E69183379A550C))
-- **Mandate:** an AI agent spends under a limit it cannot read.
+- **Mandate** is the spending-limit primitive behind Hando, the separate AI-Agents entry. Hando is an SDK that gives any AI agent a spending limit the agent never knows, built on Fhish. Hando uses an encrypted ceiling, `FHE.le` and `FHE.select` on ciphertext, and a committee-sealed receipt. [Hando repository](https://github.com/nickthelegend/hando) · [Live Hando desk](https://hando-qorechain.vercel.app)
 - **Score:** a lender's rule runs on an encrypted credit score, and the lender learns only yes or no.
 
 **Testnet limits.** One operator runs all three committee nodes on one VPS, and a trusted dealer created the TFHE key, so any two nodes together could decrypt. The input-validity proof (tfhe-rs `ProvenCompactCiphertextList`) is pairing-based and has classical security. A quantum attacker could forge input validity, which alone reveals no encrypted data. ([threat model](docs/THREAT_MODEL.md))
@@ -69,7 +70,7 @@ Each EVM address and its qor1 form below encode the same 20 bytes. [Deployment m
 | Core contract | SealKeyRegistry: ML-KEM-1024 + X25519 delivery keys (pqcKeyStatus) | `0xf158e1dae24bc4102e168c3c460d86b3db00790b` | [`qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu`](https://explore.qore.network/address/qor179vwrkhzf0zpqtsk3s7yvrvxk0dsq7gtxr06cu) |
 | App contract | ConfidentialQOR: active Pay token (supply cap) | `0x3e6a64ea3e8be9484f749aa8a6d69fb9dcf0bcd8` | [`qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg`](https://explore.qore.network/address/qor18e4xf6373055snm5n252d45lh8w0p0xcukd0kg) |
 | App contract | ConfidentialQOR (legacy): SpendMandate and the 1 QOR withdrawal | `0x1e5e59ab07bb5f03e453e68a25d6b9aaa36fb6c6` | [`qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al`](https://explore.qore.network/address/qor1re09n2c8hd0s8eznu69zt44e423kldkxta08al) |
-| App contract | SpendMandate: Mandate (agent spends under a sealed limit) | `0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1` | [`qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg`](https://explore.qore.network/address/qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg) |
+| App contract | SpendMandate (example of the primitive used by Hando) | `0x0608542ececbe3e409a9a3e5fc2c2ad6e7815fd1` | [`qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg`](https://explore.qore.network/address/qor1qcy9gtkwe037gzdf50jlctp26mnczh73gqcehg) |
 | App contract | EncryptedScore: Score (lender decision on an encrypted score) | `0x8170e1fcc04477a0b3bb7d072670aa61fd3ea189` | [`qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr`](https://explore.qore.network/address/qor1s9cwrlxqg3m6pvam05rjvu92v87nagvfj3zvpr) |
 | Example contract | Cash (confidential token) | `0x4328d6ef2306f838849685035facb97461c76c28` | [`qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll`](https://explore.qore.network/address/qor1gv5ddmerqmur3pyks5p4lt9ew3suwmpg270tll) |
 | Example contract | Goods (confidential token) | `0x4b87f9ff67bce2f47c30298006b8cfaf95838e96` | [`qor1fwrlnlm8hn30glps9xqqdwx0472c8r5khcns70`](https://explore.qore.network/address/qor1fwrlnlm8hn30glps9xqqdwx0472c8r5khcns70) |

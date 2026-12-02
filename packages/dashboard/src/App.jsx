@@ -332,70 +332,22 @@ function Pay({ wallet, accounts }) {
 
 // ------------------------------------------------------------------ Mandate
 
-function Mandate({ accounts }) {
-  const owner = accounts.find((x) => x.account.address.toLowerCase() === dep.roles?.alice?.toLowerCase());
-  const agent = accounts.find((x) => x.account.address.toLowerCase() === dep.roles?.agent?.toLowerCase());
-  const shop = accounts.find((x) => x.name === "Bob");
-  const ow = useMemo(() => owner && walletFor(owner.account), [owner]);
-  const ag = useMemo(() => agent && walletFor(agent.account), [agent]);
-  const [remaining, setRemaining] = useState(null);
-  const [limit, setLimit] = useState("1");
-  const [pay, setPay] = useState("0.4");
-  const setA = useAction();
-  const payA = useAction();
-  const probe = useAction();
-  const load = useCallback(async () => setRemaining(await pub.readContract({ address: dep.mandate, abi: A.SpendMandate, functionName: "remaining" })), []);
-  const { refresh, error } = useContractRead(load);
-  if (!ow || !ag) return <div className="setup illustrated"><img alt="" src="/art/mandate.webp"/><b>Setup required · owner and agent keys</b><p>The mandate signs as two roles: the owner who sets the encrypted limit and the agent who pays from it. On Diana both keys stay with the operator, so this tab cannot sign for them. Run it locally with the devchain accounts, or read the contract and its Diana address in <a href="#/examples">Examples</a>.{dep?.mandate && EXPLORER && <> · <a href={`${EXPLORER}/address/${dep.mandate}?network=testnet`} target="_blank" rel="noreferrer">SpendMandate on Diana ↗</a></>}</p></div>;
-
-  return (
-    <div className="grid g2">
-      {error && <p className="setup" role="alert">{error}</p>}
-      <div className="card">
-        <h2>Owner · {owner.name}</h2>
-        <p className="sub">Fund with 2 QOR and set an encrypted spending limit. Only the owner can reveal what remains.</p>
-        <div className="row">
-          <input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="decimal" aria-label="limit in QOR" />
-          <button className="btn" disabled={setA.busy} onClick={() => setA.run(async (step) => {
-            const quantity = units(limit);
-            step("Fund the mandate with 2 QOR");
-            await send(ow, dep.mandate, A.SpendMandate, "fund", [], parseEther("2"));
-            const inp = await encryptAndAttest(quantity, owner.account.address, dep.mandate, step);
-            const rc = await send(ow, dep.mandate, A.SpendMandate, "setLimit", [inp.handle, inp.proof]);
-            step(`limit set · block ${rc.blockNumber}`);
-            await refresh();
-          })}>Fund & set limit</button>
-        </div>
-        <Steps steps={setA.steps} />
-        <div style={{ marginTop: 16 }}><Reveal key={remaining} wallet={ow} handle={remaining} /></div>
-      </div>
-      <div className="card">
-        <h2>Agent</h2>
-        <p className="sub">Pays from the budget. It cannot read the limit, and an over-limit payment silently moves nothing, so probing teaches it nothing.</p>
-        <div className="row">
-          <input value={pay} onChange={(e) => setPay(e.target.value)} inputMode="decimal" aria-label="payment in QOR" />
-          <button className="btn" disabled={payA.busy} onClick={() => payA.run(async (step) => {
-            step(`encrypt ${pay} QOR here (the agent's own input)`);
-            const inp = await encryptAndAttest(units(pay), agent.account.address, dep.mandate, step);
-            const rc = await send(ag, dep.mandate, A.SpendMandate, "pay", [shop.account.address, inp.handle, inp.proof]);
-            step(`paid ${shop.name} whatever the limit allows · block ${rc.blockNumber} · the agent's call always succeeds`);
-            await refresh();
-          })}>Pay {shop?.name}</button>
-          <button className="btn ghost" disabled={probe.busy} onClick={() => probe.run(async (step) => {
-            step("Checking the agent’s read permission…");
-            try {
-              await pub.simulateContract({ account: agent.account, address: dep.oracle, abi: A.FhishDecryptionOracle, functionName: "requestUserDecryption", args: [remaining] });
-            } catch (e) {
-              if (e.cause?.data?.errorName === "NotAllowed") { step("Access refused on chain · NotAllowed"); return; }
-              throw e;
-            }
-            throw new Error("unexpected: the request was allowed");
-          })}>Try to read the limit</button>
-        </div>
-        <Steps steps={[...payA.steps, ...probe.steps]} />
+function HandoCard() {
+  return <section className="card grid g2" aria-labelledby="hando-heading">
+    <div>
+      <h2 id="hando-heading">Built on Fhish</h2>
+      <p className="sub">Hando is an SDK that gives any AI agent a spending limit the agent never knows, built on Fhish.</p>
+      <div className="row">
+        <a className="btn" href="https://hando-qorechain.vercel.app">Open the Hando desk ↗</a>
+        <a className="btn ghost" href="https://github.com/nickthelegend/hando">Hando on GitHub ↗</a>
       </div>
     </div>
-  );
+    <dl className="hando-primitives">
+      <div><dt>Encrypted ceiling</dt><dd>The owner sets the limit and keeps it private from the agent.</dd></div>
+      <div><dt><code>FHE.le</code> and <code>FHE.select</code></dt><dd>Compare the amount against the ceiling and select the amount or zero on ciphertext.</dd></div>
+      <div><dt>Committee-sealed receipt</dt><dd>The authorized reader opens the result from the committee’s sealed replies.</dd></div>
+    </dl>
+  </section>;
 }
 
 // ------------------------------------------------------------------ Score
@@ -576,7 +528,7 @@ const views = {
   Pay: ["Private payments", "Move QOR while the amount stays encrypted.", "token"],
   Auction: ["Sealed-bid auction", "Bid while the amount stays encrypted. Only the winner is revealed.", null],
   Trade: ["Private trading", "Trade with encrypted price and size. Only the parties open the result.", "ConfidentialOTCLive"],
-  Mandate: ["Spending mandate", "Give an agent a budget only its owner can read.", "mandate"],
+  Mandate: ["Spending mandate", "The Fhish primitive for enforcing an encrypted spending limit.", "mandate"],
   Score: ["Encrypted scoring", "Let the lender learn a decision while your features stay private.", "score"],
   Examples: ["Example contracts", "Every example app in the Solidity package, with its source and Diana address.", null],
   Verify: ["Watchtower & batches", "Inspect signed batches, verify a result and follow a challenge to its ruling.", "settlement"],
@@ -602,6 +554,7 @@ export default function App({ tab }) {
   const [title, description, contract] = views[tab];
   const online = health?.coprocessor && health.nodes.filter(Boolean).length >= 2;
   const pending = index?.batches.filter(b => b.status === "Pending" && !b.final) ?? [];
+  const staticView = tab === "Mandate" || tab === "Examples";
   const needsWallet = tab === "Score" || tab === "Pay";
   // Nine tabs scroll sideways on a phone. Keep the open one in view.
   useEffect(() => { document.querySelector(".tabs [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [tab]);
@@ -618,15 +571,15 @@ export default function App({ tab }) {
       {tab === "Trade" && NETWORK === "diana" && dep && <DemoTrade/>}
       {(tab === "Auction" || tab === "Trade") && NETWORK !== "diana" && <div className="setup">Setup required · The sponsored {tab === "Auction" ? "auction" : "trading"} demo runs on QoreChain Diana. Open the Diana build to try it.</div>}
       {tab === "Examples" && <Examples/>}
-      {tab !== "Auction" && tab !== "Trade" && tab !== "Examples" && <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>}
+      {tab === "Mandate" && <HandoCard/>}
+      {!staticView && tab !== "Auction" && tab !== "Trade" && <QorexConnect selected={Boolean(qorexWallet)} onSelect={selectQorex}/>}
       <Steps steps={connect.steps}/>
-      {tab === "Examples" ? null : !dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/relayer/">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
+      {staticView ? null : !dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/relayer/">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
           {needsWallet && !wallet && !(tab === "Pay" && NETWORK === "diana") && <div className="setup illustrated"><img alt="" src={`/art/${tab === "Score" ? "score" : "coin"}.webp`}/><b>Connect a wallet to open {tab}</b><p>{tab === "Score" ? "Your features are encrypted in this tab and signed by your own account, so Score needs a Diana wallet. Select Connect QoreX above, approve the Diana account and submit. Read the model contract in " : "Pay with your own balance needs a Diana wallet. "}<a href="#/examples">Examples</a>.</p></div>}
           {tab === "Overview" && <Overview {...data}/>}
           {tab === "Pay" && wallet && <Pay key={wallet.account.address} wallet={wallet} accounts={DEV_ACCOUNTS}/>}
-          {tab === "Mandate" && <Mandate accounts={DEV_ACCOUNTS}/>}
           {tab === "Score" && wallet && <Score key={wallet.account.address} wallet={wallet}/>}
           {tab === "Verify" && <Verify index={index} rc={rc} ch={ch}/>}
           {NETWORK === "local" && pending.length > 0 && <aside className="mine"><span>Local finality · the devchain mines on demand.</span><button className="btn ghost" disabled={mine.busy} onClick={()=>mine.run(async step=>{

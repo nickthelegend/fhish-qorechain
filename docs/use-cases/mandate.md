@@ -1,8 +1,16 @@
 # Agent spend mandate
 
-Give an agent permission to pay approved recipients from a funded contract. Three encrypted limits constrain the agent's authority.
+Mandate is the Fhish primitive that enforces an owner’s encrypted spending limit.
+
+## Built on Fhish
+
+Hando is an SDK that gives any AI agent a spending limit the agent never knows, built on Fhish. Hando uses an encrypted ceiling, FHE.le and FHE.select on ciphertext, and a committee-sealed receipt.
+
+[Hando repository](https://github.com/nickthelegend/hando) · [Live Hando desk](https://hando-qorechain.vercel.app)
 
 ## Configure the budget
+
+The MultiLimitMandate example lets an agent pay approved recipients from a funded contract. Three encrypted limits constrain the agent's authority.
 
 Deploy MultiLimitMandate with the token and agent address from the owner wallet. The owner funds it, sets the remaining total and per-payment maximum, then sets each payee's cumulative limit. Reconfiguration replaces the corresponding budget. The owner can reclaim unused funding.
 

@@ -85,9 +85,10 @@ try {
     await capture("pay");
 
     await route("mandate");
-    await button("Try to read the limit").click();
-    await page.getByText(/NotAllowed/).waitFor();
-    await settleAndReveal("0.1 QOR");
+    const hando = page.getByRole("region", { name: "Built on Fhish" });
+    await hando.waitFor();
+    assert.equal(await hando.getByRole("link", { name: /Hando desk/ }).getAttribute("href"), "https://hando-qorechain.vercel.app");
+    assert.equal(await hando.getByRole("link", { name: /GitHub/ }).getAttribute("href"), "https://github.com/nickthelegend/hando");
     await capture("mandate");
 
     await route("score");
