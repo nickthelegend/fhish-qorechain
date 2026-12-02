@@ -71,3 +71,5 @@ dist/assets/index-CXA75pz1.js            653.32 kB │ gzip:   125.20 kB
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 ✓ built in 1.09s
+
+December 2 public npm registry names returned HTTP 404 for create-fhish-app, @fhish/sdk and @fhish/solidity. The install above used the GitHub tarballs.

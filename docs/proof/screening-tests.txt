@@ -1,0 +1,557 @@
+FHISH | December 2, 2026 UTC | Screening run
+Diana chain ID 9800. Local EVM and cw-multi-test checks use disposable fixtures.
+102 test harness results passed, 0 failed, 2 skipped. This includes the Node parity parent and its two subtests.
+The two skips are production-profile Foundry setUp entries. Historical production counts are in use-cases-suites.json.
+Local paths are normalized. Dependency compile chatter and the parity test’s diagnostic fixture payload are omitted.
+
+Foundry default
+$ forge test --offline --root packages/contracts -j 2
+No files changed, compilation skipped
+
+Ran 1 test for test/production/Accounting.t.sol:AccountingTest
+[SKIP: skipped: run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI] setUp() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 9.34ms (0.00ns CPU time)
+
+Ran 3 tests for test/Pqc.t.sol:PqcTest
+[PASS] test_failsLoudlyWhenThePrecompileIsNotActive() (gas: 19935)
+[PASS] test_realMlDsa87AcceptsAndRejects() (gas: 689417)
+[PASS] test_wrongLengthsAreNotValidSignatures() (gas: 578268)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 292.65ms (286.56ms CPU time)
+
+Ran 3 tests for test/Products.t.sol:MandateTest
+[PASS] test_onlyTheOwnerSetsLimitsAndOnlyTheAgentPays() (gas: 227126)
+[PASS] test_theAgentCannotReuseTheOwnersAttestedInput() (gas: 410361)
+[PASS] test_theAgentSpendsWithoutEverBeingAllowedToReadItsLimit() (gas: 1780275)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 505.55ms (339.71ms CPU time)
+
+Ran 2 tests for test/usecases/Apps.t.sol:MarketsTest
+[PASS] testAuctionClosesOnlyOnceAndBidsStayPrivate() (gas: 4548007)
+[PASS] testTakerAndLenderAuthorization() (gas: 5932887)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 953.32ms (773.68ms CPU time)
+
+Ran 3 tests for test/usecases/Apps.t.sol:PaymentsTest
+[PASS] testMandateHidesAllLimitsFromAgent() (gas: 2904646)
+[PASS] testPayRunAndFundedClaimCannotReplay() (gas: 3135015)
+[PASS] testSalaryOnlyApplicantCanOpen() (gas: 2084830)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 851.62ms (685.63ms CPU time)
+
+Ran 3 tests for test/Products.t.sol:ScoreTest
+[PASS] test_theLenderLearnsOnlyTheDecisionAndOnlyAfterSettlement() (gas: 3463418)
+[PASS] test_theModelRunsAsMulAndAddOnEncryptedFeatures() (gas: 2382234)
+[PASS] test_wrongFeatureCountIsRefused() (gas: 12850)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.05s (886.82ms CPU time)
+
+Ran 1 test for test/usecases/Bridge.t.sol:BridgeTest
+[PASS] testDomainBoundDeliveryReplayAndPullRelease() (gas: 1369079)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 184.03ms (183.95ms CPU time)
+
+Ran 1 test for test/production/Capacity.t.sol:CapacityTest
+[SKIP: run scripts/load/production.sh foundry for real TFHE and ML-DSA FFI] testAggregateWrapCapacityIsRepresentableAfterConsolidation() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 289.50µs (12.46µs CPU time)
+
+Ran 3 tests for test/SealKeyRegistry.t.sol:SealKeyRegistryTest
+[PASS] test_aBindingSignedForSomeoneElseIsRejected() (gas: 605744)
+[PASS] test_onQoreChainTheKeyMustBeTheAccountsRegisteredPqcKey() (gas: 2710340)
+[PASS] test_registersAKemKeyBoundByAnMlDsaSignature() (gas: 716795)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 535.42ms (535.25ms CPU time)
+
+Ran 1 test for test/SecretTally.t.sol:SecretTallyTest
+[PASS] testBallotToClosingReceipt() (gas: 2805366)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 604.60ms (409.08ms CPU time)
+
+Ran 7 tests for test/ConfidentialQOR.t.sol:ConfidentialQORTest
+[PASS] test_anUnwrapTheBalanceCannotCoverPaysNothing() (gas: 2595656)
+[PASS] test_decryptionRequestsNeedAccessAndAPublicFlag() (gas: 368126)
+[PASS] test_fulfilRefusesUnsettledForgedOrReplayedResults() (gas: 2688426)
+[PASS] test_oneNodeAloneCannotDecideAPayout() (gas: 2198521)
+[PASS] test_onlyTheOracleCanSettleAnUnwrap() (gas: 9099)
+[PASS] test_wrapRejectsDustAndZero() (gas: 20388)
+[PASS] test_wrapTransferUnwrapPaysOnlyAgainstASettledThresholdReceipt() (gas: 3897058)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 1.41s (1.24s CPU time)
+
+Ran 8 tests for test/Executor.t.sol:ExecutorTest
+[PASS] test_aclStopsAContractFromUsingAnotherContractsHandle() (gas: 707099)
+[PASS] test_allowAndPublicDecryptionNeedAccess() (gas: 549016)
+[PASS] test_inputBoundToAnotherUserOrAppIsRejected() (gas: 236856)
+[PASS] test_inputSignedByAnotherKeyOrOverAnotherDigestIsRejected() (gas: 284222)
+[PASS] test_inputWithAValidCoprocessorAttestationIsAccepted() (gas: 746058)
+[PASS] test_opsCheckOperandTypes() (gas: 183351)
+[PASS] test_opsGetTypedHandlesAndExtendTheHashChain() (gas: 1238120)
+[PASS] test_trivialBoolIsNormalisedAndUnknownTypesRejected() (gas: 107044)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 608.60ms (432.03ms CPU time)
+
+Ran 8 tests for test/Settlement.t.sol:SettlementTest
+[PASS] test_batchSignedWithMlDsa87SettlesAfterTheWindow() (gas: 1398064)
+[PASS] test_batchesAreContiguousAndCoverOnlyRecordedOps() (gas: 1556352)
+[PASS] test_challengesNeedTheExactBondAValidProofAndAnOpenWindow() (gas: 802042)
+[PASS] test_fraudProofInvalidatesTheBatchRewindsAndPaysTheChallenger() (gas: 2548098)
+[PASS] test_noBondNoBatch() (gas: 1778240)
+[PASS] test_postBatchRejectsStrangersWrongKeysBadSignaturesAndBadLeaves() (gas: 895707)
+[PASS] test_rejectedChallengePaysTheCoprocessorAndTheBatchStillFinalises() (gas: 1753145)
+[PASS] test_verdictsNeedTwoDistinctCommitteeNodesSigningThatExactRuling() (gas: 1436756)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.87s (1.69s CPU time)
+
+Ran 4 tests for test/usecases/Token.t.sol:TokenTest
+[PASS] testAttestedIssueRegistrationAndTypedInput() (gas: 1453622)
+[PASS] testNativeReservePrecisionAndPayoutGate() (gas: 3533263)
+[PASS] testOperatorExpiryAndCallerOwnershipOfComposedAmount() (gas: 1578237)
+[PASS] testSingleReadAndDeliveryRequireMatchingRequestAndDistinctNodes() (gas: 895293)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.23s (1.17s CPU time)
+
+Ran 14 test suites in 5.26s (10.10s CPU time): 46 tests passed, 0 failed, 2 skipped (48 total tests)
+
+Node service and live integration selection
+$ FHISH_LIVE=1 node --test --test-concurrency=1 deploy/demo/refill.test.mjs deploy/demo/pay-sessions.test.mjs packages/devchain/test/devchain.test.mjs packages/node/test/production/rpc.test.mjs packages/node/test/rdk-batch.test.mjs packages/node/test/proof-log.test.mjs packages/mcp/test/diana.test.mjs packages/mcp/test/mcp.test.mjs
+✔ Pay permits 12 leases per UTC day and three per IP in a rolling hour (1443.651208ms)
+✔ keep-ready restores only the shortfall and counts the six existing December 2 accounts (1.58875ms)
+✔ reserve covers the grant and maximum bank fee before reserving, and permits confirmed recovery (0.401708ms)
+✔ midnight recovery counts toward the new UTC day and the judging window still ends December 15 (0.70275ms)
+✔ sealed keys retain both signer identities and reject tampering (27.377375ms)
+✔ reopening the journal preserves bytes and rejects a different payee (1.611959ms)
+✔ repeated daily reservations keep the same account and start unissued (8.87875ms)
+✔ pqcVerify accepts a valid ML-DSA-87 signature and rejects a tampered message or key (102.145541ms)
+✔ pqcKeyStatus reports a key only after a valid proof of possession (24.149417ms)
+✔ a signed EIP-1559 transfer is mined with a receipt (30.489708ms)
+✔ live: qorechain-diana's precompile accepts the same @qorechain/pqc signature (619.780042ms)
+✔ official MCP verifies the Fhish coprocessor's hybrid Diana window (1374.765792ms)
+✔ lists the seven read-only Fhish tools, none of which can sign (10.902417ms)
+✔ parallel gas estimates and a mined payment preserve balances and the sender nonce (209.705542ms)
+✔ gas estimation respects the transaction budget including calldata and access-list costs (189.663542ms)
+✔ a log signature binds its position, policy, proof, domain and verdict (26.965208ms)
+✔ verifier setup failure cannot produce a signed rejection (0.913666ms)
+✔ Diana batch 67 reproduces the signed EVM root and both native RDK messages (5.575333ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6228.029125
+
+Rust TFHE engine
+$ cargo test --release --locked --manifest-path packages/engine/Cargo.toml
+Finished `release` profile [optimized] target(s) in 5.36s
+     Running unittests src/lib.rs (../../.cargo-target/fhish-engine/release/deps/fhish_engine-268b2e27df794021)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (../../.cargo-target/fhish-engine/release/deps/fhish_engine-8dbf03941de89f0a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine.rs (../../.cargo-target/fhish-engine/release/deps/engine-e2e9605ff7bceb67)
+
+running 7 tests
+test shares_sum_to_the_real_lwe_key ... ok
+test every_node_holds_two_shares_and_misses_its_own ... ok
+test ciphertexts_round_trip_and_reject_wrong_types ... ok
+test a_wrong_partial_gives_garbage_not_the_value ... ok
+test any_two_nodes_decrypt_add_and_sub_with_wraparound ... ok
+test evaluation_is_deterministic_so_watchtowers_can_recompute_digests ... ok
+test le_select_max_eq_match_plaintext_semantics ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.93s
+
+     Running tests/proven_input.rs (../../.cargo-target/fhish-engine/release/deps/proven_input-5f0b220c62935b6b)
+
+running 2 tests
+test proven_payment_under_an_existing_direct_key ... ok
+test verifier_checks_domain_cardinality_and_encrypted_type ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.64s
+
+   Doc-tests fhish_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Node engine integration
+$ node --test --test-concurrency=1 packages/node/test/engine-determinism.test.mjs packages/node/test/wasm-encrypt.test.mjs
+✔ the same ops give the same digests in two processes (3671.936792ms)
+✔ a WASM-encrypted u64 expands, computes and decrypts in the engine (1068.867292ms)
+✔ the engine refuses a list holding something other than one value of the declared type (104.735834ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13193.066542
+
+Cosmos native payment
+$ cargo test --locked --manifest-path cosmos/Cargo.toml
+Finished `test` profile [unoptimized] target(s) in 2.73s
+     Running unittests src/lib.rs (../../.cargo-target/fhish-cosmos/debug/deps/fhish_native-043ef1776cdf5580)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handles.rs (../../.cargo-target/fhish-cosmos/debug/deps/handles-32b2476c1e5e4573)
+
+running 1 test
+test operations_check_acl_and_type_even_after_handle_deserialization ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/input.rs (../../.cargo-target/fhish-cosmos/debug/deps/input-520366e01271baf0)
+
+running 1 test
+test real_compact_input_is_bound_to_owner_and_cannot_be_replayed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+   Doc-tests fhish_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Native payout contract
+$ cargo test --locked --manifest-path cross-vm/native/Cargo.toml
+Finished `test` profile [unoptimized + debuginfo] target(s) in 51.99s
+     Running unittests src/lib.rs (<external scratch>/cross-native-target/debug/deps/fhish_conditional_payout-93ae1131e0406a8f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payout.rs (<external scratch>/cross-native-target/debug/deps/payout-df8a1eaf800008a8)
+
+running 2 tests
+test pays_exact_recipient_once ... ok
+test refused_transfers_roll_back ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fhish_conditional_payout
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Decision gate, compiled in an external copy using the release Solidity dependency
+$ forge test --offline --root <external gate>
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.78s
+Compiler run successful!
+
+Ran 2 tests for test/DecisionGate.t.sol:DecisionGateTest
+[PASS] testRequiresDeployedModel() (gas: 37374)
+[PASS] testUnsettledApplicationCannotRecordOrRelease() (gas: 1228143)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 11.25ms (7.45ms CPU time)
+
+Ran 1 test suite in 27.05ms (11.25ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+
+EVM and cw-multi-test parity
+$ node --test cosmos/scripts/payment.test.mjs
+{"deployed":"FhishExecutor","address":"0x5fbdb2315678afecb367f032d93f642f64180aa3","gas":"1482765"}
+{"deployed":"FhishCommittee","address":"0xe7f1725e7734ce288f8367e1bb143e90bb3f0512","gas":"453891"}
+{"deployed":"FhishSettlement","address":"0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0","gas":"1616665"}
+{"deployed":"SealKeyRegistry","address":"0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9","gas":"471045"}
+{"deployed":"FhishDecryptionOracle","address":"0xdc64a140aa3e981100a9beca4e685f962f0cf6c9","gas":"1253260"}
+{"deployed":"ConfidentialQOR","address":"0x5fc8d32690cc91d4c39d9d3abcbd16989f875707","gas":"879498"}
+{"deployed":"SpendMandate","address":"0x0165878a594ca255338adfa4d48449f69242eb8f","gas":"608287"}
+{"deployed":"EncryptedScore","address":"0xa513e6e4b8f2a923d98304ec87f64353c4d5c853","gas":"785449"}
+▶ one encrypted payment on Cosmos and EVM
+  ✔ Solidity execution and two sealed threshold deliveries (5687.000666ms)
+  ✔ cw-multi-test payment, signed settlement and two-member withdrawal (5131.009167ms)
+✔ one encrypted payment on Cosmos and EVM (10848.173542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12349.858417
+
+Browser wallet, local QoreX mock and Synpress
+$ pnpm --filter @fhish/dashboard test:qorex
+> @fhish/dashboard@0.1.0 test:qorex <checkout>/packages/dashboard
+> playwright test --config test/qorex.config.mjs
+
+[WebServer] (node:63085) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:63094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 test/qorex.spec.mjs:18:1 › QoreX approves a wrap and an encrypted payment from its connected account (3.8s)
+  ✓  2 test/qorex.spec.mjs:86:1 › a different injected wallet cannot satisfy Connect QoreX (1.3s)
+
+  2 passed (11.5s)
+
+Browser compatibility proof
+$ node --test examples/compat/sdk-proof.test.mjs
+✔ Chromium proves and the published Node TFHE verifier checks the account and contract (42712.526208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43099.839167
+
+Native calldata replay, read-only Diana test
+$ FHISH_LIVE=1 node --test packages/node/test/watchtower-native.test.mjs
+✔ calldata, prior state and every accumulator link constrain native operations (4.545708ms)
+✔ calldata provenance cannot turn a replay difference into a match (0.676708ms)
+✔ Diana batch 173 resolves to a logless native call, including its final producedBy check (139185.496416ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140071.80625
+
+Application contracts compiled with the release tarballs
+$ forge test --offline --root <external example> -j 2 (one external copy per project with examples/*/run.mjs)
+agent-mandate
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.61s
+Compiler run successful!
+
+Ran 1 test for test/ExampleMandate.t.sol:ExampleMandateTest
+[PASS] testAgentCannotSetLimits() (gas: 2769118)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 10.08ms (2.95ms CPU time)
+
+Ran 1 test suite in 22.34ms (10.08ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+confidential-swap
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.56s
+Compiler run successful!
+
+Ran 1 test for test/ExampleSwap.t.sol:ExampleSwapTest
+[PASS] testRejectsIdenticalAssets() (gas: 2260488)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.79ms (292.62µs CPU time)
+
+Ran 1 test suite in 3.87ms (1.79ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+confidential-token
+Compiling 13 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.96s
+Compiler run successful!
+
+Ran 1 test for test/ExampleToken.t.sol:ExampleTokenTest
+[PASS] testOperatorCanBeRevoked() (gas: 2212128)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 763.88µs (144.92µs CPU time)
+
+Ran 1 test suite in 2.40ms (763.88µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+credit-score
+Compiling 13 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.56s
+Compiler run successful!
+
+Ran 1 test for test/ExampleScore.t.sol:ExampleScoreTest
+[PASS] testRequiresAllModelFeatures() (gas: 695142)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 786.29µs (411.79µs CPU time)
+
+Ran 1 test suite in 2.38ms (786.29µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+encrypted-voting
+Compiling 13 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.46s
+Compiler run successful!
+
+Ran 1 test for test/ExampleVoting.t.sol:ExampleVotingTest
+[PASS] testRequestsOneClosingTotal() (gas: 755970)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 751.17µs (345.12µs CPU time)
+
+Ran 1 test suite in 2.38ms (751.17µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+private-airdrop
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.55s
+Compiler run successful!
+
+Ran 1 test for test/ExampleAirdrop.t.sol:ExampleAirdropTest
+[PASS] testUnallocatedClaimFails() (gas: 2622833)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.30ms (285.12µs CPU time)
+
+Ran 1 test suite in 3.61ms (1.30ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+private-inheritance
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.54s
+Compiler run successful!
+
+Ran 1 test for test/PrivateInheritance.t.sol:PrivateInheritanceTest
+[PASS] testHeirCannotClaimEarly() (gas: 2631146)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.13ms (530.79µs CPU time)
+
+Ran 1 test suite in 2.29ms (1.13ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+private-lending
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.68s
+Compiler run successful!
+
+Ran 1 test for test/ExampleLending.t.sol:ExampleLendingTest
+[PASS] testRejectsZeroCollateralRatio() (gas: 5105692)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 607.46µs (193.96µs CPU time)
+
+Ran 1 test suite in 2.30ms (607.46µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+private-payroll
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.62s
+Compiler run successful!
+
+Ran 1 test for test/ExamplePayroll.t.sol:ExamplePayrollTest
+[PASS] testEmptyPayrollDoesNotConsumeRun() (gas: 2569351)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.31ms (288.54µs CPU time)
+
+Ran 1 test suite in 3.66ms (1.31ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+salary-band
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.83s
+Compiler run successful!
+
+Ran 1 test for test/ExampleSalaryBand.t.sol:ExampleSalaryBandTest
+[PASS] testRejectsReversedBounds() (gas: 67121)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 442.92µs (68.17µs CPU time)
+
+Ran 1 test suite in 2.33ms (442.92µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+sealed-bid-auction
+Compiling 14 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.71s
+Compiler run successful!
+
+Ran 1 test for test/ExampleAuction.t.sol:ExampleAuctionTest
+[PASS] testCannotCloseBeforeDeadline() (gas: 5505912)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 896.00µs (423.96µs CPU time)
+
+Ran 1 test suite in 3.60ms (896.00µs CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+
+Original Diana input attestation
+$ node docs/film/tools/verify-payment.mjs
+Diana EVM block     11,050,558
+Transfer            0xfad40a248af63707f228d9a8908f97ef5fa8f3cda75b13005bffe7f110fdd1a6
+Ciphertext digest   0x7aad7d06d0746808d212c119b395031fa2f098192b6835e353099aab5d5b849d
+ML-DSA-87 signature 4,627 bytes
+
+pqcVerify(original message)     true
+pqcVerify(one bit changed)      false
+
+Mined Diana ruling
+$ node docs/film/tools/read-ruling.mjs
+BatchChallenged      operation 103, batch 6
+Challenger           0xA0Abd6f3Ea4ABE83F8002A217bbC3E766666f8e9
+FraudProven          Diana block 11,050,750
+Challenger payout    1.5 QOR
+BatchesInvalidated   6 through 8
+
+Diana receipt book
+$ cd <external gate> && node diana.mjs verify
+Verified threshold decision and Native receipt 84 at block 11054883
+
+Dealer memos
+$ node scripts/verify-ceremony.mjs
+{
+  "network": "qorechain-diana",
+  "result": "PASS",
+  "checks": [
+    {
+      "transcript": "docs/proof/dealer-transcript-diana.json",
+      "transaction": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F3E425D55453F058975DD6E02EF110B3DD886D41D5E53C5FC194759CD6B4AD28",
+      "sha256": "96c4385074703588f8ab6abc83f830c771ccbabebe6d0d57bcb67db5e0198a41",
+      "height": "11079968",
+      "memo": "fhish/dealer-custody/v1 sha256 96c4385074703588f8ab6abc83f830c771ccbabebe6d0d57bcb67db5e0198a41",
+      "result": "PASS"
+    },
+    {
+      "transcript": "docs/proof/dealer-rehearsal-diana.json",
+      "transaction": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6",
+      "sha256": "77add8e15edb92ed8c48905c4082fbf1a49fdc6a1831e124d787fe9fdc8d1c0f",
+      "height": "11105359",
+      "memo": "fhish/dealer-rehearsal/v1 sha256 77add8e15edb92ed8c48905c4082fbf1a49fdc6a1831e124d787fe9fdc8d1c0f",
+      "result": "PASS"
+    }
+  ]
+}
+
+Known-input scan across three app sessions
+$ node scripts/privacy/apps-scan.mjs <temporary output> docs/proof/apps-browser-diana.json docs/proof/apps-api-trade-diana.json
+{"flow":"auction","transactions":9,"plaintextOccurrences":0}
+{"flow":"trade","transactions":6,"plaintextOccurrences":0}
+{"flow":"trade","transactions":6,"plaintextOccurrences":0}
+{"control":[{"bytes":8,"where":"calldata","offset":5675},{"bytes":32,"where":"calldata","offset":5651}]}
+
+Recorded live anchors
+$ node scripts/privacy/attach.mjs --verify
+Verified recorded live committee and payment anchors against Diana
+
+Privacy controls
+$ node scripts/privacy/check.mjs
+Scanned 61 published files for all 10 distinctive markers.
+Scanner controls and selected evidence verified.
+
+Publication scan
+$ node scripts/privacy/publication.mjs
+61 published JSON/Markdown files scanned; no labeled private openings or known disclosure phrases
+
+Dashboard ABI generation
+$ node packages/dashboard/scripts/gen.mjs --check
+{"abis":8,"deployments":["local","diana"]}
+
+Hosted browser proof
+$ node deploy/web/check.mjs
+375 Receipts verified on Diana at block 11,147,518.
+375 Docs: Quickstart
+1440 Receipts verified on Diana at block 11,147,520.
+1440 Docs: Quickstart
+Live contract inclusion proof passed
+
+Hosted documentation at two widths
+$ node packages/dashboard/src/docs/checks/reader.mjs https://fhish-qorechain.vercel.app <reader output>
+375px: 6/6 Diana services returned recognized status data
+375px: 45 documentation pages, all contract selectors and 8 site destinations
+1440px: 6/6 Diana services returned recognized status data
+1440px: 45 documentation pages, all contract selectors and 8 site destinations
+286 distinct article links; 639 rendered code samples
+
+Rendered snippets and read-only constructor simulation
+$ FHISH_DOCS_LIVE=1 node packages/dashboard/src/docs/checks/snippets.mjs <reader output>/snippets.json
+Diana simulated the compiled Double constructor: 262898 gas
+{
+  Shell: 17,
+  Solidity: 67,
+  'Foundry config': 1,
+  'JavaScript modules': 30,
+  'ABI modules': 261,
+  'TypeScript declarations': 2,
+  'Compose config': 1
+} 497 unique ABI methods compiled
+
+Static guide examples
+$ node --check --input-type=module for each JS fence; resolve direct chained calls against useCases({}) with compiled ABIs
+16 JavaScript examples parsed, 48 direct chained SDK calls matched callable methods on the application facade.
+
+Archived positive input proof
+$ fhish-engine check-input-proof --public-key <Diana public key> --crs <pinned Diana CRS> --list docs/proof/input-verifier-diana.json.proven.bin --metadata <original domain> --ty 5
+Rust check-input-proof accepted the archived 18810-byte list.
+SDK checked Diana's pinned key and CRS. Recomputed domain 0x89e4df5f031dd2b5dfffce86991bcb032b9173e25f0220d5e012dd8a3b6d014a
+
+Hosted documentation links
+$ python3 packages/dashboard/src/docs/checks/links.py https://fhish-qorechain.vercel.app <reader output>/links.json
+315 HTTP resources, 349 URLs including fragments, 0 errors
+
+GitHub README render
+POST /markdown with the README introduction, GFM mode and project context: HTTP 200.
+The GitHub output retained the linked film still, local MP4 link and Google Drive player link. It omitted the HTML video element.
+
+Signed-out hosted routes and explorer readback
+Chromium, 1440 px, read-only navigation. Selected visible page text follows.
+Pay explorer at block 11,138,365 | Block #11,138,365 · Post-quantum authorized window
+Batch 67 explorer | Block #11,082,132
+Public proof index | Diana proof index
+Auction | Sealed-bid auction · Start auction session
+Trade | Private trading · Trade without showing price or size
+Mandate | Spending mandate · Open the Hando desk
+Score | Encrypted scoring · Connect QoreX

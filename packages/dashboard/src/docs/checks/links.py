@@ -1,4 +1,4 @@
-"""Check reader links, project indexes and the actual native receipt behind each Diana explorer URL."""
+"""Check reader links, project indexes and the native or EVM receipt behind each Diana explorer transaction."""
 import concurrent.futures
 import hashlib
 import json
@@ -29,9 +29,11 @@ for index in [root / "README.md", root / "docs/README.md", root / "docs/use-case
                 if unquote(fragment) not in anchors:
                     raise SystemExit(f"Missing heading in {index.name}: {href}")
 
-def read(url, body=False):
+def read(url, body=False, payload=None):
     cmd = ["curl", "--silent", "--show-error", "--fail", "--location", "--retry", "3",
            "--retry-all-errors", "--retry-delay", "1", "--max-time", "30"]
+    if payload is not None:
+        cmd += ["--header", "Content-Type: application/json", "--data-binary", json.dumps(payload)]
     if not body:
         cmd += ["--output", "/dev/null", "--write-out", "%{http_code}"]
     return subprocess.check_output(cmd + [url], stderr=subprocess.PIPE)
@@ -39,7 +41,10 @@ def read(url, body=False):
 def check(url):
     try:
         parsed = urlsplit(url)
-        if parsed.netloc == urlsplit(origin).netloc and parsed.path.startswith(("/assets/", "/proof/")):
+        if parsed.netloc == urlsplit(origin).netloc and parsed.path == "/proof/":
+            if b"Diana proof index" not in read(url, True):
+                raise ValueError("Expected the public Diana proof index")
+        elif parsed.netloc == urlsplit(origin).netloc and parsed.path.startswith(("/assets/", "/proof/")):
             data = read(url, True)
             if not data or b"<!doctype html" in data[:100].lower():
                 raise ValueError("Static file returned an empty response or an HTML fallback")
@@ -53,9 +58,15 @@ def check(url):
             read(url)
         if parsed.hostname == "explore.qore.network" and parsed.path.startswith("/tx/"):
             txhash = parsed.path.split("/")[-1]
-            receipt = json.loads(read("https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/" + txhash, True))
-            if receipt["tx_response"]["txhash"] != txhash.upper():
-                raise ValueError("Receipt hash differs")
+            if txhash.startswith("0x"):
+                payload = {"jsonrpc":"2.0", "id":1, "method":"eth_getTransactionReceipt", "params":[txhash]}
+                receipt = json.loads(read("https://evm-testnet.qore.host", True, payload)).get("result")
+                if not receipt or receipt["transactionHash"].lower() != txhash.lower():
+                    raise ValueError("EVM receipt hash differs")
+            else:
+                receipt = json.loads(read("https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/" + txhash, True))
+                if receipt["tx_response"]["txhash"] != txhash.upper():
+                    raise ValueError("Native receipt hash differs")
     except (subprocess.CalledProcessError, ValueError, KeyError) as error:
         return f"{url} — {getattr(error, 'stderr', b'').decode().strip() or error}"
 
