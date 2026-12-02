@@ -26,10 +26,11 @@ export const TAG = {
 
 export function useSigning() {
   const [steps, setSteps] = useState({});
-  const begin = (key, label, tag) => setSteps(s => s[key]?.status === "done" ? s
-    : { ...s, [key]: { ...s[key], label, tag, status: "active", detail: "", t0: s[key]?.t0 ?? performance.now() } });
-  const done = (key, detail, hash, extra = {}) => setSteps(s => ({ ...s, [key]: { ...s[key], ...extra, status: "done", detail, hash,
-    t0: s[key]?.t0 ?? performance.now(), t1: s[key]?.t1 ?? performance.now() } }));
+  // Read the clock at the call, not in the updater: React may apply the update after a blocking WASM call.
+  const begin = (key, label, tag) => { const now = performance.now(); setSteps(s => s[key]?.status === "done" ? s
+    : { ...s, [key]: { ...s[key], label, tag, status: "active", detail: "", t0: s[key]?.t0 ?? now } }); };
+  const done = (key, detail, hash, extra = {}) => { const now = performance.now(); setSteps(s => ({ ...s, [key]: { ...s[key], ...extra, status: "done", detail, hash,
+    t0: s[key]?.t0 ?? now, t1: s[key]?.t1 ?? now } })); };
   const fail = (key, detail) => setSteps(s => s[key] ? { ...s, [key]: { ...s[key], status: "fail", detail } } : s);
   async function track(key, label, tag, fn) {
     begin(key, label, tag);
@@ -142,19 +143,21 @@ const ORDER = ["grant", "window", "bind", "wrap", "encrypt", "attest", "encryptS
 // Only durations this tab actually waited through. A step that was already finished when it was seen shows none.
 const elapsed = s => !s.untimed && s.t1 != null && s.t1 - s.t0 >= 50 ? ((s.t1 - s.t0) / 1000).toFixed(1) + " s" : "";
 
-export function SigningStage({ sign }) {
+export function SigningStage({ sign, idle = "Each signature appears here as it happens, with its transaction and timing." }) {
   const rows = ORDER.filter(k => sign.steps[k]).map(k => [k, sign.steps[k]]);
-  if (!rows.length) return null;
-  const w = sign.steps.window;
+  const w = sign.steps.window, doneCount = rows.filter(([, s]) => s.status === "done").length;
   return <div className="signing" aria-labelledby="signing-heading">
-    <h3 id="signing-heading">Signing in the background</h3>
-    <ul className="steps signing-steps" aria-live="polite">{rows.map(([key, s]) => <li key={key} className={s.status}>
-      <span><strong>{s.label}</strong> · <em className={TAG_CLASS(s.tag)}>{s.tag?.[1]}</em>
-        {s.detail && <> · {s.detail}</>}
-        {s.hash && <> · <a href={link(s.hash)} target="_blank" rel="noreferrer"><code>{short(s.hash, 6)}</code></a></>}
-        {s.status === "done" && elapsed(s) && <> · {elapsed(s)}</>}</span></li>)}
-    </ul>
-    {w?.status === "done" && <p className="sub window-proof">Your EVM transaction is signed with secp256k1 inside a window you opened with a post-quantum ML-DSA-87 signature. <a href={link(w.hash)} target="_blank" rel="noreferrer">Window transaction <code>{short(w.hash, 8)}</code></a></p>}
+    <div className="signing-head"><h3 id="signing-heading">Signing in the background</h3>
+      {rows.length > 0 && <span className="signing-count">{doneCount} of {rows.length} done</span>}</div>
+    <p className="signing-legend"><em className="sig-pq">post-quantum</em> <em className="sig-classical">classical</em> <em className="sig-local">in this tab</em></p>
+    {!rows.length && <p className="signing-empty">{idle}</p>}
+    <ol className="signing-steps" aria-live="polite">{rows.map(([key, s]) => <li key={key} className={s.status}>
+      <div className="sig-row"><strong>{s.label}</strong>{s.status === "done" && elapsed(s) && <span className="sig-time">{elapsed(s)}</span>}</div>
+      <div className="sig-meta"><em className={TAG_CLASS(s.tag)}>{s.tag?.[1]}</em>
+        {s.detail && <span>{s.detail}</span>}
+        {s.hash && <a href={link(s.hash)} target="_blank" rel="noreferrer"><code>{short(s.hash, 6)}</code> ↗</a>}</div></li>)}
+    </ol>
+    {w?.status === "done" && <p className="window-proof">Your EVM transaction is signed with secp256k1 inside a window you opened with a post-quantum ML-DSA-87 signature. <a href={link(w.hash)} target="_blank" rel="noreferrer">Window transaction <code>{short(w.hash, 8)}</code> ↗</a></p>}
   </div>;
 }
 const TAG_CLASS = tag => "sig-" + (tag?.[0] ?? "local");

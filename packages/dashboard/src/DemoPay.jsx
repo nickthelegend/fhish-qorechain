@@ -86,6 +86,7 @@ export default function DemoPay() {
     sign.done("open","each node's ML-DSA-87 signature verified and its ML-KEM-1024 envelope opened here · nodes "+result.nodes.join(", "));
     if (result.digest!==s.claim.postedDigest || result.value!==BigInt(s.wrapUnits)-units) throw Error("Opened balance differs from the finalized payment.");
     update("read","Opened in this tab with nodes "+result.nodes.join(", "));
+    update("nodes",result.nodes.join(", "));
     update("opened",fmtQor(result.value)+" QOR");
   }
   return <section className="demo-pay card" aria-labelledby="demo-heading">
@@ -93,14 +94,24 @@ export default function DemoPay() {
       <p>Send part of a sponsored 0.01 test QOR balance and open what’s left. Your browser holds the key to the sealed replies.</p><p>{provenInputLabel}</p></div>
       {!session && <button className="btn" disabled={!!busy} onClick={()=>run("Preparing account…",start)}>{busy || "Start demo session"}</button>}
     </div>
-    {session && <><p className="demo-account">Diana account <code title={session.address}>{short(session.address,8)}</code> · Keep this tab open.</p>
-      <form onSubmit={e=>{e.preventDefault();run("Payment in progress…",pay);}}><label htmlFor="demo-amount">Amount to send in QOR</label>
-      <div className="row"><input id="demo-amount" inputMode="decimal" placeholder="0.001" autoComplete="off" value={amount} disabled={!!busy||!!session.input} onChange={e=>setAmount(e.target.value)}/>
-      <button className="btn" disabled={!!busy||!!progress.opened}>{busy || (progress.opened?"Payment complete":session.input?"Resume payment":"Encrypt & send")}</button></div></form>
-      <SigningStage sign={sign}/>
-      <ol className="demo-progress" aria-live="polite">{[["encryption","Encryption"],["payment","Diana transaction"],["batch","Settlement"],["read","Sealed decryption"]].map(([key,label])=><li key={key} data-active={!!progress[key]}><strong>{label}</strong><span>{progress[key]||"Waiting"}</span></li>)}</ol>
-      {session.payment && <details><summary>Transaction evidence</summary><p>{provenInputLabel} · <code>{short(session.input.handle)}</code></p><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
-      {progress.opened && <p className="demo-result">Your remaining balance <strong>{progress.opened}</strong></p>}</>}
+    <div className="demo-layout">
+      <div className="demo-main">
+        {!session ? <div className="demo-empty"><strong>How the sponsored payment works</strong><ol>
+          <li>The demo service gives this tab a funded single-use Diana account.</li>
+          <li>Your amount is encrypted and proven here, then sent to the project recipient.</li>
+          <li>Only this tab holds the key that opens your remaining balance.</li></ol></div> : <>
+        <p className="demo-account"><span>Diana account</span><code title={session.address}>{short(session.address,8)}</code><span className="demo-note">Keep this tab open</span></p>
+        <form className="demo-form" onSubmit={e=>{e.preventDefault();run("Payment in progress…",pay);}}><label htmlFor="demo-amount">Amount to send in QOR</label>
+          <div className="row"><div className="amount-field"><input id="demo-amount" inputMode="decimal" placeholder="0.001" autoComplete="off" value={amount} disabled={!!busy||!!session.input} onChange={e=>setAmount(e.target.value)}/><span aria-hidden="true">QOR</span></div>
+          <button className="btn" disabled={!!busy||!!progress.opened}>{busy || (progress.opened?"Payment complete":session.input?"Resume payment":"Encrypt & send")}</button></div>
+          <p className="demo-hint">From 0.000001 to 0.01 QOR. The amount never leaves this tab unencrypted.</p></form>
+        {progress.opened && <div className="demo-result"><span className="demo-result-label">Your remaining balance</span><strong>{progress.opened}</strong><span>Opened in this tab by committee nodes {progress.nodes}</span></div>}
+        <ol className="demo-progress" aria-live="polite">{[["encryption","Encryption"],["payment","Diana transaction"],["batch","Settlement"],["read","Sealed decryption"]].map(([key,label])=><li key={key} data-active={!!progress[key]}><strong>{label}</strong><span>{progress[key]||"Waiting"}</span></li>)}</ol>
+        {session.payment && <details><summary>Transaction evidence</summary><p>{provenInputLabel} · <code>{short(session.input.handle)}</code></p><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
+        </>}
+      </div>
+      <aside className="demo-side"><SigningStage sign={sign}/></aside>
+    </div>
     {error && <p className="setup" role="alert">{error}</p>}
   </section>;
 }

@@ -1,30 +1,106 @@
-.demo-pay.card { margin: 0 0 20px; border-top: 3px solid var(--tide); }
-.demo-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+/* Sponsored Pay, Auction and Trade demos. Fonts and colours come from the console tokens in styles.css. */
+.demo-pay.card { margin:0 0 20px; padding:0; overflow:hidden; border-top:3px solid var(--tide); }
+.demo-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:26px 28px 22px; border-bottom:1px solid var(--line); }
 .demo-intro h2 { font:500 clamp(1.6rem, 3vw, 2.2rem)/1.15 var(--display); margin:0 0 8px; }
-.demo-intro p { margin:0; max-width:56ch; }
+.demo-intro p { margin:0; max-width:60ch; color:var(--muted); line-height:1.55; }
+.demo-intro p + p { margin-top:6px; font:12px/1.5 var(--mono); }
+.demo-intro .btn { flex:none; }
+.demo-pay > .setup { margin:0 28px 24px; }
+
+.demo-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.92fr); }
+.demo-main { display:grid; gap:20px; align-content:start; padding:24px 28px 28px; min-width:0; }
+.demo-side { padding:24px 28px 28px; border-left:1px solid var(--line); background:#f5f8f2; min-width:0; }
+
+.demo-empty { display:grid; gap:12px; padding:20px; border:1px dashed var(--line); border-radius:14px; }
+.demo-empty ol { margin:0; padding-left:20px; display:grid; gap:8px; color:var(--muted); line-height:1.5; }
+
+.demo-account { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:0; color:var(--muted); }
+.demo-account code { padding:4px 10px; border-radius:999px; background:#e5ece3; color:var(--ink); font-size:13px; }
+.demo-account .demo-note { margin-left:auto; font-size:13px; }
+.demo-main > .sub { margin:-8px 0 0; }
+
+.demo-form label { display:block; margin-bottom:8px; font-weight:600; color:var(--ink); }
+.demo-form .row { display:flex; gap:12px; align-items:stretch; }
 .demo-pay button,.demo-pay input,.demo-pay summary { min-height:44px; }
-.demo-pay input { max-width:14rem; min-width:0; }
-.demo-pay form label { display:block; margin-bottom:8px; }
-.demo-account { padding-top:16px; border-top:1px solid var(--line); }
-.demo-progress { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:0; margin:24px 0 10px; list-style:none; }
-.demo-progress li { border-left:2px solid var(--line); padding-left:12px; display:grid; gap:4px; }
-.demo-progress li[data-active=true] { border-color:var(--tide); }
-.demo-progress span, .demo-pay code { overflow-wrap:anywhere; }
-.demo-pay summary { display:flex; align-items:center; cursor:pointer; text-decoration:underline; }
-.demo-result { display:grid; gap:4px; }.demo-result strong { font:500 2.3rem/1.2 var(--display); }
-@media(max-width:600px) { .demo-intro { align-items:stretch; flex-direction:column; gap:14px; }.demo-progress { grid-template-columns:1fr; }.demo-pay .row { flex-wrap:wrap; } }
-.chain-sees.card { margin:0 0 20px; }
-.chain-sees th { width:34%; white-space:normal; }
-.chain-sees td { white-space:normal; overflow-wrap:anywhere; }
-.demo-pay form .row .amount-label { flex:1 1 200px; width:auto; }
-.signing { margin:18px 0 8px; padding-top:14px; border-top:1px solid var(--line); }
-.signing h3 { margin:0; font:600 15px var(--sans); }
-.signing-steps li.active { color:var(--ink); }
-.signing-steps li.done::before { content:"✓"; }
-.signing-steps li.active::before { content:""; flex:none; width:9px; height:9px; align-self:center; border:1.5px solid #328574; border-right-color:transparent; border-radius:50%; animation:signing-spin .8s linear infinite; }
-.signing-steps em { font-style:normal; }
-.signing-steps .sig-pq { color:#1d6b5c; font-weight:600; }
-.signing-steps .sig-classical,.signing-steps .sig-local { color:var(--muted); }
-.signing .window-proof { margin:12px 0 0; overflow-wrap:anywhere; }
+.amount-field { position:relative; flex:1 1 220px; max-width:20rem; min-width:0; }
+.amount-field input { width:100%; padding-right:58px; font:500 20px var(--mono); min-height:52px; }
+.amount-field span { position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--muted); font:12px var(--mono); letter-spacing:.06em; pointer-events:none; }
+.demo-form .btn { min-height:52px; }
+.demo-hint { margin:8px 0 0; color:var(--muted); font-size:13px; }
+.demo-pay input:focus-visible,.demo-pay button:focus-visible,.demo-pay a:focus-visible,.demo-pay summary:focus-visible { outline:2px solid #328574; outline-offset:2px; }
+
+.demo-result { display:grid; gap:6px; padding:20px 22px; border-radius:16px; background:var(--abyss); color:#d9e6dc; }
+.demo-result .demo-result-label { color:#abc3c1; font-size:13px; letter-spacing:.04em; }
+.demo-result strong { font:500 clamp(2rem,4vw,2.6rem)/1.1 var(--mono); color:var(--lantern); letter-spacing:-.02em; }
+.demo-result span { font-size:13px; overflow-wrap:anywhere; }
+
+.demo-progress { counter-reset:stage; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; padding:0; margin:0; list-style:none; }
+.demo-progress li { counter-increment:stage; display:grid; gap:4px; align-content:start; padding-top:12px; border-top:3px solid var(--line); min-width:0; }
+.demo-progress li[data-active=true] { border-color:#328574; }
+.demo-progress strong { font-size:13px; }
+.demo-progress strong::before { content:counter(stage) " · "; color:var(--muted); font:12px var(--mono); }
+.demo-progress span { color:var(--muted); font-size:12.5px; line-height:1.45; overflow-wrap:anywhere; }
+.demo-pay code { overflow-wrap:anywhere; }
+.demo-pay details { border-top:1px solid var(--line); padding-top:4px; }
+.demo-pay details p { font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+.demo-pay summary { display:flex; align-items:center; cursor:pointer; font-weight:600; }
+
+/* Signing timeline */
+.signing-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.signing h3 { margin:0; font:600 17px var(--sans); letter-spacing:-.01em; }
+.signing-count { color:var(--muted); font:12px var(--mono); }
+.signing-legend { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; }
+.signing-empty { margin:0; padding:16px; border:1px dashed var(--line); border-radius:12px; color:var(--muted); line-height:1.5; }
+.signing-steps { list-style:none; margin:0; padding:0; }
+.signing-steps li { position:relative; padding:0 0 16px 28px; }
+.signing-steps li::before { content:""; position:absolute; left:5px; top:6px; width:12px; height:12px; border-radius:50%; background:#fbfdf9; border:2px solid var(--line); box-sizing:border-box; }
+.signing-steps li::after { content:""; position:absolute; left:10px; top:21px; bottom:2px; width:2px; background:var(--line); }
+.signing-steps li:last-child { padding-bottom:0; }
+.signing-steps li:last-child::after { display:none; }
+.signing-steps li.done::before { background:#328574; border-color:#328574; }
+.signing-steps li.done::after { background:#9dc3b4; }
+.signing-steps li.active::before { border-color:#328574; border-right-color:transparent; animation:signing-spin .8s linear infinite; }
+.signing-steps li.fail::before { background:#af362c; border-color:#af362c; }
+.signing-steps li.fail .sig-meta span { color:#af362c; }
+.sig-row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.sig-row strong { font-size:14px; line-height:1.4; color:var(--ink); }
+.signing-steps li:not(.done):not(.active) .sig-row strong { color:var(--muted); }
+.sig-time { flex:none; color:var(--muted); font:12px var(--mono); }
+.sig-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:4px; color:var(--muted); font:12px/1.5 var(--mono); overflow-wrap:anywhere; }
+.sig-meta span { min-width:0; }
+.sig-meta a { display:inline-flex; align-items:center; min-height:24px; color:#235a37; }
+.signing em { display:inline-block; padding:1px 8px; border-radius:999px; font:600 11px/1.6 var(--mono); font-style:normal; white-space:nowrap; }
+.sig-pq { background:#d6efe3; color:#17573f; }
+.sig-classical { background:#e7ebe6; color:#4b5d50; }
+.sig-local { background:#f4ecd9; color:#6e5520; }
+.window-proof { margin:18px 0 0; padding:14px 16px; border-left:3px solid #328574; border-radius:0 10px 10px 0; background:#e4efe7; color:var(--ink); font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.window-proof a { display:inline-flex; align-items:center; gap:4px; min-height:32px; color:#235a37; }
 @keyframes signing-spin { to { transform:rotate(360deg); } }
-@media (prefers-reduced-motion:reduce) { .signing-steps li.active::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .signing-steps li.active::before { animation:none; border-right-color:#328574; } }
+
+/* What the chain sees */
+.chain-sees.card { margin:0 0 20px; }
+.chain-sees h2 { margin:0 0 4px; }
+.chain-sees .sub { margin:0 0 14px; }
+.chain-sees table { width:100%; border-collapse:collapse; }
+.chain-sees tr + tr th,.chain-sees tr + tr td { border-top:1px solid var(--line); }
+.chain-sees th { width:34%; padding:12px 12px 12px 0; white-space:normal; color:var(--muted); font-size:13px; font-weight:500; text-align:left; vertical-align:top; }
+.chain-sees td { padding:12px 0; white-space:normal; overflow-wrap:anywhere; }
+.chain-sees td a { display:inline-flex; align-items:center; min-height:32px; }
+.demo-pay form .row .amount-label { flex:1 1 200px; width:auto; }
+
+@media (max-width:1000px) {
+  .demo-layout { grid-template-columns:1fr; }
+  .demo-side { border-left:0; border-top:1px solid var(--line); }
+}
+@media (max-width:600px) {
+  .demo-intro { align-items:stretch; flex-direction:column; gap:14px; padding:20px 18px 18px; }
+  .demo-main,.demo-side { padding:20px 18px; }
+  .demo-pay > .setup { margin:0 18px 20px; }
+  .demo-form .row,.demo-pay .row { flex-wrap:wrap; }
+  .amount-field { max-width:none; flex-basis:100%; }
+  .demo-form .btn { width:100%; }
+  .demo-account .demo-note { margin-left:0; }
+  .demo-progress { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .chain-sees th { width:40%; }
+}

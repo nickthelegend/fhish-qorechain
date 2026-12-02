@@ -68,17 +68,21 @@ export default function DemoTrade() {
         onStart={() => run("Preparing account…", app.start)}>
         <p>Offer part of a sponsored 0.01 test QOR, wrapped as Native, to a demo taker run by the Fhish service. It has sealed a limit of {fmtQor(cap)} Cash for one order. Ask more and nothing moves.</p>
       </Intro>
-      {view && <>
+      <div className="demo-layout"><div className="demo-main">
+      {!view ? <div className="demo-empty"><strong>How the private trade works</strong><ol>
+          <li>The demo service funds a single-use Diana account and wraps 0.01 QOR for you.</li>
+          <li>Your size and price are encrypted here and offered to the demo taker.</li>
+          <li>The desk fills or moves nothing on ciphertexts. Only this tab opens your results.</li></ol></div> : <>
         <p className="demo-account">Diana account <code title={view.address ?? ""}>{view.address ? short(view.address, 8) : "being prepared"}</code>
           {trade?.otc && <> · OTC desk <a href={explorer + "/address/" + trade.otc + testnet} target="_blank" rel="noreferrer"><code>{short(trade.otc, 6)}</code></a></>} · Keep this tab open.</p>
         {trade?.taker && <p className="sub">Counterparty: {trade.taker.label} <code>{short(trade.taker.address)}</code>, sponsored by the Fhish service. It can open the order terms because it is the named taker.</p>}
-        <form onSubmit={e => { e.preventDefault(); run("Order in progress…", offer); }}>
+        <form className="demo-form" onSubmit={e => { e.preventDefault(); run("Order in progress…", offer); }}>
           <div className="row">
             <label className="amount-label" htmlFor="trade-size">Size in QOR<input id="trade-size" inputMode="decimal" placeholder="0.004" autoComplete="off" value={size} disabled={!!busy || view.state !== "ready"} onChange={e => setSize(e.target.value)}/></label>
             <label className="amount-label" htmlFor="trade-price">Price for the whole order in Cash<input id="trade-price" inputMode="decimal" placeholder="12.5" autoComplete="off" value={price} disabled={!!busy || view.state !== "ready"} onChange={e => setPrice(e.target.value)}/></label>
           </div>
           <button className="btn" disabled={!!busy || view.state !== "ready"}>{busy || (view.state === "ready" ? "Encrypt & offer" : view.txs?.offer ? "Order sealed" : "Preparing account…")}</button></form>
-        <SigningStage sign={sign}/>
+        {opened && <div className="demo-result"><span className="demo-result-label">{opened.filled ? "Filled. You received" : "Above the taker's limit. Nothing moved. You received"}</span><strong>{fmtQor(opened.reads[0].value)} Cash</strong><span>Native left in your balance · {fmtQor(opened.reads[1].value)} QOR{opened.filled ? "" : " · your size stays escrowed in order #" + order.id + " until the maker cancels"}</span><span>Opened in this tab by committee nodes {opened.reads[0].nodes.join(", ")}</span></div>}
         <Progress items={steps} steps={progress}/>
         {view.txs && <details><summary>Transaction evidence</summary>
           <p>Account funding <Tx hash={view.txs.grant}/> · Window <Tx hash={view.txs.window}/> · Seal key <Tx hash={view.txs.bind}/></p>
@@ -87,10 +91,9 @@ export default function DemoTrade() {
           {trade.takerOpening && <p>The demo taker opened its own Native balance with its key · request <Tx hash={trade.takerOpening.hash}/> · nodes {trade.takerOpening.nodes.join(", ")} · value withheld</p>}
           <p>Timing · session {seconds(state.current?.clicked, remote.account?.updated)} · order {seconds(state.current?.offerAt, remote.offer?.at)} · settlement {seconds(remote.offer?.at, remote.fill?.at)} · results opened {seconds(remote.fill?.at, opened?.reads[1]?.openedAt)}</p>
         </details>}
-        {opened && <p className="demo-result">{opened.filled ? "Filled. You received" : "Above the taker's limit. Nothing moved. You received"} <strong>{fmtQor(opened.reads[0].value)} Cash</strong>
-          <span>Native left in your balance · {fmtQor(opened.reads[1].value)} QOR{opened.filled ? "" : " · your size stays escrowed in order #" + order.id + " until the maker cancels"}</span></p>}
         {view.error && <p className="setup" role="status">{view.error}</p>}
       </>}
+      </div><aside className="demo-side"><SigningStage sign={sign}/></aside></div>
       {error && <p className="setup" role="alert">{error}</p>}
     </section>
     {chainRows.length > 0 && <ChainSees rows={chainRows} scans={scans}/>}

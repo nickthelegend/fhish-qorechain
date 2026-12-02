@@ -76,14 +76,18 @@ export default function DemoAuction() {
         onStart={() => run("Preparing account…", app.start)}>
         <p>Seal a bid of up to the 0.01 test QOR deposit against two demo bidders run by the Fhish service. The committee reveals only who won. Losing bids stay sealed.</p>
       </Intro>
-      {view && <>
+      <div className="demo-layout"><div className="demo-main">
+      {!view ? <div className="demo-empty"><strong>How the sealed auction works</strong><ol>
+          <li>The demo service funds a single-use Diana account and joins you to the open round.</li>
+          <li>Your bid is encrypted and proven here. Two service bidders bid too, also sealed.</li>
+          <li>After the round closes the committee reveals only the winner, and only this tab opens your refund.</li></ol></div> : <>
         <p className="demo-account">Diana account <code title={view.address ?? ""}>{view.address ? short(view.address, 8) : "being prepared"}</code>
           {round?.auction && <> · Auction <a href={explorer + "/address/" + round.auction + testnet} target="_blank" rel="noreferrer"><code>{short(round.auction, 6)}</code></a></>} · Keep this tab open.</p>
         {round?.demoBidders?.length > 0 && <p className="sub">Competing: {round.demoBidders.map(b => b.label).join(" and ")}, sponsored by the Fhish service. Their bids were encrypted on the service and are not shown to anyone.</p>}
-        <form onSubmit={e => { e.preventDefault(); run("Bid in progress…", bid); }}><label htmlFor="auction-amount">Your sealed bid in QOR</label>
-          <div className="row"><input id="auction-amount" inputMode="decimal" placeholder="0.005" autoComplete="off" value={amount} disabled={!!busy || view.state !== "ready"} onChange={e => setAmount(e.target.value)}/>
+        <form className="demo-form" onSubmit={e => { e.preventDefault(); run("Bid in progress…", bid); }}><label htmlFor="auction-amount">Your sealed bid in QOR</label>
+          <div className="row"><div className="amount-field"><input id="auction-amount" inputMode="decimal" placeholder="0.005" autoComplete="off" value={amount} disabled={!!busy || view.state !== "ready"} onChange={e => setAmount(e.target.value)}/><span aria-hidden="true">QOR</span></div>
             <button className="btn" disabled={!!busy || view.state !== "ready"}>{busy || (view.state === "ready" ? "Encrypt & bid" : view.txs?.bid ? "Bid sealed" : "Preparing account…")}</button></div></form>
-        <SigningStage sign={sign}/>
+        {opened && <div className="demo-result"><span className="demo-result-label">{opened.won ? "You won the lot. Deposit returned after paying your bid" : "Another bidder won. Your full deposit came back"}</span><strong>{fmtQor(opened.reads[0].value)} QOR</strong>{opened.reads[1] && <span>Lot received · {fmtQor(opened.reads[1].value)} Goods</span>}<span>Opened in this tab by committee nodes {opened.reads[0].nodes.join(", ")}</span></div>}
         <Progress items={steps} steps={progress}/>
         {view.txs && <details><summary>Transaction evidence</summary>
           <p>Account funding <Tx hash={view.txs.grant}/> · Window <Tx hash={view.txs.window}/> · Seal key <Tx hash={view.txs.bind}/></p>
@@ -93,10 +97,9 @@ export default function DemoAuction() {
           {view.txs.settle && <p>Settle <Tx hash={view.txs.settle}/>{view.txs.lot && <> · Lot <Tx hash={view.txs.lot}/></>} · Private reads {view.reads.map(r => <Tx key={r.hash} hash={r.hash}/>)}</p>}
           <p>Timing · session {seconds(state.current?.clicked, view.steps.account?.updated)} · bid {seconds(state.current?.bidAt, view.steps.bid?.at)} · close to reveal {seconds(round?.reveal?.closedAt, round?.reveal?.decidedAt)} · reveal to refund opened {seconds(round?.reveal?.decidedAt, opened?.reads[0]?.openedAt)}</p>
         </details>}
-        {opened && <p className="demo-result">{opened.won ? "You won the lot. Deposit returned after paying your bid" : "Another bidder won. Your full deposit came back"} <strong>{fmtQor(opened.reads[0].value)} QOR</strong>
-          {opened.reads[1] && <span>Lot received · {fmtQor(opened.reads[1].value)} Goods</span>}</p>}
         {view.error && <p className="setup" role="status">{view.error}</p>}
       </>}
+      </div><aside className="demo-side"><SigningStage sign={sign}/></aside></div>
       {error && <p className="setup" role="alert">{error}</p>}
     </section>
     {chainRows.length > 0 && <ChainSees rows={chainRows} scans={scans}/>}
