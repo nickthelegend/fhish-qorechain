@@ -1,6 +1,6 @@
 // A Fhish decryption node: one of three, holding two of the three additive shares of the TFHE key.
 //
-// Public decryption: for each on-chain DecryptionRequested whose ciphertext is final in settlement, the node fetches
+// Public decryption: for each on-chain public oracle request whose ciphertext is final in settlement, the node fetches
 // the ciphertext (checked against the on-chain digest), computes its partials, gets the missing share's partial from
 // a peer, combines, and signs (ML-DSA-87) the value bound to request, handle and digest. Two signatures settle it
 // on chain (the node whose turn it is relays `fulfill`).
@@ -26,6 +26,7 @@ import {
 } from "./lib.mjs";
 
 import { nodeSealKeys, openNodeShares } from "./custody.mjs";
+import { publicClaim } from "./public-claim.mjs";
 import { readerSealKey } from "./reader-key.mjs";
 import { mergePartials } from "./shared.mjs";
 
@@ -111,23 +112,23 @@ export async function startNode({ network = "local", index, port, peers, coproce
     return null;
   }
 
-  async function handlePublic(idx, reqEv) {
-    const id = reqEv.args.id;
+  async function handlePublic(idx, id) {
     const key = `req-${id}`;
     if (done.has(key)) return;
     const req = await pub.readContract({ address: dep.oracle, abi: or, functionName: "requests", args: [id] });
     if (req[4]) return void done.add(key);
-    const claim = claimFor(idx, reqEv.args.handle);
+    const handle = req[0];
+    const claim = await publicClaim(pub, dep, idx, handle);
     if (!claim?.batch?.final) return; // wait for settlement finality
     await fetchCiphertext(coprocessorUrl, claim.digest, store);
     const value = await thresholdDecrypt(claim.digest, key);
     if (value == null) return;
     const plaintext = BigInt(value);
     if (!sigs.has(key)) {
-      const d = await pub.readContract({ address: dep.oracle, abi: or, functionName: "decryptionDigest", args: [id, reqEv.args.handle, claim.digest, plaintext] });
+      const d = await pub.readContract({ address: dep.oracle, abi: or, functionName: "decryptionDigest", args: [id, handle, claim.digest, plaintext] });
       sigs.set(key, { node: index, id: id.toString(), plaintext: value, digest: claim.digest, sig: signDigest(mldsa.secretKey, d) });
       stats.decrypted++;
-      log(`node${index}`, "decrypted", { request: id.toString(), handle: reqEv.args.handle, plaintext: value });
+      log(`node${index}`, "decrypted", { request: id.toString(), handle, plaintext: value });
     }
     // relay: the node whose turn it is (id mod 3), or anyone after 3 polls
     const mine = sigs.get(key);
@@ -284,8 +285,11 @@ export async function startNode({ network = "local", index, port, peers, coproce
     busy = true;
     try {
       const idx = await chainIndex(pub, dep);
-      const reqs = await getLogsChunked(pub, { address: dep.oracle, event: ev(or, "DecryptionRequested"), fromBlock: BigInt(dep.deployedAt) });
-      for (const r of reqs) await handlePublic(idx, r);
+      // Native execution can commit a request without an Ethereum log. The oracle
+      // validates public decryption permissions before appending to this array.
+      const count = await pub.readContract({ address: dep.oracle, abi: or,
+        functionName: "requestCount", blockNumber: BigInt(idx.head) });
+      for (let id = 0n; id < count; id++) await handlePublic(idx, id);
       const chs = await getLogsChunked(pub, { address: dep.settlement, event: ev(st, "BatchChallenged"), fromBlock: BigInt(dep.deployedAt) });
       for (const c of chs) await handleChallenge(idx, c);
     } catch (e) {
