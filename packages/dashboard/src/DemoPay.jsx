@@ -89,6 +89,10 @@ export default function DemoPay() {
     update("nodes",result.nodes.join(", "));
     update("opened",fmtQor(result.value)+" QOR");
   }
+  const evidenceRows = [
+    ["Payment", session?.payment?.hash],
+    ["Private read", session?.read?.hash],
+  ].filter(([, hash]) => Boolean(hash));
   return <section className="demo-pay card" aria-labelledby="demo-heading">
     <div className="demo-intro"><div><h2 id="demo-heading">Try it without a wallet</h2>
       <p>Send part of a sponsored 0.01 test QOR balance and open what’s left. Your browser holds the key to the sealed replies.</p><p>{provenInputLabel}</p></div>
@@ -107,7 +111,11 @@ export default function DemoPay() {
           <p className="demo-hint">From 0.000001 to 0.01 QOR. The amount never leaves this tab unencrypted.</p></form>
         {progress.opened && <div className="demo-result"><span className="demo-result-label">Your remaining balance</span><strong>{progress.opened}</strong><span>Opened in this tab by committee nodes {progress.nodes}</span></div>}
         <ol className="demo-progress" aria-live="polite">{[["encryption","Encryption"],["payment","Diana transaction"],["batch","Settlement"],["read","Sealed decryption"]].map(([key,label])=><li key={key} data-active={!!progress[key]}><strong>{label}</strong><span>{progress[key]||"Waiting"}</span></li>)}</ol>
-        {session.payment && <details><summary>Transaction evidence</summary><p>{provenInputLabel} · <code>{short(session.input.handle)}</code></p><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
+        {evidenceRows.length > 0 && <details>
+          <summary>Transaction evidence</summary>
+          {session.input?.handle && <p>{provenInputLabel} · <code>{short(session.input.handle)}</code></p>}
+          {evidenceRows.map(([label, hash]) => <p key={label}>{label} <code>{hash}</code></p>)}
+        </details>}
         </>}
       </div>
       <aside className="demo-side"><SigningStage sign={sign}/></aside>
