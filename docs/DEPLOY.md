@@ -26,19 +26,18 @@ The deployer received 100 test QOR. The nine role transfers below committed toge
 
 ### Sponsored demo refill on the VPS
 
-**Active since December 1, 2026 UTC.** The deployer funded `0xd8d310D1cD47c4324f83fd6CA6F1AC6a1B6fcf64` once at Diana block 11,103,235. The worker's first refill at block 11,103,262 sent 0.375 test QOR to the preview account and 0.100 to the coprocessor. The worker confirmed account preparation and reported 5.386192 QOR remaining against the 5.25 QOR reserve for December 6–15. Use the read-only verification command below for this installation. [One-time funding](https://explore.qore.network/tx/287AED86155713CDC2585B26F15A04F2E410D191A8115B2EBACE74FF4418A972) · [First refill](https://explore.qore.network/tx/66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085)
+From December 2 through 15, 2026 UTC, the `refill` service keeps three unclaimed sponsored Pay accounts ready. It checks the same SQLite pool as `sessions` every 30 seconds while idle and checks again immediately after preparing each account. Unclaimed accounts carry over. After December 15 the worker can finish an interrupted reservation.
 
-The existing demo Compose project in `/opt/hk/fhish/demo` has a `refill` worker alongside `sessions`. The worker checks every five minutes. Before December 6 it can prepare one account for verification. From December 6 through 15, 2026 it can add one single-use account per UTC day. Unclaimed accounts carry over. After December 15 it can finish an interrupted reservation and stops opening new ones.
+| Pay refill policy | Diana testnet limit |
+|---|---|
+| Ready pool target | 3 prepared, unleased accounts |
+| New accounts | 12 per UTC day, including earlier reservations that day |
+| Native grant per account | Up to 0.315 QOR, including the 0.01 QOR wrapped for Pay |
+| Bank fee allowance per refill | Up to 0.040 QOR |
+| Refill wallet reserve | 2 QOR after the grant and fee allowance. A full refill therefore requires at least 2.355 QOR before funding. |
+| Pay session leases | 3 per IP per rolling hour and 7 globally per UTC day |
 
-| Diana test QOR | Limit |
-|---|---:|
-| One deployer transfer to the refill wallet | 5.925 |
-| Fee limit for that transfer | 0.075 |
-| **Total deployer debit** | **6.000** |
-| Hot-wallet registration, once | 0.100 |
-| Per refill, up to 11 times | 0.375 for the demo account + 0.104545 for settlement (0.100 in the confirmed preview) + at most 0.050 in bank fees |
-
-The grant fills the fresh account up to 0.375 native test QOR. The account then registers its hybrid signing key, opens its scoped window, and wraps 0.01 QOR for Pay. The rest covers its transactions. The existing session service returns residual funds to the coprocessor after payment.
+Each new account registers its hybrid signing key, opens its scoped window and wraps the Pay balance before it becomes ready. The session service returns residual funds to the coprocessor after payment. The deployer funded the dedicated wallet at Diana block 11,103,235 and added 12 test QOR on December 2. The December 1 preview grant used the earlier amounts of 0.375 QOR for the account and 0.100 QOR for the coprocessor. [Initial funding](https://explore.qore.network/tx/287AED86155713CDC2585B26F15A04F2E410D191A8115B2EBACE74FF4418A972) · [Preview grant](https://explore.qore.network/tx/66A3988658E89707FCBC69BE4C2867EE2CDFDD0D094C04321D519BFCA0FB3085) · [December 2 funding](proof/judging-funding.json)
 
 **Activate once from the project checkout on the deployer’s Mac.** The command requires the existing demo SQLite pool, the installed `fhish-diana:local` image and the existing trusted Traefik addresses. It stages the release over pinned SSH and generates both refill signing secrets on the VPS. Their AES-256-GCM envelope is stored in the demo project’s `.env` (0600). The separate wrapping key is mounted read-only into the refill container (0400). Only the public wallet address returns to the signing workstation.
 
@@ -46,9 +45,11 @@ The grant fills the fresh account up to 0.375 native test QOR. The account then 
 scripts/privacy/locked.sh deploy/demo/activate-refill.sh
 ```
 
-The deployer checks its indexed bank transfers, signs the single grant locally and records its signed bytes before broadcast. The script starts the Compose services and checks the public status against the confirmed Diana bank transaction, including its sender, both recipients, amounts, fee and height. Once activated, the server signs every daily refill independently.
+The deployer checks its indexed bank transfers, signs the bootstrap transfer locally and records its signed bytes before broadcast. Once activated, the VPS signs its own refills.
 
-**Check a running deployment** from the repository root with `node deploy/demo/verify-refill.mjs`. The gateway’s `refill` field reports the worker state, UTC heartbeat, wallet address, balance in micro-QOR, last confirmed refill and available account count. A heartbeat older than 30 minutes reports `stale`. A balance below the maximum cost of the remaining judging days reports `low_reserve`. An interrupted refill reports its failing stage. [Public status](https://fhish-api.201-18-198-162.sslip.io/status) · [Demo service health](https://fhish-demo.201-18-198-162.sslip.io/health)
+**Update the existing worker.** Stage the tested `budget.mjs`, `chain.mjs` and `refill.mjs` from `deploy/demo/` over the pinned SSH connection. Verify their checksums and move them into `/opt/hk/fhish/demo/code/` with mode 0644. From `/opt/hk/fhish/demo` run `docker compose restart refill`. The existing image reads the updated files from its bind mount.
+
+**Check the pool without claiming an account.** Read `GET /health` on the demo service. The top-level `ready` counts prepared, unleased Pay accounts. The `refill` object contains `policy`, `targetReady`, `dailyCap`, `reserveUqor`, `utcDay`, `usedToday`, the last confirmed refill and the latest wallet balance in micro-QOR. `usedToday` counts each reservation once per day, including an earlier reservation completed that day. With a shortfall, `daily_cap` means all 12 places are used. `low_reserve` means funding has paused to protect the 2 QOR floor. A heartbeat older than 30 minutes reports `stale`, and a worker error includes its failing stage. When the pool is healthy, run `node deploy/demo/verify-refill.mjs` from the repository root to check the most recent transfer against Diana. [Demo service health](https://fhish-demo.201-18-198-162.sslip.io/health) · [Gateway status](https://fhish-api.201-18-198-162.sslip.io/status)
 
 **Recover an interrupted run** by preserving the Mac’s `.data/demo-funding/refill-bootstrap.sqlite` and the VPS’s `demo/.env`, `demo/refill-secrets/`, `demo/refill-state/` and `demo/state/`. Re-run the same activation command for a deployment interruption. For a worker restart use `docker compose restart refill` from `/opt/hk/fhish/demo`. The worker reconciles the recorded signed bytes with Diana and resumes account preparation. If an existing funding memo is found without the original bootstrap journal, recover that journal before retrying.
 

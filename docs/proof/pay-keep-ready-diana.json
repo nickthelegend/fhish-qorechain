@@ -1,0 +1,88 @@
+{
+  "chain": "qorechain-diana",
+  "healthUrl": "https://fhish-demo.201-18-198-162.sslip.io/health",
+  "health": {
+    "network": "diana",
+    "ready": 3,
+    "refill": {
+      "state": "ok",
+      "checkedAt": "2026-12-02T11:22:38.183Z",
+      "policy": "keep-ready",
+      "targetReady": 3,
+      "dailyCap": 12,
+      "reserveUqor": 2000000,
+      "utcDay": "2026-12-02",
+      "usedToday": 9,
+      "wallet": "0xd8d310D1cD47c4324f83fd6CA6F1AC6a1B6fcf64",
+      "balanceUqor": "14327994",
+      "lastRefill": {
+        "day": "2026-12-02#9",
+        "address": "0xF54BDBc4c09148F0a7F6f4e2611B83D6270a0239",
+        "amount": 315000,
+        "tx": "F261ADD41BEAB8EEDA82DFD463B789447012DF94836E505B8997CA2FB6917E78",
+        "prepared": 1
+      }
+    },
+    "apps": {
+      "state": "ok",
+      "checkedAt": "2026-12-02T11:22:40.569Z",
+      "houseUqor": "21580452",
+      "otc": "0x8c5320998871473d48d307f0a7fad79c2ce21bbe",
+      "wallets": {
+        "house": {
+          "address": "0x1b344e80288A2FD68256695F850a6A26379ab44D",
+          "balanceUqor": "21580452"
+        },
+        "bidder1": {
+          "address": "0xB4e15bA170bF94E85feF7d2ABc07cf16dDD274Ea",
+          "balanceUqor": "909476"
+        },
+        "bidder2": {
+          "address": "0x0d7058B5bce4122e93D0be6280B79fA473f6Fa27",
+          "balanceUqor": "967383"
+        },
+        "taker": {
+          "address": "0xd19f1EE3A1Bf40cE7a1bc772bA45a016C06E98e6",
+          "balanceUqor": "1787917"
+        }
+      }
+    }
+  },
+  "refills": [
+    {
+      "slot": "2026-12-02#7",
+      "address": "0xdAbab20b02FCDD4524be521b2975386fBB0AB67c",
+      "tx": "F0C4B79714086566E0669655E58B83D3EEE2B79A5F9A421DD2B56BCFC5211A68",
+      "height": "11143723",
+      "utc": "2026-12-02T11:21:10Z",
+      "code": 0,
+      "amountUqor": 315000,
+      "feeUqor": 24808,
+      "successfulRefillsToAccount": 1
+    },
+    {
+      "slot": "2026-12-02#8",
+      "address": "0xAf8c9d0E3F895E9df8e25601AEe0Fb17806A03e7",
+      "tx": "DE53521E05D29F9746CB6AB45FD8A10A8E601D05E96258D99CDDAB01833DFA60",
+      "height": "11143736",
+      "utc": "2026-12-02T11:21:29Z",
+      "code": 0,
+      "amountUqor": 315000,
+      "feeUqor": 24805,
+      "successfulRefillsToAccount": 1
+    },
+    {
+      "slot": "2026-12-02#9",
+      "address": "0xF54BDBc4c09148F0a7F6f4e2611B83D6270a0239",
+      "tx": "F261ADD41BEAB8EEDA82DFD463B789447012DF94836E505B8997CA2FB6917E78",
+      "height": "11143750",
+      "utc": "2026-12-02T11:21:50Z",
+      "code": 0,
+      "amountUqor": 315000,
+      "feeUqor": 24801,
+      "successfulRefillsToAccount": 1
+    }
+  ],
+  "totalGrantUqor": 945000,
+  "totalFeeUqor": 74414
+}
