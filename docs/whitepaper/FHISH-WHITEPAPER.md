@@ -8,7 +8,7 @@ A lender can check an applicant's encrypted figures and publish a decision while
 
 ZK input proofs are live on Diana. The hosted gateway checks a tfhe-rs `ProvenCompactCiphertextList` before its ML-DSA-87 signer attests the input to the executor. This input-validity proof uses pairings and has classical security. A future quantum adversary could forge input validity. That forgery alone would reveal no encrypted data. TFHE/LWE confidentiality, ML-DSA-87 protocol signatures and hybrid ML-KEM-1024 + X25519 delivery provide post-quantum protection. A lattice-based proof of knowledge is on the roadmap. [Verifier transcript] · [Accepted payment] · [Cross-account rejection] · [Unsigned-input rejection]
 
-The original Diana run recorded **601 operations and 32 batch postings**. A watchtower challenged an incorrect result, the committee invalidated the affected batches, and the replacement passed replay. The run exercised payments, lending, payroll, voting and other applications. The cross-chain round trip has separate local evidence. These results establish what the implementation executed. Diana relies on a trusted dealer, an available watcher and one operator who runs all three committee nodes. Independent operators are on the roadmap. [Diana proof] · [Bridge run] · [Threat model]
+The original Diana run recorded **601 operations and 32 batch postings** across payments, lending, payroll, voting and other applications. By block 11,109,394 the deployment had posted 89 batches. Replayed with the evaluator build of each posting epoch, **all 1,059 finalized leaves matched**. The one difference was a deliberate fraud drill, which a watcher challenged and the committee invalidated. The cross-chain round trip has separate local evidence. Diana relies on a trusted dealer, an available watcher and one operator who runs all three committee nodes. Independent operators are on the roadmap. [Diana proof] · [Bridge run] · [Threat model]
 
 ## The problem
 
@@ -42,7 +42,7 @@ The browser encrypts and combines private replies locally. The Rust engine imple
 
 A handle names a particular input or expression. Two calls with identical operands can produce distinct result handles because the sequence number is part of the result identity. A handle is public and carries no decryption power by itself. The executor tracks its producer sequence and an access-control list (ACL) keyed by handle and address. [Executor]
 
-- **External input.** The wallet encrypts under the network compact public key. The Diana relayer verifies the knowledge proof against its pinned key, CRS, type and user/app domain, expands one value, stores the serialized ciphertext and signs its digest and typed input handle, bound to chain, executor, user and app. The public gateway also journals the pairing check with a signed verdict and a digest of the submitted proof. Anyone can verify the journal and rerun each check. [Proof journal] The app calls `FHE.fromExternal` with the user's identity supplied by the calling context. Admission records an input operation and returns a fresh working handle. [FHE library] · [Relayer] · [Engine]
+- **External input.** The wallet encrypts under the network compact public key. The Diana relayer admits only the pinned proof scheme `fhish-tfhe-zkv2-1`, verifies the knowledge proof against its pinned key, CRS, type and user/app domain, expands one value, stores the serialized ciphertext and signs its digest and typed input handle, bound to chain, executor, user and app. The public gateway also journals the pairing check with a signed verdict and a digest of the submitted proof. Anyone can verify the journal and rerun each check. [Proof journal] The app calls `FHE.fromExternal` with the user's identity supplied by the calling context. Admission records an input operation and returns a fresh working handle. [FHE library] · [Relayer] · [Engine]
 - **Computed result.** The executor derives a 32-byte identifier from the chain ID, executor address, next sequence, opcode and operands. In its trailing bytes it places the type (0 for Boolean, 5 for unsigned 64-bit integer) and the handle version (1). It requires known, correctly typed operands and a grant to the calling contract. The caller receives the output grant. [Executor]
 - **Delegation and release.** An allowed address can grant another address access or flag a handle for public decryption. Executor grants persist for that handle. Token-level view grants, auditor rotation and one-request deliveries let an app narrow future access. A previously authorized reader retains what they received. An app composing across contracts must grant the next contract access to the particular handle it passes. [Executor] · [Oracle] · [Token guide]
 
@@ -64,7 +64,7 @@ For every operation the executor updates a running Keccak-256 accumulator over t
 
 ## The watchtower and the fraud-proof game
 
-A watcher reads the executor log and batch leaves from the chain. It checks an input against its attested digest or evaluates an operation against the posted operand ciphertexts. A matching serialized result closes that replay check. The Rust build pins tfhe-rs 1.8.2 and forces a particular FFT algorithm to remove one source of run-to-run variation. Different compilers, builds or CPUs can still round floating-point transforms differently. Equivalent plaintexts can therefore produce different output digests. [Watchtower] · [Engine build] · [Docker proof]
+A watcher reads the executor log and batch leaves from the chain. It checks an input against its attested digest or evaluates an operation against the posted operand ciphertexts. A matching serialized result closes that replay check. The Rust build pins tfhe-rs 1.8.2 and forces a particular FFT algorithm to remove one source of run-to-run variation. Different compilers, builds, CPUs or thread counts can still round floating-point transforms differently. Equivalent plaintexts can therefore produce different output digests. The next section replays the Diana history by evaluator epoch. [Watchtower] · [Engine build] · [Docker proof]
 
 | Stage | Decision and consequence |
 | --- | --- |
@@ -76,6 +76,27 @@ A watcher reads the executor log and batch leaves from the chain. It checks an i
 The contract enforces the inclusion, timing, signature and payout rules above. Committee nodes perform the equality calculation off chain. The scanner records missing operands as unavailable and continues. A timely challenge and a responsive quorum are operational requirements. [Watchtower] · [Node] · [Engine] · [Settlement] · [Manifest]
 
 **Two observed outcomes.** On Diana, operation 103 in batch 6 drew a challenge. The ruling invalidated batches 6 through 8, rewound to sequence 102 and paid 1.5 QOR including the returned challenge bond. Batch 9 replaced the range. At the recorded rescan all 201 checked operations matched. In the Docker experiment a macOS build reported 48 byte mismatches among 83 checks. Its challenge was rejected after pinned-build re-evaluation, and the challenger forfeited its bond. [Diana ruling] · [Diana proof] · [Docker proof]
+
+## Replay by evaluator epoch
+
+TFHE evaluation uses floating-point FFTs, so ciphertext bytes are specific to the build and platform that produced them. Diana has two posting epochs. Batches 0–48 were posted from an Apple M4 workstation build. From batch 49, starting at sequence 696, the Linux VPS build posts. Settlement V1 records each ciphertext digest without the evaluator that produced it, so the batch ID selects the build for replay. Input rows hash the attested ciphertext bytes. Computation rows rerun the operation on the operand digests from that posting. [Epoch replay] · [Evaluator builds] · [Manifest]
+
+| Posting build | Batches | Leaves | Matched | Differences | Unavailable |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apple M4, Darwin arm64 | 0–48 | 742 | 741 | 1 | 0 |
+| Linux x86-64 VPS | 49–88 | 364 | 364 | 0 | 0 |
+| Total at block 11,109,394 | 89 | 1,106 | 1,105 | 1 | 0 |
+
+Replaying each epoch with its own build gives **zero finalized differences**. All 1,059 leaves in the 86 finalized batches matched, and 46 of the 47 leaves in invalidated batches matched. The one genuine difference is the deliberate fraud drill. Corrupt mode added seven to operation 103 in batch 6. A funded watcher challenged at block 11,050,732, eleven blocks before finality. The ruling at 11,050,750 invalidated batches 6–8 and paid the challenger 1.5 QOR. Batch 9 posted the correct digest. A later dry run at block 11,111,465 checked 1,112 leaves across 90 batches and found only this historical drill. [Epoch replay] · [Diana ruling] · [Challenge watch]
+
+**The cross-build comparison stays published.** Applying the Linux evaluator to both epochs produced 655 matches and 451 differences. The archived public response keeps those figures, and the live service keeps the Linux comparisons for early batches under `crossBuildComparison`. The workstation replay reproduced 450 of those postings. For the remaining leaf it produced the committee’s correction. For sequence 103, changing only the Rayon thread count from two to four on the same Mac binary and operands changed the output bytes. [Cross-build comparison] · [Workstation outputs] · [Epoch replay]
+
+| Epoch | Source and toolchain | Threads | Engine SHA-256 |
+| --- | --- | ---: | --- |
+| Workstation, 0–48 | `87193a1`, `aarch64-apple-darwin`, Rust 1.94.0, Xcode 26.5 | 2 | Replay `8623e0d0…a116c`. The posting executable’s hash was not recorded. |
+| VPS, 49 onward | `b80a968`, `x86_64-alpine-linux-musl`, Alpine Rust 1.96.1-r0 in a digest-pinned `node:24-alpine` image with 39 pinned packages | 1 | Producer and replay `a44661cd…86abb` |
+
+**Residual.** A watchtower must replay each batch with the build that produced it. The source revision, Cargo.lock hash, toolchain, target, image digest, package pins and thread count are therefore part of the protocol, and the manifest publishes them as `evaluatorEpochs`. Two clean runs of the workstation rebuild from empty stores reproduced all 742 digests. The workstation replay runs on Apple M4, and a byte-identical rebuild needs the original absolute Cargo home path. [Evaluator builds] · [Manifest] · [Workstation outputs]
 
 ## Threshold decryption and QoreSeal delivery
 
@@ -97,17 +118,37 @@ In the engine boundary tests, each node pair opened all 16 test results, for 48 
 
 QoreSeal's hybrid mode combines ML-KEM-1024 with X25519 and protects the payload with AES-256-GCM. The Fhish registry checks an ML-DSA-87 signature binding the recipient keys to the account. On Diana it also checks that the signing key matches the chain's proven registration. Theft of the reader's long-lived private keys can compromise archived envelopes addressed to that reader. [Registry] · [QoreSeal] · [Manifest]
 
-**A release on Diana.** In the Pay scenario, Alice and Bob opened their balances with nodes 0 and 1. The original test harness disclosed the two private openings. The public evidence was subsequently redacted. Bob then requested a withdrawal. At block 11,050,668 the public oracle settled 1,000,000 units with signer bitmap 3, identifying the same two nodes. Anyone can inspect that withdrawal on chain. Earlier copies of the report can retain the openings. [Diana proof]
+**A release on Diana.** In the Pay scenario, Alice and Bob opened their balances with nodes 0 and 1. The original test harness disclosed the two private openings. The first public report exposed 27 test openings. Commit `e8acbdc` redacted nine reports on December 1, but earlier Git revisions still disclose the values. Bob then requested a withdrawal. At block 11,050,668 the public oracle settled 1,000,000 units with signer bitmap 3, identifying the same two nodes. Anyone can inspect that withdrawal on chain. [Diana proof] · [Privacy audit]
+
+### Custody on Diana
+
+On testnet one operator runs all three committee nodes, in separate Unix accounts and containers on one VPS, together with the coprocessor and the hosted watchtower. Any two nodes form a quorum, so this operator can open any ciphertext in the key set and sign any ruling or release. A trusted dealer created the key. The SHA-256 of the retrospective custody transcript is in a hybrid-signed Diana memo at height 11,079,968, and that of a fresh disposable rehearsal at 11,105,359. `scripts/verify-ceremony.mjs` checks both transcripts against the chain. These records cover the inspected files and processes. They cannot exclude a dishonest dealer or retained copies. [Ceremony verification] · [Custody audit] · [Threat model]
+
+Independent seats are the roadmap. The handoff guide moves seat `node1` or `node2` to a separate administrator with that seat’s signer, ML-DSA and KEM seeds and sealed share bundle. The moved worker checks the chain, role address, key set and on-chain committee key before serving. Moving one seat still leaves the original host with two seats and a quorum. Earlier copies of credentials could still open old ciphertexts. [Operator handoff]
 
 ## EVM, Cosmos and cross-VM integration
 
 **EVM execution on Diana.** Applications inherit `FhishApp` or configure the executor for `FHE.sol`. On EVM chain ID 9800, the PQC verification precompile at `0x0A01` checks ML-DSA-87, and `0x0A02` supplies account key and possession status. The wrapper checks return sizes because an inactive precompile can return success with empty data. For ordinary EVM senders, the native account opens a hybrid-authorized transaction window bounded by block height, transaction count and spend. Diana deployment used unscoped windows for contract creation and target-scoped windows for routine calls. An already-open window still confers the EVM authority within its limits. QoreChain's published mainnet precompile status must be checked independently. [PQC wrapper] · [Precompiles] · [Windows] · [Deployment]
 
-**Cosmos account and contract paths.** The native Cosmos SDK lane registers account keys and verifies native hybrid transactions using secp256k1 and ML-DSA-87. The native ledger in the Diana proof includes key registration, funding and window operations. A contract running under CosmWasm has a different ABI, caller identity and storage namespace. The native Rust implementation in this checkout defines token, settlement and oracle roles. It records typed, contract-scoped sequence handles and emits `fhish.op`. Its signature framing uses length-prefixed fields and SHA-256. Native settlement verifies a signature over a contiguous list and stores each digest under its source and handle. An EVM Merkle path or input attestation has a different verification domain. The 601-operation Diana study measured the EVM executor. [Native signing] · [Native implementation] · [Diana proof]
+**Cosmos account and contract paths.** The native Cosmos SDK lane registers account keys and verifies native hybrid transactions using secp256k1 and ML-DSA-87. The native ledger in the Diana proof includes key registration, funding and window operations. A contract running under CosmWasm has a different ABI, caller identity and storage namespace. An EVM Merkle path or input attestation has a different verification domain. The 601-operation Diana study measured the EVM executor. Fhish Native, described below, brings the same evaluation to CosmWasm. [Native signing] · [Native implementation] · [Diana proof]
 
 **Calling across lanes.** A CosmWasm contract can send `MsgCrossVMCall` with itself as sender, an EVM target and ABI-encoded payload. The EVM sees the last 20 bytes of the native contract address. An integration must grant handles to that identity and bind external inputs to the actual EVM app and user seen at admission. A synchronous call can obtain an operation handle immediately. Either synchronous or queued dispatch still leaves TFHE evaluation and result settlement asynchronous. A native contract acting as itself has different window rules from an account using an authz grant. [Cross-VM reference] · [Native development]
 
 In the reverse direction, the Diana bridge precompile at `0x0901` permits a plain EVM call to an allowlisted CosmWasm target, subject to chain parameters. A revert unwinds the nested call. A native contract reached this way cannot call back into the EVM. The repository's DecisionGate illustrates the direction. It reads an applicant's settled score decision and can pass a release call to a designated native grant contract. That contract checks the gate identity and pays its configured beneficiary once. This integration source is separate from the published Diana scenario ledger. Its cross-chain token bridge is a separate application with a separate witness. [Cross-VM guide] · [Decision gate] · [Diana proof] · [Bridge guide]
+
+## Fhish Native on CosmWasm
+
+Fhish Native is one Wasm upload instantiated as token, settlement and oracle. A sender encrypts once under the Fhish compact public key. The Solidity token and the CosmWasm token accept the same compact ciphertext, and both journals are evaluated by the same tfhe-rs 1.8.2 coprocessor with the same server key. Each settlement checks ML-DSA-87-signed batches from the configured coprocessor. The native signer hashes length-prefixed fields with SHA-256 and the contract verifies pure ML-DSA-87 inside Wasm, because QoreChain’s PQC module exposes no contract-callable verifier for detached messages. Native settlement trusts its coprocessor for correctness. The EVM deployment has the separate bond and dispute game. [Native guide] · [Native implementation] · [Native signing]
+
+**Parity run.** Alice wrapped 5 QOR and sent Bob an encrypted 1.5 QOR. The local EVM, cw-multi-test and a private QoreChain v3.2.10 validator processed the same compact input. Two members opened **3.5 QOR for Alice and 1.5 QOR for Bob** in each run. The validator charged 1,391,915 SDK gas to settle the payment’s seven results in a hybrid-signed transaction. The Cosmos side rejected an altered batch signature and a replay. A separate two-member withdrawal paid 1,000,000 units. [Native parity] · [Private validator]
+
+| Native path | Status |
+| --- | --- |
+| Public Diana deployment | Awaits governance. Proposal 62 to store the 368,440-byte release was rejected at block 11,089,902 with zero voting power on every option, below the 33.4% quorum. The 10 QOR deposit was refunded. A scan of all 870 Diana code records found no matching checksum. |
+| Cross-VM receipt | Native receipt 84 shows the EVM-to-native path. The EVM decision gate recorded application 1’s approval in an existing receipt book at block 11,054,883. A custom grant payout still needs governance approval. |
+| RDK publication | BLOCKED by stake. Publishing batch 67’s 736-byte digest payload needs 10,000 test QOR in `x/rdk`, 1,000 in `x/multilayer` and fees. Diana’s signed simulation returned `rollup not found`. A local single-validator chain accepted the identical payload at height 8. |
+
+[Governance] · [Cross-VM record] · [RDK]
 
 ## Security analysis
 
@@ -115,14 +156,32 @@ In the reverse direction, the Diana bridge precompile at `0x0901` permits a plai
 | --- | --- |
 | Chain observer or archive operator | TFHE hides encrypted operands subject to the assumed hardness of its lattice problems. Senders, app addresses, operand relationships, lengths, opcodes, public scalars, timings, ACL changes and selected public outputs are visible. Deposits and public exits can link activity to a wallet. |
 | User, reader or app | Domain binding prevents using an attestation under a different user, app, executor or chain. ACL holders can delegate or publish their handles. The gateway verifies knowledge of a correctly encrypted input. The executor checks its attestation. A salary or other real-world claim still needs independent evidence. |
-| Faulty input service or evaluator | The coprocessor has the public server key and can evaluate without key shares. Its signature identifies its claim. A watcher needs the correct key set, retrievable operands, bond, chain access and time before expiry. A missed challenge can let a wrong claim mature. A withholding operator can delay new inputs and results. |
+| Faulty input service or evaluator | The coprocessor has the public server key and can evaluate without key shares. Its signature identifies its claim. A watcher needs the correct key set, the producing evaluator build, retrievable operands, bond, chain access and time before expiry. A missed challenge can let a wrong claim mature. A withholding operator can delay new inputs and results. |
 | Compromised dealer, nodes or reader | The initial dealer sees the full key. One node alone lacks a share and cannot form a quorum. The Diana operator controls all three nodes and can use any two to reconstruct the secret or sign arbitrary releases and rulings. A reader who has opened a value can keep or disclose it. |
 | Censorship, outages or stalled disputes | The chain, coprocessor and stored ciphertexts must be available for new work. A posted unchallenged batch ages by block height. A dispute or a decryption needs a functioning quorum. No protocol deadline forces absent nodes to rule. Events can reconstruct claims, while a lost ciphertext store needs a separate recoverable copy. |
-| Quantum-capable adversary | State encryption, protocol signatures and hybrid delivery have lattice-based components. The design also uses symmetric cryptography, hashes, classical EVM keys, and client and chain software. Compromise at setup, at the wallet or within an authorized window can bypass the cryptographic protections. |
+| Quantum-capable adversary | State encryption (TFHE/LWE), protocol signatures (ML-DSA-87) and hybrid delivery (ML-KEM-1024) have lattice-based components. Input-validity proofs are pairing-based and classical. Forging one would not reveal encrypted data. The design also uses symmetric cryptography, hashes, classical EVM keys, and client and chain software. Compromise at setup, at the wallet or within an authorized window can bypass the cryptographic protections. |
 
 The distinction between authorizing an operation and authorizing disclosure matters in practice. In the local mandate run, the agent submitted payments and its read request was refused. A colluding payee could still compare balances before and after a payment. In voting, a unanimous published tally can identify votes in a known electorate. In scoring, repeated public decisions can narrow the range of an applicant's inputs. The application and its public outputs determine these inference risks. [Threat model] · [Testing] · [Application guides]
 
 A signed batch gives the watcher the data it needs to identify the claim. A live honest watcher plus an honest, available quorum is the operational correctness assumption. The agreement test for replicated shares and the engine's smudging margin are implementation checks. Security against malicious participants still needs a proof. [Settlement] · [Shared encoding] · [Engine]
+
+## Input admission and liveness on Diana
+
+**Input admission.** The gateway pins the proof scheme `fhish-tfhe-zkv2-1`. A client declares it in the `scheme` field of `POST /input`. An admission service on the private ingress bridge rejects any other value before the request reaches the verifier, and the route fails closed if that service is down. The verifier independently derives the proof’s binding to the scheme, chain, executor, user, app and type, checks the compact-PKE proof and signs its journal entry. A hybrid-signed Diana memo at height 11,096,043 commits to the verifier’s configuration. Payment receipts walk the executor events back to every input and label each proven one “tfhe-rs compact-PKE (pairing, classical)”. Inputs mined before that anchor, as in batches 72, 73, 79 and 80, are labelled as predating it, with only the attestation evidenced. These knowledge proofs are pairing-based, not post-quantum. TFHE (LWE), ML-DSA-87 and ML-KEM-1024 are the post-quantum layers, and the verifier is trusted to run its check off chain. [Input admission] · [Receipt labels] · [Compatibility]
+
+**Per-batch gas.** The worker simulates the exact ML-DSA-signed batch, adds 20% plus 5,000 gas and caps the limit at the previous ceiling. Before this change, retained logs show 143 failed attempts to post batch 87 with 0.284651 QOR available against 0.413400 required upfront, until a 2.0 test QOR transfer. For batch 89 the estimate was 389,716 gas. The upfront requirement fell from 0.407040 to 0.062627 QOR and the receipt charged 0.043843 QOR. [Hosted worker] · [Latency record]
+
+| Signed-out payment, batch 89 | Measured |
+| --- | ---: |
+| Click → transfer mined | 9.7 s |
+| Transfer → batch posted (9 blocks) | 13.0 s |
+| Posted → final (60 blocks) | 88.3 s |
+| Final → balance opened in the browser | 16.0 s |
+| Click → verified opening, replies from all three nodes | 127.0 s |
+
+The payment reached its batch 22.7 s after the click. Most of the remaining wait is the 60-block challenge window. Settlement rejected the result proof one block before finality and accepted it at the final block. In the later batch 90 payment the balance opened about 128 s after the click. One evaluator with one Rayon thread ran under a 0.8-vCPU quota and evaluated the six operations in 4.288 s. [Latency record] · [Film review]
+
+**Challenge watch.** A GitHub-hosted workflow starts every five minutes, and each job polls for five minutes at 15-second intervals. It compares the hosted replay with Diana’s batches, finality and challenge transactions at one RPC block and fails on a finalized difference, a missing challenge or an incomplete check. The automated challenger uses a dedicated address funded with 0.8 test QOR. Its classical and ML-DSA keys are held only as a GitHub Actions secret. Only complete, recent replay data from the pinned Linux build for batches 49 onward can trigger it. It checks the posting transaction, rebuilds the Merkle proof, simulates the challenge, submits the 0.5 QOR bond and checks the mined event. A local devchain drill mined such a challenge and the committee invalidated the batch. A Diana challenge must land inside the 60-block window. GitHub queues scheduled runs and can leave gaps between them, which is a stated limit. The recomputed digest also comes from the hosted watchtower, which the same operator runs. [Challenge watch] · [Automated challenger]
 
 ## Performance measurements
 
@@ -200,9 +259,11 @@ The Fhish figures above apply to the named local workloads and Diana receipts. C
 
 **Prove correct evaluation.** The EVM verifier can establish who signed a batch, when it became final and which bytes it committed. A future verifiable-FHE or zero-knowledge proof would need to bind the ordered program, input commitments, parameter and evaluation-key set, arithmetic semantics and output commitments. Verification should detect a false computation even when no watcher raises a challenge. Input admission already uses a pairing-based proof of knowledge. A lattice-based replacement would give input validity post-quantum soundness. [Settlement] · [Threat model]
 
-**Build a malicious-secure MPC KMS.** Independent operators, a reviewed protocol for partial decryption and a proven bound on repeated releases would strengthen the current committee. Refreshing shares, replacing failed parties and recovering historical ciphertexts need explicit protocols. Signing an envelope identifies its sender. Stronger protection requires verifying each contribution and defining how peers proceed when a participant equivocates or stops responding. [Node] · [Shared encoding] · [Testing]
+**Build a malicious-secure MPC KMS.** Independent operators, a reviewed protocol for partial decryption and a proven bound on repeated releases would strengthen the current committee. Seats `node1` and `node2` must both move to separate administrators before the original host loses its quorum. Refreshing shares, replacing failed parties and recovering historical ciphertexts need explicit protocols. Signing an envelope identifies its sender. Stronger protection requires verifying each contribution and defining how peers proceed when a participant equivocates or stops responding. [Node] · [Shared encoding] · [Testing]
 
-**Make availability and finality measurable.** Watchers need retrievable inputs and a reproducible build before the challenge window closes. Independent ciphertext replication, evaluation vectors verified on separate physical hosts, and tests for delayed ancestor disputes would make those assumptions testable. An earlier capacity test missed its single-batch target after the relayer split the workload. The later test adjusted its batch size using mined receipts and reached the near-limit result reported above. Sustained multi-operator throughput remains an open measurement. [Suite record] · [Testing] · [Docker proof]
+**Make availability and finality measurable.** Watchers need retrievable inputs and the producing evaluator build before the challenge window closes. Recording the evaluator in each batch, independent ciphertext replication, a challenger without scheduling gaps and tests for delayed ancestor disputes would make those assumptions testable. An earlier capacity test missed its single-batch target after the relayer split the workload. The later test adjusted its batch size using mined receipts and reached the near-limit result reported above. Sustained multi-operator throughput remains an open measurement. [Suite record] · [Testing] · [Docker proof]
+
+**Deploy natively.** Fhish Native needs a governance-approved code ID on Diana. RDK publication needs 10,000 test QOR of rollup stake and 1,000 for a sidechain layer. [Governance] · [RDK]
 
 ## References
 
@@ -215,6 +276,7 @@ The repository paths in this edition identify the source or run used for each cl
 - **Cryptographic implementation.** Pinned engine configuration, TFHE and replicated shares, setup, relayer, watchtower, node and client. [Engine build] · [Engine] · [Ceremony] · [Relayer] · [Watchtower] · [Node] · [Shared encoding] · [Client]
 - **Integration and applications.** CosmWasm source, decision gate, confidential payment example, application guides and read-only inspection interface. [Native implementation] · [Decision gate] · [Payment contract] · [Application guides] · [MCP]
 - **Experiments.** Test environment and method, core runs, extended application runs, independent replay and suite outcomes. [Testing] · [Local proof] · [Docker proof] · [Bridge run] · [Extended Docker run] · [Replay] · [Suite record]
+- **Live operation.** Epoch replay, input admission, liveness, custody and native deployment. [Epoch replay] · [Input admission] · [Latency record] · [Operator handoff] · [Native guide]
 - **Security assumptions.** Fhish threat model and documented limitations. The current engine's Boolean equality implementation and its determinism test supersede the older Boolean-dispute qualification. [Threat model] · [Engine] · [Determinism test]
 
 ### Cryptography, QoreChain and related protocols
@@ -302,5 +364,27 @@ Copyright (c) 2026 Nivesh Gajengi. MIT license.
 [Unsigned-input rejection]: https://explore.qore.network/tx/A6EAFAD61976432300917729CF2BD23B0E7D7001781ABE5BE9ED5A515AA9DA4C
 
 [Public replay]: ../proof/public-replay-diana.json
+[Epoch replay]: ../proof/watchtower-epochs-diana.json
+[Cross-build comparison]: ../proof/watchtower-linux-before-diana.json
+[Workstation outputs]: ../proof/watchtower-workstation-diana.json
+[Evaluator builds]: ../PERFORMANCE.md
+[Challenge watch]: ../proof/challenge-watch-diana.json
+[Automated challenger]: ../../packages/node/src/auto-challenge.mjs
+[Input admission]: ../../deploy/vps/input-admission.py
+[Receipt labels]: ../../deploy/web/payment/diana.mjs
+[Compatibility]: ../COMPAT.md
+[Hosted worker]: ../../deploy/vps/worker.mjs
+[Latency record]: ../../deploy/demo/proof/latency-diana.json
+[Film review]: ../film/REVIEW.md
+[Ceremony verification]: ../proof/ceremony-verification-diana.json
+[Custody audit]: ../proof/operator-users-diana.json
+[Operator handoff]: ../OPERATORS.md
+[Privacy audit]: ../PRIVACY.md
+[Native guide]: ../cosmos/README.md
+[Native parity]: ../cosmos/payment.json
+[Private validator]: ../cosmos/qore-local.json
+[Governance]: ../cosmos/GOVERNANCE.md
+[Cross-VM record]: ../../cross-vm/diana.json
+[RDK]: ../RDK.md
 [Proof journal]: https://fhish-api.201-18-198-162.sslip.io/proof-checks
 [Rehearsal anchor]: https://explore.qore.network/tx/AB67090C917D182123CA82BCBAC9469CC00FE0E30661807FCF954D0489B9CFD6
