@@ -21,3 +21,7 @@ await taker.otc(otc).fill(order.id);
 A fill charges the exact quote or zero. The base leg moves only when the quote leg matches. A failed attempt leaves the escrow available for a retry, and the maker can cancel and recover the remaining lot. Both asset movements occur within the same EVM transaction.
 
 [ConfidentialOTC source](../../packages/contracts/src/usecases/ConfidentialOTC.sol)
+
+## Live on Diana
+
+The console's [Trade tab](https://fhish-qorechain.vercel.app/#/trade) offers part of a sponsored 0.01 test QOR to a demo taker with a sealed 25 Cash limit. Order 1 filled at block 11,134,102, and the visitor opened both balances. [Order](https://explore.qore.network/tx/0xdccabf3bf243e5e6eab20267121e62769fdb11cf793bf0bbed2a4a985ff7973a?network=testnet) · [Fill](https://explore.qore.network/tx/0xf473fc92e8b672c8d828d6f6c76f84c493d69c6a1b86b50331daeb905fbf6b75?network=testnet) · [Claims](../CLAIMS.md#sponsored-auction-and-trade-tabs)

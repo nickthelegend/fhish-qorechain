@@ -6,6 +6,16 @@ Two named counterparties settle an encrypted fixed-price trade in two confidenti
 
 The maker authorizes the base token, then escrows the offered quantity and names a taker. The taker can privately inspect the actual escrow and price from the order before authorizing the quote token. Read the order ID from the Offered event.
 
+## Try it without a wallet
+
+The [Trade tab](/#/trade) uses a ConfidentialOTC desk on Diana that sells Native, wrapped test QOR, for Cash. You get a fresh single-use account holding 0.01 wrapped test QOR. Your browser encrypts the size and the price for the whole order. The service signs the offer and names its demo taker as counterparty.
+
+The demo taker approves an encrypted limit of 25 Cash and fills. The contract compares the price with that limit on ciphertexts. The order either exchanges both legs or moves zero, and nobody decrypts the terms to decide. Your browser then opens the Cash you received and your remaining Native from replies sealed to its own key. The taker opens its own balance with its key. The order ID, both addresses and the transactions are public. The size and price are not.
+
+Each IP can start three app sessions an hour, and the service accepts three trading sessions per UTC day while its sponsor budget lasts.
+
+Order 1 filled at block 11,134,102. The visitor opened the Cash received and the Native left in the browser. [Order](https://explore.qore.network/tx/0xdccabf3bf243e5e6eab20267121e62769fdb11cf793bf0bbed2a4a985ff7973a?network=testnet) · [Fill](https://explore.qore.network/tx/0xf473fc92e8b672c8d828d6f6c76f84c493d69c6a1b86b50331daeb905fbf6b75?network=testnet) · [Plaintext search](/proof/apps-privacy-scan-diana.json)
+
 ## Run the example
 
 The maker escrows 7 base tokens for a named taker. The taker authorizes 3 quote tokens and fills the offer. Each party opens their own incoming balance.

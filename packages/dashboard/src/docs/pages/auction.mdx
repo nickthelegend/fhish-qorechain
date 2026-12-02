@@ -6,6 +6,16 @@ A seller escrows a confidential lot. Each bidder locks the same deposit and subm
 
 Deploy SealedAuction with payment token, lot token, fixed deposit and closing block. The seller authorizes the lot transfer and lists its size. Bidders authorize the payment token before bidding. A bid above the actual deposit, a zero bid or an unfunded lot cannot win. FHE.max tracks the highest price and an encrypted selection retains the earliest positive bid on a tie.
 
+## Try it without a wallet
+
+The [Auction tab](/#/auction) runs a sponsored round on Diana. The Fhish service deploys a SealedAuction with a 0.01 test QOR deposit in the Native wrapper and lists 5 Goods. Two demo bidders run by the service each place a sealed bid that the service encrypts. You get a fresh single-use account and seal a bid in your browser. The service signs your bid transaction, but it never sees your amount.
+
+At the closing block the service calls close. Two of the three committee nodes sign the winning bidder index after its batch passes the challenge window. The service then settles your deposit. Your browser opens the refund from replies sealed to its own ML-KEM key. Losing bids stay sealed, including the demo bidders' bids. The deposit, participation and the winner's address are public.
+
+Each IP can start three app sessions an hour, and the service accepts two auction sessions per UTC day while its sponsor budget lasts. When the budget runs out, the tab says so.
+
+The first signed-out round closed at block 11,133,851. Nodes 0 and 2 revealed demo bidder 2 as the winner. The visitor opened its full 0.01 QOR refund in the browser. [Visitor bid](https://explore.qore.network/tx/0x2c6c3e2db9f617f87e9e7cd418fd1ecc13846a44575b30b7c1ce34c807411cc5?network=testnet) · [Committee reveal](https://explore.qore.network/tx/0x5b96aab19ce43eeb74d4c602b14c5c823498e79c389706e5f5f0ca9a1f6b58f3?network=testnet) · [Plaintext search](/proof/apps-privacy-scan-diana.json)
+
 ## Run the example
 
 List one lot. A bidder deposits 10 and submits an encrypted bid of 7. After closing, the buyer opens a balance of one lot and the seller opens proceeds of 7.

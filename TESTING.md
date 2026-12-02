@@ -11,6 +11,20 @@ The local devchain fraud drill passed for both the independent CLI watcher and t
 The Diana dry-run checked 1,112 leaves across 90 batches and found only the already-challenged historical drill. [Local submission evidence](docs/proof/automated-challenge-local.json) · [Diana dry-run](docs/proof/challenge-watch-diana.json)
 
 
+## Sponsored Auction and Trade tabs · December 2, 2026 UTC
+
+`node deploy/web/apps-session.mjs docs/proof/apps-browser-diana.json [auction|trade]` opens the production tab in a fresh headless Chrome context with no wallet provider, claims one real sponsored session and drives it to the opened result. It checks the 44 px start control and horizontal overflow at 1440 and 375 px, and saves screenshots of the same live page at both widths for each stage. [Runner](deploy/web/apps-session.mjs) · [Screenshots](docs/proof/apps/)
+
+| Flow | Result on Diana | Timing |
+| --- | --- | --- |
+| Auction, round 1 | Bid 0.005458 QOR sealed at block 11,133,634 against two demo bids. Nodes 0 and 2 revealed demo bidder 2 (request 27, batch 106). The browser opened the full 0.01 QOR refund from batch 107 with nodes 0, 1 and 2. | 111 s to bid entry, 300-block bidding window, 129 s close to reveal (about 90 s of it waiting for node gas), 125 s reveal to refund |
+| Trade, order 1 | 0.006421 QOR offered for 17.560284 Cash. The demo taker filled at block 11,134,102 under its sealed 25 Cash limit. The browser opened 17.560284 Cash and 0.003579 QOR. | 36 s to ready, 27 s order to fill, 174 s fill to both openings |
+| Trade, order 0 (Node client) | 0.004321 QOR for 12.345678 Cash, filled. Opened 12.345678 Cash and 0.005679 QOR with nodes 0, 1 and 2. | First run, before the tab release. A wrong input binding on the taker's limit was fixed during the run. |
+
+`node scripts/privacy/apps-scan.mjs docs/proof/apps-privacy-scan-diana.json docs/proof/apps-browser-diana.json docs/proof/apps-api-trade-diana.json` searched 21 transactions for each plaintext as an 8-byte and a 32-byte word at every byte offset. It found 0 occurrences. Its positive control found the public deposit in the auction's deploy calldata. [Scan output](docs/proof/apps-privacy-scan-diana.json)
+
+The over-limit trade path, where nothing moves, and a visitor win with lot collection were not exercised live. The local scenario harness covers both: an underfunded quote changes neither wallet, and the winning bidder collects the lot. [Auction and OTC scenarios](packages/node/src/usecases/scenarios.mjs#L112)
+
 ## Settlement recovery · December 2, 2026 IST
 
 Diana finalized the ten stalled operations (sequences 1044–1053) in batch 87 after the deployer transferred 2.0 test QOR to the coprocessor. [Funding receipt](https://explore.qore.network/tx/0287172B207B2AE3B55799F59B727E693211ADCF1641660F3D010AE5FAB2E34D) · [Batch 87](https://fhish-api.201-18-198-162.sslip.io/batch/87)

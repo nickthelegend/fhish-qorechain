@@ -21,3 +21,7 @@ await keeper.auction(auction).collectLot();
 Anyone can settle each deposit once. The winner gets the lot and change, the seller gets the clearing price and each losing bidder gets their deposit back. If nobody wins, the lot returns to the seller. Even the payment auditor sees only the fixed deposit and refund for a losing bid. Publication of the winning index reveals the ordering implied by that outcome.
 
 [SealedAuction source](../../packages/contracts/src/usecases/SealedAuction.sol)
+
+## Live on Diana
+
+The console's [Auction tab](https://fhish-qorechain.vercel.app/#/auction) runs a sponsored round without a wallet. Two demo bidders run by the service compete with a bid sealed in your browser. In round 1 nodes 0 and 2 revealed demo bidder 2 as the winner, and the visitor opened a full refund. [Bid](https://explore.qore.network/tx/0x2c6c3e2db9f617f87e9e7cd418fd1ecc13846a44575b30b7c1ce34c807411cc5?network=testnet) · [Committee reveal](https://explore.qore.network/tx/0x5b96aab19ce43eeb74d4c602b14c5c823498e79c389706e5f5f0ca9a1f6b58f3?network=testnet) · [Claims](../CLAIMS.md#sponsored-auction-and-trade-tabs)
