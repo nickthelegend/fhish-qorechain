@@ -6,6 +6,7 @@ import { db, manifest, refillHealth } from "./pool.mjs";
 import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
   maxDailyLeases, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
 import { submitOnce } from "./transactions.mjs";
+import { appHealth, publicView, queueRequest, reserveVisitor, visitorByLease } from "./apps-db.mjs";
 
 const deployment = manifest(), origin = "https://fhish-qorechain.vercel.app";
 const proxy = new Set((process.env.TRAEFIK_IPS ?? "").split(","));
@@ -74,6 +75,24 @@ function senderHandle(receipt,account) {
   }
   fail(409,"Waiting for a mined payment.");
 }
+// Auction and trade sessions. This process only records the visitor's request. The apps worker signs.
+const sealedInput = input => input && /^0x[0-9a-f]{64}$/i.test(input.handle) && /^0x(?:[0-9a-f]{2}){1,16000}$/i.test(input.proof);
+function appAction(route, lease, ip, body) {
+  const [, kind, op] = route.split("/");
+  if (op === "session") reserveVisitor(kind, lease, ip, body);
+  const row = visitorByLease(lease);
+  if (!row || Date.now()-row.issued>2*hour) fail(401,"Session expired. Start a new demo.");
+  if (op === "bid") {
+    if (!sealedInput(body)) fail(400,"Invalid encrypted bid.");
+    queueRequest(row,"auction","ready",{handle:body.handle,proof:body.proof});
+  }
+  if (op === "offer") {
+    if (!sealedInput(body.sell) || !sealedInput(body.ask)) fail(400,"Invalid encrypted order.");
+    queueRequest(row,"trade","ready",{sell:{handle:body.sell.handle,proof:body.sell.proof},ask:{handle:body.ask.handle,proof:body.ask.proof}});
+  }
+  return publicView(visitorByLease(lease));
+}
+const appRoutes = ["/auction/session","/auction/state","/auction/bid","/trade/session","/trade/state","/trade/offer"];
 // The batch poster needs the upfront gas before it can finalize the judge's result.
 const paid = db.prepare(`SELECT a.*, t.hash AS paymentHash FROM accounts a JOIN transactions t
   ON t.address=a.address AND t.action='pay' WHERE a.lease IS NOT NULL AND (a.ready=1 OR
@@ -117,22 +136,24 @@ http.createServer(async (req,res)=>{
   res.setHeader("Cache-Control","no-store");
   const reply = (status,data) => { res.writeHead(status,{"Content-Type":"application/json"}); res.end(JSON.stringify(data)); };
   try {
-    if (req.url==="/health" && req.method==="GET") return reply(200,{network:"diana",refill:refillHealth(),ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n});
+    if (req.url==="/health" && req.method==="GET") return reply(200,{network:"diana",refill:refillHealth(),ready:db.prepare("SELECT count(*) AS n FROM accounts WHERE ready=1 AND lease IS NULL").get().n,apps:appHealth()});
     if (req.headers.origin!==origin) fail(403,"Unknown origin.");
     res.setHeader("Access-Control-Allow-Origin",origin);
     res.setHeader("Access-Control-Allow-Headers","authorization, content-type");
     res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");
     if (req.method==="OPTIONS") return reply(204,null);
-    if (req.method!=="POST" || !["/session","/pay","/read"].includes(req.url)) fail(404,"Unknown operation.");
+    if (req.method!=="POST" || ![...appRoutes,"/session","/pay","/read"].includes(req.url)) fail(404,"Unknown operation.");
     const peer = req.socket.remoteAddress.replace(/^::ffff:/,""), ip=req.headers["x-real-ip"];
     if (!proxy.has(peer) || !isIP(String(ip))) fail(503,"Setup required · Cannot verify the client address.");
     const token = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization??"")?.[1];
     if (!token) fail(401,"Missing session credential.");
     const lease = digest(token);
     let size=0; const chunks=[];
-    for await (const chunk of req) {size+=chunk.length; if(size>40000) fail(413,"Session payload too large.");chunks.push(chunk);}
+    const limit = req.url==="/trade/offer" ? 80000 : 40000;
+    for await (const chunk of req) {size+=chunk.length; if(size>limit) fail(413,"Session payload too large.");chunks.push(chunk);}
     let body; try { body=JSON.parse(Buffer.concat(chunks)); } catch {fail(400,"Expected JSON.");}
     if (!body || typeof body!=="object" || Array.isArray(body)) fail(400,"Expected an object.");
+    if (appRoutes.includes(req.url)) return reply(200,appAction(req.url,lease,digest(String(ip)),body));
     if (req.url==="/session") reserve(lease,digest(String(ip)),body);
     const row = lookup(lease);
     if (!row || Date.now()-row.issued>2*hour) fail(401,"Session expired. Start a new demo.");

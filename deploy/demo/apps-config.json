@@ -1,0 +1,19 @@
+{
+  "native": "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+  "cash": "0x4328d6ef2306f838849685035facb97461c76c28",
+  "goods": "0x4b87f9ff67bce2f47c30298006b8cfaf95838e96",
+  "otc": "0x8c5320998871473d48d307f0a7fad79c2ce21bbe",
+  "relayer": "https://fhish-api.201-18-198-162.sslip.io",
+  "deposit": 10000,
+  "lotUnits": 5000000,
+  "takerCap": 25000000,
+  "biddingBlocks": 300,
+  "joinBlocks": 180,
+  "visitorGrantUqor": 520000,
+  "serviceFloorUqor": 700000,
+  "serviceTopUpUqor": 1200000,
+  "auctionReserveUqor": 1600000,
+  "tradeReserveUqor": 900000,
+  "dailyAuctions": 3,
+  "dailyTrades": 4
+}

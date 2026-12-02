@@ -56,6 +56,26 @@ services:
       - ./refill-secrets/wrapping-key:/run/secrets/refill-wrap:ro
     logging:
       options: { max-size: "2m", max-file: "2" }
+  apps:
+    image: fhish-diana:local
+    pull_policy: never
+    command: ["node", "/repo/deploy/demo/apps.mjs"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ulimits: { core: 0 }
+    restart: unless-stopped
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 0.75
+    tmpfs: ["/tmp:size=32m"]
+    volumes:
+      - ./code:/repo/deploy/demo:ro
+      - ./state:/state
+      - ../diana.json:/config/diana.json:ro
+    logging:
+      options: { max-size: "2m", max-file: "2" }
 networks:
   coolify:
     external: true

@@ -171,7 +171,8 @@
     "BridgedQOR": "0x10837dfd3151b25235c249f87e1ccefdb9f66877",
     "BridgeWrapper": "0x27ccee85abc03c6f4ed2935746daf6273ba9757b",
     "SealedAuction": "0xdab1d3d78b59363b8853032dc8e17adbad4e1081",
-    "SecretTally": "0xc317d94acfa7de15d1be467edc7e5e76950d43f1"
+    "SecretTally": "0xc317d94acfa7de15d1be467edc7e5e76950d43f1",
+    "ConfidentialOTCLive": "0x8c5320998871473d48d307f0a7fad79c2ce21bbe"
   },
   "txs": {
     "FhishExecutor": {
@@ -622,6 +623,24 @@
       "target": "0xc0f79c4479cc3926334d4a836080e1daade2f1aa",
       "gasUsed": "44712",
       "effectiveGasPriceWei": "112500000000"
+    },
+    "ConfidentialOTCLive": {
+      "contract": "ConfidentialOTC",
+      "address": "0x8c5320998871473d48d307f0a7fad79c2ce21bbe",
+      "hash": "0xb5fd796477dc97546305ef2c5f2482f6b03151333e4e482e142a250f7e3d7c5b",
+      "block": 11133084,
+      "gasUsed": "675959",
+      "effectiveGasPriceWei": "112500000000",
+      "sender": "0x3Bbd1B4B1E0A867893B01720718Ac02cd65C1eFE",
+      "nativeHash": "BCDDC1440104D55120C35608586A034EA68FA3DE37EE1F5B7061B8922BF69E5B",
+      "explorer": "https://explore.qore.network/tx/BCDDC1440104D55120C35608586A034EA68FA3DE37EE1F5B7061B8922BF69E5B",
+      "windowTx": null,
+      "creationBytecodeHash": "0x48cdfb905c1c6ea8339c8815953baf627fa56f607a1d139790cb0d13936d08e0",
+      "constructorArguments": [
+        "0xf2a07dad02f95c18eba09f84c6ad7b76b651150a",
+        "0x4328d6ef2306f838849685035facb97461c76c28"
+      ],
+      "purpose": "Live trading demo: Native (wrapped test QOR) sold for Cash"
     }
   },
   "executor": "0x837f8277c539211ab45316381c61dc2f372a4b76",
