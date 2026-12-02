@@ -39,6 +39,7 @@
 .demo-progress li[data-active=true] { border-color:#328574; }
 .demo-progress strong { font-size:13px; }
 .demo-progress strong::before { content:counter(stage) " · "; color:var(--muted); font:12px var(--mono); }
+.demo-progress:has(li:nth-child(5)) { grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:16px; }
 .demo-progress span { color:var(--muted); font-size:12.5px; line-height:1.45; overflow-wrap:anywhere; }
 .demo-pay code { overflow-wrap:anywhere; }
 .demo-pay details { border-top:1px solid var(--line); padding-top:4px; }
@@ -84,9 +85,11 @@
 .chain-sees .sub { margin:0 0 14px; }
 .chain-sees table { width:100%; border-collapse:collapse; }
 .chain-sees tr + tr th,.chain-sees tr + tr td { border-top:1px solid var(--line); }
-.chain-sees th { width:34%; padding:12px 12px 12px 0; white-space:normal; color:var(--muted); font-size:13px; font-weight:500; text-align:left; vertical-align:top; }
+.chain-sees .tablewrap { border:0; background:transparent; border-radius:0; }
+.chain-sees th { background:transparent; width:34%; padding:12px 12px 12px 0; white-space:normal; color:var(--muted); font-size:13px; font-weight:500; text-align:left; vertical-align:top; }
 .chain-sees td { padding:12px 0; white-space:normal; overflow-wrap:anywhere; }
-.chain-sees td a { display:inline-flex; align-items:center; min-height:32px; }
+.chain-sees td a { display:inline-flex; align-items:center; min-height:32px; color:#235a37; text-decoration:underline; text-underline-offset:3px; }
+.chain-sees ul.steps { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
 .demo-pay form .row .amount-label { flex:1 1 200px; width:auto; }
 
 @media (max-width:1000px) {
@@ -101,6 +104,6 @@
   .amount-field { max-width:none; flex-basis:100%; }
   .demo-form .btn { width:100%; }
   .demo-account .demo-note { margin-left:0; }
-  .demo-progress { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .demo-progress,.demo-progress:has(li:nth-child(5)) { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .chain-sees th { width:40%; }
 }
