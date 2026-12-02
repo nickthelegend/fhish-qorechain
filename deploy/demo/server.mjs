@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import { db, manifest, refillHealth } from "./pool.mjs";
 import { identity, tokenAbi, parseAbi, mldsa87, toHex, hexToBytes, keccak256, decodeEventLog, wrapUnits,
-  maxDailyLeases, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg } from "./chain.mjs";
+  maxDailyLeases, rest, evmToQor, fetchEvmWindow, nativeTx, openEvmWindowMsg, windowTx } from "./chain.mjs";
 import { submitOnce } from "./transactions.mjs";
 import { appHealth, publicView, queueRequest, reserveVisitor, visitorByLease } from "./apps-db.mjs";
 
@@ -41,9 +41,10 @@ async function action(route, row, body) {
   if (route === "/session") {
     const targets = [deployment.token,deployment.sealKeys,deployment.oracle].map(a=>a.toLowerCase());
     const good = w => w.live && w.remainingBlocks > 240n && w.remainingTxs >= 3n && w.allowedTargets.length===3 && targets.every(t=>w.allowedTargets.some(address=>address.toLowerCase()===t));
+    let opened = null;
     if (!db.prepare("SELECT 1 FROM transactions WHERE address=? AND action='bind'").get(me)) {
       if (!good(await fetchEvmWindow({rest,address:a.cosmos}))) {
-        await nativeTx(a,[openEvmWindowMsg({sender:a.cosmos,blocks:17280,maxTxs:3,maxValue:375000,allowedTargets:targets})]);
+        opened = await nativeTx(a,[openEvmWindowMsg({sender:a.cosmos,blocks:17280,maxTxs:3,maxValue:375000,allowedTargets:targets})]);
         if (!good(await fetchEvmWindow({rest,address:a.cosmos}))) throw Error("Scoped window not ready");
       }
       const binding = await a.pub.readContract({address:deployment.sealKeys,abi:registry,functionName:"bindingDigest",args:[me,keccak256(row.kem),row.xkey]});
@@ -52,7 +53,10 @@ async function action(route, row, body) {
     } else {
       await submitOnce(a,"bind"); // Reconcile a response lost after signing.
     }
-    return {address:me, recipient:deployment.deployer, token:deployment.token, chainId:9800, wrapUnits};
+    // The browser shows the hybrid ML-DSA-87 window transaction that authorizes this account's EVM transactions.
+    const bind = db.prepare("SELECT hash FROM transactions WHERE address=? AND action='bind'").get(me)?.hash ?? null;
+    const window = opened ?? await windowTx(a.cosmos).catch(() => null);
+    return {address:me, recipient:deployment.deployer, token:deployment.token, chainId:9800, wrapUnits, window, bind};
   }
   if (!db.prepare("SELECT 1 FROM transactions WHERE address=? AND action='bind'").get(me)) fail(409,"Finish opening the session first.");
   if (route === "/pay") {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { testnet, request, blocksLeft, ChainSees, encryptAndAttest, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
+import { testnet, request, blocksLeft, ChainSees, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
 import { RELAYER } from "./lib/fhish.js";
+import { signedInput, SigningStage, TAG, useServerSigning, useSigning } from "./SigningStage.jsx";
 
 const steps = [["account", "Sponsored account"], ["round", "Auction round"], ["encryption", "Encryption"], ["bid", "Diana bid"], ["close", "Close & committee reveal"], ["read", "Sealed refund"]];
 
@@ -9,6 +10,14 @@ export default function DemoAuction() {
   const { view, state, busy, error, run, head } = app;
   const [amount, setAmount] = useState(""), [local, setLocal] = useState({}), [opened, setOpened] = useState(null), [scans, setScans] = useState([]);
   const update = (key, text) => setLocal(p => ({ ...p, [key]: text }));
+  const sign = useSigning();
+  useServerSigning(view, sign, { action: "bid", actionLabel: "sealed bid" });
+  // FhishCommittee checks each node's ML-DSA-87 signature on the reveal with pqcVerify before the oracle settles it.
+  useEffect(() => {
+    if (!view?.txs?.bid || !round?.reveal?.closeTx) return;
+    if (!round.reveal.settledTx) sign.begin("reveal", "Committee reveals the winner", TAG.pq);
+    else sign.done("reveal", "nodes " + round.reveal.signers.join(" + ") + " signed the result · checked by pqcVerify on chain", round.reveal.settledTx);
+  }, [round?.reveal?.closeTx, round?.reveal?.settledTx, view?.txs?.bid]);
   const round = view?.round, deposit = BigInt(round?.deposit ?? 10000);
   const winnerLabel = round?.winner && (round.winner.toLowerCase() === view.address?.toLowerCase() ? "You" : round.demoBidders.find(b => b.address.toLowerCase() === round.winner.toLowerCase())?.label ?? short(round.winner));
 
@@ -16,7 +25,7 @@ export default function DemoAuction() {
     const s = state.current;
     const value = units(amount, deposit, "a bid in QOR");
     s.bidValue = value;
-    s.input ??= await encryptAndAttest(value, view.address, round.auction, msg => update("encryption", msg));
+    s.input ??= await signedInput(value, view.address, round.auction, sign, "", msg => update("encryption", msg));
     s.bidAt = new Date().toISOString();
     update("encryption", "Encrypted in this browser · " + short(s.input.ctDigest));
     app.setView(await request(s, "/auction/bid", { handle: s.input.handle, proof: s.input.proof }));
@@ -31,7 +40,10 @@ export default function DemoAuction() {
         const claim = await fetch(RELAYER + "/handle/" + round.reveal.handle).then(r => r.ok ? r.json() : null).catch(() => null);
         if (claim) update("revealBatch", claim.batchId);
       }
-      const reads = await openReads(s, view, update);
+      sign.begin("read", "Private reads inside your window", TAG.evm);
+      sign.done("read", view.reads.length + " private read" + (view.reads.length > 1 ? "s" : "") + " signed by the demo service", view.reads[0]?.hash);
+      const reads = await sign.track("open", "Committee shares sealed to this tab", TAG.kem, () => openReads(s, view, update));
+      sign.done("open", "each node's ML-DSA-87 signature verified and its ML-KEM-1024 envelope opened here · nodes " + reads[0].nodes.join(", "));
       const refund = reads[0].value, won = view.result.won;
       const expected = won ? deposit - s.bidValue : deposit;
       if (refund !== expected) throw Error("Opened refund differs from the auction rules.");
@@ -71,6 +83,7 @@ export default function DemoAuction() {
         <form onSubmit={e => { e.preventDefault(); run("Bid in progress…", bid); }}><label htmlFor="auction-amount">Your sealed bid in QOR</label>
           <div className="row"><input id="auction-amount" inputMode="decimal" placeholder="0.005" autoComplete="off" value={amount} disabled={!!busy || view.state !== "ready"} onChange={e => setAmount(e.target.value)}/>
             <button className="btn" disabled={!!busy || view.state !== "ready"}>{busy || (view.state === "ready" ? "Encrypt & bid" : view.txs?.bid ? "Bid sealed" : "Preparing account…")}</button></div></form>
+        <SigningStage sign={sign}/>
         <Progress items={steps} steps={progress}/>
         {view.txs && <details><summary>Transaction evidence</summary>
           <p>Account funding <Tx hash={view.txs.grant}/> · Window <Tx hash={view.txs.window}/> · Seal key <Tx hash={view.txs.bind}/></p>

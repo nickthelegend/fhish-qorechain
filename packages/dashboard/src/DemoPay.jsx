@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { decodeEventLog, toHex } from "viem";
 import { generateSealKeys } from "@qorechain/qoreseal";
-import { A, dep, encryptAndAttest, fmtQor, openSealedReceipt, pub, RELAYER, short } from "./lib/fhish.js";
+import { A, dep, fmtQor, openSealedReceipt, pub, RELAYER, short } from "./lib/fhish.js";
+import { batchSignature, batchText, signedInput, SigningStage, TAG, useSigning, windowProof, windowText } from "./SigningStage.jsx";
 import { provenInputLabel } from "../../../deploy/web/payment/diana.mjs";
 import "./demo-pay.css";
 
@@ -32,6 +33,7 @@ export default function DemoPay() {
   const [session,setSession]=useState(null), [amount,setAmount]=useState("");
   const [busy,setBusy]=useState(""), [error,setError]=useState(""), [progress,setProgress]=useState({});
   const update=(key,text)=>setProgress(p=>({...p,[key]:text}));
+  const sign=useSigning();
   async function run(label,fn) {
     if (running.current) return;
     running.current=true; setBusy(label); setError("");
@@ -41,8 +43,15 @@ export default function DemoPay() {
   async function start() {
     state.current ??= {credential:toHex(crypto.getRandomValues(new Uint8Array(32))).slice(2),seal:generateSealKeys()};
     const s=state.current;
-    const info=await request(s,"/session",{kem:toHex(s.seal.mlkemPublicKey),xkey:toHex(s.seal.x25519PublicKey)});
+    sign.begin("window","Post-quantum EVM window for this account",TAG.hybrid);
+    const info=await sign.track("bind","Binding your seal key inside the window",TAG.evm,()=>request(s,"/session",{kem:toHex(s.seal.mlkemPublicKey),xkey:toHex(s.seal.x25519PublicKey)}))
+      .catch(e=>{sign.fail("window","Session not opened");throw e;});
     if (info.chainId!==9800 || info.token.toLowerCase()!==dep.token.toLowerCase()) throw Error("Demo account belongs to another deployment.");
+    if (!info.window) throw Error("Setup required · The demo service did not report this account's window transaction.");
+    const w=await sign.track("window","Post-quantum EVM window for this account",TAG.hybrid,()=>windowProof(info.window));
+    // Opened when the account was prepared, before this session. Its block is shown, not a wait time.
+    sign.done("window",windowText(w),info.window,{window:w,untimed:true});
+    sign.done("bind","ML-DSA-87 binding signature in calldata, checked by pqcVerify",info.bind);
     Object.assign(s,{address:info.address,recipient:info.recipient,wrapUnits:info.wrapUnits});setSession(s);
   }
   async function pay() {
@@ -50,22 +59,31 @@ export default function DemoPay() {
     if (!/^0(?:\.\d{1,6})?$/.test(amount)) throw Error("Enter a positive amount up to 0.01 QOR, with up to six decimal places.");
     const units=BigInt((amount.split(".")[1]??"").padEnd(6,"0"));
     if (units<1n || units>BigInt(s.wrapUnits)) throw Error("Enter an amount from 0.000001 to 0.01 QOR.");
-    s.input ??= await encryptAndAttest(units,s.address,dep.token,msg=>update("encryption",msg));
+    s.input ??= await signedInput(units,s.address,dep.token,sign,"",msg=>update("encryption",msg));
     update("encryption","Encrypted in this browser · "+short(s.input.ctDigest));
     update("payment","Submitting the encrypted transfer to Diana…");
-    s.payment ??= await request(s,"/pay",{handle:s.input.handle,proof:s.input.proof});
-    const receipt=await pub.getTransactionReceipt({hash:s.payment.hash});
+    s.payment ??= await sign.track("evm","Signing and broadcasting confidentialTransfer inside your window",TAG.evm,()=>request(s,"/pay",{handle:s.input.handle,proof:s.input.proof}));
+    sign.done("evm","signed by the demo service, mined before it answered",s.payment.hash);
+    const receipt=await sign.track("mined","Broadcast → mined",TAG.evm,()=>pub.getTransactionReceipt({hash:s.payment.hash}));
     const transfer=receipt.logs.filter(l=>l.address.toLowerCase()===dep.token.toLowerCase()).map(l=>{try{return decodeEventLog({abi:A.ConfidentialQOR,...l});}catch{return null;}}).find(e=>e?.eventName==="ConfidentialTransfer");
     if (receipt.status!=="success" || transfer?.args.from.toLowerCase()!==s.address.toLowerCase() || transfer.args.to.toLowerCase()!==s.recipient.toLowerCase()) throw Error("Payment receipt does not match this demo.");
     update("payment","Diana block "+receipt.blockNumber+" · "+short(receipt.transactionHash));
+    sign.done("mined","block "+receipt.blockNumber.toLocaleString()+" · pqcVerify accepted the gateway attestation on chain",receipt.transactionHash,{untimed:true});
     const handle=transfer.args.fromBalance;
+    // Runs beside the finality wait. A failure stops the payment here and a resume checks again.
+    const batchCheck = s.batch ??= sign.track("batch","Coprocessor batch with your payment",TAG.pq,()=>batchSignature(handle,receipt.blockNumber))
+      .then(b=>{sign.done("batch",batchText(b),b.hash);return b;});
+    batchCheck.catch(()=>{if (s.batch===batchCheck) s.batch=null;});
     update("batch","Waiting for the coprocessor to settle your balance…");
     s.claim ??= await finalClaim(handle,update);
     update("batch","Batch "+s.claim.batchId+" · final Merkle proof verified");
     update("read","Requesting your sealed balance…");
-    s.read ??= await request(s,"/read",{});
+    await batchCheck;
+    s.read ??= await sign.track("read","Signing your private read inside the window",TAG.evm,()=>request(s,"/read",{}));
     const readReceipt=await pub.getTransactionReceipt({hash:s.read.hash});
-    const result=await openSealedReceipt(s.address,handle,s.seal,readReceipt,msg=>update("read",msg));
+    sign.done("read","requestUserDecryption mined in block "+readReceipt.blockNumber.toLocaleString(),s.read.hash);
+    const result=await sign.track("open","Committee shares sealed to this tab",TAG.kem,()=>openSealedReceipt(s.address,handle,s.seal,readReceipt,msg=>update("read",msg)));
+    sign.done("open","each node's ML-DSA-87 signature verified and its ML-KEM-1024 envelope opened here · nodes "+result.nodes.join(", "));
     if (result.digest!==s.claim.postedDigest || result.value!==BigInt(s.wrapUnits)-units) throw Error("Opened balance differs from the finalized payment.");
     update("read","Opened in this tab with nodes "+result.nodes.join(", "));
     update("opened",fmtQor(result.value)+" QOR");
@@ -79,6 +97,7 @@ export default function DemoPay() {
       <form onSubmit={e=>{e.preventDefault();run("Payment in progress…",pay);}}><label htmlFor="demo-amount">Amount to send in QOR</label>
       <div className="row"><input id="demo-amount" inputMode="decimal" placeholder="0.001" autoComplete="off" value={amount} disabled={!!busy||!!session.input} onChange={e=>setAmount(e.target.value)}/>
       <button className="btn" disabled={!!busy||!!progress.opened}>{busy || (progress.opened?"Payment complete":session.input?"Resume payment":"Encrypt & send")}</button></div></form>
+      <SigningStage sign={sign}/>
       <ol className="demo-progress" aria-live="polite">{[["encryption","Encryption"],["payment","Diana transaction"],["batch","Settlement"],["read","Sealed decryption"]].map(([key,label])=><li key={key} data-active={!!progress[key]}><strong>{label}</strong><span>{progress[key]||"Waiting"}</span></li>)}</ol>
       {session.payment && <details><summary>Transaction evidence</summary><p>{provenInputLabel} · <code>{short(session.input.handle)}</code></p><p>Payment <code>{session.payment.hash}</code></p>{session.read&&<p>Private read <code>{session.read.hash}</code></p>}</details>}
       {progress.opened && <p className="demo-result">Your remaining balance <strong>{progress.opened}</strong></p>}</>}

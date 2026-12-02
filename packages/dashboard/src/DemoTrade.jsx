@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { testnet, request, ChainSees, encryptAndAttest, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
+import { signedInput, SigningStage, TAG, useServerSigning, useSigning } from "./SigningStage.jsx";
+import { testnet, request, ChainSees, explorer, fmtQor, Intro, openReads, plaintextScan, Progress, seconds, short, Tx, units, useAppSession } from "./DemoApps.jsx";
 
 const steps = [["account", "Sponsored account"], ["encryption", "Encryption"], ["offer", "Encrypted order"], ["accept", "Demo taker acceptance"], ["fill", "Settlement"], ["read", "Sealed results"]];
 const wrapped = 10000n;
@@ -9,14 +10,16 @@ export default function DemoTrade() {
   const { view, state, busy, error, run } = app;
   const [size, setSize] = useState(""), [price, setPrice] = useState(""), [local, setLocal] = useState({}), [opened, setOpened] = useState(null), [scans, setScans] = useState([]);
   const update = (key, text) => setLocal(p => ({ ...p, [key]: text }));
+  const sign = useSigning();
+  useServerSigning(view, sign, { action: "offer", actionLabel: "encrypted order" });
   const trade = view?.trade, cap = BigInt(trade?.takerCap ?? 25000000);
 
   async function offer() {
     const s = state.current;
     s.size = units(size, wrapped, "a size in QOR");
     s.price = units(price, 1000000000n, "a price in Cash");
-    s.sell ??= await encryptAndAttest(s.size, view.address, trade.otc, msg => update("encryption", "Size · " + msg));
-    s.ask ??= await encryptAndAttest(s.price, view.address, trade.otc, msg => update("encryption", "Price · " + msg));
+    s.sell ??= await signedInput(s.size, view.address, trade.otc, sign, "Size", msg => update("encryption", "Size · " + msg));
+    s.ask ??= await signedInput(s.price, view.address, trade.otc, sign, "Price", msg => update("encryption", "Price · " + msg));
     s.offerAt = new Date().toISOString();
     update("encryption", "Size and price encrypted in this browser · " + short(s.sell.ctDigest) + " · " + short(s.ask.ctDigest));
     app.setView(await request(s, "/trade/offer", { sell: { handle: s.sell.handle, proof: s.sell.proof }, ask: { handle: s.ask.handle, proof: s.ask.proof } }));
@@ -26,7 +29,10 @@ export default function DemoTrade() {
     if (!view || view.state !== "done" || opened || busy) return;
     run("Opening your sealed results…", async () => {
       const s = state.current;
-      const reads = await openReads(s, view, update);
+      sign.begin("read", "Private reads inside your window", TAG.evm);
+      sign.done("read", view.reads.length + " private reads signed by the demo service", view.reads[0]?.hash);
+      const reads = await sign.track("open", "Committee shares sealed to this tab", TAG.kem, () => openReads(s, view, update));
+      sign.done("open", "each node's ML-DSA-87 signature verified and its ML-KEM-1024 envelope opened here · nodes " + reads[0].nodes.join(", "));
       const [cash, native] = reads.map(r => r.value);
       const filled = s.price <= cap;
       if (cash !== (filled ? s.price : 0n) || native !== wrapped - s.size) throw Error("Opened balances differ from the order terms.");
@@ -72,6 +78,7 @@ export default function DemoTrade() {
             <label className="amount-label" htmlFor="trade-price">Price for the whole order in Cash<input id="trade-price" inputMode="decimal" placeholder="12.5" autoComplete="off" value={price} disabled={!!busy || view.state !== "ready"} onChange={e => setPrice(e.target.value)}/></label>
           </div>
           <button className="btn" disabled={!!busy || view.state !== "ready"}>{busy || (view.state === "ready" ? "Encrypt & offer" : view.txs?.offer ? "Order sealed" : "Preparing account…")}</button></form>
+        <SigningStage sign={sign}/>
         <Progress items={steps} steps={progress}/>
         {view.txs && <details><summary>Transaction evidence</summary>
           <p>Account funding <Tx hash={view.txs.grant}/> · Window <Tx hash={view.txs.window}/> · Seal key <Tx hash={view.txs.bind}/></p>

@@ -48,6 +48,15 @@ export async function nativeTx(actor, messages, { classical = false, maxFee = 10
   } finally { client.disconnect(); }
 }
 
+// The latest hybrid-signed native transaction that opened this account's EVM window (public chain data).
+export async function windowTx(cosmos) {
+  const query = encodeURIComponent("message.sender='" + cosmos + "'");
+  const r = await fetch(rest + "/cosmos/tx/v1beta1/txs?query=" + query + "&order_by=ORDER_BY_DESC&pagination.limit=50", { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw Error("Diana REST could not list this account's transactions");
+  const found = (await r.json()).tx_responses?.find(t => t.code === 0 && t.tx.body.messages.some(m => m["@type"] === "/qorechain.pqc.v1.MsgOpenEVMWindow"));
+  return found?.txhash ?? null;
+}
+
 export function bankSend(fromAddress, toAddress, amount) {
   return { typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: {
     fromAddress, toAddress, amount: [{ denom: "uqor", amount: String(amount) }],
