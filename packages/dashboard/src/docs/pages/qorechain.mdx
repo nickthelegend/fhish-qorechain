@@ -1,3 +1,5 @@
+import NativeRegistryLinks from "../../presentation/NativeRegistryLinks.jsx"
+
 ## Chain and window
 
 Diana uses EVM chain ID 9800 and RPC https://evm-testnet.qore.host. Each sender registers an ML-DSA-87 key with proof of possession and opens a hybrid-signed EVM window on the native lane. The window budgets blocks, transactions and value. Contract creation needs an unscoped window. Scope subsequent windows to the contracts each role calls.
@@ -9,6 +11,12 @@ Diana uses EVM chain ID 9800 and RPC https://evm-testnet.qore.host. Each sender 
 At 0x0A01, pqcVerify checks a 2,592-byte public key, a 4,627-byte signature and a raw message. Fhish signs domain-separated 32-byte digests. At 0x0A02, pqcKeyStatus returns registration, algorithm ID, public key and possessionProven. SealKeyRegistry checks the account’s proven key when configured for Diana. Fhish rejects missing or malformed precompile output.
 
 [Official EVM precompile reference](https://docs.qorechain.io/developer-guide/evm-precompiles/)
+
+## Native QoreSeal registry
+
+<NativeRegistryLinks/>
+
+The deployer's native key also matches its Fhish delivery binding. For a private read, the node code checks the native ML-KEM key against the hash in the request and gets the 32-byte X25519 companion from the signed EVM binding. A reader with only an EVM binding can receive the same hybrid envelope. [Four registration receipts and two reader lookups](/proof/qoreseal-native-registry.json)
 
 ## Deployment status
 

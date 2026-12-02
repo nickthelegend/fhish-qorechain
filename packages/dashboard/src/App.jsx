@@ -6,6 +6,7 @@ import DemoTrade from "./DemoTrade.jsx";
 import Fingerprint from "./Fingerprint.jsx";
 import QorexConnect from "./lib/QorexConnect.jsx";
 import Brand from "./presentation/Brand.jsx";
+import NativeRegistryLinks from "./presentation/NativeRegistryLinks.jsx";
 import { createContext, useContext, useCallback, useEffect, useMemo, useState } from "react";
 import { decodeEventLog, formatEther, parseEther } from "viem";
 import {
@@ -509,6 +510,10 @@ function Verify({ index, rc, ch }) {
         </div>
         <Steps steps={a.steps} />
       </div>
+      {NETWORK === "diana" && <section className="section">
+        <h3>Committee encryption keys</h3>
+        <NativeRegistryLinks/>
+      </section>}
       <div className="section">
         <h3>Batches (ML-DSA-87 signed, verified by pqcVerify)</h3>
         <div className="tablewrap">

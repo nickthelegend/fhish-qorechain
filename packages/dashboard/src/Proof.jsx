@@ -1,5 +1,6 @@
 import PaymentTimeline from "./PaymentTimeline.jsx";
 import Brand from "./presentation/Brand.jsx";
+import NativeRegistryLinks from "./presentation/NativeRegistryLinks.jsx";
 import { contracts } from "./docs/Deployments.jsx";
 import payment from "../../../docs/proof/settlement-recovery-payment-diana.json";
 import active from "../../../docs/proof/dealer-anchor-diana.json";
@@ -32,6 +33,10 @@ export default function Proof() {
       <section><h2>Native RDK replay · Batch 67</h2>
         <p>The local QoreChain module committed the six-leaf batch. Diana's native rollup needs 10,000 test QOR of creation stake and 1,000 for layer registration.</p>
         <p><a href="/proof/rdk-67-payload.bin">736-byte payload</a> · <a href="/proof/rdk-67-native-calldata.json">Native call bytes</a> · <a href="/proof/rdk-67-evm-calldata.hex">Mined EVM calldata</a> · <a href="/proof/rdk-67-local-replay.json">Local native receipt</a></p>
+      </section>
+      <section><h2>Committee encryption keys</h2>
+        <NativeRegistryLinks/>
+        <p><a href="/proof/qoreseal-native-registry.json">Four native registration receipts and key fingerprints</a></p>
       </section>
       <section><h2>Key ceremony</h2>
         <p>The active key set has a retrospective custody record. The later rehearsal used disposable keys.</p>
