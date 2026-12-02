@@ -346,7 +346,7 @@ function Mandate({ accounts }) {
   const probe = useAction();
   const load = useCallback(async () => setRemaining(await pub.readContract({ address: dep.mandate, abi: A.SpendMandate, functionName: "remaining" })), []);
   const { refresh, error } = useContractRead(load);
-  if (!ow || !ag) return <div className="setup">Mandate needs the owner and agent accounts of this deployment.</div>;
+  if (!ow || !ag) return <div className="setup illustrated"><img alt="" src="/art/mandate.webp"/><b>Setup required · owner and agent keys</b><p>The mandate signs as two roles: the owner who sets the encrypted limit and the agent who pays from it. On Diana both keys stay with the operator, so this tab cannot sign for them. Run it locally with the devchain accounts, or read the contract and its Diana address in <a href="#/examples">Examples</a>.{dep?.mandate && EXPLORER && <> · <a href={`${EXPLORER}/address/${dep.mandate}?network=testnet`} target="_blank" rel="noreferrer">SpendMandate on Diana ↗</a></>}</p></div>;
 
   return (
     <div className="grid g2">
@@ -623,7 +623,7 @@ export default function App({ tab }) {
       {tab === "Examples" ? null : !dep || error ? <div className="setup illustrated" role="alert"><img alt="" src="/art/tower.webp"/><b>Setup required</b><p>{!dep ? "No deployment was bundled for this network." : "The dashboard cannot read this deployment."} Follow the <a href="/docs/relayer/">self-hosting guide</a> to start the stack and connect the dashboard.</p>{error && <details><summary>Connection details</summary>{error}</details>}</div> :
         !index ? <div className="setup" role="status">Reading the chain and relayer…</div> : <IndexContext.Provider value={index}>
           {!online && <div className="setup">Setup required · Check the coprocessor and decryption nodes. Two reachable nodes are needed to reveal a value.</div>}
-          {needsWallet && !wallet && !(tab === "Pay" && NETWORK === "diana") && <div className="setup">Connect your wallet to open {tab}.</div>}
+          {needsWallet && !wallet && !(tab === "Pay" && NETWORK === "diana") && <div className="setup illustrated"><img alt="" src={`/art/${tab === "Score" ? "score" : "coin"}.webp`}/><b>Connect a wallet to open {tab}</b><p>{tab === "Score" ? "Your features are encrypted in this tab and signed by your own account, so Score needs a Diana wallet. Select Connect QoreX above, approve the Diana account and submit. Read the model contract in " : "Pay with your own balance needs a Diana wallet. "}<a href="#/examples">Examples</a>.</p></div>}
           {tab === "Overview" && <Overview {...data}/>}
           {tab === "Pay" && wallet && <Pay key={wallet.account.address} wallet={wallet} accounts={DEV_ACCOUNTS}/>}
           {tab === "Mandate" && <Mandate accounts={DEV_ACCOUNTS}/>}
